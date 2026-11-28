@@ -178,8 +178,8 @@ async function rollHL(){fx('click');let r=state.rooms[rid],d=new Array(Math.floo
 async function nextHL(){fx('click');await db("rooms/"+rid+"/bets",'PUT',{});await db("rooms/"+rid+"/ok",'PUT',false);}
 let ltMode=2,ltIn="",ltSubs=new Array('บน'),ltList=new Array(),ltTotal=0;
 function openLotto(){fx('click');ltList=new Array();setLtMode(2);renderLt();renderMyBills();show('v-lotto');}
-function setLtMode(m){fx('click');ltMode=m;document.getElementById('lt-m2').classList.toggle('active',m===2);document.getElementById('lt-m3').classList.toggle('active',m===3);let opts=m===2?new Array('บน','ล่าง'):new Array('บน (ตรง)','โต๊ด');ltSubs=new Array(gt(opts,0));document.getElementById('lt-sub-box').innerHTML=opts.map(o=>`<button class="lt-sub ${ltSubs.includes(o)?'active':''}" onclick="togLtSub('${o}',this)">${o}</button>`).join('');ltClr();}
-function ltKey(n){if(ltIn.length<ltMode){fx('click');ltIn+=n;updLtDisp();}}
+function setLtMode(m){fx('click');ltMode=m;document.getElementById('lt-m2').classList.toggle('active',m===2);document.getElementById('lt-m3').classList.toggle('active',m===3);let opts=m===2?new Array('บน','ล่าง'):new Array('บน (ตรง)','โต๊ด');ltSubs=new Array(gt(opts,0));document.getElementById('lt-sub-box').innerHTML=opts.map(o=>`<button class="lt-sub ${ltSubs.includes(o)?'active':''}" onclick="togLtSub(this)">${o}</button>`).join('');ltClr();}
+function togLtSub(btn){fx('click');let o=btn.innerText.trim();if(ltSubs.includes(o)){if(ltSubs.length>1){ltSubs=ltSubs.filter(x=>x!==o);btn.classList.remove('active');}}else{ltSubs.push(o);btn.classList.add('active');}}
 function ltClr(){ltIn="";updLtDisp();}
 function ltRand(){fx('click');ltIn=Math.floor(Math.random()*(ltMode===2?100:1000)).toString().padStart(ltMode,'0');updLtDisp();}
 function updLtDisp(){document.getElementById('lt-disp').innerText=ltIn+"-".repeat(ltMode-ltIn.length);}

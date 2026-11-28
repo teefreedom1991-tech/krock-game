@@ -132,7 +132,7 @@ input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; borde
     <div style="border-top:2px solid #3b66b5;margin-top:20px;padding-top:15px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h4 style="margin:0;color:#3b66b5;">📋 รายการซื้อตัวเลขทั้งหมด</h4><button class="btn red" style="padding:5px 10px;font-size:12px;" onclick="clearAllBills()">ล้างโพยทั้งหมด</button></div><div id="admin-bills"></div></div>
 </div>
   <script>
-const DB="https://firebaseio.com";
+const DB="https://" + "krock-game-default-rtdb" + ".firebaseio.com";
 let me=null,rid=null,es=null,sndOn=true,actx=null,lastSt="",chip=1000,state={users:{},rooms:{},lotto_bets:{}};
 const ico={rock:'✊',scissors:'✌️',paper:'✋'},suits='♠,♥,♦,♣'.split(','),vals='A,2,3,4,5,6,7,8,9,10,J,Q,K'.split(',');
 function gt(a,i){return a?a.slice(i,i+1).pop():null;}

@@ -32,8 +32,8 @@ input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; borde
 .dice-tray { display: flex; justify-content: center; gap: 14px; margin: 8px 0 12px; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 10px; }
 .die { width: 54px; height: 54px; background: #fff; color: #1e293b; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: bold; }
 .die.red-d { color: #dc2626; }
-.hl-grid-top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-.hl-grid-num { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hl-grid-top { display: flex; gap: 8px; margin-bottom: 8px; } .hl-grid-top .hl-spot { flex: 1; }
+.hl-grid-num { display: flex; flex-wrap: wrap; gap: 8px; } .hl-grid-num .hl-spot { width: calc(33.33% - 6px); box-sizing: border-box; }
 .hl-spot { background: rgba(255,255,255,0.1); border: 2px solid #fbbf24; border-radius: 8px; padding: 10px 6px; text-align: center; cursor: pointer; }
 .hl-spot.active { background: rgba(251,191,36,0.35); }
 .hl-spot.win-spot { background: #16a34a !important; border-color: #fff !important; }

@@ -101,6 +101,7 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
 <button id="snd-btn" class="sound-btn" onclick="toggleSnd()">🔊 เสียง</button>
 <div id="nav-r" class="hide" style="display:flex; align-items:center; gap:6px;">
 <span id="nav-t" style="font-size:13px; font-weight:600;"></span>
+<button id="btn-adm-pass" class="btn gray hide" style="padding:4px 10px; font-size:12px;" onclick="chgAdminPass()">🔑 เปลี่ยนรหัส</button>
 <button class="btn red" style="padding:4px 10px; font-size:12px;" onclick="logout()">ออก</button>
 </div>
 </div>
@@ -268,10 +269,48 @@ window.addEventListener('beforeunload',()=>{
 
 function startStream(){if(es)es.close();es=new EventSource(DB+"/.json");const handle=e=>{let msg=JSON.parse(e.data);if(!msg)return;if(msg.path==="/")state=msg.data||{users:{},rooms:{},lotto_bets:{}};else{let parts=msg.path.split('/').filter(Boolean),cur=state;for(let i=0;i<parts.length-1;i++){let k=gt(parts,i);if(!cur[k])cur[k]={};cur=cur[k];}let lastK=gt(parts,parts.length-1);if(msg.data===null)delete cur[lastK];else cur[lastK]=msg.data;}renderUI();};es.addEventListener('put',handle);es.addEventListener('patch',handle);startRoomCleaner();}
 
-async function login(){fx('click');let u=document.getElementById('u-in').value.trim(),p=document.getElementById('p-in').value.trim();if(!u||!p)return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');if(u==='admin'&&p==='1234'){me={name:'admin'};document.getElementById('nav-r').classList.remove('hide');document.getElementById('nav-t').innerText='Admin';show('v-admin');startStream();loadAdmin();return;}let ud=await db('users/'+u);if(!ud||ud.pass!==p)return alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');if(ud.on===false)return alert('บัญชีนี้ถูกระงับการใช้งาน');me={name:u};document.getElementById('nav-r').classList.remove('hide');document.getElementById('nav-t').innerText=u;show('v-lobby');startStream();}
+async function login(){
+  fx('click');
+  let u=document.getElementById('u-in').value.trim(),p=document.getElementById('p-in').value.trim();
+  if(!u||!p)return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
+  if(u==='admin'){
+    let ap=await db('admin_pass');
+    let realPass=ap?String(ap):'1234';
+    if(p!==realPass)return alert('รหัสผ่าน Admin ไม่ถูกต้อง');
+    me={name:'admin'};
+    document.getElementById('nav-r').classList.remove('hide');
+    document.getElementById('nav-t').innerText='Admin';
+    document.getElementById('btn-adm-pass').classList.remove('hide');
+    show('v-admin');startStream();loadAdmin();return;
+  }
+  let ud=await db('users/'+u);
+  if(!ud||ud.pass!==p)return alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+  if(ud.on===false)return alert('บัญชีนี้ถูกระงับการใช้งาน');
+  me={name:u};
+  document.getElementById('nav-r').classList.remove('hide');
+  document.getElementById('nav-t').innerText=u;
+  document.getElementById('btn-adm-pass').classList.add('hide');
+  show('v-lobby');startStream();
+}
 
-function logout(){fx('click');if(hbTimer)clearInterval(hbTimer);if(es)es.close();me=null;rid=null;document.getElementById('nav-r').classList.add('hide');show('v-login');}
+function logout(){
+  fx('click');
+  if(hbTimer)clearInterval(hbTimer);
+  if(es)es.close();
+  me=null;rid=null;
+  document.getElementById('nav-r').classList.add('hide');
+  document.getElementById('btn-adm-pass').classList.add('hide');
+  show('v-login');
+}
 
+async function chgAdminPass(){
+  fx('click');
+  let np=prompt('กรอกรหัสผ่าน Admin ใหม่:');
+  if(np&&np.trim()){
+    await db('admin_pass','PUT',np.trim());
+    alert('เปลี่ยนรหัสผ่าน Admin เรียบร้อยแล้ว! (รหัสใหม่: '+np.trim()+')');
+  }
+}
 async function chgMyPass(){let np=prompt('กรอกรหัสผ่านใหม่:');if(np&&np.trim()){await db('users/'+me.name+'/pass','PUT',np.trim());alert('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');}}
 
 async function mkRoom(type){

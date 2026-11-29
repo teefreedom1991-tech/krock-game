@@ -112,14 +112,68 @@
             <g transform="translate(22,74) rotate(33.7)"><rect x="-7" y="-5" width="14" height="2.2"/><rect x="-7" y="-1.1" width="6.2" height="2.2"/><rect x="0.8" y="-1.1" width="6.2" height="2.2"/><rect x="-7" y="2.8" width="14" height="2.2"/></g>
           </g>
         </svg>
-      </div>
+         </div>
     </div>
 
     <div style="display:flex; align-items:center; gap:8px;">
       <button id="snd-btn" class="sound-btn" onclick="toggleSnd()">🔊 เสียง</button>
       <div id="nav-r" class="hide" style="display:flex; align-items:center; gap:6px;">
         <span id="nav-t" style="font-size:13px; font-weight:600;"></span>
-<div id="v-lobby" class="box hide">
+        <button class="btn red" style="padding:4px 10px; font-size:12px;" onclick="logout()">ออก</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="v-login" class="main-wrapper">
+    <div class="login-card">
+      <div class="card-flag-medallion">
+        <svg viewBox="0 0 100 100" width="56" height="56">
+          <circle cx="50" cy="50" r="50" fill="#ffffff"/>
+          <g transform="rotate(-33.7 50 50)">
+            <path d="M 32,50 A 18,18 0 0,1 68,50 A 9,9 0 0,1 50,50 A 9,9 0 0,0 32,50 Z" fill="#CD2E3A"/>
+            <path d="M 68,50 A 18,18 0 0,1 32,50 A 9,9 0 0,1 50,50 A 9,9 0 0,0 68,50 Z" fill="#0047A0"/>
+          </g>
+          <g fill="#111111">
+            <g transform="translate(22,26) rotate(-33.7)"><rect x="-7" y="-5" width="14" height="2.2"/><rect x="-7" y="-1.1" width="14" height="2.2"/><rect x="-7" y="2.8" width="14" height="2.2"/></g>
+            <g transform="translate(78,74) rotate(-33.7)"><rect x="-7" y="-5" width="6.2" height="2.2"/><rect x="0.8" y="-5" width="6.2" height="2.2"/><rect x="-7" y="-1.1" width="6.2" height="2.2"/><rect x="0.8" y="-1.1" width="6.2" height="2.2"/><rect x="-7" y="2.8" width="6.2" height="2.2"/><rect x="0.8" y="2.8" width="6.2" height="2.2"/></g>
+            <g transform="translate(78,26) rotate(33.7)"><rect x="-7" y="-5" width="6.2" height="2.2"/><rect x="0.8" y="-5" width="6.2" height="2.2"/><rect x="-7" y="-1.1" width="14" height="2.2"/><rect x="-7" y="2.8" width="6.2" height="2.2"/><rect x="0.8" y="2.8" width="6.2" height="2.2"/></g>
+            <g transform="translate(22,74) rotate(33.7)"><rect x="-7" y="-5" width="14" height="2.2"/><rect x="-7" y="-1.1" width="6.2" height="2.2"/><rect x="0.8" y="-1.1" width="6.2" height="2.2"/><rect x="-7" y="2.8" width="14" height="2.2"/></g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card-header">
+        <span class="k-sub">MEMBER ACCESS</span>
+        <h1>เข้าสู่ระบบออนไลน์</h1>
+        <p>กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าสู่หน้าเกม</p>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">ชื่อผู้ใช้</label>
+        <div class="input-box">
+          <span class="input-icon">👤</span>
+          <input id="u-in" class="form-input" type="text" placeholder="ระบุชื่อผู้ใช้ของคุณ">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">รหัสผ่าน</label>
+        <div class="input-box">
+          <span class="input-icon">🔒</span>
+          <input id="p-in" class="form-input" type="password" placeholder="ระบุรหัสผ่าน">
+          <button type="button" class="toggle-pass" onclick="const p=document.getElementById('p-in'); p.type = p.type==='password'?'text':'password'; this.innerText = p.type==='password'?'แสดง':'ซ่อน';">แสดง</button>
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="login()">เข้าสู่ระบบ</button>
+
+      <div class="footer-note">
+        K-ROCK ONLINE &copy; 2026
+      </div>
+    </div>
+  </main>
+
+  <div id="v-lobby" class="box hide">
     <div class="credit">เครดิตคงเหลือของ <b id="l-name"></b><br><b style="color:#3b66b5;font-size:24px;">₩<span id="l-bal">0</span></b><br><button class="btn gray" style="padding:4px 10px;font-size:12px;margin-top:6px;" onclick="chgMyPass()">🔑 เปลี่ยนรหัสผ่าน</button></div>
     <div style="margin-bottom:15px;">
         <input id="r-bet" type="number" value="10000" placeholder="ใส่ยอดเดิมพัน" style="margin-bottom:8px;">

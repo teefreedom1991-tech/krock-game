@@ -231,15 +231,25 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
     <div style="border-top:2px solid #3b66b5;margin-top:20px;padding-top:15px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h4 style="margin:0;color:#3b66b5;">📋 รายการซื้อตัวเลขทั้งหมด</h4><button class="btn red" style="padding:5px 10px;font-size:12px;" onclick="clearAllBills()">ล้างโพยทั้งหมด</button></div><div id="admin-bills"></div></div>
 </div>
 <script>
-const DB="https://" + "krock-game-default-rtdb" + ".firebaseio.com";
-let me=null,rid=null,es=null,sndOn=true,actx=null,lastSt="",chip=1000,hbTimer=null,state={users:{},rooms:{},lotto_bets:{}};
+const DB="https://firebaseio.com";
+const API_KEY="AIzaSyDttZ1CRma6tj_FEWFW6GBzonBoEjckhU0";
+const ADM_EMAIL="admin@krock.com";
+let me=null,admTok=null,rid=null,es=null,sndOn=true,actx=null,lastSt="",chip=1000,hbTimer=null,state={users:{},rooms:{},lotto_bets:{}};
 const ico={rock:'✊',scissors:'✌️',paper:'✋'},suits='♠,♥,♦,♣'.split(','),vals='A,2,3,4,5,6,7,8,9,10,J,Q,K'.split(',');
 function gt(a,i){return a?a.slice(i,i+1).pop():null;}
 function initA(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}
 function toggleSnd(){sndOn=!sndOn;document.getElementById('snd-btn').innerText=sndOn?'🔊 เปิดเสียง':'🔇 ปิดเสียง';if(sndOn){initA();beep(600,0.08);}}
 function beep(f,d,t='sine',dl=0){if(!sndOn)return;initA();let o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(0.15,actx.currentTime+dl);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dl+d);o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+dl);o.stop(actx.currentTime+dl+d);}
 function fx(t){if(!sndOn)return;if(t==='click')beep(520,0.06,'triangle');if(t==='join'){beep(523,0.1,'sine',0);beep(659,0.15,'sine',0.1);}if(t==='win'){beep(523,0.1,'triangle',0);beep(659,0.1,'triangle',0.1);beep(784,0.1,'triangle',0.2);beep(1046,0.3,'triangle',0.3);}if(t==='lose'){beep(400,0.15,'sawtooth',0);beep(300,0.3,'sawtooth',0.15);}if(t==='draw'){beep(440,0.12,'sine',0);beep(440,0.12,'sine',0.15);}}
-async function db(p,m='GET',d=null){let o={method:m,headers:{'Content-Type':'application/json'}};if(d!==null)o.body=JSON.stringify(d);let r=await fetch(DB+"/"+p+".json",o);return await r.json();}
+
+async function db(p,m='GET',d=null){
+  let url=DB+"/"+p+".json"+(admTok?"?auth="+admTok:"");
+  let o={method:m,headers:{'Content-Type':'application/json'}};
+  if(d!==null)o.body=JSON.stringify(d);
+  let r=await fetch(url,o);
+  return await r.json();
+}
+
 function show(id){'v-login,v-lobby,v-game,v-pok,v-hilo,v-lotto,v-admin'.split(',').forEach(x=>{let e=document.getElementById(x);if(e)e.classList.add('hide');});let t=document.getElementById(id);if(t)t.classList.remove('hide');}
 
 function startRoomCleaner(){
@@ -267,26 +277,56 @@ window.addEventListener('beforeunload',()=>{
   }
 });
 
-function startStream(){if(es)es.close();es=new EventSource(DB+"/.json");const handle=e=>{let msg=JSON.parse(e.data);if(!msg)return;if(msg.path==="/")state=msg.data||{users:{},rooms:{},lotto_bets:{}};else{let parts=msg.path.split('/').filter(Boolean),cur=state;for(let i=0;i<parts.length-1;i++){let k=gt(parts,i);if(!cur[k])cur[k]={};cur=cur[k];}let lastK=gt(parts,parts.length-1);if(msg.data===null)delete cur[lastK];else cur[lastK]=msg.data;}renderUI();};es.addEventListener('put',handle);es.addEventListener('patch',handle);startRoomCleaner();}
+function startStream(){
+  if(es)es.close();
+  if(me&&me.name==='admin')return;
+  const connect=(path,key)=>{
+    let s=new EventSource(DB+"/"+path+".json");
+    const h=e=>{
+      let msg=JSON.parse(e.data);if(!msg)return;
+      if(msg.path==="/")state[key]=msg.data||{};
+      else{
+        let parts=msg.path.split('/').filter(Boolean),cur=state[key];
+        for(let i=0;i<parts.length-1;i++){let k=gt(parts,i);if(!cur[k])cur[k]={};cur=cur[k];}
+        let lastK=gt(parts,parts.length-1);
+        if(msg.data===null)delete cur[lastK];else cur[lastK]=msg.data;
+      }
+      if(key==='_me'&&me)state.users[me.name]=state._me;
+      renderUI();
+    };
+    s.addEventListener('put',h);s.addEventListener('patch',h);
+    return s;
+  };
+  let s1=connect('users/'+me.name,'_me'),s2=connect('rooms','rooms'),s3=connect('lotto_bets','lotto_bets');
+  es={close:()=>{s1.close();s2.close();s3.close();}};
+  startRoomCleaner();
+}
 
 async function login(){
   fx('click');
   let u=document.getElementById('u-in').value.trim(),p=document.getElementById('p-in').value.trim();
   if(!u||!p)return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
-  if(u==='admin'){
-    let ap=await db('admin_pass');
-    let realPass=ap?String(ap):'1234';
-    if(p!==realPass)return alert('รหัสผ่าน Admin ไม่ถูกต้อง');
+  if(u==='admin'||u===ADM_EMAIL){
+    let res=await fetch(`https://googleapis.com{API_KEY}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:ADM_EMAIL,password:p,returnSecureToken:true})
+    });
+    let data=await res.json();
+    if(!data.idToken)return alert('รหัสผ่าน Admin ไม่ถูกต้อง');
+    admTok=data.idToken;
     me={name:'admin'};
     document.getElementById('nav-r').classList.remove('hide');
     document.getElementById('nav-t').innerText='Admin';
     document.getElementById('btn-adm-pass').classList.remove('hide');
-    show('v-admin');startStream();loadAdmin();return;
+    show('v-admin');loadAdmin();return;
   }
   let ud=await db('users/'+u);
   if(!ud||ud.pass!==p)return alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
   if(ud.on===false)return alert('บัญชีนี้ถูกระงับการใช้งาน');
+  admTok=null;
   me={name:u};
+  state._me=ud;
+  state.users[u]=ud;
   document.getElementById('nav-r').classList.remove('hide');
   document.getElementById('nav-t').innerText=u;
   document.getElementById('btn-adm-pass').classList.add('hide');
@@ -297,7 +337,7 @@ function logout(){
   fx('click');
   if(hbTimer)clearInterval(hbTimer);
   if(es)es.close();
-  me=null;rid=null;
+  me=null;admTok=null;rid=null;
   document.getElementById('nav-r').classList.add('hide');
   document.getElementById('btn-adm-pass').classList.add('hide');
   show('v-login');
@@ -305,11 +345,17 @@ function logout(){
 
 async function chgAdminPass(){
   fx('click');
-  let np=prompt('กรอกรหัสผ่าน Admin ใหม่:');
-  if(np&&np.trim()){
-    await db('admin_pass','PUT',np.trim());
-    alert('เปลี่ยนรหัสผ่าน Admin เรียบร้อยแล้ว! (รหัสใหม่: '+np.trim()+')');
-  }
+  if(!admTok)return;
+  let np=prompt('กรอกรหัสผ่าน Admin ใหม่ (อย่างน้อย 6 ตัวอักษร):');
+  if(np&&np.trim().length>=6){
+    let res=await fetch(`https://googleapis.com{API_KEY}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({idToken:admTok,password:np.trim(),returnSecureToken:true})
+    });
+    let data=await res.json();
+    if(data.idToken){admTok=data.idToken;alert('เปลี่ยนรหัสผ่าน Admin เรียบร้อยแล้ว!');}
+    else alert('เปลี่ยนรหัสไม่สำเร็จ กรุณาล็อกอินใหม่แล้วลองอีกครั้ง');
+  }else if(np!==null){alert('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');}
 }
 async function chgMyPass(){let np=prompt('กรอกรหัสผ่านใหม่:');if(np&&np.trim()){await db('users/'+me.name+'/pass','PUT',np.trim());alert('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');}}
 

@@ -149,6 +149,7 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
     <div id="r-list" style="margin-top:10px;"></div>
 </div>
 <div id="v-game" class="box hide">
+ <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="color:#3b66b5;">เป่ายิ้งฉุบ | เดิมพัน: ₩<span id="g-bet">0</span></b><button class="btn gray" style="padding:5px 10px;font-size:12px;" onclick="exitRoom()">ออกจากห้อง</button></div>
     <div class="arena">
         <div class="p-card"><b id="p1-n">ผู้เล่น 1</b><br><span class="stat" id="p1-w">ชนะ: 0 ครั้ง</span><div class="icon" id="p1-i">❓</div><small id="p1-s" style="color:#777;"></small></div>
@@ -159,6 +160,7 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
     <button id="b-next" class="btn blue hide" style="width:100%;padding:12px;" onclick="nextR()">เล่นรอบต่อไป</button>
 </div>
 <div id="v-pok" class="box hide">
+ <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="color:#6f42c1;">ป๊อกเด้ง 2 ใบ | เดิมพัน: ₩<span id="pk-bet">0</span></b><button class="btn gray" style="padding:5px 10px;font-size:12px;" onclick="exitRoom()">ออกจากห้อง</button></div>
     <div class="arena">
         <div class="p-card"><span class="badge" style="background:#6f42c1;">เจ้ามือ</span><br><b id="pk-p1">เจ้ามือ</b><br><span class="stat" id="pk-w1">ชนะ: 0 ครั้ง</span><div class="cards" id="pk-c1"></div><b id="pk-s1" style="color:#3b66b5;font-size:14px;"></b></div>
@@ -168,6 +170,7 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
     <button id="pk-open" class="btn green hide" style="width:100%;padding:12px;margin-bottom:8px;" onclick="openPok()">เปิดไพ่ตัดสิน</button>  <button id="pk-next" class="btn blue hide" style="width:100%;padding:12px;" onclick="nextPok()">แจกไพ่รอบต่อไป</button>
 </div>
 <div id="v-hilo" class="box hide">
+ <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="color:#d97706;">ไฮโลพื้นบ้าน (1-6 / สูง-ต่ำ)</b><button class="btn gray" style="padding:5px 10px;font-size:12px;" onclick="exitRoom()">ออกจากห้อง</button></div>
     <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;background:#fef3c7;padding:8px;border-radius:6px;"><span>เจ้ามือ: <b id="hl-p1">-</b></span><span>ผู้เล่น: <b id="hl-p2">รอผู้เล่น...</b></span></div>
     <div class="hl-felt">

@@ -472,17 +472,22 @@ async function processLottoResult(){let r3=document.getElementById('win-3top').v
 
 async function delBill(k){
   fx('click');
-  if(!confirm('ยืนยันการลบโพยนี้? (หากยังไม่ตรวจรางวัล ระบบจะคืนเครดิตเข้ายอดหลักและปรับยอดได้/เสียคืนอัตโนมัติ)'))return;
+  if(!confirm('ยืนยันการลบโพยนี้? (หากยังไม่ตรวจรางวัล ระบบจะคืนเครดิตเข้ายอดหลักอัตโนมัติ)'))return;
   let b=await db('lotto_bets/'+k);
-  if(b&&b.status==='pending'){
-    let uname=b.u||b.user;
-    let amt=Number(b.sum||b.total||0);
-    let u=await db('users/'+uname);
-    if(u&&amt>0){
-      let nb=(u.bal||0)+amt;
-      let nn=(u.net||0)+amt;
-      await db('users/'+uname+'/bal','PUT',nb);
-      await db('users/'+uname+'/net','PUT',nn);
+  if(b){
+    let st=String(b.status||b.st||'');
+    let isPaid=(st==='paid'||st==='won'||st==='lose'||st==='done'||st.includes('จ่าย')||st.includes('ตรวจแล้ว'));
+    if(!isPaid){
+      let uname=b.u||b.user||b.name;
+      let amt=Number(b.sum||b.total||b.amt||b.price||0);
+      if(!amt&&Array.isArray(b.items)){amt=b.items.reduce((s,x)=>s+Number(x.amt||x.p||x.price||0),0);}
+      if(uname&&amt>0){
+        let u=await db('users/'+uname);
+        if(u){
+          await db('users/'+uname+'/bal','PUT',(u.bal||0)+amt);
+          await db('users/'+uname+'/net','PUT',(u.net||0)+amt);
+        }
+      }
     }
   }
   await db('lotto_bets/'+k,'DELETE');

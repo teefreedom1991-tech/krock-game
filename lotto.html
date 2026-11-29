@@ -172,86 +172,85 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
 <div id="v-game" class="box hide">
  <!-- เพิ่ม CSS ตกแต่งเฉพาะหน้าเป่ายิ้งฉุบ -->
 <style>
-  /* จัดผู้เล่น ซ้าย - ขวา */
+  /* บังคับจัดผู้เล่น ซ้าย - ขวา (VS) */
   #v-game .arena {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin: 15px 0;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 15px 0 !important;
+    width: 100% !important;
   }
   #v-game .p-card {
-    flex: 1;
-    background: #f8fafc;
-    border: 2px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 15px 8px;
-    text-align: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    flex: 1 !important;
+    width: auto !important;
+    background: #f8fafc !important;
+    border: 2px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 15px 6px !important;
+    text-align: center !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04) !important;
+    margin: 0 !important;
   }
   #v-game .p-card b {
-    font-size: 16px;
-    color: #1e293b;
+    font-size: 16px !important;
+    color: #1e293b !important;
   }
   #v-game .p-card .stat {
-    display: inline-block;
-    background: #e0e7ff;
-    color: #3730a3;
-    font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 99px;
-    margin-top: 4px;
-    font-weight: bold;
+    display: inline-block !important;
+    background: #e0e7ff !important;
+    color: #3730a3 !important;
+    font-size: 12px !important;
+    padding: 2px 8px !important;
+    border-radius: 99px !important;
+    margin-top: 4px !important;
+    font-weight: bold !important;
   }
   #v-game .p-card .icon {
-    font-size: 52px;
-    margin: 12px 0;
-    line-height: 1;
+    font-size: 52px !important;
+    margin: 12px 0 !important;
+    line-height: 1 !important;
   }
-  .vs-badge {
-    font-weight: 900;
-    font-size: 18px;
-    color: #ef4444;
-    background: #fee2e2;
-    padding: 6px 8px;
-    border-radius: 50%;
-    border: 2px solid #fca5a5;
+  #v-game .vs-badge {
+    flex-shrink: 0 !important;
+    font-weight: 900 !important;
+    font-size: 16px !important;
+    color: #ef4444 !important;
+    background: #fee2e2 !important;
+    padding: 8px 9px !important;
+    border-radius: 50% !important;
+    border: 2px solid #fca5a5 !important;
   }
 
-  /* ขยายปุ่ม ค้อน กรรไกร กระดาษ ให้ใหญ่และสวย */
+  /* บังคับขยายปุ่ม ค้อน กรรไกร กระดาษ ให้ใหญ่เต็มจอ */
   #v-game .w-btns {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    margin: 15px 0;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin: 15px 0 !important;
+    width: 100% !important;
   }
   #v-game .w-btn {
-    flex: 1;
-    padding: 18px 5px;
-    font-size: 16px;
-    font-weight: bold;
-    color: #1e293b;
-    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-    border: 2px solid #cbd5e1;
-    border-radius: 16px;
-    box-shadow: 0 4px 0 #cbd5e1;
-    cursor: pointer;
-    transition: all 0.1s ease;
+    flex: 1 !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 18px 5px !important;
+    font-size: 16px !important;
+    font-weight: bold !important;
+    color: #1e293b !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+    border: 2px solid #cbd5e1 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 0 #cbd5e1 !important;
+    cursor: pointer !important;
   }
   #v-game .w-btn span.emoji {
-    display: block;
-    font-size: 42px;
-    margin-bottom: 6px;
-    line-height: 1;
-  }
-  #v-game .w-btn:active:not(:disabled) {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 #cbd5e1;
-    background: #e2e8f0;
-  }
-  #v-game .w-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    display: block !important;
+    font-size: 42px !important;
+    margin-bottom: 6px !important;
+    line-height: 1 !important;
   }
 </style>
 

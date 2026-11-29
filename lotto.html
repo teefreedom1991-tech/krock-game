@@ -253,7 +253,26 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
     line-height: 1 !important;
   }
 </style>
-
+<style>
+  /* จัดหน้าป๊อกเด้ง เจ้ามือ (ซ้าย) VS ผู้เล่น (ขวา) */
+  #v-pok .arena {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    margin: 15px 0 !important;
+  }
+  #v-pok .p-card {
+    flex: 1 !important;
+    background: #f8fafc !important;
+    border: 2px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 15px 8px !important;
+    text-align: center !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04) !important;
+  }
+</style>
 <!-- โครงสร้าง HTML หน้าเป่ายิ้งฉุบ -->
 <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="color:#3b66b5;">เป่ายิ้งฉุบ | เดิมพัน: ₩<span id="g-bet">0</span></b><button class="btn gray" style="padding:5px 10px;font-size:12px;" onclick="exitRoom()">ออกจากห้อง</button></div>

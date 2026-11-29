@@ -475,13 +475,19 @@ async function delBill(k){
   if(!confirm('ยืนยันการลบโพยนี้? (หากยังไม่ตรวจรางวัล ระบบจะคืนเครดิตเข้ายอดหลักและปรับยอดได้/เสียคืนอัตโนมัติ)'))return;
   let b=await db('lotto_bets/'+k);
   if(b&&b.status==='pending'){
-    let u=await db('users/'+b.user);
-    if(u){
-      let nb=(u.bal||0)+(b.total||0);
-      let nn=(u.net||0)+(b.total||0);
-      await db('users/'+b.user+'/bal','PUT',nb);
-      await db('users/'+b.user+'/net','PUT',nn);
+    let uname=b.u||b.user;
+    let amt=Number(b.sum||b.total||0);
+    let u=await db('users/'+uname);
+    if(u&&amt>0){
+      let nb=(u.bal||0)+amt;
+      let nn=(u.net||0)+amt;
+      await db('users/'+uname+'/bal','PUT',nb);
+      await db('users/'+uname+'/net','PUT',nn);
     }
+  }
+  await db('lotto_bets/'+k,'DELETE');
+  loadAdmin();
+}
   }
   await db('lotto_bets/'+k,'DELETE');
   loadAdmin();

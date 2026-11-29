@@ -170,143 +170,36 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
     <div id="r-list" style="margin-top:10px;"></div>
 </div>
 <div id="v-game" class="box hide">
- <!-- เพิ่ม CSS ตกแต่งเฉพาะหน้าเป่ายิ้งฉุบ -->
-<style>
-  /* บังคับจัดผู้เล่น ซ้าย - ขวา (VS) */
-  #v-game .arena {
-    display: flex !important;
-    flex-direction: row !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    gap: 8px !important;
-    margin: 15px 0 !important;
-    width: 100% !important;
-  }
-  #v-game .p-card {
-    flex: 1 !important;
-    width: auto !important;
-    background: #f8fafc !important;
-    border: 2px solid #e2e8f0 !important;
-    border-radius: 16px !important;
-    padding: 15px 6px !important;
-    text-align: center !important;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.04) !important;
-    margin: 0 !important;
-  }
-  #v-game .p-card b {
-    font-size: 16px !important;
-    color: #1e293b !important;
-  }
-  #v-game .p-card .stat {
-    display: inline-block !important;
-    background: #e0e7ff !important;
-    color: #3730a3 !important;
-    font-size: 12px !important;
-    padding: 2px 8px !important;
-    border-radius: 99px !important;
-    margin-top: 4px !important;
-    font-weight: bold !important;
-  }
-  #v-game .p-card .icon {
-    font-size: 52px !important;
-    margin: 12px 0 !important;
-    line-height: 1 !important;
-  }
-  #v-game .vs-badge {
-    flex-shrink: 0 !important;
-    font-weight: 900 !important;
-    font-size: 16px !important;
-    color: #ef4444 !important;
-    background: #fee2e2 !important;
-    padding: 8px 9px !important;
-    border-radius: 50% !important;
-    border: 2px solid #fca5a5 !important;
-  }
+<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:15px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;"><b style="color:#3b66b5;font-size:16px;">เป่ายิ้งฉุบ | เดิมพัน: ₩<span id="g-bet">0</span></b><button class="btn gray" style="padding:6px 12px;font-size:13px;border-radius:8px;" onclick="exitRoom()">ออกจากห้อง</button></div>
 
-  /* บังคับขยายปุ่ม ค้อน กรรไกร กระดาษ ให้ใหญ่เต็มจอ */
-  #v-game .w-btns {
-    display: flex !important;
-    flex-direction: row !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-    margin: 15px 0 !important;
-    width: 100% !important;
-  }
-  #v-game .w-btn {
-    flex: 1 !important;
-    width: auto !important;
-    height: auto !important;
-    padding: 18px 5px !important;
-    font-size: 16px !important;
-    font-weight: bold !important;
-    color: #1e293b !important;
-    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
-    border: 2px solid #cbd5e1 !important;
-    border-radius: 16px !important;
-    box-shadow: 0 4px 0 #cbd5e1 !important;
-    cursor: pointer !important;
-  }
-  #v-game .w-btn span.emoji {
-    display: block !important;
-    font-size: 42px !important;
-    margin-bottom: 6px !important;
-    line-height: 1 !important;
-  }
-</style>
-<style>
-  /* จัดหน้าป๊อกเด้ง เจ้ามือ (ซ้าย) VS ผู้เล่น (ขวา) */
-  #v-pok .arena {
-    display: flex !important;
-    flex-direction: row !important;
-    justify-content: space-between !important;
-    align-items: stretch !important;
-    gap: 10px !important;
-    margin: 15px 0 !important;
-  }
-  #v-pok .p-card {
-    flex: 1 !important;
-    background: #f8fafc !important;
-    border: 2px solid #e2e8f0 !important;
-    border-radius: 16px !important;
-    padding: 15px 8px !important;
-    text-align: center !important;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.04) !important;
-  }
-</style>
-<!-- โครงสร้าง HTML หน้าเป่ายิ้งฉุบ -->
-<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="color:#3b66b5;">เป่ายิ้งฉุบ | เดิมพัน: ₩<span id="g-bet">0</span></b><button class="btn gray" style="padding:5px 10px;font-size:12px;" onclick="exitRoom()">ออกจากห้อง</button></div>
-
-<div class="arena">
-    <!-- ผู้เล่นฝั่งซ้าย -->
-    <div class="p-card">
-        <b id="p1-n">ผู้เล่น 1</b><br>
-        <span class="stat" id="p1-w">ชนะ: 0 ครั้ง</span>
-        <div class="icon" id="p1-i">❓</div>
-        <small id="p1-s" style="color:#64748b;display:block;min-height:16px;"></small>
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;margin:15px 0;width:100%;">
+    <div style="flex:1;background:#f8fafc;border:2px solid #cbd5e1;border-radius:16px;padding:16px 6px;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+        <b id="p1-n" style="font-size:17px;color:#0f172a;display:block;">ผู้เล่น 1</b>
+        <span id="p1-w" style="display:inline-block;background:#dbeafe;color:#1e40af;font-size:12px;padding:3px 10px;border-radius:99px;margin-top:5px;font-weight:bold;">ชนะ: 0 ครั้ง</span>
+        <div id="p1-i" style="font-size:56px;margin:14px 0;line-height:1;">❓</div>
+        <small id="p1-s" style="color:#64748b;display:block;min-height:16px;font-size:12px;"></small>
     </div>
 
-    <!-- สัญลักษณ์ VS ตรงกลาง -->
-    <div class="vs-badge">VS</div>
+    <div style="flex-shrink:0;font-weight:900;font-size:16px;color:#dc2626;background:#fee2e2;padding:10px 11px;border-radius:50%;border:2px solid #f87171;box-shadow:0 2px 4px rgba(0,0,0,0.1);">VS</div>
 
-    <!-- ผู้เล่นฝั่งขวา -->
-    <div class="p-card">
-        <b id="p2-n">รอคู่แข่ง...</b><br>
-        <span class="stat" id="p2-w">ชนะ: 0 ครั้ง</span>
-        <div class="icon" id="p2-i">❓</div>
-        <small id="p2-s" style="color:#64748b;display:block;min-height:16px;"></small>
+    <div style="flex:1;background:#f8fafc;border:2px solid #cbd5e1;border-radius:16px;padding:16px 6px;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+        <b id="p2-n" style="font-size:17px;color:#0f172a;display:block;">รอคู่แข่ง...</b>
+        <span id="p2-w" style="display:inline-block;background:#dbeafe;color:#1e40af;font-size:12px;padding:3px 10px;border-radius:99px;margin-top:5px;font-weight:bold;">ชนะ: 0 ครั้ง</span>
+        <div id="p2-i" style="font-size:56px;margin:14px 0;line-height:1;">❓</div>
+        <small id="p2-s" style="color:#64748b;display:block;min-height:16px;font-size:12px;"></small>
     </div>
 </div>
 
-<div class="msg" id="g-msg">รอผู้เล่นอีกฝ่ายเข้าร่วม...</div>
+<div class="msg" id="g-msg" style="margin:12px 0;font-weight:bold;">รอผู้เล่นอีกฝ่ายเข้าร่วม...</div>
 
-<div class="w-btns">
-    <button class="w-btn" id="w1" onclick="pick('rock')" disabled><span class="emoji">✊</span>ค้อน</button>
-    <button class="w-btn" id="w2" onclick="pick('scissors')" disabled><span class="emoji">✌️</span>กรรไกร</button>
-    <button class="w-btn" id="w3" onclick="pick('paper')" disabled><span class="emoji">✋</span>กระดาษ</button>
+<div style="display:flex;flex-direction:row;justify-content:space-between;gap:10px;margin:15px 0;width:100%;">
+    <button id="w1" onclick="pick('rock')" disabled style="flex:1;padding:18px 4px;font-size:16px;font-weight:bold;color:#1e293b;background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%);border:2px solid #94a3b8;border-radius:16px;box-shadow:0 4px 0 #94a3b8;cursor:pointer;"><span style="display:block;font-size:44px;margin-bottom:6px;line-height:1;">✊</span>ค้อน</button>
+    <button id="w2" onclick="pick('scissors')" disabled style="flex:1;padding:18px 4px;font-size:16px;font-weight:bold;color:#1e293b;background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%);border:2px solid #94a3b8;border-radius:16px;box-shadow:0 4px 0 #94a3b8;cursor:pointer;"><span style="display:block;font-size:44px;margin-bottom:6px;line-height:1;">✌️</span>กรรไกร</button>
+    <button id="w3" onclick="pick('paper')" disabled style="flex:1;padding:18px 4px;font-size:16px;font-weight:bold;color:#1e293b;background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%);border:2px solid #94a3b8;border-radius:16px;box-shadow:0 4px 0 #94a3b8;cursor:pointer;"><span style="display:block;font-size:44px;margin-bottom:6px;line-height:1;">✋</span>กระดาษ</button>
 </div>
 
-<button id="b-next" class="btn blue hide" style="width:100%;padding:14px;font-size:16px;border-radius:12px;" onclick="nextR()">เล่นรอบต่อไป</button>
+<button id="b-next" class="btn blue hide" style="width:100%;padding:14px;font-size:16px;font-weight:bold;border-radius:12px;" onclick="nextR()">เล่นรอบต่อไป</button>
 </div>
 <div id="v-pok" class="box hide">
  <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>

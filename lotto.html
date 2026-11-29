@@ -460,7 +460,7 @@ function drawPok(r){document.getElementById('pk-bet').innerText=r.bet.toLocaleSt
 
 async function openPok(){fx('click');let r=state.rooms[rid],s1=pokScore(r.cards.p1),s2=pokScore(r.cards.p2),cmp=(s1.pok!==s2.pok)?(s1.pok?1:-1):(s1.pt!==s2.pt?(s1.pt>s2.pt?1:-1):0),diff=cmp===0?0:(cmp>0?r.bet*s1.deng:-r.bet*s2.deng);await settle(r,diff,cmp>0?1:(cmp<0?2:0));}
 
-async function nextPok(){fx('click');let r=state.rooms[rid],u1=state.users[r.p1],u2=state.users[r.p2];if(u1.bal<r.bet*2||u2.bal<r.bet*2){alert('เครดิตไม่พอ ปิดห้อง');return exitRoom();}await db("rooms/"+rid+"/cards",'PUT',dealPok());await db("rooms/"+rid+"/ok",'PUT',false);await db("rooms/"+rid+"/ts",'PUT',Date.now());}
+async function nextPok(){fx('click');let r=state.rooms[rid],u1=await db('users/'+r.p1),u2=await db('users/'+r.p2);if(!u1||!u2||u1.bal<r.bet*2||u2.bal<r.bet*2){alert('เครดิตไม่พอ ปิดห้อง');return exitRoom();}await db("rooms/"+rid+"/cards",'PUT',dealPok());await db("rooms/"+rid+"/ok",'PUT',false);await db("rooms/"+rid+"/ts",'PUT',Date.now());}
 
 function selChip(v,btn){fx('click');chip=v;document.querySelectorAll('.chip-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
 
@@ -468,7 +468,7 @@ function drawHL(r){document.getElementById('hl-p1').innerText=r.p1;document.getE
 
 function calcHL(bets,d){let d0=gt(d,0),d1=gt(d,1),d2=gt(d,2),sum=d0+d1+d2,trip=(d0===d1&&d1===d2),net=0;Object.keys(bets).forEach(k=>{let b=bets[k]||0;if(b<=0)return;if(k==='low')net+=(!trip&&sum>=4&&sum<=10)?b:-b;else if(k==='high')net+=(!trip&&sum>=12&&sum<=17)?b:-b;else{let cnt=d.filter(x=>x==k).length;net+=cnt>0?b*cnt:-b;}});return net;}
 
-async function settle(r,p1Diff,winSide){await db("rooms/"+rid+"/ok",'PUT',true);if(winSide===1)await db("rooms/"+rid+"/w1",'PUT',(r.w1||0)+1);if(winSide===2)await db("rooms/"+rid+"/w2",'PUT',(r.w2||0)+1);let u1=state.users[r.p1],u2=state.users[r.p2];if(!u1||!u2||p1Diff===0)return;u1.bal=Math.max(0,u1.bal+p1Diff);u2.bal=Math.max(0,u2.bal-p1Diff);await db("users/"+r.p1+"/bal",'PUT',u1.bal);await db("users/"+r.p2+"/bal",'PUT',u2.bal);}
+async function settle(r,p1Diff,winSide){await db("rooms/"+rid+"/ok",'PUT',true);if(winSide===1)await db("rooms/"+rid+"/w1",'PUT',(r.w1||0)+1);if(winSide===2)await db("rooms/"+rid+"/w2",'PUT',(r.w2||0)+1);let u1=await db("users/"+r.p1),u2=await db("users/"+r.p2);if(!u1||!u2||p1Diff===0)return;u1.bal=Math.max(0,(u1.bal||0)+p1Diff);u2.bal=Math.max(0,(u2.bal||0)-p1Diff);await db("users/"+r.p1+"/bal",'PUT',u1.bal);await db("users/"+r.p2+"/bal",'PUT',u2.bal);}
 
 async function betHL(k){let r=state.rooms[rid];if(!r||!r.p2||r.ok||me.name===r.p1)return;let bets=r.bets||{},tot=Object.values(bets).reduce((a,b)=>a+b,0);if(state.users[me.name].bal<tot+chip)return alert('เครดิตไม่พอ');fx('click');await db("rooms/"+rid+"/bets/"+k,'PUT',(bets[k]||0)+chip);}
 

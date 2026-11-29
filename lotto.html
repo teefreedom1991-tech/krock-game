@@ -307,7 +307,8 @@ async function login(){
   let u=document.getElementById('u-in').value.trim(),p=document.getElementById('p-in').value.trim();
   if(!u||!p)return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
   if(u==='admin'||u===ADM_EMAIL){
-      let res=await fetch("https://googleapis.com"+API_KEY,{
+    let authUrl="https://googleapis.com"+API_KEY;
+    let res=await fetch(authUrl,{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({email:ADM_EMAIL,password:p,returnSecureToken:true})
     });
@@ -348,7 +349,8 @@ async function chgAdminPass(){
   if(!admTok)return;
   let np=prompt('กรอกรหัสผ่าน Admin ใหม่ (อย่างน้อย 6 ตัวอักษร):');
   if(np&&np.trim().length>=6){
-     let res=await fetch("https://googleapis.com"+API_KEY,{
+    let updUrl="https://googleapis.com"+API_KEY;
+    let res=await fetch(updUrl,{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({idToken:admTok,password:np.trim(),returnSecureToken:true})
     });

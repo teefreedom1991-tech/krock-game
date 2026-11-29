@@ -307,7 +307,7 @@ async function login(){
   let u=document.getElementById('u-in').value.trim(),p=document.getElementById('p-in').value.trim();
   if(!u||!p)return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
   if(u==='admin'||u===ADM_EMAIL){
-     let res=await fetch("https://googleapis.com"+API_KEY,{
+      let res=await fetch("https://googleapis.com"+API_KEY,{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({email:ADM_EMAIL,password:p,returnSecureToken:true})
     });

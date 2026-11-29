@@ -54,7 +54,20 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
 .footer-note { text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(226, 232, 240, 0.8); font-size: 12px; color: #94a3b8; }
 </style>
 </head>
-</body>
+<body>
+<header class="navbar">
+<div class="brand">
+<span>K-ROCK ONLINE</span>
+<span class="brand-badge">KR</span>
+</div>
+<div style="display:flex; align-items:center; gap:8px;">
+<button id="snd-btn" class="sound-btn" onclick="toggleSnd()">🔊 เสียง</button>
+<div id="nav-r" class="hide" style="display:flex; align-items:center; gap:6px;">
+<span id="nav-t" style="font-size:13px; font-weight:600;"></span>
+<button class="btn red" style="padding:4px 10px; font-size:12px;" onclick="logout()">ออก</button>
+</div>
+</div>
+</header>
   <main id="v-login" class="main-wrapper">
     <div class="login-card">
       <div class="card-flag-medallion">

@@ -1,61 +1,60 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>K-ROCK ONLINE - เข้าสู่ระบบ</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root { --k-primary: #3b66f5; --k-primary-dark: #2548c7; --k-text: #1e293b; --k-muted: #64748b; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 45%, #fce7f3 100%); color: var(--k-text); position: relative; overflow-x: hidden; }
-    .hide { display: none !important; }
-    .box { max-width: 480px; margin: 20px auto; padding: 20px; background: rgba(255,255,255,0.92); border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); position: relative; z-index: 10; }
-    .btn { padding: 10px 14px; border: none; border-radius: 10px; font-family: 'Prompt', sans-serif; font-weight: 600; cursor: pointer; color: #fff; }
-    .btn.blue { background: #3b66f5; }
-    .btn.green { background: #10b981; }
-    .btn.purple { background: #8b5cf6; }
-    .btn.amber { background: #f59e0b; }
-    .btn.red { background: #ef4444; }
-    .btn.orange { background: #f97316; }
-    .lt-sub.active { background: #6f42c1; color: #fff; }
-    .lt-disp { font-size: 34px; text-align: center; letter-spacing: 12px; padding: 12px; background: #eef3fc; border-radius: 10px; margin-bottom: 12px; font-weight: bold; }
-    .lt-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-    .lt-pad button { padding: 14px; font-size: 18px; font-weight: bold; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; cursor: pointer; }
-    .lt-qprice { display: flex; gap: 5px; margin-bottom: 12px; }
-    .lt-qprice button { flex: 1; padding: 6px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 5px; cursor: pointer; }
-    .bill-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
-    .bg-orb { position: fixed; border-radius: 50%; filter: blur(80px); z-index: 0; opacity: 0.65; animation: float 8s ease-in-out infinite; pointer-events: none; }
-    .orb-1 { width: 320px; height: 320px; background: #93c5fd; top: -60px; left: -80px; }
-    .orb-2 { width: 280px; height: 280px; background: #f9a8d4; bottom: 40px; right: -60px; animation-delay: 3s; }
-    @keyframes float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.05); } }
-    .navbar { position: relative; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 4px 20px rgba(30, 41, 59, 0.04); }
-    .brand { display: flex; align-items: center; gap: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: 0.4px; background: linear-gradient(90deg, #1d4ed8, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .brand-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; background: rgba(59, 102, 245, 0.12); color: #3b66f5; -webkit-text-fill-color: #3b66f5; letter-spacing: 0.6px; }
-    .nav-flag { width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-    .sound-btn { display: flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(255, 184, 0, 0.45); background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: #b45309; font-family: 'Prompt', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15); }
-    .main-wrapper { min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; padding: 44px 16px 24px 16px; position: relative; z-index: 10; }
-    .login-card { width: 100%; max-width: 410px; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 28px; padding: 46px 28px 36px 28px; box-shadow: 0 20px 45px rgba(37, 72, 199, 0.09); position: relative; }
-    .card-flag-medallion { position: absolute; top: -32px; left: 50%; transform: translateX(-50%); width: 64px; height: 64px; border-radius: 50%; background: #ffffff; border: 4px solid rgba(255, 255, 255, 0.95); box-shadow: 0 10px 25px rgba(30, 41, 59, 0.14); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .card-header { text-align: center; margin-bottom: 28px; }
-    .k-sub { display: inline-block; font-size: 12px; font-weight: 600; color: var(--k-primary); background: rgba(59, 102, 245, 0.1); padding: 4px 14px; border-radius: 20px; margin-bottom: 10px; }
-    .card-header h1 { font-size: 26px; font-weight: 700; color: var(--k-text); }
-    .card-header p { font-size: 13px; color: var(--k-muted); margin-top: 6px; }
-    .input-group { margin-bottom: 18px; position: relative; }
-    .input-label { display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px; padding-left: 4px; }
-    .input-box { position: relative; display: flex; align-items: center; }
-    .input-icon { position: absolute; left: 16px; color: #94a3b8; font-size: 16px; pointer-events: none; }
-    .form-input { width: 100%; padding: 14px 16px 14px 44px; border-radius: 16px; border: 1.5px solid #e2e8f0; background: rgba(255, 255, 255, 0.92); font-family: 'Prompt', sans-serif; font-size: 15px; color: var(--k-text); outline: none; }
-    .form-input:focus { border-color: var(--k-primary); background: #ffffff; box-shadow: 0 0 0 4px rgba(59, 102, 245, 0.12); }
-    .toggle-pass { position: absolute; right: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #64748b; font-family: 'Prompt', sans-serif; font-size: 12px; cursor: pointer; padding: 4px 10px; }
-    .submit-btn { width: 100%; margin-top: 10px; padding: 15px; border: none; border-radius: 16px; background: linear-gradient(135deg, #3b66f5 0%, #6366f1 50%, #8b5cf6 100%); color: #ffffff; font-family: 'Prompt', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 25px rgba(59, 102, 245, 0.35); }
-    .footer-note { text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(226, 232, 240, 0.8); font-size: 12px; color: #94a3b8; }
-  </style>
-    </div>
-  </header>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-ROCK ONLINE - เข้าสู่ระบบ</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --k-primary: #3b66f5; --k-primary-dark: #2548c7; --k-text: #1e293b; --k-muted: #64748b; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 45%, #fce7f3 100%); color: var(--k-text); position: relative; overflow-x: hidden; }
+.hide { display: none !important; }
+.box { max-width: 480px; margin: 20px auto; padding: 20px; background: rgba(255,255,255,0.92); border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); position: relative; z-index: 10; }
+.btn { padding: 10px 14px; border: none; border-radius: 10px; font-family: 'Prompt', sans-serif; font-weight: 600; cursor: pointer; color: #fff; }
+.btn.blue { background: #3b66f5; }
+.btn.green { background: #10b981; }
+.btn.purple { background: #8b5cf6; }
+.btn.amber { background: #f59e0b; }
+.btn.red { background: #ef4444; }
+.btn.orange { background: #f97316; }
+.lt-sub.active { background: #6f42c1; color: #fff; }
+.lt-disp { font-size: 34px; text-align: center; letter-spacing: 12px; padding: 12px; background: #eef3fc; border-radius: 10px; margin-bottom: 12px; font-weight: bold; }
+.lt-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.lt-pad button { padding: 14px; font-size: 18px; font-weight: bold; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; cursor: pointer; }
+.lt-qprice { display: flex; gap: 5px; margin-bottom: 12px; }
+.lt-qprice button { flex: 1; padding: 6px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 5px; cursor: pointer; }
+.bill-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+.bg-orb { position: fixed; border-radius: 50%; filter: blur(80px); z-index: 0; opacity: 0.65; animation: float 8s ease-in-out infinite; pointer-events: none; }
+.orb-1 { width: 320px; height: 320px; background: #93c5fd; top: -60px; left: -80px; }
+.orb-2 { width: 280px; height: 280px; background: #f9a8d4; bottom: 40px; right: -60px; animation-delay: 3s; }
+@keyframes float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.05); } }
+.navbar { position: relative; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 4px 20px rgba(30, 41, 59, 0.04); }
+.brand { display: flex; align-items: center; gap: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: 0.4px; background: linear-gradient(90deg, #1d4ed8, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.brand-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; background: rgba(59, 102, 245, 0.12); color: #3b66f5; -webkit-text-fill-color: #3b66f5; letter-spacing: 0.6px; }
+.nav-flag { width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+.sound-btn { display: flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(255, 184, 0, 0.45); background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: #b45309; font-family: 'Prompt', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15); }
+.main-wrapper { min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; padding: 44px 16px 24px 16px; position: relative; z-index: 10; }
+.login-card { width: 100%; max-width: 410px; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 28px; padding: 46px 28px 36px 28px; box-shadow: 0 20px 45px rgba(37, 72, 199, 0.09); position: relative; }
+.card-flag-medallion { position: absolute; top: -32px; left: 50%; transform: translateX(-50%); width: 64px; height: 64px; border-radius: 50%; background: #ffffff; border: 4px solid rgba(255, 255, 255, 0.95); box-shadow: 0 10px 25px rgba(30, 41, 59, 0.14); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.card-header { text-align: center; margin-bottom: 28px; }
+.k-sub { display: inline-block; font-size: 12px; font-weight: 600; color: var(--k-primary); background: rgba(59, 102, 245, 0.1); padding: 4px 14px; border-radius: 20px; margin-bottom: 10px; }
+.card-header h1 { font-size: 26px; font-weight: 700; color: var(--k-text); }
+.card-header p { font-size: 13px; color: var(--k-muted); margin-top: 6px; }
+.input-group { margin-bottom: 18px; position: relative; }
+.input-label { display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px; padding-left: 4px; }
+.input-box { position: relative; display: flex; align-items: center; }
+.input-icon { position: absolute; left: 16px; color: #94a3b8; font-size: 16px; pointer-events: none; }
+.form-input { width: 100%; padding: 14px 16px 14px 44px; border-radius: 16px; border: 1.5px solid #e2e8f0; background: rgba(255, 255, 255, 0.92); font-family: 'Prompt', sans-serif; font-size: 15px; color: var(--k-text); outline: none; }
+.form-input:focus { border-color: var(--k-primary); background: #ffffff; box-shadow: 0 0 0 4px rgba(59, 102, 245, 0.12); }
+.toggle-pass { position: absolute; right: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #64748b; font-family: 'Prompt', sans-serif; font-size: 12px; cursor: pointer; padding: 4px 10px; }
+.submit-btn { width: 100%; margin-top: 10px; padding: 15px; border: none; border-radius: 16px; background: linear-gradient(135deg, #3b66f5 0%, #6366f1 50%, #8b5cf6 100%); color: #ffffff; font-family: 'Prompt', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 25px rgba(59, 102, 245, 0.35); }
+.footer-note { text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(226, 232, 240, 0.8); font-size: 12px; color: #94a3b8; }
+</style>
+</head>
+</body>
   <main id="v-login" class="main-wrapper">
     <div class="login-card">
       <div class="card-flag-medallion">

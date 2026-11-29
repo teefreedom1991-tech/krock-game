@@ -447,7 +447,7 @@ function drawGame(r){document.getElementById('g-bet').innerText=r.bet.toLocaleSt
 
 async function pick(w){fx('click');disW(true);await db("rooms/"+rid+"/"+(me.name===(state.rooms[rid]||{}).p1?'c1':'c2'),'PUT',w);}
 
-async function nextR(){fx('click');let r=state.rooms[rid],u1=state.users[r.p1],u2=state.users[r.p2];if(u1.bal<r.bet||u2.bal<r.bet){alert('เครดิตไม่พอ ปิดห้อง');return exitRoom();}lastSt="";await db("rooms/"+rid+"/c1",'PUT','');await db("rooms/"+rid+"/c2",'PUT','');await db("rooms/"+rid+"/ok",'PUT',false);await db("rooms/"+rid+"/ts",'PUT',Date.now());}
+async function nextR(){fx('click');let r=state.rooms[rid],u1=await db('users/'+r.p1),u2=await db('users/'+r.p2);if(!u1||!u2||u1.bal<r.bet||u2.bal<r.bet){alert('เครดิตไม่พอ ปิดห้อง');return exitRoom();}await db("rooms/"+rid+"/c1",'PUT','');await db("rooms/"+rid+"/c2",'PUT','');await db("rooms/"+rid+"/ok",'PUT',false);await db("rooms/"+rid+"/ts",'PUT',Date.now());}
 
 function disW(s){'w1,w2,w3'.split(',').forEach(x=>document.getElementById(x).disabled=s);}
 

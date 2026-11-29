@@ -53,40 +53,6 @@
     .submit-btn { width: 100%; margin-top: 10px; padding: 15px; border: none; border-radius: 16px; background: linear-gradient(135deg, #3b66f5 0%, #6366f1 50%, #8b5cf6 100%); color: #ffffff; font-family: 'Prompt', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 25px rgba(59, 102, 245, 0.35); }
     .footer-note { text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(226, 232, 240, 0.8); font-size: 12px; color: #94a3b8; }
   </style>
-</head>
-<body>
-
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
-
-  <!-- แถบด้านบน (เชื่อมฟังก์ชันเสียงและชื่อผู้ใช้เดิมครบ) -->
-  <header class="navbar">
-    <div class="brand">
-      <span>K-ROCK ONLINE</span>
-      <span class="brand-badge">KR</span>
-      <div class="nav-flag" title="South Korea">
-        <svg viewBox="0 0 100 100" width="24" height="24">
-          <circle cx="50" cy="50" r="50" fill="#ffffff"/>
-          <g transform="rotate(-33.7 50 50)">
-            <path d="M 32,50 A 18,18 0 0,1 68,50 A 9,9 0 0,1 50,50 A 9,9 0 0,0 32,50 Z" fill="#CD2E3A"/>
-            <path d="M 68,50 A 18,18 0 0,1 32,50 A 9,9 0 0,1 50,50 A 9,9 0 0,0 68,50 Z" fill="#0047A0"/>
-          </g>
-          <g fill="#111111">
-            <g transform="translate(22,26) rotate(-33.7)"><rect x="-7" y="-5" width="14" height="2.2"/><rect x="-7" y="-1.1" width="14" height="2.2"/><rect x="-7" y="2.8" width="14" height="2.2"/></g>
-            <g transform="translate(78,74) rotate(-33.7)"><rect x="-7" y="-5" width="6.2" height="2.2"/><rect x="0.8" y="-5" width="6.2" height="2.2"/><rect x="-7" y="-1.1" width="6.2" height="2.2"/><rect x="0.8" y="-1.1" width="6.2" height="2.2"/><rect x="-7" y="2.8" width="6.2" height="2.2"/><rect x="0.8" y="2.8" width="6.2" height="2.2"/></g>
-            <g transform="translate(78,26) rotate(33.7)"><rect x="-7" y="-5" width="6.2" height="2.2"/><rect x="0.8" y="-5" width="6.2" height="2.2"/><rect x="-7" y="-1.1" width="14" height="2.2"/><rect x="-7" y="2.8" width="6.2" height="2.2"/><rect x="0.8" y="2.8" width="6.2" height="2.2"/></g>
-            <g transform="translate(22,74) rotate(33.7)"><rect x="-7" y="-5" width="14" height="2.2"/><rect x="-7" y="-1.1" width="6.2" height="2.2"/><rect x="0.8" y="-1.1" width="6.2" height="2.2"/><rect x="-7" y="2.8" width="14" height="2.2"/></g>
-          </g>
-        </svg>
-         </div>
-    </div>
-
-    <div style="display:flex; align-items:center; gap:8px;">
-      <button id="snd-btn" class="sound-btn" onclick="toggleSnd()">🔊 เสียง</button>
-      <div id="nav-r" class="hide" style="display:flex; align-items:center; gap:6px;">
-        <span id="nav-t" style="font-size:13px; font-weight:600;"></span>
-        <button class="btn red" style="padding:4px 10px; font-size:12px;" onclick="logout()">ออก</button>
-      </div>
     </div>
   </header>
 

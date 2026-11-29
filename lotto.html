@@ -202,14 +202,38 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
 <button id="b-next" class="btn blue hide" style="width:100%;padding:14px;font-size:16px;font-weight:bold;border-radius:12px;" onclick="nextR()">เล่นรอบต่อไป</button>
 </div>
 <div id="v-pok" class="box hide">
- <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="color:#6f42c1;">ป๊อกเด้ง 2 ใบ | เดิมพัน: ₩<span id="pk-bet">0</span></b><button class="btn gray" style="padding:5px 10px;font-size:12px;" onclick="exitRoom()">ออกจากห้อง</button></div>
-    <div class="arena">
-        <div class="p-card"><span class="badge" style="background:#6f42c1;">เจ้ามือ</span><br><b id="pk-p1">เจ้ามือ</b><br><span class="stat" id="pk-w1">ชนะ: 0 ครั้ง</span><div class="cards" id="pk-c1"></div><b id="pk-s1" style="color:#3b66b5;font-size:14px;"></b></div>
-        <div class="p-card"><span class="badge" style="background:#28a745;">ผู้เล่น</span><br><b id="pk-p2">รอผู้เล่น...</b><br><span class="stat" id="pk-w2">ชนะ: 0 ครั้ง</span><div class="cards" id="pk-c2"></div><b id="pk-s2" style="color:#3b66b5;font-size:14px;"></b></div>
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:15px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;"><b style="color:#6f42c1;font-size:16px;">ป๊อกเด้ง 2 ใบ | เดิมพัน: ₩<span id="pk-bet">0</span></b><button class="btn gray" style="padding:6px 12px;font-size:13px;border-radius:8px;" onclick="exitRoom()">ออกจากห้อง</button></div>
+
+    <div style="display:flex;flex-direction:row;justify-content:space-between;align-items:stretch;gap:8px;margin:15px 0;width:100%;">
+        <div style="flex:1;background:#f8fafc;border:2px solid #d8b4fe;border-radius:16px;padding:16px 6px;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,0.05);display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+                <span style="display:inline-block;background:#6f42c1;color:#ffffff;font-size:12px;font-weight:bold;padding:3px 12px;border-radius:99px;margin-bottom:6px;">เจ้ามือ</span>
+                <b id="pk-p1" style="font-size:17px;color:#0f172a;display:block;">เจ้ามือ</b>
+                <span id="pk-w1" style="display:inline-block;background:#f3e8ff;color:#6b21a8;font-size:12px;padding:3px 10px;border-radius:99px;margin-top:5px;font-weight:bold;">ชนะ: 0 ครั้ง</span>
+            </div>
+            <div class="cards" id="pk-c1" style="min-height:85px;display:flex;justify-content:center;align-items:center;gap:6px;margin:12px 0;"></div>
+            <b id="pk-s1" style="color:#6f42c1;font-size:16px;display:block;min-height:22px;"></b>
+        </div>
+
+        <div style="display:flex;align-items:center;">
+            <div style="flex-shrink:0;font-weight:900;font-size:16px;color:#dc2626;background:#fee2e2;padding:10px 11px;border-radius:50%;border:2px solid #f87171;box-shadow:0 2px 4px rgba(0,0,0,0.1);">VS</div>
+        </div>
+
+        <div style="flex:1;background:#f8fafc;border:2px solid #86efac;border-radius:16px;padding:16px 6px;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,0.05);display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+                <span style="display:inline-block;background:#28a745;color:#ffffff;font-size:12px;font-weight:bold;padding:3px 12px;border-radius:99px;margin-bottom:6px;">ผู้เล่น</span>
+                <b id="pk-p2" style="font-size:17px;color:#0f172a;display:block;">รอผู้เล่น...</b>
+                <span id="pk-w2" style="display:inline-block;background:#dcfce7;color:#166534;font-size:12px;padding:3px 10px;border-radius:99px;margin-top:5px;font-weight:bold;">ชนะ: 0 ครั้ง</span>
+            </div>
+            <div class="cards" id="pk-c2" style="min-height:85px;display:flex;justify-content:center;align-items:center;gap:6px;margin:12px 0;"></div>
+            <b id="pk-s2" style="color:#15803d;font-size:16px;display:block;min-height:22px;"></b>
+        </div>
     </div>
-    <div class="msg" id="pk-msg">กำลังรอผู้เล่นเข้าร่วม...</div>
-    <button id="pk-open" class="btn green hide" style="width:100%;padding:12px;margin-bottom:8px;" onclick="openPok()">เปิดไพ่ตัดสิน</button>  <button id="pk-next" class="btn blue hide" style="width:100%;padding:12px;" onclick="nextPok()">แจกไพ่รอบต่อไป</button>
+
+    <div class="msg" id="pk-msg" style="margin:12px 0;font-weight:bold;">กำลังรอผู้เล่นเข้าร่วม...</div>
+    <button id="pk-open" class="btn green hide" style="width:100%;padding:14px;font-size:16px;font-weight:bold;border-radius:12px;margin-bottom:8px;" onclick="openPok()">เปิดไพ่ตัดสิน</button>
+    <button id="pk-next" class="btn blue hide" style="width:100%;padding:14px;font-size:16px;font-weight:bold;border-radius:12px;" onclick="nextPok()">แจกไพ่รอบต่อไป</button>
 </div>
 <div id="v-hilo" class="box hide">
  <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>

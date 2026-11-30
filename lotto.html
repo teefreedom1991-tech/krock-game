@@ -544,6 +544,7 @@ function drawGame(r){document.getElementById('g-bet').innerText=r.bet.toLocaleSt
 
 async function pick(w){fx('click');let r=state.rooms[rid]||{},is1=me.name===r.p1,turn=r.turn||'p1',myTurn=(turn==='p1'&&is1)||(turn==='p2'&&!is1),firstDone=(turn==='p1'&&r.c1)||(turn==='p2'&&r.c2);if(!myTurn&&!firstDone)return;disW(true);await db("rooms/"+rid+"/"+(is1?'c1':'c2'),'PUT',w);}
 async function nextR(){fx('click');let r=state.rooms[rid];if(!r)return;let u1=await db('users/'+r.p1),u2=await db('users/'+r.p2);if(!u1||!u2||u1.bal<r.bet||u2.bal<r.bet){alert('เครดิตไม่พอ ปิดห้อง');return exitRoom();}let nextTurn=(r.turn==='p2')?'p1':'p2';await db("rooms/"+rid+"/turn",'PUT',nextTurn);await db("rooms/"+rid+"/c1",'PUT','');await db("rooms/"+rid+"/c2",'PUT','');await db("rooms/"+rid+"/ok",'PUT',false);await db("rooms/"+rid+"/ts",'PUT',Date.now());}
+function disW(s){'w1,w2,w3'.split(',').forEach(x=>document.getElementById(x).disabled=s);}
 function dealPok(){let deck=new Array();for(let s of suits)for(let v of vals)deck.push({s,v});deck.sort(()=>Math.random()-0.5);return{p1:new Array(gt(deck,0),gt(deck,1)),p2:new Array(gt(deck,2),gt(deck,3))};}
 function pokScore(cs){let sum=0;for(let c of cs){if(c.v==='A')sum+=1;else if('10,J,Q,K'.split(',').includes(c.v))sum+=0;else sum+=parseInt(c.v);}let c0=gt(cs,0),c1=gt(cs,1),pt=sum%10,deng=(c0.s===c1.s||c0.v===c1.v)?2:1,pok=(pt===8||pt===9);return{pt,deng,pok,txt:(pok?'ป๊อก '+pt:pt+' แต้ม')+(deng>1?' ('+deng+' เด้ง)':'')};}
 

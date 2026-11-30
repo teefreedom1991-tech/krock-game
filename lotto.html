@@ -270,6 +270,16 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
     <button type="button" id="btn-toggle-lotto" class="btn gray" onclick="toggleLottoStatus()">สลับสถานะ</button>
   </div>
 </div>
+ <div style="background:#f8fafc;border:2px solid #94a3b8;border-radius:8px;padding:12px;margin-top:15px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <h4 style="margin:0;color:#334155;">📊 ประวัติการเล่นล่าสุด</h4>
+    <div>
+      <button type="button" class="btn blue" style="padding:4px 8px;font-size:12px;" onclick="loadGameLogs()">รีเฟรช</button>
+      <button type="button" class="btn red" style="padding:4px 8px;font-size:12px;" onclick="clearGameLogs()">ล้างประวัติ</button>
+    </div>
+  </div>
+  <div id="admin-game-logs" style="max-height:220px;overflow-y:auto;font-size:13px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:8px;">กำลังโหลดประวัติ...</div>
+</div>
  <div style="background:#eef3fc;border:2px solid #3b66b5;border-radius:8px;padding:12px;margin-top:15px;">
     <h4 style="margin:0 0 8px 0;color:#3b66b5;">🏆 ออกผลรางวัล & จ่ายเงินอัตโนมัติ</h4>
     <div style="display:flex;gap:8px;margin-bottom:8px;">
@@ -349,6 +359,33 @@ async function toggleLottoStatus() {
 
 syncLottoStatus();
 setInterval(syncLottoStatus, 3000);
+ async function loadGameLogs() {
+  const box = document.getElementById('admin-game-logs');
+  if (!box) return;
+  const logs = await db('game_logs');
+  if (!logs) {
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:10px;">ยังไม่มีประวัติการเล่น</div>';
+    return;
+  }
+  const items = Object.values(logs).reverse().slice(0, 50);
+  box.innerHTML = items.map(x => `
+    <div style="border-bottom:1px solid #f1f5f9;padding:6px 0;">
+      <div style="display:flex;justify-content:space-between;">
+        <b>[${x.game}] ${x.p1} vs ${x.p2}</b>
+        <span style="color:#16a34a;font-weight:bold;">ชนะ: ${x.winner} (₩${Number(x.amt||0).toLocaleString()})</span>
+      </div>
+      <div style="font-size:11px;color:#64748b;">🕒 ${x.time}</div>
+    </div>
+  `).join('');
+}
+
+async function clearGameLogs() {
+  if (!confirm('ยืนยันการล้างประวัติการเล่นทั้งหมด?')) return;
+  await db('game_logs', 'DELETE');
+  loadGameLogs();
+}
+
+loadGameLogs();
 function show(id){'v-login,v-lobby,v-game,v-pok,v-hilo,v-lotto,v-admin'.split(',').forEach(x=>{let e=document.getElementById(x);if(e)e.classList.add('hide');});let t=document.getElementById(id);if(t)t.classList.remove('hide');}
 
 function startRoomCleaner(){
@@ -503,7 +540,7 @@ function renderUI(){
 
 async function exitRoom(){fx('click');let old=rid;rid=null;lastSt="";show('v-lobby');let r=(state.rooms||{})[old];if(r){if(r.p1===me.name)await db("rooms/"+old,'DELETE');else if(r.p2===me.name)await db("rooms/"+old+"/p2",'PUT','');}}
 
-function drawGame(r){document.getElementById('g-bet').innerText=r.bet.toLocaleString();document.getElementById('p1-n').innerText=r.p1;document.getElementById('p2-n').innerText=r.p2||'รอคู่แข่ง...';document.getElementById('p1-w').innerText='ชนะ: '+(r.w1||0)+' ครั้ง';document.getElementById('p2-w').innerText='ชนะ: '+(r.w2||0)+' ครั้ง';let is1=me.name===r.p1,myC=is1?r.c1:r.c2,m=document.getElementById('g-msg'),nb=document.getElementById('b-next'),turn=r.turn||'p1';nb.classList.add('hide');if(!r.p2){lastSt="wait";m.innerText='กำลังรอผู้เล่นอื่นกดเข้าร่วม...';m.style.background='#3b66b5';document.getElementById('p1-i').innerText='❓';document.getElementById('p2-i').innerText='⏳';return disW(true);}if(!r.c1||!r.c2){if(lastSt!=="ready"){lastSt="ready";fx('join');}document.getElementById('p1-i').innerText=r.c1?'✔️':'❓';document.getElementById('p2-i').innerText=r.c2?'✔️':'❓';document.getElementById('p1-s').innerText=r.c1?'เลือกแล้ว':(turn==='p1'?'กำลังออกก่อน...':'รอออกทีหลัง');document.getElementById('p2-s').innerText=r.c2?'เลือกแล้ว':(turn==='p2'?'กำลังออกก่อน...':'รอออกทีหลัง');let myTurn=(turn==='p1'&&is1)||(turn==='p2'&&!is1),firstDone=(turn==='p1'&&r.c1)||(turn==='p2'&&r.c2);if(myC){m.innerText='คุณเลือกแล้ว รออีกฝ่ายเลือก...';m.style.background='#f0ad4e';disW(true);}else if(myTurn||firstDone){m.innerText=myTurn?'ตาคุณออกก่อน! เลือกอาวุธของคุณ':'อีกฝ่ายออกแล้ว! ถึงตาคุณเลือกอาวุธ';m.style.background='#3b66b5';disW(false);}else{let firstP=turn==='p1'?r.p1:r.p2;m.innerText='รอ '+firstP+' ออกอาวุธก่อน...';m.style.background='#6c757d';disW(true);}}else{disW(true);document.getElementById('p1-i').innerText=ico[r.c1];document.getElementById('p2-i').innerText=ico[r.c2];document.getElementById('p1-s').innerText='';document.getElementById('p2-s').innerText='';let rk=r.c1+"_"+r.c2;if(r.c1===r.c2){m.innerText='เสมอกัน! (ไม่เสียเครดิต)';m.style.background='#6c757d';if(lastSt!==rk){lastSt=rk;fx('draw');}}else{let w1=(r.c1==='rock'&&r.c2==='scissors')||(r.c1==='scissors'&&r.c2==='paper')||(r.c1==='paper'&&r.c2==='rock'),win=(is1&&w1)||(!is1&&!w1);m.innerText=win?"คุณชนะ! (+₩"+r.bet.toLocaleString()+")":"คุณแพ้! (-₩"+r.bet.toLocaleString()+")";m.style.background=win?'#28a745':'#dc3545';if(lastSt!==rk){lastSt=rk;fx(win?'win':'lose');}if(is1&&!r.ok)settle(r,w1?r.bet:-r.bet,w1?1:2);}if(is1)nb.classList.remove('hide');}}
+function drawGame(r){document.getElementById('g-bet').innerText=r.bet.toLocaleString();document.getElementById('p1-n').innerText=r.p1;document.getElementById('p2-n').innerText=r.p2||'รอคู่แข่ง...';document.getElementById('p1-w').innerText='ชนะ: '+(r.w1||0)+' ครั้ง';document.getElementById('p2-w').innerText='ชนะ: '+(r.w2||0)+' ครั้ง';let is1=me.name===r.p1,myC=is1?r.c1:r.c2,m=document.getElementById('g-msg'),nb=document.getElementById('b-next'),turn=r.turn||'p1';nb.classList.add('hide');if(!r.p2){lastSt="wait";m.innerText='กำลังรอผู้เล่นอื่นกดเข้าร่วม...';m.style.background='#3b66b5';document.getElementById('p1-i').innerText='❓';document.getElementById('p2-i').innerText='⏳';return disW(true);}if(!r.c1||!r.c2){if(lastSt!=="ready"){lastSt="ready";fx('join');}document.getElementById('p1-i').innerText=r.c1?'✔️':'❓';document.getElementById('p2-i').innerText=r.c2?'✔️':'❓';document.getElementById('p1-s').innerText=r.c1?'เลือกแล้ว':(turn==='p1'?'กำลังออกก่อน...':'รอออกทีหลัง');document.getElementById('p2-s').innerText=r.c2?'เลือกแล้ว':(turn==='p2'?'กำลังออกก่อน...':'รอออกทีหลัง');let myTurn=(turn==='p1'&&is1)||(turn==='p2'&&!is1),firstDone=(turn==='p1'&&r.c1)||(turn==='p2'&&r.c2);if(myC){m.innerText='คุณเลือกแล้ว รออีกฝ่ายเลือก...';m.style.background='#f0ad4e';disW(true);}else if(myTurn||firstDone){m.innerText=myTurn?'ตาคุณออกก่อน! เลือกอาวุธของคุณ':'อีกฝ่ายออกแล้ว! ถึงตาคุณเลือกอาวุธ';m.style.background='#3b66b5';disW(false);}else{let firstP=turn==='p1'?r.p1:r.p2;m.innerText='รอ '+firstP+' ออกอาวุธก่อน...';m.style.background='#6c757d';disW(true);}}else{disW(true);document.getElementById('p1-i').innerText=ico[r.c1];document.getElementById('p2-i').innerText=ico[r.c2];document.getElementById('p1-s').innerText='';document.getElementById('p2-s').innerText='';let rk=r.c1+"_"+r.c2;if(r.c1===r.c2){m.innerText='เสมอกัน! (ไม่เสียเครดิต)';m.style.background='#6c757d';if(lastSt!==rk){lastSt=rk;fx('draw');}}else{let w1=(r.c1==='rock'&&r.c2==='scissors')||(r.c1==='scissors'&&r.c2==='paper')||(r.c1==='paper'&&r.c2==='rock'),win=(is1&&w1)||(!is1&&!w1);m.innerText=win?"คุณชนะ! (+₩"+r.bet.toLocaleString()+")":"คุณแพ้! (-₩"+r.bet.toLocaleString()+")";m.style.background=win?'#28a745':'#dc3545';if(lastSt!==rk){lastSt=rk;fx(win?'win':'lose');}if(is1&&!r.ok)settle(r,w1?r.bet:-r.bet,w1?1:2);}nb.classList.remove('hide');}}
 
 async function pick(w){fx('click');let r=state.rooms[rid]||{},is1=me.name===r.p1,turn=r.turn||'p1',myTurn=(turn==='p1'&&is1)||(turn==='p2'&&!is1),firstDone=(turn==='p1'&&r.c1)||(turn==='p2'&&r.c2);if(!myTurn&&!firstDone)return;disW(true);await db("rooms/"+rid+"/"+(is1?'c1':'c2'),'PUT',w);}
 async function nextR(){fx('click');let r=state.rooms[rid],u1=await db('users/'+r.p1),u2=await db('users/'+r.p2);if(!u1||!u2||u1.bal<r.bet||u2.bal<r.bet){alert('เครดิตไม่พอ ปิดห้อง');return exitRoom();}await db("rooms/"+rid+"/c1",'PUT','');await db("rooms/"+rid+"/c2",'PUT','');await db("rooms/"+rid+"/ok",'PUT',false);await db("rooms/"+rid+"/ts",'PUT',Date.now());}
@@ -527,7 +564,7 @@ function drawHL(r){document.getElementById('hl-p1').innerText=r.p1;document.getE
 
 function calcHL(bets,d){let d0=gt(d,0),d1=gt(d,1),d2=gt(d,2),sum=d0+d1+d2,trip=(d0===d1&&d1===d2),net=0;Object.keys(bets).forEach(k=>{let b=bets[k]||0;if(b<=0)return;if(k==='low')net+=(!trip&&sum>=4&&sum<=10)?b:-b;else if(k==='high')net+=(!trip&&sum>=12&&sum<=17)?b:-b;else{let cnt=d.filter(x=>x==k).length;net+=cnt>0?b*cnt:-b;}});return net;}
 
-async function settle(r,p1Diff,winSide){await db("rooms/"+rid+"/ok",'PUT',true);if(winSide===1)await db("rooms/"+rid+"/w1",'PUT',(r.w1||0)+1);if(winSide===2)await db("rooms/"+rid+"/w2",'PUT',(r.w2||0)+1);let u1=await db("users/"+r.p1),u2=await db("users/"+r.p2);if(!u1||!u2||p1Diff===0)return;u1.bal=Math.max(0,(u1.bal||0)+p1Diff);u2.bal=Math.max(0,(u2.bal||0)-p1Diff);await db("users/"+r.p1+"/bal",'PUT',u1.bal);await db("users/"+r.p2+"/bal",'PUT',u2.bal);}
+async function settle(r,p1Diff,winSide)let gMap={rps:'เป่ายิ้งฉุบ',pok:'ป๊อกเด้ง',hilo:'ไฮโล'},wName=winSide===1?r.p1:(winSide===2?r.p2:'เสมอ');db('game_logs','POST',{time:new Date().toLocaleString('th-TH'),game:gMap[r.type]||r.type,p1:r.p1,p2:r.p2,winner:wName,amt:Math.abs(p1Diff)});{await db("rooms/"+rid+"/ok",'PUT',true);if(winSide===1)await db("rooms/"+rid+"/w1",'PUT',(r.w1||0)+1);if(winSide===2)await db("rooms/"+rid+"/w2",'PUT',(r.w2||0)+1);let u1=await db("users/"+r.p1),u2=await db("users/"+r.p2);if(!u1||!u2||p1Diff===0)return;u1.bal=Math.max(0,(u1.bal||0)+p1Diff);u2.bal=Math.max(0,(u2.bal||0)-p1Diff);await db("users/"+r.p1+"/bal",'PUT',u1.bal);await db("users/"+r.p2+"/bal",'PUT',u2.bal);}
 
 async function betHL(k){let r=state.rooms[rid];if(!r||!r.p2||r.ok||me.name===r.p1)return;let bets=r.bets||{},tot=Object.values(bets).reduce((a,b)=>a+b,0);if(state.users[me.name].bal<tot+chip)return alert('เครดิตไม่พอ');fx('click');await db("rooms/"+rid+"/bets/"+k,'PUT',(bets[k]||0)+chip);}
 

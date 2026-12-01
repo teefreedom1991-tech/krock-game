@@ -277,7 +277,7 @@ function drawGame(r) {
     } 
 }
 async function pick(w) { fx('click'); disW(true); await db("rooms/" + rid + "/" + (me.name===(state.rooms[rid]||{}).p1?'c1':'c2'), 'PUT', w); }
-async function nextR() { fx('click'); let r = state.rooms[rid], u1 = state.users.[r.p1], u2 = state.users.[r.p2]; if (u1.bal < r.bet || u2.bal < r.bet) { alert('เครดิตไม่พอ ปิดห้อง'); return exitRoom(); } lastSt = ""; await db("rooms/" + rid + "/c1", 'PUT', ''); await db("rooms/" + rid + "/c2", 'PUT', ''); await db("rooms/" + rid + "/ok", 'PUT', false); }
+async function nextR() { fs('click'); let r = state.rooms[rid], u1 = state.users[r.p1], u2 = state.users[r.p2]; if (u1.bal < r.bet || u2.bal < r.bet) { alert('เครดิตไม่พอ ปิดห้อง!'); return exitRoom(); } await db("rooms/" + rid, 'PUT', { g: r.g, p1: r.p1, p2: r.p2, bet: r.bet, st: 'play', ok: 1 }); }
 function disW(s) { 'w1,w2,w3'.split(',').forEach(x => document.getElementById(x).disabled = s); }
 function dealPok() {
     let deck = new Array();

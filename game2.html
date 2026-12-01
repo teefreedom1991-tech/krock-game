@@ -556,7 +556,7 @@ async function mkRoom(type){
   show(type==='rps'?'v-game':(type==='pok'?'v-pok':'v-hilo'));
 }
 
-async function joinRoom(id){fx('click');let r=(state.rooms||{})[id],u=(state.users||{})[me.name];if(!r||r.p2)return alert('ห้องนี้เต็มหรือถูกปิดไปแล้ว');if(r.type!=='hilo'&&u.bal<r.bet)return alert('เครดิตไม่พอเข้าร่วมห้อง');if(r.type==='pok'&&u.bal<r.bet*2)return alert('ป๊อกเด้งต้องมีเครดิตอย่างน้อย 2 เท่า');await db('rooms_vip2/'+id+'/p2','PUT',me.name);await db('rooms_vip2/'+id+'/ts','PUT',Date.now());rid=id;show(r.type==='rps'?'v-game':(r.type==='pok'?'v-pok':'v-hilo'));}
+async function joinRoom(id){fx('click');let r=(state.rooms||{})[id],u=(state.users||{})[me.name];if(!r||r.p2)return alert('ห้องไม่ว่าง');if(!u||(u.bal||0)<r.bet)return alert('เครดิตไม่พอ');await db("rooms_vip2/"+id+"/p2",'PUT',me.name);await db("rooms_vip2/"+id+"/ts",'PUT',Date.now());rid=id;show(r.type==='rps'?'v-game':(r.type==='pok'?'v-pok':'v-hilo'));}
 
 function renderUI(){
   if(!me)return;

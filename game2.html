@@ -168,9 +168,9 @@ function startStream() {
     const handle = e => {
         let msg = JSON.parse(e.data);
         if (!msg) return;
-        if (msg.path === "/") { state = msg.data || { users: {}, rooms: {} }; }
+        if (msg.path === "/") { let d = msg.data || {}; state = { users: d.users_vip2 || {}, rooms: d.rooms_vip2 || {} }; }
         else {
-            let parts = msg.path.split('/').filter(Boolean), cur = state;
+            let parts = msg.path.replace('_vip2', '').split('/').filter(Boolean), cur = state;
             for (let i = 0; i < parts.length - 1; i++) { let k = gt(parts, i); if (!cur[k]) cur[k] = {}; cur = cur[k]; }
             let lastK = gt(parts, parts.length - 1);
             if (msg.data === null) delete cur[lastK];

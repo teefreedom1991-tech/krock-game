@@ -315,8 +315,7 @@ function drawPok(r) {
         if (is1) bn.classList.remove('hide');
     }
 }
-async function openPok() { fx('click'); let r = state.rooms[rid], s1 = pokScore(r.cards.p1), s2 = pokScore(r.cards.p2), cmp = (s1.pok !== s2.pok) ? (s1.pok ? 1 : -1) : (s1.pt !== s2.pt ? (s1.pt > s2.pt ? 1 : -1) : 0), diff = cmp === 0 ? 0 : (cmp > 0 ? r.bet * s1.deng : -r.bet * s2.deng); await settle(r, diff, cmp > 0 ? 1 : (cmp < 0 ? 2 : 0)); }
-let win = (diff > 0 ? 1 : (diff < 0 ? 2 : 0)), amt = r.bet * mul, w = (myRole === win), tie = (win === 0); await db("rooms/" + rid + "/cards", 'PUT', { c1, c2, s1, s2, win, amt, mul, tie }); setTimeout(() => { settle(win, amt, tie ? 'เสมอ!' : (w ? 'คุณชนะ!' : 'คุณแพ้!')); }, 2500); }
+async function openPok() { fx('click'); let r = state.rooms[rid], s1 = pokScore(r.cards.p1), s2 = pokScore(r.cards.p2), cmp = (s1.pok !== s2.pok) ? (s1.pok ? 1 : -1) : (s1.pt !== s2.pt ? (s1.pt > s2.pt ? 1 : -1) : 0), diff = cmp === 0 ? 0 : (cmp > 0 ? r.bet * s1.deng : -r.bet * s2.deng); await settle(r, diff, cmp > 0 ? 1 : (cmp < 0 ? 2 : 0)); }let win = (diff > 0 ? 1 : (diff < 0 ? 2 : 0)), amt = r.bet * mul, w = (myRole === win), tie = (win === 0); await db("rooms/" + rid + "/cards", 'PUT', { c1, c2, s1, s2, win, amt, mul, tie }); setTimeout(() => { settle(win, amt, tie ? 'เสมอ!' : (w ? 'คุณชนะ!' : 'คุณแพ้!')); }, 2500); }
 function selChip(v, btn) { fx('click'); chip = v; document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('sel')); btn.classList.add('sel'); }
 function drawHL(r) {
     document.getElementById('hl-p1').innerText = r.p1; document.getElementById('hl-p2').innerText = r.p2 || 'รอผู้เล่น...';

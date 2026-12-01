@@ -192,7 +192,7 @@ async function login() {
     me = { role: 'player', name: u }; show('v-lobby'); document.getElementById('nav-r').classList.remove('hide'); startStream();
 }
 function logout() { fx('click'); if (es) es.close(); if (rid) exitRoom(); me = null; document.getElementById('u-in').value = ''; document.getElementById('p-in').value = ''; show('v-login'); document.getElementById('nav-r').classList.add('hide'); }
-async function chgMyPass() { let np = prompt('ตั้งรหัสผ่านใหม่ของคุณ:'); if (np && np.trim()) { await db("usere/" + me.name + "/pass", 'PUT', np.trim()); alert('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว'); } }
+async function chgMyPass() { let np = prompt('ตั้งรหัสผ่านใหม่ของคุณ:'); if (np && np.trim()) { await db("users/" + me.name + "/pass", 'PUT', np.trim()); alert('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว'); } }
 function renderUI() {
     if (!me || me.role !== 'player') return;
     let u = (state.users || {})[me.name];
@@ -225,7 +225,7 @@ function renderUI() {
 }
 async function mkRoom(tp = 'rps') {
     fx('click');
-    let b = parseInt(document.getElementById('r-bet').value) || 0, u = (state. || {})[me.name];
+    let b = parseInt(document.getElementById('r-bet').value) || 0, u = (state.users || {})[me.name];
     if (tp !== 'hilo' && (!u || b <= 0 || u.bal < b)) return alert('เครดิตไม่พอ');
     if (tp === 'hilo' && (!u || u.bal < 1000)) return alert('เครดิตขั้นต่ำ 1,000');
     rid = 'r_' + Date.now(); lastSt = "wait";
@@ -233,22 +233,22 @@ async function mkRoom(tp = 'rps') {
     if (tp === 'rps') { obj.c1 = ''; obj.c2 = ''; show('v-game'); }
     else if (tp === 'pok') { obj.cards = dealPok(); show('v-pok'); }
     else if (tp === 'hilo') { obj.bets = {}; obj.dice = '1,1,1'.split(',').map(Number); show('v-hilo'); }
-    await db("roomsusere/" + rid, 'PUT', obj);
+    await db("room/" + rid, 'PUT', obj);
 }
 async function joinR(id) {
     fx('click');
-    let u = (state. || {})[me.name], r = (state.rooms || {})[id];
+    let u = (state.users || {})[me.name], r = (state.rooms || {})[id];
     if (!r || r.p2) return alert('ห้องเต็มหรือถูกปิดไปแล้ว');
     let tp = r.type || (r.cards ? 'pok' : (r.dice ? 'hilo' : 'rps'));
     if (tp !== 'hilo' && u.bal < r.bet) return alert('เครดิตไม่พอ');
     if (tp === 'hilo' && u.bal < 1000) return alert('เครดิตไม่พอ');
     rid = id; lastSt = "";
-    await db("roomsusere/" + id + "/p2", 'PUT', me.name);
+    await db("room/" + id + "/p2", 'PUT', me.name);
 }
 async function exitRoom() {
     fx('click'); let old = rid; rid = null; lastSt = ""; show('v-lobby');
     let r = (state.rooms || {})[old];
-    if (r) { if (r.p1 === me.name) await db("roomsusere/" + old, 'DELETE'); else if (r.p2 === me.name) await db("roomsusere/" + old + "/p2", 'PUT', ''); }
+    if (r) { if (r.p1 === me.name) await db("roomsusers/" + old, 'DELETE'); else if (r.p2 === me.name) await db("roomsusers/" + old + "/p2", 'PUT', ''); }
 }
 function drawGame(r) {
     document.getElementById('g-bet').innerText = r.bet.toLocaleString(); document.getElementById('p1-n').innerText = r.p1; document.getElementById('p2-n').innerText = r.p2 || 'รอคู่แข่ง...';
@@ -276,8 +276,8 @@ function drawGame(r) {
         if (is1) nb.classList.remove('hide');
     }
 }
-async function pick(w) { fx('click'); disW(true); await db("roomsusere/" + rid + "/" + (me.name===(state.rooms[rid]||{}).p1?'c1':'c2'), 'PUT', w); }
-async function nextR() { fx('click'); let r = state.rooms[rid], u1 = state.[r.p1], u2 = state.[r.p2]; if (u1.bal < r.bet || u2.bal < r.bet) { alert('เครดิตไม่พอ ปิดห้อง'); return exitRoom(); } lastSt = ""; await db("roomsusere/" + rid + "/c1", 'PUT', ''); await db("roomsusere/" + rid + "/c2", 'PUT', ''); await db("roomsusere/" + rid + "/ok", 'PUT', false); }
+async function pick(w) { fx('click'); disW(true); await db("roomsusers/" + rid + "/" + (me.name===(state.rooms[rid]||{}).p1?'c1':'c2'), 'PUT', w); }
+async function nextR() { fx('click'); let r = state.rooms[rid], u1 = state.[r.p1], u2 = state.[r.p2]; if (u1.bal < r.bet || u2.bal < r.bet) { alert('เครดิตไม่พอ ปิดห้อง'); return exitRoom(); } lastSt = ""; await db("roomsusers/" + rid + "/c1", 'PUT', ''); await db("roomsusers/" + rid + "/c2", 'PUT', ''); await db("roomsusers/" + rid + "/ok", 'PUT', false); }
 function disW(s) { 'w1,w2,w3'.split(',').forEach(x => document.getElementById(x).disabled = s); }
 function dealPok() {
     let deck = new Array();
@@ -316,7 +316,7 @@ function drawPok(r) {
     }
 }
 async function openPok() { fx('click'); let r = state.rooms[rid], s1 = pokScore(r.cards.p1), s2 = pokScore(r.cards.p2), cmp = (s1.pok !== s2.pok) ? (s1.pok ? 1 : -1) : (s1.pt !== s2.pt ? (s1.pt > s2.pt ? 1 : -1) : 0), diff = cmp === 0 ? 0 : (cmp > 0 ? r.bet * s1.deng : -r.bet * s2.deng); await settle(r, diff, cmp > 0 ? 1 : (cmp < 0 ? 2 : 0)); }
-async function nextPok() { fx('click'); let r = state.rooms[rid], u1 = state.[r.p1], u2 = state.[r.p2]; if (u1.bal < r.bet * 2 || u2.bal < r.bet * 2) { alert('เครดิตไม่พอ ปิดห้อง'); return exitRoom(); } await db("roomsusere/" + rid + "/cards", 'PUT', dealPok()); await db("roomsusere/" + rid + "/ok", 'PUT', false); }
+async function nextPok() { fx('click'); let r = state.rooms[rid], u1 = state.[r.p1], u2 = state.[r.p2]; if (u1.bal < r.bet * 2 || u2.bal < r.bet * 2) { alert('เครดิตไม่พอ ปิดห้อง'); return exitRoom(); } await db("roomsusers/" + rid + "/cards", 'PUT', dealPok()); await db("roomsusers/" + rid + "/ok", 'PUT', false); }
 function selChip(v, btn) { fx('click'); chip = v; document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('sel')); btn.classList.add('sel'); }
 function drawHL(r) {
     document.getElementById('hl-p1').innerText = r.p1; document.getElementById('hl-p2').innerText = r.p2 || 'รอผู้เล่น...';
@@ -344,19 +344,19 @@ function calcHL(bets, d) {
     Object.keys(bets).forEach(k => { let b = bets[k] || 0; if (b <= 0) return; if (k === 'low') net += (!trip && sum >= 4 && sum <= 10) ? b : -b; else if (k === 'high') net += (!trip && sum >= 12 && sum <= 17) ? b : -b; else { let cnt = d.filter(x => x == k).length; net += cnt > 0 ? b * cnt : -b; } });
     return net;
 }async function settle(r, p1Diff, winSide) {
-    await db("roomsusere/" + rid + "/ok", 'PUT', true);
-    if (winSide === 1) await db("roomsusere/" + rid + "/w1", 'PUT', (r.w1 || 0) + 1);
-    if (winSide === 2) await db("roomsusere/" + rid + "/w2", 'PUT', (r.w2 || 0) + 1);
+    await db("roomsusers/" + rid + "/ok", 'PUT', true);
+    if (winSide === 1) await db("roomsusers/" + rid + "/w1", 'PUT', (r.w1 || 0) + 1);
+    if (winSide === 2) await db("roomsusers/" + rid + "/w2", 'PUT', (r.w2 || 0) + 1);
     let u1 = state.[r.p1], u2 = state.[r.p2]; if (!u1 || !u2 || p1Diff === 0) return;
     u1.bal = Math.max(0, u1.bal + p1Diff); u2.bal = Math.max(0, u2.bal - p1Diff);
-    await db("usere/" + r.p1 + "/bal", 'PUT', u1.bal); await db("usere/" + r.p2 + "/bal", 'PUT', u2.bal);
+    await db("users/" + r.p1 + "/bal", 'PUT', u1.bal); await db("users/" + r.p2 + "/bal", 'PUT', u2.bal);
 }
-async function betHL(k) { let r = state.rooms[rid]; if (!r || !r.p2 || r.ok || me.name === r.p1) return; let bets = r.bets || {}, tot = Object.values(bets).reduce((a,b) => a + b, 0); if (state.[me.name].bal < tot + chip) return alert('เครดิตไม่พอ'); fx('click'); await db("roomsusere/" + rid + "/bets/" + k, 'PUT', (bets[k] || 0) + chip); }
-async function clrHL() { fx('click'); await db("roomsusere/" + rid + "/bets", 'PUT', {}); }
-async function rollHL() { fx('click'); let r = state.rooms[rid], d = new Array(Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1), p2net = calcHL(r.bets || {}, d); await db("roomsusere/" + rid + "/dice", 'PUT', d); await settle(r, -p2net, p2net < 0 ? 1 : (p2net > 0 ? 2 : 0)); }
-async function nextHL() { fx('click'); await db("roomsusere/" + rid + "/bets", 'PUT', {}); await db("roomsusere/" + rid + "/ok", 'PUT', false); }
+async function betHL(k) { let r = state.rooms[rid]; if (!r || !r.p2 || r.ok || me.name === r.p1) return; let bets = r.bets || {}, tot = Object.values(bets).reduce((a,b) => a + b, 0); if (state.[me.name].bal < tot + chip) return alert('เครดิตไม่พอ'); fx('click'); await db("roomsusers/" + rid + "/bets/" + k, 'PUT', (bets[k] || 0) + chip); }
+async function clrHL() { fx('click'); await db("roomsusers/" + rid + "/bets", 'PUT', {}); }
+async function rollHL() { fx('click'); let r = state.rooms[rid], d = new Array(Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1), p2net = calcHL(r.bets || {}, d); await db("roomsusers/" + rid + "/dice", 'PUT', d); await settle(r, -p2net, p2net < 0 ? 1 : (p2net > 0 ? 2 : 0)); }
+async function nextHL() { fx('click'); await db("roomsusers/" + rid + "/bets", 'PUT', {}); await db("roomsusers/" + rid + "/ok", 'PUT', false); }
 async function loadAdmin() {
-let us = await db('usere') || {}, el = document.getElementById('u-list'); el.innerHTML = '';
+let us = await db('users') || {}, el = document.getElementById('u-list'); el.innerHTML = '';
     Object.keys(us).forEach(k => {
         let u = us[k];
         el.innerHTML += '<div class="row"><div><b>' + k + '</b> - ₩' + u.bal.toLocaleString() + '</div><div>' +
@@ -368,12 +368,12 @@ let us = await db('usere') || {}, el = document.getElementById('u-list'); el.inn
         '<button class="btn red" style="padding:4px 7px;font-size:12px;background:#222;" onclick="del(\'' + k + '\')">ลบ</button></div></div>';
     });
 }
-async function addU() { let n = document.getElementById('a-u').value.trim(), p = document.getElementById('a-p').value.trim(), b = parseInt(document.getElementById('a-b').value) || 0; if (!n || !p || n === 'admin') return alert('กรอกข้อมูลให้ครบ'); await db("usere/" + n, 'PUT', { pass: p, bal: b, on: true }); document.getElementById('a-u').value = ''; document.getElementById('a-p').value = ''; loadAdmin(); }
-async function bal(k, s) { let u = await db("usere/" + k), a = parseInt(prompt('จำนวน:', '50000')); if (a > 0) { u.bal = Math.max(0, u.bal + a * s); await db("usere/" + k, 'PUT', u); loadAdmin(); } }
-async function setB(k) { let u = await db("usere/" + k), v = prompt('ยอดใหม่:', u.bal); if (v !== null && !isNaN(v) && v !== '') { u.bal = Math.max(0, parseInt(v)); await db("usere/" + k, 'PUT', u); loadAdmin(); } }
-async function setP(k) { let u = await db("usere/" + k), p = prompt('รหัสใหม่:', u.pass); if (p) { u.pass = p.trim(); await db("usere/" + k, 'PUT', u); loadAdmin(); } }
-async function tog(k) { let u = await db("usere/" + k); u.on = !u.on; await db("usere/" + k, 'PUT', u); loadAdmin(); }
-async function del(k) { if (confirm('ลบ ' + k + '?')) { await db("usere/" + k, 'DELETE'); loadAdmin(); } }
+async function addU() { let n = document.getElementById('a-u').value.trim(), p = document.getElementById('a-p').value.trim(), b = parseInt(document.getElementById('a-b').value) || 0; if (!n || !p || n === 'admin') return alert('กรอกข้อมูลให้ครบ'); await db("users/" + n, 'PUT', { pass: p, bal: b, on: true }); document.getElementById('a-u').value = ''; document.getElementById('a-p').value = ''; loadAdmin(); }
+async function bal(k, s) { let u = await db("users/" + k), a = parseInt(prompt('จำนวน:', '50000')); if (a > 0) { u.bal = Math.max(0, u.bal + a * s); await db("users/" + k, 'PUT', u); loadAdmin(); } }
+async function setB(k) { let u = await db("users/" + k), v = prompt('ยอดใหม่:', u.bal); if (v !== null && !isNaN(v) && v !== '') { u.bal = Math.max(0, parseInt(v)); await db("users/" + k, 'PUT', u); loadAdmin(); } }
+async function setP(k) { let u = await db("users/" + k), p = prompt('รหัสใหม่:', u.pass); if (p) { u.pass = p.trim(); await db("users/" + k, 'PUT', u); loadAdmin(); } }
+async function tog(k) { let u = await db("users/" + k); u.on = !u.on; await db("users/" + k, 'PUT', u); loadAdmin(); }
+async function del(k) { if (confirm('ลบ ' + k + '?')) { await db("users/" + k, 'DELETE'); loadAdmin(); } }
 </script>
 </body>
 </html>

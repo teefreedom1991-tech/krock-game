@@ -88,6 +88,62 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
 #lt-sub-box { display: flex; gap: 8px; margin-bottom: 14px; }
 .lt-sub { flex: 1; padding: 11px; font-size: 15px; font-weight: 600; border-radius: 12px; border: 2px solid #cbd5e1; background: #ffffff; color: #475569; cursor: pointer; transition: all 0.2s; }
 .lt-sub.active { background: #7c3aed !important; color: #ffffff !important; border-color: #6d28d9 !important; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25); }
+ <style>
+  :root {
+    --primary: #d4af37 !important;
+    --primary-dark: #aa7c11 !important;
+    --text: #f8fafc !important;
+    --muted: #94a3b8 !important;
+  }
+  body {
+    background: radial-gradient(circle at top center, #1e2538 0%, #0b0f19 60%, #05070c 100%) !important;
+    color: #f8fafc !important;
+  }
+  .navbar {
+    background: rgba(15, 23, 42, 0.85) !important;
+    backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35) !important;
+  }
+  .brand {
+    color: #f5d061 !important;
+    font-weight: 800 !important;
+    letter-spacing: 1px !important;
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, #f5d061, #d4af37) !important;
+    color: #0f172a !important;
+    font-weight: 900 !important;
+  }
+  .kor-flag { display: none !important; }
+  .box, .login-card {
+    background: linear-gradient(145deg, rgba(23, 31, 48, 0.95), rgba(11, 15, 25, 0.98)) !important;
+    border: 1.5px solid rgba(212, 175, 55, 0.5) !important;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(212, 175, 55, 0.15) !important;
+    color: #f8fafc !important;
+  }
+  .input-label { color: #f5d061 !important; font-weight: 600 !important; }
+  .form-input, input {
+    background: rgba(15, 23, 42, 0.9) !important;
+    border: 1px solid rgba(212, 175, 55, 0.4) !important;
+    color: #ffffff !important;
+  }
+  .form-input:focus, input:focus {
+    border-color: #f5d061 !important;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25) !important;
+    outline: none !important;
+  }
+  .btn-blue, .btn-primary, #v-login .btn {
+    background: linear-gradient(135deg, #f5d061 0%, #d4af37 50%, #b4860b 100%) !important;
+    color: #0b0f19 !important;
+    font-weight: 800 !important;
+    border: none !important;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4) !important;
+  }
+  .btn-blue:hover, .btn-primary:hover, #v-login .btn:hover {
+    filter: brightness(1.1) !important;
+    transform: translateY(-1px) !important;
+  }
+
  #win-3top, #win-2bot { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 </style>
 </head>
@@ -108,27 +164,16 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
 </header>
   <main id="v-login" class="main-wrapper">
     <div class="login-card">
-      <div class="card-flag-medallion">
-        <svg viewBox="0 0 100 100" width="56" height="56">
-          <circle cx="50" cy="50" r="50" fill="#ffffff"/>
-          <g transform="rotate(-33.7 50 50)">
-            <path d="M 32,50 A 18,18 0 0,1 68,50 A 9,9 0 0,1 50,50 A 9,9 0 0,0 32,50 Z" fill="#CD2E3A"/>
-            <path d="M 68,50 A 18,18 0 0,1 32,50 A 9,9 0 0,1 50,50 A 9,9 0 0,0 68,50 Z" fill="#0047A0"/>
-          </g>
-          <g fill="#111111">
-            <g transform="translate(22,26) rotate(-33.7)"><rect x="-7" y="-5" width="14" height="2.2"/><rect x="-7" y="-1.1" width="14" height="2.2"/><rect x="-7" y="2.8" width="14" height="2.2"/></g>
-            <g transform="translate(78,74) rotate(-33.7)"><rect x="-7" y="-5" width="6.2" height="2.2"/><rect x="0.8" y="-5" width="6.2" height="2.2"/><rect x="-7" y="-1.1" width="6.2" height="2.2"/><rect x="0.8" y="-1.1" width="6.2" height="2.2"/><rect x="-7" y="2.8" width="6.2" height="2.2"/><rect x="0.8" y="2.8" width="6.2" height="2.2"/></g>
-            <g transform="translate(78,26) rotate(33.7)"><rect x="-7" y="-5" width="6.2" height="2.2"/><rect x="0.8" y="-5" width="6.2" height="2.2"/><rect x="-7" y="-1.1" width="14" height="2.2"/><rect x="-7" y="2.8" width="6.2" height="2.2"/><rect x="0.8" y="2.8" width="6.2" height="2.2"/></g>
-            <g transform="translate(22,74) rotate(33.7)"><rect x="-7" y="-5" width="14" height="2.2"/><rect x="-7" y="-1.1" width="6.2" height="2.2"/><rect x="0.8" y="-1.1" width="6.2" height="2.2"/><rect x="-7" y="2.8" width="14" height="2.2"/></g>
-          </g>
-        </svg>
-      </div>
-
-      <div class="card-header">
-        <span class="k-sub">MEMBER ACCESS</span>
-        <h1>เข้าสู่ระบบออนไลน์</h1>
-        <p>กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าสู่หน้าเกม</p>
-      </div>
+     <div style="text-align:center; margin-bottom: 24px;">
+      <div style="display:inline-block; padding: 6px 18px; border: 1px solid #d4af37; border-radius: 50px; background: rgba(212, 175, 55, 0.12); color: #f5d061; font-size: 12px; font-weight: 700; letter-spacing: 3px; margin-bottom: 12px;">
+        ★ VIP OFFICIAL CLUB ★
+      </div>
+      <h1 style="font-size: 60px; font-weight: 900; letter-spacing: 3px; margin: 10px 0; white-space: nowrap; background: linear-gradient(135deg, #fff8d6 0%, #f5d061 35%, #d4af37 70%, #aa7c11 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 20px rgba(212, 175, 55, 0.6)); line-height: 1.1;">
+        KOREA LOTTO KR
+      </h1>
+      <p style="color: #cbd5e1; font-size: 14px; margin-top: 8px; letter-spacing: 1px;">ระบบเดิมพันและหวยออนไลน์ระดับพรีเมียม</p>
+    </div>
+  
 
       <div class="input-group">
         <label class="input-label">ชื่อผู้ใช้</label>

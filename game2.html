@@ -350,7 +350,7 @@ function calcHL(bets, d) {
     u1.bal = Math.max(0, u1.bal + p1Diff); u2.bal = Math.max(0, u2.bal - p1Diff);
     await db("users/" + r.p1 + "/bal", 'PUT', u1.bal); await db("users/" + r.p2 + "/bal", 'PUT', u2.bal);
 }
-async function betHL(k) { let r = state.rooms[rid]; if (!r || !r.p2 || r.ok || me.name === r.p1) return; let bets = r.bets || {}, tot = Object.values(bets).reduce((a,b) => a + b, 0); if (state.users.[me.name].bal < tot + chip) return alert('เครดิตไม่พอ'); fx('click'); await db("rooms/" + rid + "/bets/" + k, 'PUT', (bets[k] || 0) + chip); }
+async function betHL(k) { let r = state.rooms[rid]; if (!r || !r.p2 || r.ok || me.name === r.p1) return; let bets = r.bets || {}, tot = Object.values(bets).reduce((a,b) => a + b, 0); if (state.users[me.name].bal < tot + chip) return alert('เครดิตไม่พอ'); fx('click'); await db("rooms/" + rid + "/bets/" + k, 'PUT', (bets[k] || 0) + chip); }
 async function clrHL() { fx('click'); await db("rooms/" + rid + "/bets", 'PUT', {}); }
 async function rollHL() { fx('click'); let r = state.rooms[rid], d = new Array(Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1), p2net = calcHL(r.bets || {}, d); await db("rooms/" + rid + "/dice", 'PUT', d); await settle(r, -p2net, p2net < 0 ? 1 : (p2net > 0 ? 2 : 0)); }
 async function nextHL() { fx('click'); await db("rooms/" + rid + "/bets", 'PUT', {}); await db("rooms/" + rid + "/ok", 'PUT', false); }

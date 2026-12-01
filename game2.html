@@ -274,7 +274,7 @@ function drawGame(r) {
             if (is1 && !r.ok) settle(r, w1 ? r.bet : -r.bet, w1 ? 1 : 2);
         }
         if (is1) nb.classList.remove('hide');
-    }
+    } 
 }
 async function pick(w) { fx('click'); disW(true); await db("rooms/" + rid + "/" + (me.name===(state.rooms[rid]||{}).p1?'c1':'c2'), 'PUT', w); }
 async function nextR() { fx('click'); let r = state.rooms[rid], u1 = state.users.[r.p1], u2 = state.users.[r.p2]; if (u1.bal < r.bet || u2.bal < r.bet) { alert('เครดิตไม่พอ ปิดห้อง'); return exitRoom(); } lastSt = ""; await db("rooms/" + rid + "/c1", 'PUT', ''); await db("rooms/" + rid + "/c2", 'PUT', ''); await db("rooms/" + rid + "/ok", 'PUT', false); }

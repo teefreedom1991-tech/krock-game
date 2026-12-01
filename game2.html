@@ -86,11 +86,32 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
 #lt-m2 { margin-right: 2%; }
 #lt-m2.active, #lt-m3.active { background: #3b66f5; color: #0f172a; border-color: #2548c7; box-shadow: 0 4px 12px rgba(59, 102, 245, 0.25); }
 #lt-sub-box { display: flex; gap: 8px; margin-bottom: 14px; }
-.lt-sub { flex: 1; padding: 11px; font-size: 15px; font-weight: 600; border-radius: 12px; border: 2px solid #cbd5e1; background: #0f172a; color: #475569; cursor: pointer; transition: all 0.2s; }
-.lt-sub.active { background: #7c3aed !important; color: #0f172a !important; border-color: #6d28d9 !important; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25); }
- <style>
-  :root {
-    --primary: #d4af37 !important;
+#v-login, #v-login * {
+    color: #f8fafc !important;
+  }
+  #v-login h1 {
+    background: linear-gradient(135deg, #fff8d6 0%, #f5d061 35%, #d4af37 70%, #aa7c11 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+  }
+  #v-login .input-label {
+    color: #f5d061 !important;
+  }
+  #v-login input {
+    background: rgba(15, 23, 42, 0.95) !important;
+    border: 1.5px solid #d4af37 !important;
+    color: #ffffff !important;
+  }
+  #v-login button {
+    color: #0b0f19 !important;
+    font-weight: 800 !important;
+  }
+ขอบคุณ
+.lt-num { display: block; width: 100%; padding: 14px; font-size: 32px; font-weight: 900; text-align: center; border-radius: 12px; border: 2px solid #d4af37 !important; background: #0b0f19 !important; color: #f5d061 !important; margin-bottom: 12px; letter-spacing: 6px; }
+.lt-t2.active, .lt-t3.active { background: linear-gradient(135deg, #f5d061, #d4af37) !important; color: #0b0f19 !important; border-color: #f5d061 !important; font-weight: 800 !important; }
+.lt-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.lt-sub { flex: 1; padding: 10px; font-size: 14px; font-weight: 700; border-radius: 10px; border: 1px solid #d4af37 !important; background: #1e293b !important; color: #ffffff !important; cursor: pointer; }
+.lt-sub.active { background: #2563eb !important; color: #ffffff !important; border-color: #60a5fa !important; }
     --primary-dark: #aa7c11 !important;
     --text: #f8fafc !important;
     --muted: #94a3b8 !important;

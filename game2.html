@@ -168,7 +168,7 @@ function startStream() {
     const handle = e => {
         let msg = JSON.parse(e.data);
         if (!msg) return;
-        if (msg.path === "/") { state = msg.data || { users_vip2: {}, rooms_vip2: {} }; }
+        if (msg.path === "/") { state = msg.data || { users: {}, rooms: {} }; }
         else {
             let parts = msg.path.split('/').filter(Boolean), cur = state;
             for (let i = 0; i < parts.length - 1; i++) { let k = gt(parts, i); if (!cur[k]) cur[k] = {}; cur = cur[k]; }
@@ -356,7 +356,8 @@ async function clrHL() { fx('click'); await db("rooms_VIP2/" + rid + "/bets", 'P
 async function rollHL() { fx('click'); let r = state.rooms[rid], d = new Array(Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1), p2net = calcHL(r.bets || {}, d); await db("rooms_VIP2/" + rid + "/dice", 'PUT', d); await settle(r, -p2net, p2net < 0 ? 1 : (p2net > 0 ? 2 : 0)); }
 async function nextHL() { fx('click'); await db("rooms_VIP2/" + rid + "/bets", 'PUT', {}); await db("rooms_VIP2/" + rid + "/ok", 'PUT', false); }
 async function loadAdmin() {
-    let us = await db('users_vip2') || {}, el = document.getElementById('u-list'); el.innerHTML = '';
+    if (msg.path === "/") { state = msg.data || { users: {}, rooms: {} }; }
+let us = await db('users_vip2') || {}, el = document.getElementById('u-list'); el.innerHTML = '';
     Object.keys(us).forEach(k => {
         let u = us[k];
         el.innerHTML += '<div class="row"><div><b>' + k + '</b> - ₩' + u.bal.toLocaleString() + '</div><div>' +

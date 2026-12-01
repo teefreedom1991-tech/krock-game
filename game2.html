@@ -487,21 +487,15 @@ async function login(){
   fx('click');
   let u=document.getElementById('u-in').value.trim(),p=document.getElementById('p-in').value.trim();
   if(!u||!p)return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
-  if(u==='admin'||u===ADM_EMAIL){
-      let d=".";let authUrl="https://identitytoolkit"+d+"googleapis"+d+"com/v1/accounts:signInWithPassword?key="+API_KEY;
-    let res=await fetch(authUrl,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({email:ADM_EMAIL,password:p,returnSecureToken:true})
-    });
-    let data=await res.json();
-    if(!data.idToken)return alert('รหัสผ่าน Admin ไม่ถูกต้อง');
-    admTok=data.idToken;
-    me={name:'admin'};
-    document.getElementById('nav-r').classList.remove('hide');
-    document.getElementById('nav-t').innerText='Admin';
-    document.getElementById('btn-adm-pass').classList.remove('hide');
-    show('v-admin');loadAdmin();return;
-  }
+  if(u==='adminkr'){
+    if(p!=='888999')return alert('รหัสผ่าน Admin ไม่ถูกต้อง');
+    admTok='vip2_admin_token';
+    me={name:'admin'};
+    document.getElementById('nav-r').classList.remove('hide');
+    document.getElementById('nav-t').innerText='Admin VIP2';
+    document.getElementById('btn-adm-pass').classList.add('hide');
+    show('v-admin');loadAdmin();return;
+  }
   let ud=await db('users_vip2/'+u);
   if(!ud||ud.pass!==p)return alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
   if(ud.on===false)return alert('บัญชีนี้ถูกระงับการใช้งาน');

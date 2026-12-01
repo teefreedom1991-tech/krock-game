@@ -147,6 +147,26 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
     background: rgba(15, 23, 42, 0.9) !important;
     border: 1px solid rgba(212, 175, 55, 0.35) !important;
     color: #f8fafc !important;
+  .lt-disp, #v-lotto input, input[type="number"], input[type="text"] {
+    background: #0b0f19 !important;
+    border: 2px solid #d4af37 !important;
+    color: #f5d061 !important;
+    text-shadow: 0 0 10px rgba(245, 208, 97, 0.4) !important;
+  }
+  #v-lotto > div:first-of-type + div, .lt-pad button:not(.amber):not(.red), .lt-qprice button, .bill-card, #v-lotto button:not(.blue):not(.green):not(.purple):not(.amber):not(.red):not(.lt-sub-active) {
+    background: #1e293b !important;
+    border: 1px solid rgba(212, 175, 55, 0.4) !important;
+    color: #f8fafc !important;
+  }
+  .lt-pad button:not(.amber):not(.red):hover, .lt-qprice button:hover {
+    background: #334155 !important;
+    border-color: #f5d061 !important;
+  }
+  .lt-sub-active {
+    background: linear-gradient(135deg, #f5d061, #d4af37) !important;
+    color: #0b0f19 !important;
+    font-weight: 800 !important;
+    border: none !important;
   }
  #win-3top, #win-2bot { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 </style>

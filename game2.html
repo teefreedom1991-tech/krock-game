@@ -346,7 +346,7 @@ function calcHL(bets, d) {
     await db("rooms/" + rid + "/ok", 'PUT', true);
     if (winSide === 1) await db("rooms/" + rid + "/w1", 'PUT', (r.w1 || 0) + 1);
     if (winSide === 2) await db("rooms/" + rid + "/w2", 'PUT', (r.w2 || 0) + 1);
-    let u1 = state.users.[r.p1], u2 = state.users.[r.p2]; if (!u1 || !u2 || p1Diff === 0) return;
+    let u1 = state.users[r.p1], u2 = state.users[r.p2]; if (!u1 || !u2 || p1Diff === 0) return;
     u1.bal = Math.max(0, u1.bal + p1Diff); u2.bal = Math.max(0, u2.bal - p1Diff);
     await db("users/" + r.p1 + "/bal", 'PUT', u1.bal); await db("users/" + r.p2 + "/bal", 'PUT', u2.bal);
 }

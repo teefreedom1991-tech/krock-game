@@ -571,7 +571,7 @@ function renderUI(){
     let r=rms[k];
     if(!r||!r.p1||r.p1==='undefined'){db('rooms_vip2'+k,'DELETE');return;}
     let lastAct=r.ts||parseInt(k.replace('R',''))||0;
-    let isExpired=(lastAct>0&&(now-lastAct>30000));
+    let isExpired=(lastAct>0&&(now-lastAct>300000));
     if(!r.p2&&isExpired){db('rooms_vip2'+k,'DELETE');return;}
     if(!r.p2&&r.p1!==me.name){
       let tName=r.type==='rps'?'เป่ายิ้งฉุบ':(r.type==='pok'?'ป๊อกเด้ง':'ไฮโล'),bTxt=r.type==='hilo'?'แทงตามชิป':'₩'+(r.bet||0).toLocaleString();

@@ -168,7 +168,7 @@ function startStream() {
     const handle = e => {
         let msg = JSON.parse(e.data);
         if (!msg) return;
-        if (msg.path === "/") { state = msg.data || { users: {}, rooms: {} }; }
+        if (msg.path === "/") { state = msg.data || { users_vip2: {}, rooms_vip2: {} }; }
         else {
             let parts = msg.path.split('/').filter(Boolean), cur = state;
             for (let i = 0; i < parts.length - 1; i++) { let k = gt(parts, i); if (!cur[k]) cur[k] = {}; cur = cur[k]; }

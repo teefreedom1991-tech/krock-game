@@ -233,7 +233,7 @@ async function mkRoom(tp = 'rps') {
     if (tp === 'rps') { obj.c1 = ''; obj.c2 = ''; show('v-game'); }
     else if (tp === 'pok') { obj.cards = dealPok(); show('v-pok'); }
     else if (tp === 'hilo') { obj.bets = {}; obj.dice = '1,1,1'.split(',').map(Number); show('v-hilo'); }
-    await db("room/" + rid, 'PUT', obj);
+    await db("rooms_vip2/" + rid, 'PUT', obj);
 }
 async function joinR(id) {
     fx('click');
@@ -243,7 +243,7 @@ async function joinR(id) {
     if (tp !== 'hilo' && u.bal < r.bet) return alert('เครดิตไม่พอ');
     if (tp === 'hilo' && u.bal < 1000) return alert('เครดิตไม่พอ');
     rid = id; lastSt = "";
-    await db("room/" + id + "/p2", 'PUT', me.name);
+    await db("rooms_vip2/" + id + "/p2", 'PUT', me.name);
 }
 async function exitRoom() {
     fx('click'); let old = rid; rid = null; lastSt = ""; show('v-lobby');

@@ -482,7 +482,7 @@ function startStream(){
     s.addEventListener('put',h);s.addEventListener('patch',h);
     return s;
   };
-  let s1=connect('users_vip2/'+me.name,'_me'),s2=connect('rooms_vip2','rooms'),s3=connect('settings_vip2','settings');
+  let s1=connect('users_vip2/'+me.name,'_me'),s2=connect('rooms_vip2/','rooms'),s3=connect('settings_vip2','settings');
   es={close:()=>{s1.close();s2.close();s3.close();}};
   startRoomCleaner();
 }
@@ -547,16 +547,16 @@ async function mkRoom(type){
   if(type!=='hilo'&&(b<=0||u.bal<b))return alert('ยอดเดิมพันไม่ถูกต้องหรือเครดิตไม่พอ');
   if(type==='pok'&&u.bal<b*2)return alert('ป๊อกเด้งต้องมีเครดิตอย่างน้อย 2 เท่าของยอดเดิมพัน');
   let rms=state.rooms||{};
-  for(let k of Object.keys(rms)){if(rms[k]&&rms[k].p1===me.name)await db('rooms_vip2'+k,'DELETE');}
+  for(let k of Object.keys(rms)){if(rms[k]&&rms[k].p1===me.name)await db('rooms_vip2/'+k,'DELETE');}
   let now=Date.now(),id='R'+now,rm={type:type,p1:me.name,p2:'',bet:b,ok:false,ts:now};
   if(type==='pok')rm.cards=dealPok();
   if(type==='hilo')rm.dice=new Array(1,1,1);
-  await db('rooms_vip2'+id,'PUT',rm);
+  await db('rooms_vip2/'+id,'PUT',rm);
   rid=id;
   show(type==='rps'?'v-game':(type==='pok'?'v-pok':'v-hilo'));
 }
 
-async function joinRoom(id){fx('click');let r=(state.rooms||{})[id],u=(state.users||{})[me.name];if(!r||r.p2)return alert('ห้องนี้เต็มหรือถูกปิดไปแล้ว');if(r.type!=='hilo'&&u.bal<r.bet)return alert('เครดิตไม่พอเข้าร่วมห้อง');if(r.type==='pok'&&u.bal<r.bet*2)return alert('ป๊อกเด้งต้องมีเครดิตอย่างน้อย 2 เท่า');await db('rooms_vip2'+id+'/p2','PUT',me.name);await db('rooms_vip2'+id+'/ts','PUT',Date.now());rid=id;show(r.type==='rps'?'v-game':(r.type==='pok'?'v-pok':'v-hilo'));}
+async function joinRoom(id){fx('click');let r=(state.rooms||{})[id],u=(state.users||{})[me.name];if(!r||r.p2)return alert('ห้องนี้เต็มหรือถูกปิดไปแล้ว');if(r.type!=='hilo'&&u.bal<r.bet)return alert('เครดิตไม่พอเข้าร่วมห้อง');if(r.type==='pok'&&u.bal<r.bet*2)return alert('ป๊อกเด้งต้องมีเครดิตอย่างน้อย 2 เท่า');await db('rooms_vip2/'+id+'/p2','PUT',me.name);await db('rooms_vip2/'+id+'/ts','PUT',Date.now());rid=id;show(r.type==='rps'?'v-game':(r.type==='pok'?'v-pok':'v-hilo'));}
 
 function renderUI(){
   if(!me)return;
@@ -569,10 +569,10 @@ function renderUI(){
   let rms=state.rooms||{},now=Date.now();
   Object.keys(rms).forEach(k=>{
     let r=rms[k];
-    if(!r||!r.p1||r.p1==='undefined'){db('rooms_vip2'+k,'DELETE');return;}
+    if(!r||!r.p1||r.p1==='undefined'){db('rooms_vip2/'+k,'DELETE');return;}
     let lastAct=r.ts||parseInt(k.replace('R',''))||0;
     let isExpired=(lastAct>0&&(now-lastAct>300000));
-    if(!r.p2&&isExpired){db('rooms_vip2'+k,'DELETE');return;}
+    if(!r.p2&&isExpired){db('rooms_vip2/'+k,'DELETE');return;}
     if(!r.p2&&r.p1!==me.name){
       let tName=r.type==='rps'?'เป่ายิ้งฉุบ':(r.type==='pok'?'ป๊อกเด้ง':'ไฮโล'),bTxt=r.type==='hilo'?'แทงตามชิป':'₩'+(r.bet||0).toLocaleString();
       rl.innerHTML+=`<div class="row"><div><b>${tName}</b> โดย ${r.p1} (${bTxt})</div><button class="btn blue" style="padding:5px 10px;font-size:12px;" onclick="joinRoom('${k}')">เข้าร่วม</button></div>`;

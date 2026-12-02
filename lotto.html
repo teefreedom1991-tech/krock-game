@@ -603,28 +603,26 @@ async function loadAdmin(){let us=await db('users')||{},bills=await db('lotto_be
 async function processLottoResult(){let r3=document.getElementById('win-3top').value.trim(),r2b=document.getElementById('win-2bot').value.trim();if(r3.length!==3||isNaN(r3)||r2b.length!==2||isNaN(r2b))return alert('กรุณากรอกเลข 3 ตัวบน และ 2 ตัวล่าง ให้ครบถ้วน');if(!confirm(`ยืนยันผลรางวัล:\n3 ตัวบน: ${r3} (2 ตัวบน: ${r3.slice(1)})\n2 ตัวล่าง: ${r2b}\nระบบจะโอนเงินรางวัลให้ผู้ที่ถูกรางวัลทันที?`))return;let btn=document.getElementById('btn-payout');btn.disabled=true;btn.innerText='กำลังตรวจและจ่ายรางวัล...';let r2t=r3.slice(1),todList=ltPerm(r3),bills=await db('lotto_bets')||{},users=await db('users')||{},winCount=0,totalPaid=0;for(let k of Object.keys(bills)){let b=bills[k];if(b.status==='paid')continue;let billWin=0,items=b.items||new Array();items.forEach(item=>{let m=item.half?0.5:1,w=0;if(item.type==='3 ตัว'){if(item.sub==='บน (ตรง)'&&item.num===r3)w=item.price*500*m;else if(item.sub==='โต๊ด'&&todList.includes(item.num))w=item.price*100*m;}else if(item.type==='2 ตัว'){if(item.sub==='บน'&&item.num===r2t)w=item.price*80*m;else if(item.sub==='ล่าง'&&item.num===r2b)w=item.price*80*m;}if(w>0){item.won=true;item.winPrice=w;billWin+=w;}});await db('lotto_bets/'+k+'/items','PUT',items);await db('lotto_bets/'+k+'/status','PUT','paid');await db('lotto_bets/'+k+'/winAmt','PUT',billWin);if(billWin>0&&users[b.user]){winCount++;totalPaid+=billWin;users[b.user].bal=(users[b.user].bal||0)+billWin;await db('users/'+b.user+'/bal','PUT',users[b.user].bal);}}alert(`ออกผลรางวัลเรียบร้อย!\n- 3 ตัวบน: ${r3} | 2 ตัวบน: ${r2t} | 2 ตัวล่าง: ${r2b}\n- มีผู้ถูกรางวัลทั้งหมด ${winCount} บิล\n- โอนเครดิตจ่ายรวม: ₩${totalPaid.toLocaleString()}`);document.getElementById('win-3top').value='';document.getElementById('win-2bot').value='';btn.disabled=false;btn.innerText='💰 ยืนยันผลรางวัล & โอนเครดิตผู้ถูกรางวัล';loadAdmin();}
 
 async function delBill(k){
-  fx('click');
-  if(!confirm('ยืนยันการลบโพยนี้? (หากยังไม่ตรวจรางวัล ระบบจะคืนเครดิตเข้ายอดหลักอัตโนมัติ)'))return;
-  let b=await db('lotto_bets/'+k);
-  if(b){
-    let st=String(b.status||b.st||'');
-    let isPaid=(st==='paid'||st==='won'||st==='lose'||st==='done'||st.includes('จ่าย')||st.includes('ตรวจแล้ว'));
-    if(!isPaid){
-      let uname=b.u||b.user||b.name;
-      let amt=Number(b.sum||b.total||b.amt||b.price||0);
-      if(!amt&&Array.isArray(b.items)){amt=b.items.reduce((s,x)=>s+Number(x.amt||x.p||x.price||0),0);}
-      if(uname&&amt>0){
-        let u=await db('users/'+uname);
-        if(u){
-          await db('users/'+uname+'/bal','PUT',(u.bal||0)+amt);
-          await db('users/'+uname+'/net','PUT',(u.net||0)+amt);
-        }
-      }
-    }
-  }
-  await db('lotto_bets/'+k,'DELETE');
-  loadAdmin();
+  fx('click');
+  if(!confirm('ยืนยันการลบโพยนี้? (หากยังไม่ตรวจรางวัล ระบบจะคืนเครดิตให้ลูกค้าอัตโนมัติ)')) return;
+  let b = await db('lotto_bets/' + k);
+  if(b && b.status !== 'paid'){
+    let uname = b.user || b.u || b.name;
+    let amt = Number(b.total || b.sum || b.amt || 0);
+    if(amt === 0 && Array.isArray(b.items)){
+      amt = b.items.reduce((s, x) => s + Number(x.price || x.amt || 0), 0);
+    }
+    if(uname && amt > 0){
+      let u = await db('users/' + uname);
+      if(u){
+        await db('users/' + uname + '/bal', 'PUT', Number(u.bal || 0) + amt);
+      }
+    }
+  }
+  await db('lotto_bets/' + k, 'DELETE');
+  loadAdmin();
 }
+
  
 async function clearAllBills(){if(confirm('ต้องการล้างประวัติโพยตัวเลขทั้งหมดใช่หรือไม่?')){await db('lotto_bets','DELETE');loadAdmin();}}
 

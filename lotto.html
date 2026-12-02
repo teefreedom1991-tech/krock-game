@@ -20,7 +20,19 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
 .btn.amber { background: #f59e0b; }
 .btn.red { background: #ef4444; }
 .btn.orange { background: #f97316; }
- async function betHL(k){let r=state.rooms[rid];if(!r||!r.p2||r.ok||me.name===r.p1)return;let bets=Object.assign({},r.bets||{});bets[k]=(bets[k]||0)+chip;let tot=Object.values(bets).reduce((a,b)=>a+b,0);if((state.users[me.name].bal||0)<tot)return alert('เครดิตของคุณไม่พอ');let maxLoss=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++){let loss=calcHL(bets,[a,b,c]);if(loss>maxLoss)maxLoss=loss;}let hostObj=await db('users/'+r.p1);let hostBal=(hostObj&&hostObj.bal)||0;if(maxLoss>hostBal)return alert('⚠️ เจ้ามือเครดิตไม่พอรับยอดนี้! (เจ้ามือมี ₩'+hostBal.toLocaleString()+' แต่ยอดจ่ายสูงสุดคือ ₩'+maxLoss.toLocaleString()+')');fx('click');await db('rooms/'+rid+'/bets/'+k,'PUT',bets[k]);}
+div:has(> .hl-spot > #tg-low) { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; margin-bottom: 10px !important; }
+div:has(> .hl-spot > #tg-1) { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+.hl-spot { margin: 0 !important; padding: 12px 6px !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; background: linear-gradient(180deg, #065f46, #064e3b) !important; border: 1.5px solid #10b981 !important; box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15) !important; }
+.hl-spot:has(#tg-low) { background: linear-gradient(145deg, #0369a1, #0c4a6e) !important; border: 2px solid #38bdf8 !important; }
+.hl-spot:has(#tg-high) { background: linear-gradient(145deg, #dc2626, #7f1d1d) !important; border: 2px solid #f87171 !important; }
+.hl-spot .hl-title { color: #ffffff !important; font-weight: 800 !important; font-size: 14px !important; text-shadow: 0 1px 3px rgba(0,0,0,0.6) !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
+.hl-spot:has(#tg-1) .hl-title::before, .hl-spot:has(#tg-2) .hl-title::before, .hl-spot:has(#tg-3) .hl-title::before, .hl-spot:has(#tg-4) .hl-title::before, .hl-spot:has(#tg-5) .hl-title::before, .hl-spot:has(#tg-6) .hl-title::before { background: #ffffff; border-radius: 8px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 32px; line-height: 1; margin-bottom: 5px; box-shadow: 0 3px 6px rgba(0,0,0,0.4); }
+.hl-spot:has(#tg-1) .hl-title::before { content: "⚀"; color: #dc2626; }
+.hl-spot:has(#tg-2) .hl-title::before { content: "⚁"; color: #0f172a; }
+.hl-spot:has(#tg-3) .hl-title::before { content: "⚂"; color: #0f172a; }
+.hl-spot:has(#tg-4) .hl-title::before { content: "⚃"; color: #dc2626; }
+.hl-spot:has(#tg-5) .hl-title::before { content: "⚄"; color: #0f172a; }
+.hl-spot:has(#tg-6) .hl-title::before { content: "⚅"; color: #0f172a; }
 .lt-disp { font-size: 34px; text-align: center; letter-spacing: 12px; padding: 12px; background: #eef3fc; border-radius: 10px; margin-bottom: 12px; font-weight: bold; }
 .lt-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
 .lt-pad button { padding: 14px; font-size: 18px; font-weight: bold; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; cursor: pointer; }

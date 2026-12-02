@@ -624,7 +624,7 @@ async function delBill(k){
 }
 
  
-async function clearAllBills(){if(confirm('ต้องการล้างประวัติโพยตัวเลขทั้งหมดใช่หรือไม่?')){await db('lotto_bets','DELETE');loadAdmin();}}
+async function clearAllBills(){fx('click');if(!confirm('ต้องการล้างประวัติโพยตัวเลขทั้งหมดใช่หรือไม่? (บิลที่ยังไม่ตรวจรางวัลจะคืนเครดิตให้ลูกค้าอัตโนมัติ)'))return;let bills=await db('lotto_bets')||{},refunds={};Object.values(bills).forEach(b=>{if(b&&b.status!=='paid'){let uname=b.user||b.u||b.name,amt=Number(b.total||b.sum||b.amt||0);if(amt===0&&Array.isArray(b.items))amt=b.items.reduce((s,x)=>s+Number(x.price||x.amt||0),0);if(uname&&amt>0)refunds[uname]=(refunds[uname]||0)+amt;}});for(let uname of Object.keys(refunds)){let u=await db('users/'+uname);if(u)await db('users/'+uname+'/bal','PUT',Number(u.bal||0)+refunds[uname]);}await db('lotto_bets','DELETE');loadAdmin();}
 
 async function addU(){let n=document.getElementById('a-u').value.trim(),p=document.getElementById('a-p').value.trim(),b=parseInt(document.getElementById('a-b').value)||0;if(!n||!p||n==='admin')return alert('กรอกข้อมูลให้ครบ');await db("users/"+n,'PUT',{pass:p,bal:b,on:true});document.getElementById('a-u').value='';document.getElementById('a-p').value='';loadAdmin();}
 

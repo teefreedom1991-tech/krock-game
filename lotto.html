@@ -20,6 +20,7 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
 .btn.amber { background: #f59e0b; }
 .btn.red { background: #ef4444; }
 .btn.orange { background: #f97316; }
+ async function betHL(k){let r=state.rooms[rid];if(!r||!r.p2||r.ok||me.name===r.p1)return;let bets=Object.assign({},r.bets||{});bets[k]=(bets[k]||0)+chip;let tot=Object.values(bets).reduce((a,b)=>a+b,0);if((state.users[me.name].bal||0)<tot)return alert('เครดิตของคุณไม่พอ');let maxLoss=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++){let loss=calcHL(bets,[a,b,c]);if(loss>maxLoss)maxLoss=loss;}let hostObj=await db('users/'+r.p1);let hostBal=(hostObj&&hostObj.bal)||0;if(maxLoss>hostBal)return alert('⚠️ เจ้ามือเครดิตไม่พอรับยอดนี้! (เจ้ามือมี ₩'+hostBal.toLocaleString()+' แต่ยอดจ่ายสูงสุดคือ ₩'+maxLoss.toLocaleString()+')');fx('click');await db('rooms/'+rid+'/bets/'+k,'PUT',bets[k]);}
 .lt-disp { font-size: 34px; text-align: center; letter-spacing: 12px; padding: 12px; background: #eef3fc; border-radius: 10px; margin-bottom: 12px; font-weight: bold; }
 .lt-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
 .lt-pad button { padding: 14px; font-size: 18px; font-weight: bold; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; cursor: pointer; }

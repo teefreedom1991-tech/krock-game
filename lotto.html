@@ -568,7 +568,7 @@ function drawPok(r){document.getElementById('pk-bet').innerText=r.bet.toLocaleSt
 
 async function openPok(){fx('click');let r=state.rooms[rid];if(!r||r.ok)return;let b=Number(r.bet||r.amt||0),s1=pokScore(r.cards.p1),s2=pokScore(r.cards.p2),cmp=s1.p!==s2.p?s1.p-s2.p:s1.hi-s2.hi,winSide=cmp>0?1:(cmp<0?2:0),p1Diff=cmp>0?b:(cmp<0?-b:0);r.ok=true;drawPok(r);await settle(r,p1Diff,winSide);}
 
-async function nextPok(){fx('click');let r=state.rooms[rid];if(!r)return;let b=Number(r.bet||r.amt||0);let[u1,u2]=await Promise.all([db('users/'+r.p1),db('users/'+r.p2)]);if(!u1||!u2||(u1.bal||0)<b||(u2.bal||0)<b)return alert('เครดิตฝ่ายใดฝ่ายหนึ่งไม่พอสำหรับเดิมพัน ₩'+b.toLocaleString());await db('rooms/'+rid,'PATCH',{cards:dealPok(),ok:false,ts:Date.now()});}
+async function nextPok(){fx('click');let r=state.rooms[rid];if(!r)return;let b=Number(r.bet||r.amt||0);let[u1,u2]=await Promise.all([db('users/'+r.p1),db('users/'+r.p2)]);let b1=u1&&u1.bal!==undefined?Number(u1.bal):Number((state.users[r.p1]&&state.users[r.p1].bal)||0);let b2=u2&&u2.bal!==undefined?Number(u2.bal):Number((state.users[r.p2]&&state.users[r.p2].bal)||0);if((u1||state.users[r.p1])&&b1<b)return alert('เครดิต '+r.p1+' ไม่พอ (มี ₩'+b1.toLocaleString()+')');if((u2||state.users[r.p2])&&b2<b)return alert('เครดิต '+r.p2+' ไม่พอ (มี ₩'+b2.toLocaleString()+')');await Promise.all([db('rooms/'+rid+'/cards','PUT',dealPok()),db('rooms/'+rid+'/ok','PUT',false),db('rooms/'+rid+'/ts','PUT',Date.now())]);}
 
 function selChip(v,btn){fx('click');chip=v;document.querySelectorAll('.chip-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
 

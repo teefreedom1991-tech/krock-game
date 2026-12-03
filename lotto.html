@@ -581,7 +581,7 @@ async function betHL(k){let r=state.rooms[rid];if(!r||!r.p2||r.ok||r.locked||me.
 
 async function clrHL(){fx('click');await db("rooms/"+rid+"/bets",'PUT',{});}
 
-async function rollHL(){let r=state.rooms[rid];if(!r||r.ok)return;let d=[Math.floor(Math.random()*6)+1,Math.floor(Math.random()*6)+1,Math.floor(Math.random()*6)+1],p2net=calcHL(r.bets||{},d);r.dice=d;r.ok=true;drawHL(r);await Promise.all([db('rooms/'+rid+'/dice','PUT',d),settle(r,-p2net,p2net<0?1:(p2net>0?2:0))]);}
+async function rollHL(){let r=state.rooms[rid];if(!r||r.ok)return;let d=[Math.floor(Math.random()*6)+1,Math.floor(Math.random()*6)+1,Math.floor(Math.random()*6)+1],p2net=calcHL(r.bets||{},d);r.dice=d;r.ok=true;drawHL(r);await Promise.all([db('rooms/'+rid,'PATCH',{dice:d,ok:true}),settle(r,-p2net,p2net<0?1:(p2net>0?2:0))]);}
 
 async function nextHL(){fx('click');await db('rooms/'+rid+'/locked','PUT',false);await db('rooms/'+rid+'/bets','PUT',{});await db('rooms/'+rid+'/ok','PUT',false);await db('rooms/'+rid+'/ts','PUT',Date.now());}
 

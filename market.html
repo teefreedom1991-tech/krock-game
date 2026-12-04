@@ -161,7 +161,7 @@ function previewImg(input, prevId) {
 
 async function sync() {
   const u = await api("mkt_users", "GET");
-  const m = await api("mkt_items", "GET");
+  const m = await api("rooms/market_items", "GET");
   state.users = u || {}; state.market = m || {};
   renderFeed(); updateUI();
 }
@@ -262,7 +262,7 @@ async function submitPost() {
   const id = "P" + Date.now();
   const item = { id: id, seller: me, sellerName: u.fullname, phone: u.phone, line: u.line, title: title, price: price, cat: cat, prov: prov, desc: desc, img: imgCache["p-prev"], ts: Date.now() };
   document.getElementById("btn-submit-post").disabled = true;
-  await api("mkt_items/" + id, "PUT", item);
+  await api("rooms/market_items/" + id, "PUT", item);
   document.getElementById("btn-submit-post").disabled = false;
   alert("ลงประกาศขายสินค้าเรียบร้อยแล้ว!");
   document.getElementById("p-title").value = ""; document.getElementById("p-price").value = ""; document.getElementById("p-desc").value = "";
@@ -300,7 +300,7 @@ function openItem(id) {
 
 async function delItem(id) {
   if (!confirm("ยืนยันลบประกาศสินค้านี้?")) return;
-  await api("mkt_items/" + id, "DELETE");
+ await api("rooms/market_items/" + id, "DELETE");
   document.getElementById("modal").classList.remove("show");
   await sync();
 }

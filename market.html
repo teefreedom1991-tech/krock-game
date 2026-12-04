@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ตลาดมือสองไทย | ซื้อขายของมือสองทั่วประเทศ</title>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Sarabun', sans-serif; }
+  * { box-sizing: border-box; font-family: 'Kanit', system-ui, -apple-system, sans-serif; }
   body {
     margin: 0;
     background-color: #fffbeb;
@@ -16,12 +17,18 @@
     padding-bottom: 80px;
   }
   .thai-header {
-    background: linear-gradient(135deg, #991b1b 0%, #b45309 50%, #d97706 100%);
+    background: linear-gradient(180deg,
+      #a51931 0%, #a51931 16.6%,
+      #ffffff 16.6%, #ffffff 33.3%,
+      #2d2a4a 33.3%, #2d2a4a 66.6%,
+      #ffffff 66.6%, #ffffff 83.3%,
+      #a51931 83.3%, #a51931 100%
+    );
     color: #ffffff;
-    padding: 16px 16px 14px;
+    padding: 18px 16px 16px;
     text-align: center;
-    border-bottom: 4px solid #fbbf24;
-    box-shadow: 0 4px 15px rgba(180, 83, 9, 0.25);
+    border-bottom: 3px solid #fbbf24;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
     position: sticky;
     top: 0;
     z-index: 30;
@@ -135,7 +142,7 @@
 <div class="wrap">
   <div id="v-feed">
     <div class="search-box">
-      <input type="text" id="q-search" placeholder="🔍 ค้นหาสินค้า หรือ จังหวัด..." oninput="renderFeed()">
+      <input type="search" id="q-search" name="search_q_none" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="🔍 ค้นหาสินค้า หรือ จังหวัด..." oninput="renderFeed()">
       <select id="q-cat" style="width:135px;border-left:1px solid #fde68a;" onchange="renderFeed()">
         <option value="all">ทุกหมวดหมู่</option>
         <option value="มือถือ/ไอที">📱 มือถือ/ไอที</option>

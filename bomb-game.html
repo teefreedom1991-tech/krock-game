@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระเบิดเวลาต่อคำ วงเหล้า</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: radial-gradient(circle at center, #2b102f, #0f0714);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 100vh;
+      margin: 0;
+      padding: 15px;
+      box-sizing: border-box;
+      text-align: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 5px;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .shake-screen { animation: screenShake 0.6s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      10%, 30%, 50%, 70%, 90% { transform: translate(-12px, 8px) rotate(-2deg); }
+      20%, 40%, 60%, 80% { transform: translate(12px, -8px) rotate(2deg); }
+    }
+
+    .flash-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ffffff; opacity: 0; pointer-events: none; z-index: 50;
+    }
+    .flash-active { animation: flashBoom 0.7s ease-out; }
+    @keyframes flashBoom {
+      0% { opacity: 0.95; background: #ffffff; }
+      30% { opacity: 0.8; background: #ff5500; }
+      100% { opacity: 0; }
+    }
+
+    #explosionCanvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 40;
+    }
+
+    h1 {
+      color: #ffbe0b;
+      text-shadow: 0 0 15px rgba(255, 190, 11, 0.6);
+      margin: 0 0 8px 0;
+      font-size: 1.8rem;
+      font-weight: 900;
+    }
+
+    .category-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid #ff006e;
+      border-radius: 20px;
+      padding: 14px 18px;
+      width: 100%;
+      max-width: 350px;
+      box-shadow: 0 0 25px rgba(255, 0, 110, 0.3);
+      box-sizing: border-box;
+    }
+
+    .cat-label { font-size: 0.85rem; color: #ff85a1; margin-bottom: 4px; }
+    .cat-text { font-size: 1.55rem; font-weight: 900; color: #ffffff; min-height: 40px; display: flex; align-items: center; justify-content: center; }
+
+    .bomb-stage {
+      position: relative;
+      width: 210px;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 5px 0;
+    }
+
+    .bomb-body {
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle at 35% 30%, #4a4a5e, #1a1a24 65%, #09090d);
+      border-radius: 50%;
+      position: relative;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.😎, inset -10px -10px 20px rgba(0,0,0,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bomb-cap {
+      position: absolute; top: -15px; width: 42px; height: 20px;
+      background: linear-gradient(90deg, #2b2b36, #5c5c70, #2b2b36);
+      border-radius: 6px; border-bottom: 3px solid #111;
+    }
+
+    .bomb-fuse {
+      position: absolute; top: -48px; right: 42px; width: 42px; height: 42px;
+      border: 6px solid #d4a373; border-color: #d4a373 transparent transparent #d4a373;
+      border-radius: 50%; transform: rotate(25deg);
+    }
+
+    .spark {
+      position: absolute; top: -52px; right: 33px; width: 22px; height: 22px;
+      background: radial-gradient(circle, #ffffff 20%, #ffbe0b 50%, #ff006e 80%, transparent);
+      border-radius: 50%; display: none;
+      box-shadow: 0 0 20px #ffbe0b, 0 0 35px #ff5500;
+    }
+
+    .spark-active { display: block; animation: sparkFlicker 0.12s infinite alternate; }
+    @keyframes sparkFlicker {
+      from { transform: scale(0.😎 rotate(0deg); opacity: 0.8; }
+      to { transform: scale(1.4) rotate(45deg); opacity: 1; }
+    }
+
+    .bomb-ticking { animation: bombPulse 0.5s infinite alternate; }
+    @keyframes bombPulse {
+      from { transform: scale(1); box-shadow: 0 0 20px rgba(255, 0, 110, 0.3); }
+      to { transform: scale(1.08); box-shadow: 0 0 45px rgba(255, 0, 110, 0.85); }
+    }
+
+    .bomb-danger {
+      animation: bombPanic 0.18s infinite alternate !important;
+      background: radial-gradient(circle at 35% 30%, #ff4d6d, #590d22 70%, #1a0008) !important;
+    }
+    @keyframes bombPanic {
+      from { transform: scale(1.05) rotate(-3deg); box-shadow: 0 0 40px #ff0000; }
+      to { transform: scale(1.15) rotate(3deg); box-shadow: 0 0 70px #ffbe0b; }
+    }
+
+    .bomb-icon { font-size: 3.4rem; }
+
+    .btn-group {
+      display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 340px;
+    }
+
+    .main-btn {
+      background: linear-gradient(45deg, #ff006e, #fb5607);
+      color: #ffffff; border: none; padding: 15px 30px; font-size: 1.35rem;
+      font-family: 'Kanit', sans-serif; font-weight: 900; border-radius: 50px;
+      cursor: pointer; box-shadow: 0 6px 25px rgba(255, 0, 110, 0.5);
+    }
+    .main-btn:disabled { background: #4a4a68; cursor: not-allowed; box-shadow: none; }
+
+    .sub-controls { display: flex; gap: 10px; justify-content: center; }
+    .sub-btn {
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff; padding: 10px 16px; border-radius: 25px;
+      font-family: 'Kanit', sans-serif; font-size: 0.9rem; cursor: pointer; flex: 1;
+    }
+
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 5, 10, 0.88); align-items: center; justify-content: center;
+      z-index: 30; padding: 20px; box-sizing: border-box;
+    }
+
+    .modal-content {
+      background: linear-gradient(145deg, #3b0d1e, #1a060e);
+      border: 4px solid #ffbe0b; border-radius: 26px; padding: 30px 22px;
+      max-width: 380px; width: 100%; text-align: center;
+      box-shadow: 0 0 50px rgba(255, 85, 0, 0.7);
+      animation: boomPop 0.35s ease-out;
+    }
+    @keyframes boomPop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .boom-title { font-size: 2.5rem; font-weight: 900; color: #ffbe0b; margin: 0 0 10px 0; text-shadow: 0 0 20px #ff0000; }
+    .penalty-text { font-size: 1.3rem; line-height: 1.5; color: #ffffff; margin: 0 0 25px 0; }
+    .restart-btn {
+      background: linear-gradient(45deg, #06d6a0, #00b4d8); color: #110d24; border: none;
+      padding: 14px 35px; font-size: 1.15rem; font-family: 'Kanit', sans-serif;
+      font-weight: 900; border-radius: 30px; cursor: pointer; width: 100%;
+    }
+  </style>
+</head>
+<body id="gameBody">
+
+  <div class="flash-overlay" id="flashOverlay"></div>
+  <canvas id="explosionCanvas"></canvas>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">⬅️ กลับหน้าหลัก</a>
+  </div>
+
+  <div>
+    <h1>💣 ระเบิดเวลาต่อคำ 💣</h1>
+    <div class="category-box">
+      <div class="cat-label">หมวดหมู่รอบนี้:</div>
+      <div class="cat-text" id="categoryText">กดปุ่ม "จุดชนวน!" เพื่อเริ่ม</div>
+    </div>
+  </div>
+
+  <div class="bomb-stage">
+    <div class="bomb-body" id="bombBody">
+      <div class="bomb-cap"></div>
+      <div class="bomb-fuse"></div>
+      <div class="spark" id="bombSpark"></div>
+      <div class="bomb-icon" id="bombIcon">💀</div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="main-btn" id="startBtn" onclick="startBomb()">🔥 จุดชนวน!</button>
+    <div class="sub-controls">
+      <button class="sub-btn" id="skipBtn" onclick="changeCategory()" disabled>🔄 เปลี่ยนหมวด</button>
+      <button class="sub-btn" id="soundBtn" onclick="toggleSound()">🔊 เสียง: เปิด</button>
+    </div>
+  </div>
+
+  <div class="modal" id="boomModal">
+    <div class="modal-content">
+      <div class="boom-title">💥 ตู้มมม!! 💥</div>
+      <p class="penalty-text" id="penaltyText">ระเบิดคามือใคร คนนั้นยกหมดแก้ว!</p>
+      <button class="restart-btn" onclick="closeBoomModal()">เล่นรอบต่อไป 🔥</button>
+    </div>
+  </div>
+
+  <script>
+    const categories = [
+      "เมนูกับแกล้มในวงเหล้า", "ยี่ห้อรถยนต์", "ชื่อสัตว์ 4 ขา", "จังหวัดในประเทศไทย",
+      "ชื่อผลไม้ไทย", "ยี่ห้อเบียร์ / เหล้า / เครื่องดื่ม", "ชื่อดาราหรือนักร้องไทย",
+      "สิ่งของที่อยู่ในห้องน้ำ", "เมนูอาหารตามสั่ง", "ชื่อประเทศในเอเชีย",
+      "ยี่ห้อมือถือ / แอปในมือถือ", "คำขึ้นต้นด้วยตัว 'ก'", "คำขึ้นต้นด้วยตัว 'ส'",
+      "ชื่อสัตว์ที่ออกลูกเป็นไข่", "สถานที่ท่องเที่ยวทะเล", "ชื่อขนมในเซเว่น",
+      "ของใช้ในครัว", "ชื่อดอกไม้", "เหตุผลที่คนชอบอ้างเวลาเมา", "ชื่อเพลงฮิตติดหู"
+    ];
+
+    const penalties = [
+      "ระเบิดคามือเต็มๆ! ยกหมดแก้ว 1 แก้วแบบห้ามบ่น!",
+      "ช้าไปก้าวเดียว! ยกครึ่งแก้ว แล้วส่งต่อให้คนทางขวาอีกครึ่งแก้ว!",
+      "ตู้ม! คนถือระเบิดดื่ม 1 แก้ว และคนทางซ้ายดื่มเป็นเพื่อนอีกครึ่งแก้ว!",
+      "นึกไม่ออกล่ะสิ! ยกเพียว 1 ช็อต หรือ ยกแก้วตัวเอง 2 อึกใหญ่!",
+      "ระเบิดลง! ทุกคนในวงรอด มีแค่คุณคนเดียวที่ต้องยกหมดแก้ว!"
+    ];
+
+    let isRunning = false;
+    let bombTimer = null;
+    let tickInterval = null;
+    let dangerTimeout = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const bombBody = document.getElementById('bombBody');
+    const bombSpark = document.getElementById('bombSpark');
+    const bombIcon = document.getElementById('bombIcon');
+    const categoryText = document.getElementById('categoryText');
+    const startBtn = document.getElementById('startBtn');
+    const skipBtn = document.getElementById('skipBtn');
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    function playTick(isFast) {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(isFast ? 950 : 750, now);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.05);
+    }
+
+    function playExplosionSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const oscGain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(20, now + 1.2);
+      oscGain.gain.setValueAtTime(0.6, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+      osc.connect(oscGain); oscGain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 1.2);
+
+      const bufferSize = audioCtx.sampleRate * 1.2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass'; filter.frequency.setValueAtTime(1000, now); filter.frequency.exponentialRampToValueAtTime(100, now + 1.2);
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.7, now); noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+      noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(audioCtx.destination);
+      noise.start(now);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').innerText = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+    }
+
+    function pickRandomCategory() {
+      categoryText.innerText = categories[Math.floor(Math.random() * categories.length)];
+    }
+
+    function changeCategory() { if (isRunning) pickRandomCategory(); }
+
+    function startBomb() {
+      if (isRunning) return;
+      initAudio();
+      isRunning = true;
+      pickRandomCategory();
+      startBtn.disabled = true;
+      startBtn.innerText = "⏳ รีบพูดแล้วส่งต่อ!";
+      skipBtn.disabled = false;
+
+      bombBody.classList.add('bomb-ticking');
+      bombBody.classList.remove('bomb-danger');
+      bombSpark.classList.add('spark-active');
+      bombIcon.innerText = "💣";
+
+      const totalTime = Math.floor(Math.random() * 16000) + 12000;
+      playTick(false);
+      tickInterval = setInterval(() => playTick(false), 600);
+
+      dangerTimeout = setTimeout(() => {
+        bombBody.classList.add('bomb-danger');
+        bombIcon.innerText = "🔥";
+        clearInterval(tickInterval);
+        tickInterval = setInterval(() => playTick(true), 200);
+      }, totalTime - 4000);
+
+      bombTimer = setTimeout(() => explodeBomb(), totalTime);
+    }
+
+    function explodeBomb() {
+      isRunning = false;
+      clearInterval(tickInterval);
+      clearTimeout(dangerTimeout);
+      playExplosionSound();
+
+      const body = document.getElementById('gameBody');
+      const flash = document.getElementById('flashOverlay');
+      body.classList.remove('shake-screen'); flash.classList.remove('flash-active');
+      void body.offsetWidth;
+      body.classList.add('shake-screen'); flash.classList.add('flash-active');
+
+      launchExplosionParticles();
+
+      bombBody.classList.remove('bomb-ticking', 'bomb-danger');
+      bombSpark.classList.remove('spark-active');
+      bombIcon.innerText = "💥";
+
+      document.getElementById('penaltyText').innerText = penalties[Math.floor(Math.random() * penalties.length)];
+
+      setTimeout(() => {
+        document.getElementById('boomModal').style.display = 'flex';
+        startBtn.disabled = false;
+        startBtn.innerText = "🔥 จุดชนวน!";
+        skipBtn.disabled = true;
+      }, 650);
+    }
+
+    function closeBoomModal() {
+      document.getElementById('boomModal').style.display = 'none';
+      bombIcon.innerText = "💀";
+      categoryText.innerText = 'กดปุ่ม "จุดชนวน!" เพื่อเริ่ม';
+    }
+
+    function launchExplosionParticles() {
+      const canvas = document.getElementById('explosionCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#ffbe0b', '#fb5607', '#ff006e', '#ffffff', '#ff4d6d'];
+      for (let i = 0; i < 90; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 14 + 4;
+        particles.push({
+          x: canvas.width / 2, y: canvas.height / 2,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)], alpha: 1
+        });
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        particles.forEach(p => {
+          if (p.alpha > 0) {
+            active = true;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.alpha -= 0.02;
+            ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        });
+        if (active) requestAnimationFrame(animateParticles);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animateParticles();
+    }
+  </script>
+
+</body>
+</html>

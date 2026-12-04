@@ -426,7 +426,7 @@
 
       const randomIndex = Math.floor(Math.random() * availableCards.length);
       const selectedCard = availableCards.splice(randomIndex, 1)[0];
-      remainText.innerText = เหลือคำถามในกอง ${availableCards.length} ข้อ;
+     remainText.innerText = "เหลือคำถามในกอง " + availableCards.length + " ข้อ";
 
       if (selectedCard.type === "Q") {
         typeBadge.className = "badge badge-q";
@@ -438,9 +438,9 @@
 
       if (players.length > 0) {
         const randomPlayer = players[Math.floor(Math.random() * players.length)];
-        targetPlayer.innerText =🎯 ผู้โชคดี: ${randomPlayer}`;
+        targetPlayer.innerText = "🎯 ผู้โชคดี: " + randomPlayer;
       } else {
-        targetPlayer.innerText =🎯 คนที่ลูกศรชี้โดนเต็มๆ!`;
+       targetPlayer.innerText = "🎯 คนที่ลูกศรชี้โดนเต็มๆ!";
       }
 
       questionText.innerText = selectedCard.text;

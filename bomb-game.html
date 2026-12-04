@@ -195,45 +195,50 @@
     }
   </style>
 </head>
-<body id="gameBody">
+<body id="gameBody" style="font-family:'Kanit',sans-serif; background:radial-gradient(circle at center, #2b102f, #0f0714); color:#ffffff; display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-height:100vh; margin:0; padding:18px 15px; box-sizing:border-box; text-align:center; overflow:hidden; user-select:none;">
 
   <div class="flash-overlay" id="flashOverlay"></div>
   <canvas id="explosionCanvas"></canvas>
 
-  <div class="top-bar">
-    <a href="index.html" class="back-btn">⬅️ กลับหน้าหลัก</a>
+  <!-- แถบปุ่มกลับหน้าหลัก -->
+  <div style="width:100%; max-width:360px; display:flex; justify-content:flex-start;">
+    <a href="index.html" style="text-decoration:none; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:#ffffff; padding:8px 16px; border-radius:25px; font-size:0.9rem; font-weight:600; box-shadow:0 4px 10px rgba(0,0,0,0.3);">⬅️ กลับหน้าหลัก</a>
   </div>
 
-  <div>
-    <h1>💣 ระเบิดเวลาต่อคำ 💣</h1>
-    <div class="category-box">
-      <div class="cat-label">หมวดหมู่รอบนี้:</div>
-      <div class="cat-text" id="categoryText">กดปุ่ม "จุดชนวน!" เพื่อเริ่ม</div>
+  <!-- หัวข้อและกล่องหมวดหมู่ตัวหนังสือสวยเรืองแสง -->
+  <div style="width:100%; max-width:360px;">
+    <h1 style="color:#ffbe0b; text-shadow:0 0 18px rgba(255,190,11,0.85), 0 4px 8px rgba(0,0,0,0.9); margin:0 0 12px 0; font-size:2.1rem; font-weight:900; letter-spacing:1px;">💣 ระเบิดเวลาต่อคำ 💣</h1>
+    <div style="background:linear-gradient(145deg, rgba(255,0,110,0.22), rgba(22,17,48,0.9)); border:2.5px solid #ff006e; border-radius:22px; padding:16px 20px; box-shadow:0 0 30px rgba(255,0,110,0.45);">
+      <div style="font-size:0.95rem; color:#ff85a1; font-weight:600; margin-bottom:6px; letter-spacing:0.5px;">🎯 หมวดหมู่รอบนี้:</div>
+      <div id="categoryText" style="font-size:1.75rem; font-weight:900; color:#ffffff; text-shadow:0 0 15px rgba(255,255,255,0.6), 0 2px 6px rgba(0,0,0,0.9); min-height:46px; display:flex; align-items:center; justify-content:center; line-height:1.3;">กดปุ่ม "จุดชนวน!" เพื่อเริ่ม</div>
     </div>
   </div>
 
-  <div class="bomb-stage">
-    <div class="bomb-body" id="bombBody">
-      <div class="bomb-cap"></div>
-      <div class="bomb-fuse"></div>
-      <div class="spark" id="bombSpark"></div>
-      <div class="bomb-icon" id="bombIcon">💀</div>
+  <!-- ลูกระเบิดพร้อมสายชนวนและหัวกะโหลกใหญ่ชัดเจน -->
+  <div style="position:relative; width:210px; height:230px; display:flex; align-items:center; justify-content:center; margin:5px 0;">
+    <div id="bombBody" style="width:165px; height:165px; background:radial-gradient(circle at 35% 30%, #4a4a5e, #1a1a24 65%, #09090d); border-radius:50%; position:relative; box-shadow:0 15px 35px rgba(0,0,0,0.85), inset -10px -10px 20px rgba(0,0,0,0.9); display:flex; align-items:center; justify-content:center;">
+      <div style="position:absolute; top:-16px; width:44px; height:20px; background:linear-gradient(90deg, #2b2b36, #5c5c70, #2b2b36); border-radius:6px; border-bottom:3px solid #111;"></div>
+      <div style="position:absolute; top:-48px; right:42px; width:42px; height:42px; border:6px solid #d4a373; border-color:#d4a373 transparent transparent #d4a373; border-radius:50%; transform:rotate(25deg);"></div>
+      <div id="bombSpark" style="position:absolute; top:-52px; right:33px; width:24px; height:24px; background:radial-gradient(circle, #ffffff 20%, #ffbe0b 50%, #ff006e 80%, transparent); border-radius:50%; display:none; box-shadow:0 0 22px #ffbe0b, 0 0 38px #ff5500;"></div>
+      <div id="bombIcon" style="font-size:4rem; filter:drop-shadow(0 4px 10px rgba(0,0,0,0.8));">💀</div>
     </div>
   </div>
 
-  <div class="btn-group">
-    <button class="main-btn" id="startBtn" onclick="startBomb()">🔥 จุดชนวน!</button>
-    <div class="sub-controls">
-      <button class="sub-btn" id="skipBtn" onclick="changeCategory()" disabled>🔄 เปลี่ยนหมวด</button>
-      <button class="sub-btn" id="soundBtn" onclick="toggleSound()">🔊 เสียง: เปิด</button>
+  <!-- ปุ่มกดใหญ่สีสันจัดจ้านและปุ่มเปลี่ยนหมวดที่กดได้ตลอด -->
+  <div style="display:flex; flex-direction:column; gap:12px; width:100%; max-width:350px;">
+    <button id="startBtn" onclick="startBomb()" style="background:linear-gradient(45deg, #ff006e, #fb5607); color:#ffffff; border:none; padding:16px 30px; font-size:1.45rem; font-family:'Kanit',sans-serif; font-weight:900; border-radius:50px; cursor:pointer; box-shadow:0 6px 25px rgba(255,0,110,0.6); width:100%; text-shadow:0 2px 4px rgba(0,0,0,0.4);">🔥 จุดชนวน!</button>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button id="skipBtn" onclick="changeCategory()" style="background:rgba(58,134,255,0.25); border:1.5px solid #3a86ff; color:#ffffff; padding:12px 16px; border-radius:25px; font-family:'Kanit',sans-serif; font-size:1rem; font-weight:700; cursor:pointer; flex:1;">🔄 เปลี่ยนหมวด</button>
+      <button id="soundBtn" onclick="toggleSound()" style="background:rgba(255,255,255,0.15); border:1.5px solid rgba(255,255,255,0.35); color:#ffffff; padding:12px 16px; border-radius:25px; font-family:'Kanit',sans-serif; font-size:1rem; font-weight:700; cursor:pointer; flex:1;">🔊 เสียง: เปิด</button>
     </div>
   </div>
 
-  <div class="modal" id="boomModal">
-    <div class="modal-content">
-      <div class="boom-title">💥 ตู้มมม!! 💥</div>
-      <p class="penalty-text" id="penaltyText">ระเบิดคามือใคร คนนั้นยกหมดแก้ว!</p>
-      <button class="restart-btn" onclick="closeBoomModal()">เล่นรอบต่อไป 🔥</button>
+  <!-- หน้าต่างสรุปผลตอนระเบิดตู้ม! -->
+  <div id="boomModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,5,10,0.9); align-items:center; justify-content:center; z-index:30; padding:20px; box-sizing:border-box;">
+    <div style="background:linear-gradient(145deg, #3b0d1e, #1a060e); border:4px solid #ffbe0b; border-radius:26px; padding:30px 22px; max-width:380px; width:100%; text-align:center; box-shadow:0 0 50px rgba(255,85,0,0.8);">
+      <div style="font-size:2.8rem; font-weight:900; color:#ffbe0b; margin:0 0 12px 0; text-shadow:0 0 25px #ff0000;">💥 ตู้มมม!! 💥</div>
+      <p id="penaltyText" style="font-size:1.4rem; font-weight:700; line-height:1.5; color:#ffffff; margin:0 0 25px 0;">ระเบิดคามือใคร คนนั้นยกหมดแก้ว!</p>
+      <button onclick="closeBoomModal()" style="background:linear-gradient(45deg, #06d6a0, #00b4d8); color:#110d24; border:none; padding:14px 35px; font-size:1.2rem; font-family:'Kanit',sans-serif; font-weight:900; border-radius:30px; cursor:pointer; width:100%;">เล่นรอบต่อไป 🔥</button>
     </div>
   </div>
 
@@ -267,7 +272,6 @@
     const bombIcon = document.getElementById('bombIcon');
     const categoryText = document.getElementById('categoryText');
     const startBtn = document.getElementById('startBtn');
-    const skipBtn = document.getElementById('skipBtn');
 
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -324,7 +328,9 @@
       categoryText.innerText = categories[Math.floor(Math.random() * categories.length)];
     }
 
-    function changeCategory() { if (isRunning) pickRandomCategory(); }
+    function changeCategory() {
+      pickRandomCategory();
+    }
 
     function startBomb() {
       if (isRunning) return;
@@ -332,12 +338,10 @@
       isRunning = true;
       pickRandomCategory();
       startBtn.disabled = true;
+      startBtn.style.background = "#4a4a68";
       startBtn.innerText = "⏳ รีบพูดแล้วส่งต่อ!";
-      skipBtn.disabled = false;
 
-      bombBody.classList.add('bomb-ticking');
-      bombBody.classList.remove('bomb-danger');
-      bombSpark.classList.add('spark-active');
+      bombSpark.style.display = "block";
       bombIcon.innerText = "💣";
 
       const totalTime = Math.floor(Math.random() * 16000) + 12000;
@@ -345,7 +349,8 @@
       tickInterval = setInterval(() => playTick(false), 600);
 
       dangerTimeout = setTimeout(() => {
-        bombBody.classList.add('bomb-danger');
+        bombBody.style.background = "radial-gradient(circle at 35% 30%, #ff4d6d, #590d22 70%, #1a0008)";
+        bombBody.style.boxShadow = "0 0 60px #ff0000";
         bombIcon.innerText = "🔥";
         clearInterval(tickInterval);
         tickInterval = setInterval(() => playTick(true), 200);
@@ -360,16 +365,11 @@
       clearTimeout(dangerTimeout);
       playExplosionSound();
 
-      const body = document.getElementById('gameBody');
-      const flash = document.getElementById('flashOverlay');
-      body.classList.remove('shake-screen'); flash.classList.remove('flash-active');
-      void body.offsetWidth;
-      body.classList.add('shake-screen'); flash.classList.add('flash-active');
-
       launchExplosionParticles();
 
-      bombBody.classList.remove('bomb-ticking', 'bomb-danger');
-      bombSpark.classList.remove('spark-active');
+      bombBody.style.background = "radial-gradient(circle at 35% 30%, #4a4a5e, #1a1a24 65%, #09090d)";
+      bombBody.style.boxShadow = "0 15px 35px rgba(0,0,0,0.85)";
+      bombSpark.style.display = "none";
       bombIcon.innerText = "💥";
 
       document.getElementById('penaltyText').innerText = penalties[Math.floor(Math.random() * penalties.length)];
@@ -377,8 +377,8 @@
       setTimeout(() => {
         document.getElementById('boomModal').style.display = 'flex';
         startBtn.disabled = false;
+        startBtn.style.background = "linear-gradient(45deg, #ff006e, #fb5607)";
         startBtn.innerText = "🔥 จุดชนวน!";
-        skipBtn.disabled = true;
       }, 650);
     }
 
@@ -425,6 +425,5 @@
       animateParticles();
     }
   </script>
-
 </body>
 </html>

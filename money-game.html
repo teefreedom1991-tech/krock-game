@@ -193,15 +193,39 @@ function handleCell(p, c) {
   if (c.type === "asset") {
     if (c.owner === undefined && p.cash >= c.price) {
       if (p.bot) { p.cash -= c.price; p.passive += c.income; c.owner = p.id; c.lv = 1; setLog(p.name + " ซื้อ " + c.name); endTurn(); return; }
-      showModal(c.icon + " ลงทุนใน " + c.name, "ราคาซื้อ: ฿" + c.price.toLocaleString() + '<br>รับ Passive: <b style="color:#4ade80">+฿' + c.income.toLocaleString() + "/รอบ</b>", [{ text: "✅ ซื้อสินทรัพย์นี้", cls: "green", fn: function() { p.cash -= c.price; p.passive += c.income; c.owner = p.id; c.lv = 1; beep(850, 0.15); setLog(p.name + " ซื้อ " + c.name + " สำเร็จ!"); closeModal(); endTurn(); } }, { text: "❌ ข้ามไปก่อน", cls: "gray", fn: function() { closeModal(); endTurn(); } }]); return;
+      showModal(c.icon + " ลงทุนใน " + c.name, "ราคาซื้อ: ฿" + c.price.toLocaleString() + '<br>รับ Passive: <b style="color:#4ade80">+฿' + c.income.toLocaleString() + "/รอบ</b>", [
+        { text: "✅ ซื้อสินทรัพย์นี้", cls: "green", fn: function() { p.cash -= c.price; p.passive += c.income; c.owner = p.id; c.lv = 1; beep(850, 0.15); setLog(p.name + " ซื้อ " + c.name + " สำเร็จ!"); closeModal(); endTurn(); } },
+        { text: "❌ ข้ามไปก่อน", cls: "gray", fn: function() { closeModal(); endTurn(); } }
+      ]); return;
     } else if (c.owner === p.id && (c.lv || 1) < 3 && p.cash >= Math.floor(c.price * 0.7)) {
       let upCost = Math.floor(c.price * 0.7), addInc = Math.floor(c.income * 0.8);
       if (p.bot) { p.cash -= upCost; p.passive += addInc; c.lv = (c.lv || 1) + 1; setLog(p.name + " อัปเกรด " + c.name); endTurn(); return; }
-      showModal("⭐ อัปเกรด " + c.name, "จ่ายค่าขยายร้าน: ฿" + upCost.toLocaleString() + '<br>รับ Passive เพิ่มอีก: <b style="color:#4ade80">+฿' + addInc.toLocaleString() + "/รอบ</b>", [{ text: "⭐ อัปเกรดเลย!", cls: "amber", fn: function() { p.cash -= upCost; p.passive += addInc; c.lv = (c.lv || 1) + 1; beep(950, 0.2); setLog(p.name + " อัปเกรด " + c.name + " สำเร็จ!"); closeModal(); endTurn(); } }, { text: "ไว้คราวหน้า", cls: "gray", fn: function() { closeModal(); endTurn(); } }]); return;
+      showModal("⭐ อัปเกรด " + c.name, "จ่ายค่าขยายร้าน: ฿" + upCost.toLocaleString() + '<br>รับ Passive เพิ่มอีก: <b style="color:#4ade80">+฿' + addInc.toLocaleString() + "/รอบ</b>", [
+        { text: "⭐ อัปเกรดเลย!", cls: "amber", fn: function() { p.cash -= upCost; p.passive += addInc; c.lv = (c.lv || 1) + 1; beep(950, 0.2); setLog(p.name + " อัปเกรด " + c.name + " สำเร็จ!"); closeModal(); endTurn(); } },
+        { text: "ไว้คราวหน้า", cls: "gray", fn: function() { closeModal(); endTurn(); } }
+      ]); return;
     } else if (c.owner !== undefined && c.owner !== p.id) {
       let fee = Math.floor(c.income * 0.8 * (c.lv || 1)); p.cash = Math.max(0, p.cash - fee); players[c.owner].cash += fee; beep(220, 0.2); setLog(p.name + " จ่ายค่าบริการให้ " + players[c.owner].name + " -฿" + fee.toLocaleString());
     }
+  } else if (c.type === "tax") {
+    p.cash = Math.max(0, p.cash - c.cost); beep(200, 0.25); setLog(p.name + " จ่ายค่าใช้จ่าย " + c.icon + " " + c.name + " -฿" + c.cost.toLocaleString());
+  } else if (c.type === "chance") {
+    const ev = CHANCES[quizMode][Math.floor(Math.random() * CHANCES[quizMode].length)]; p.cash = Math.max(0, p.cash + ev.diff); beep(ev.diff > 0 ? 880 : 220, 0.2);
+    if (!p.bot) { showModal("🎁 กล่องสุ่มเหตุการณ์!", ev.txt, [{ text: "ตกลง", cls: "green", fn: function() { closeModal(); endTurn(); } }]); return; }
+    setLog(p.name + " เปิดกล่องสุ่ม: " + ev.txt);
+  } else if (c.type === "quiz") {
+    const q = QUIZ_BANK[quizMode][Math.floor(Math.random() * QUIZ_BANK[quizMode].length)];
+    if (p.bot) { p.cash += 1000; setLog(p.name + " ตอบคำถามถูก +฿1,000"); endTurn(); return; }
+    showModal("💡 คำถามความรู้การเงิน", q.q, q.opts.map(function(o) {
+      return { text: o.t, cls: "", fn: function() {
+        if (o.ok) { p.cash += 1500; beep(950, 0.2); alert("🎉 " + o.tip + "\n(รับโบนัส +฿1,500)"); }
+        else { beep(200, 0.2); alert("📚 " + o.tip); }
+        closeModal(); endTurn();
+      }};
+    })); return;
   }
+  endTurn();
+}
    function endTurn() {
   render(); const winner = players.find(function(p) { return p.passive >= 5000; });
   if (winner) { setTimeout(function() { beep(1000, 0.4); alert("🏆 ยินดีด้วย! " + winner.name + " สร้าง Passive Income ถึง ฿" + winner.passive.toLocaleString() + "/รอบ และชนะเกมนี้!"); }, 200); busy = true; render(); return; }

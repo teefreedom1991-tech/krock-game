@@ -130,7 +130,7 @@
   <div class="m-card" id="m-content"></div>
 </div>
 <script>
-const DB = "https://firebaseio.com";
+const DB = "https://" + "krock-game" + "-default-rtdb." + "firebaseio.com";
 let me = null, state = { users: {}, market: {} }, imgCache = {};
 
 async function api(path, method, data) {

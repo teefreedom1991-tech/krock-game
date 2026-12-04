@@ -6,49 +6,137 @@
 <title>ตลาดมือสองไทย | ซื้อขายของมือสองทั่วประเทศ</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Sarabun', sans-serif; }
-  body { margin: 0; background: #0f172a; color: #f8fafc; padding-bottom: 75px; }
-  .top-bar { background: linear-gradient(135deg, #1e293b, #0f172a); padding: 12px 16px; border-bottom: 2px solid #f59e0b; position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; }
-  .top-bar h1 { margin: 0; font-size: 17px; color: #fbbf24; }
-  .wrap { max-width: 520px; margin: 0 auto; padding: 12px; }
-  .search-box { display: flex; gap: 6px; margin-bottom: 10px; }
-  input, select, textarea { width: 100%; background: #1e293b; border: 1px solid #334155; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
-  .cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
-  .cat-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 6px 12px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer; }
-  .cat-btn.active { background: #f59e0b; color: #0f172a; font-weight: bold; border-color: #f59e0b; }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .item-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; }
-  .item-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; background: #020617; }
-  .item-body { padding: 9px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
-  .item-title { font-size: 13px; font-weight: bold; color: #f8fafc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .item-price { font-size: 15px; font-weight: 900; color: #fbbf24; }
-  .item-meta { font-size: 11px; color: #94a3b8; display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
-  .badge-v { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid #22c55e; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: bold; }
-  .nav-bot { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1.5px solid #334155; display: flex; justify-content: space-around; padding: 8px 0; z-index: 40; }
-  .nav-btn { background: none; border: none; color: #94a3b8; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-weight: bold; }
-  .nav-btn.active { color: #fbbf24; }
+  body {
+    margin: 0;
+    background-color: #fffbeb;
+    background-image: radial-gradient(#fde68a 1px, transparent 1px), radial-gradient(#fcd34d 1px, #fffbeb 1px);
+    background-size: 32px 32px;
+    background-position: 0 0, 16px 16px;
+    color: #1e293b;
+    padding-bottom: 80px;
+  }
+  .thai-header {
+    background: linear-gradient(135deg, #991b1b 0%, #b45309 50%, #d97706 100%);
+    color: #ffffff;
+    padding: 16px 16px 14px;
+    text-align: center;
+    border-bottom: 4px solid #fbbf24;
+    box-shadow: 0 4px 15px rgba(180, 83, 9, 0.25);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .thai-ornament {
+    font-size: 13px;
+    color: #fde047;
+    letter-spacing: 3px;
+    margin-bottom: 2px;
+  }
+  .thai-header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .thai-sub {
+    font-size: 11.5px;
+    color: #fef3c7;
+    margin-top: 3px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+  .user-pill {
+    background: rgba(0,0,0,0.25);
+    border: 1px solid #fde047;
+    color: #fde047;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .wrap { max-width: 540px; margin: 0 auto; padding: 14px 12px; }
+  .search-box {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    background: #ffffff;
+    padding: 6px;
+    border-radius: 14px;
+    border: 1.5px solid #f59e0b;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.12);
+  }
+  input, select, textarea {
+    width: 100%;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    color: #1e293b;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .search-box input, .search-box select { border: none; background: transparent; padding: 6px 8px; outline: none; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .item-card {
+    background: #ffffff;
+    border: 1.5px solid #fde68a;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s;
+  }
+  .item-card:active { transform: scale(0.98); }
+  .item-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; background: #f8fafc; border-bottom: 1px solid #fef3c7; }
+  .item-body { padding: 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .item-title { font-size: 13.5px; font-weight: 700; color: #1e293b; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .item-price { font-size: 16px; font-weight: 900; color: #b91c1c; }
+  .item-meta { font-size: 11px; color: #64748b; display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 4px; }
+  .badge-v { background: #dcfce7; color: #15803d; border: 1px solid #86efac; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: bold; }
+  .nav-bot {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #ffffff;
+    border-top: 2px solid #f59e0b;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0;
+    z-index: 40;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+  }
+  .nav-btn { background: none; border: none; color: #64748b; font-size: 11.5px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-weight: bold; }
+  .nav-btn.active { color: #b45309; }
   .nav-btn span { font-size: 20px; }
-  .btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border: none; padding: 11px 16px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; width: 100%; }
-  .btn.green { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+  .btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff; border: none; padding: 11px 16px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; width: 100%; box-shadow: 0 3px 8px rgba(217, 119, 6, 0.3); }
+  .btn.green { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; box-shadow: 0 3px 8px rgba(22, 163, 74, 0.3); }
   .btn.red { background: #dc2626; color: #fff; }
-  .btn.gray { background: #475569; color: #fff; }
-  .box { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; overflow-y: auto; }
+  .btn.gray { background: #64748b; color: #fff; box-shadow: none; }
+  .box { background: #ffffff; border: 1.5px solid #fde68a; border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; overflow-y: auto; }
   .modal.show { display: flex; }
-  .m-card { background: #1e293b; border: 1.5px solid #f59e0b; border-radius: 16px; padding: 16px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; }
+  .m-card { background: #ffffff; border: 2px solid #f59e0b; border-radius: 18px; padding: 16px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; color: #1e293b; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
   .hide { display: none !important; }
 </style>
 </head>
 <body>
-<div class="top-bar">
-  <h1>🛍️ ตลาดมือสองไทย (ทั่วประเทศ)</h1>
-  <div id="user-badge" style="font-size:12px;color:#cbd5e1;">ผู้เยี่ยมชม</div>
+<div class="thai-header">
+  <div class="thai-ornament">❖ ─── ✦ ─── ❖</div>
+  <h1>🛍️ ตลาดมือสองไทย</h1>
+  <div class="thai-sub">
+    <span>ซื้อขายของมือสองทั่วประเทศ</span>
+    <span class="user-pill" id="user-badge">ผู้เยี่ยมชม</span>
+  </div>
 </div>
 
 <div class="wrap">
   <div id="v-feed">
     <div class="search-box">
-      <input type="text" id="q-search" placeholder="🔍 ค้นหาสินค้ามือสองทั่วประเทศ..." oninput="renderFeed()">
-      <select id="q-cat" style="width:130px;" onchange="renderFeed()">
+      <input type="text" id="q-search" placeholder="🔍 ค้นหาสินค้า หรือ จังหวัด..." oninput="renderFeed()">
+      <select id="q-cat" style="width:135px;border-left:1px solid #fde68a;" onchange="renderFeed()">
         <option value="all">ทุกหมวดหมู่</option>
         <option value="มือถือ/ไอที">📱 มือถือ/ไอที</option>
         <option value="รถ/อะไหล่">🚗 รถ/อะไหล่</option>
@@ -60,16 +148,15 @@
     </div>
     <div class="grid" id="feed-grid"></div>
   </div>
-
   <div id="v-post" class="hide">
     <div class="box">
-      <h3 style="margin:0 0 10px;color:#fbbf24;">📸 ลงประกาศขายของมือสอง</h3>
+      <h3 style="margin:0 0 10px;color:#b45309;">📸 ลงประกาศขายของมือสอง</h3>
       <div id="post-guard"></div>
       <div id="post-form" class="hide" style="display:flex;flex-direction:column;gap:9px;">
-        <label style="font-size:12px;color:#cbd5e1;">1. เลือกรูปถ่ายสินค้า (บังคับ):</label>
+        <label style="font-size:12px;color:#475569;font-weight:bold;">1. เลือกรูปถ่ายสินค้า (บังคับ):</label>
         <input type="file" id="p-file" accept="image/*" onchange="previewImg(this, 'p-prev')">
-        <img id="p-prev" style="width:100%;max-height:200px;object-fit:contain;border-radius:10px;display:none;background:#020617;">
-        <input type="text" id="p-title" placeholder="ชื่อสินค้า (เช่น iPhone 13 มือสอง สภาพนางฟ้า)">
+        <img id="p-prev" style="width:100%;max-height:200px;object-fit:contain;border-radius:10px;display:none;background:#f8fafc;border:1px solid #e2e8f0;">
+        <input type="text" id="p-title" placeholder="ชื่อสินค้า (เช่น iPhone 13 มือสอง สภาพดี)">
         <input type="number" id="p-price" placeholder="ราคาขาย (บาท)">
         <select id="p-cat">
           <option value="มือถือ/ไอที">📱 มือถือ/ไอที</option>
@@ -88,18 +175,18 @@
 
   <div id="v-me" class="hide">
     <div id="auth-box" class="box">
-      <h3 style="margin:0 0 10px;color:#fbbf24;">🔐 เข้าสู่ระบบ / สมัครผู้ขาย</h3>
+      <h3 style="margin:0 0 10px;color:#b45309;">🔐 เข้าสู่ระบบ / สมัครผู้ขาย</h3>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <input type="text" id="u-name" placeholder="ชื่อผู้ใช้ (ภาษาอังกฤษหรือตัวเลข)">
         <input type="password" id="u-pass" placeholder="รหัสผ่าน">
         <button class="btn" onclick="doLogin()">เข้าสู่ระบบ</button>
-        <hr style="border-color:#334155;width:100%;">
-        <div style="font-size:12px;color:#94a3b8;">ยังไม่มีบัญชี? กรอกข้อมูลด้านล่างเพื่อสมัครและยืนยันตัวตน:</div>
+        <hr style="border-color:#fde68a;width:100%;">
+        <div style="font-size:12px;color:#64748b;font-weight:bold;">ยังไม่มีบัญชี? กรอกข้อมูลด้านล่างเพื่อสมัครและยืนยันตัวตน:</div>
         <input type="text" id="r-fullname" placeholder="ชื่อ-นามสกุลจริง (สำหรับยืนยันตัวตน)">
         <input type="tel" id="r-phone" placeholder="เบอร์โทรศัพท์ติดต่อ">
         <input type="text" id="r-line" placeholder="LINE ID (สำหรับให้ลูกค้าทักซื้อ)">
         <input type="text" id="r-prov" placeholder="จังหวัดของคุณ">
-        <label style="font-size:12px;color:#fbbf24;">แนบรูปถ่ายยืนยันตัวตน (บัตร ปชช. หรือรูปคู่ใบหน้า):</label>
+        <label style="font-size:12px;color:#b45309;font-weight:bold;">แนบรูปถ่ายยืนยันตัวตน (บัตร ปชช. หรือรูปคู่ใบหน้า):</label>
         <input type="file" id="r-kyc" accept="image/*" onchange="previewImg(this, 'kyc-prev')">
         <img id="kyc-prev" style="width:100%;max-height:150px;object-fit:contain;border-radius:10px;display:none;">
         <button class="btn green" onclick="doRegister()">✅ สมัครสมาชิก & ส่งยืนยันตัวตน</button>
@@ -108,12 +195,12 @@
 
     <div id="profile-box" class="box hide">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;color:#fbbf24;" id="prof-name">โปรไฟล์</h3>
+        <h3 style="margin:0;color:#b45309;" id="prof-name">โปรไฟล์</h3>
         <button class="btn gray" style="width:auto;padding:5px 10px;font-size:12px;" onclick="doLogout()">ออกจากระบบ</button>
       </div>
       <p id="prof-status" style="font-size:13px;margin:8px 0;"></p>
-      <div id="admin-panel" class="hide" style="margin-top:12px;border-top:1px solid #334155;padding-top:10px;">
-        <h4 style="margin:0 0 8px;color:#38bdf8;">🛡️ แผงควบคุมแอดมิน (อนุมัติผู้ขาย)</h4>
+      <div id="admin-panel" class="hide" style="margin-top:12px;border-top:1px solid #fde68a;padding-top:10px;">
+        <h4 style="margin:0 0 8px;color:#0284c7;">🛡️ แผงควบคุมแอดมิน (อนุมัติผู้ขาย)</h4>
         <div id="kyc-list"></div>
       </div>
     </div>
@@ -129,6 +216,7 @@
 <div class="modal" id="modal">
   <div class="m-card" id="m-content"></div>
 </div>
+
 <script>
 const DB = "https://" + "krock-game" + "-default-rtdb." + "firebaseio.com";
 let me = null, state = { users: {}, market: {} }, imgCache = {};
@@ -179,7 +267,7 @@ function updateUI() {
     document.getElementById("user-badge").innerText = "ผู้เยี่ยมชม";
     document.getElementById("auth-box").classList.remove("hide");
     document.getElementById("profile-box").classList.add("hide");
-    document.getElementById("post-guard").innerHTML = '<p style="color:#fca5a5;font-size:13px;">กรุณาเข้าสู่ระบบและยืนยันตัวตนก่อนลงขายสินค้าครับ</p><button class="btn" onclick="tab(\'me\')">ไปหน้าสมัคร / เข้าสู่ระบบ</button>';
+    document.getElementById("post-guard").innerHTML = '<p style="color:#dc2626;font-size:13px;">กรุณาเข้าสู่ระบบและยืนยันตัวตนก่อนลงขายสินค้าครับ</p><button class="btn" onclick="tab(\'me\')">ไปหน้าสมัคร / เข้าสู่ระบบ</button>';
     document.getElementById("post-form").classList.add("hide");
     return;
   }
@@ -191,13 +279,13 @@ function updateUI() {
   document.getElementById("prof-name").innerText = "👤 " + (u.fullname || me) + " (" + me + ")";
   document.getElementById("prof-status").innerHTML = isOk
     ? '<span class="badge-v">✅ ยืนยันตัวตนแล้ว (สามารถลงขายสินค้าได้)</span>'
-    : '<span style="color:#fbbf24;">⏳ รอแอดมินตรวจสอบเอกสารยืนยันตัวตน</span>';
+    : '<span style="color:#d97706;font-weight:bold;">⏳ รอแอดมินตรวจสอบเอกสารยืนยันตัวตน</span>';
 
   if (isOk) {
     document.getElementById("post-guard").innerHTML = "";
     document.getElementById("post-form").classList.remove("hide");
   } else {
-    document.getElementById("post-guard").innerHTML = '<p style="color:#fbbf24;font-size:13px;">⏳ บัญชีของคุณอยู่ระหว่างรอแอดมินอนุมัติยืนยันตัวตน เมื่ออนุมัติแล้วจะสามารถลงขายสินค้าได้ทันทีครับ</p>';
+    document.getElementById("post-guard").innerHTML = '<p style="color:#d97706;font-size:13px;">⏳ บัญชีของคุณอยู่ระหว่างรอแอดมินอนุมัติยืนยันตัวตน เมื่ออนุมัติแล้วจะสามารถลงขายสินค้าได้ทันทีครับ</p>';
     document.getElementById("post-form").classList.add("hide");
   }
 
@@ -206,11 +294,11 @@ function updateUI() {
     const list = Object.keys(state.users).filter(function(k) { return k !== "admin" && !state.users[k].verified; });
     document.getElementById("kyc-list").innerHTML = list.length ? list.map(function(k) {
       const x = state.users[k];
-      return '<div style="background:#0f172a;padding:10px;border-radius:10px;margin-bottom:8px;font-size:12px;">' +
+      return '<div style="background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:10px;margin-bottom:8px;font-size:12px;">' +
         '<b>' + x.fullname + '</b> (' + k + ') | โทร: ' + x.phone + ' | จ.' + x.prov + '<br>' +
         (x.kycImg ? '<img src="' + x.kycImg + '" style="width:100%;max-height:140px;object-fit:contain;margin:6px 0;border-radius:8px;">' : '') +
         '<button class="btn green" style="padding:6px;font-size:12px;" onclick="approveUser(\'' + k + '\')">✅ อนุมัติยืนยันตัวตน</button></div>';
-    }).join("") : '<div style="font-size:12px;color:#94a3b8;">ไม่มีรายการรออนุมัติ</div>';
+    }).join("") : '<div style="font-size:12px;color:#64748b;">ไม่มีรายการรออนุมัติ</div>';
   }
 }
 
@@ -248,7 +336,7 @@ function doLogout() { me = null; localStorage.removeItem("mkt_me"); updateUI(); 
 async function approveUser(k) {
   await api("mkt_users/" + k + "/verified", "PUT", true);
   alert("อนุมัติผู้ขาย " + k + " เรียบร้อยแล้ว!");
-  await sync();
+ await sync();
 }
 
 async function submitPost() {
@@ -272,27 +360,37 @@ async function submitPost() {
 function renderFeed() {
   const q = document.getElementById("q-search").value.trim().toLowerCase();
   const cat = document.getElementById("q-cat").value;
-  const items = Object.values(state.market).sort(function(a, b) { return b.ts - a.ts; }).filter(function(it) {
-    return (cat === "all" || it.cat === cat) && (!q || it.title.toLowerCase().includes(q) || it.prov.toLowerCase().includes(q));
+  const items = Object.values(state.market || {}).sort(function(a, b) { return b.ts - a.ts; }).filter(function(it) {
+    return (cat === "all" || it.cat === cat) && (!q || (it.title && it.title.toLowerCase().includes(q)) || (it.prov && it.prov.toLowerCase().includes(q)));
   });
-  document.getElementById("feed-grid").innerHTML = items.length ? items.map(function(it) {
-    return '<div class="item-card" onclick="openItem(\'' + it.id + '\')">' +
+  const grid = document.getElementById("feed-grid");
+  grid.innerHTML = "";
+  if (!items.length) {
+    grid.innerHTML = '<div style="grid-column:1/3;text-align:center;color:#64748b;padding:30px;">ยังไม่มีสินค้าในหมวดนี้ เป็นคนแรกที่ลงขายเลย!</div>';
+    return;
+  }
+  items.forEach(function(it) {
+    const card = document.createElement("div");
+    card.className = "item-card";
+    card.onclick = function() { openItem(it.id); };
+    card.innerHTML =
       '<img class="item-img" src="' + it.img + '">' +
       '<div class="item-body"><div class="item-title">' + it.title + '</div><div class="item-price">฿' + it.price.toLocaleString() + '</div>' +
-      '<div class="item-meta"><span>📍 ' + it.prov + '</span><span class="badge-v">✅ ยืนยันตัวตน</span></div></div></div>';
-  }).join("") : '<div style="grid-column:1/3;text-align:center;color:#94a3b8;padding:30px;">ยังไม่มีสินค้าในหมวดนี้ เป็นคนแรกที่ลงขายเลย!</div>';
+      '<div class="item-meta"><span>📍 ' + it.prov + '</span><span class="badge-v">✅ ยืนยันตัวตน</span></div></div>';
+    grid.appendChild(card);
+  });
 }
 
 function openItem(id) {
   const it = state.market[id]; if (!it) return;
   let delBtn = (me === "admin" || me === it.seller) ? '<button class="btn red" style="margin-top:8px;" onclick="delItem(\'' + id + '\')">🗑️ ลบประกาศนี้</button>' : '';
   document.getElementById("m-content").innerHTML =
-    '<img src="' + it.img + '" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#020617;">' +
-    '<h3 style="margin:10px 0 4px;color:#fff;">' + it.title + '</h3>' +
-    '<div style="font-size:20px;font-weight:900;color:#fbbf24;margin-bottom:6px;">฿' + it.price.toLocaleString() + '</div>' +
-    '<div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">หมวด: ' + it.cat + ' | พื้นที่: 📍 จ.' + it.prov + '</div>' +
-    '<p style="font-size:13px;color:#e2e8f0;background:#0f172a;padding:10px;border-radius:10px;">' + (it.desc || "ไม่มีรายละเอียดเพิ่มเติม") + '</p>' +
-    '<div style="font-size:13px;color:#4ade80;margin-bottom:10px;">👤 ผู้ขาย: ' + it.sellerName + ' ✅ ยืนยันตัวตนแล้ว<br>📞 โทร: ' + it.phone + ' | 💬 LINE: ' + (it.line || "-") + '</div>' +
+    '<img src="' + it.img + '" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#f8fafc;border:1px solid #fde68a;">' +
+    '<h3 style="margin:10px 0 4px;color:#1e293b;">' + it.title + '</h3>' +
+    '<div style="font-size:22px;font-weight:900;color:#b91c1c;margin-bottom:6px;">฿' + it.price.toLocaleString() + '</div>' +
+    '<div style="font-size:12px;color:#64748b;margin-bottom:8px;">หมวด: ' + it.cat + ' | พื้นที่: 📍 จ.' + it.prov + '</div>' +
+    '<p style="font-size:13px;color:#334155;background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:10px;">' + (it.desc || "ไม่มีรายละเอียดเพิ่มเติม") + '</p>' +
+    '<div style="font-size:13px;color:#15803d;font-weight:bold;margin-bottom:10px;">👤 ผู้ขาย: ' + it.sellerName + ' ✅ ยืนยันตัวตนแล้ว<br>📞 โทร: ' + it.phone + ' | 💬 LINE: ' + (it.line || "-") + '</div>' +
     '<a class="btn green" style="display:block;text-align:center;text-decoration:none;margin-bottom:6px;" href="tel:' + it.phone + '">📞 โทรติดต่อผู้ขายทันที</a>' +
     delBtn + '<button class="btn gray" style="margin-top:6px;" onclick="document.getElementById(\'modal\').classList.remove(\'show\')">ปิดหน้าต่าง</button>';
   document.getElementById("modal").classList.add("show");
@@ -300,7 +398,7 @@ function openItem(id) {
 
 async function delItem(id) {
   if (!confirm("ยืนยันลบประกาศสินค้านี้?")) return;
- await api("rooms/market_items/" + id, "DELETE");
+  await api("rooms/market_items/" + id, "DELETE");
   document.getElementById("modal").classList.remove("show");
   await sync();
 }

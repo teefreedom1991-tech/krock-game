@@ -1,0 +1,308 @@
+let curSlideImgs = [], curSlideIdx = 0;
+
+function slideImg(step) {
+  if (!curSlideImgs.length) return;
+  curSlideIdx = (curSlideIdx + step + curSlideImgs.length) % curSlideImgs.length;
+  document.getElementById("m-main-img").src = curSlideImgs[curSlideIdx];
+  const cnt = document.getElementById("m-img-count");
+  if (cnt) cnt.innerText = (curSlideIdx + 1) + " / " + curSlideImgs.length;
+}
+
+function openItem(id) {
+  const it = state.market[id]; if (!it) return;
+  curSlideImgs = (it.imgs && it.imgs.length) ? it.imgs : [it.img];
+  curSlideIdx = 0;
+
+  const navArrows = curSlideImgs.length > 1
+    ? '<button onclick="slideImg(-1)" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.65);color:#fff;border:1px solid #fde047;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;">◀</button>' +
+      '<button onclick="slideImg(1)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.65);color:#fff;border:1px solid #fde047;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;">▶</button>' +
+      '<span id="m-img-count" style="position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,0.7);color:#fde047;font-size:11px;padding:2px 8px;border-radius:10px;">1 / ' + curSlideImgs.length + '</span>'
+    : '';
+
+  const thumbs = curSlideImgs.length > 1 ? '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;">' +
+    curSlideImgs.map(function(src, idx) {
+      return '<img src="' + src + '" onclick="curSlideIdx=' + idx + ';slideImg(0)" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;border:1.5px solid #f59e0b;cursor:pointer;">';
+    }).join("") + '</div>' : '';
+
+  let vidHtml = "";
+  if (it.video) {
+    let ytMatch = it.video.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([a-zA-Z0-9_-]{11})/);
+    if (ytMatch) {
+      vidHtml = '<iframe style="width:100%;aspect-ratio:16/9;border-radius:12px;margin-top:8px;border:1.5px solid #f59e0b;" src="https://youtube.com' + ytMatch[1] + '" frameborder="0" allowfullscreen></iframe>';
+    } else {
+      vidHtml = '<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px;background:linear-gradient(135deg,#dc2626,#991b1b);" href="' + it.video + '" target="_blank">🎬 กดเปิดดูวิดีโอรีวิวสินค้า</a>';
+    }
+  }
+
+  let delBtn = (me === "admin" || me === it.seller) ? '<button class="btn red" style="margin-top:8px;" onclick="delItem(\'' + id + '\')">🗑️ ลบประกาศนี้</button>' : '';
+  document.getElementById("m-content").innerHTML =
+    '<div style="position:relative;">' +
+      '<img id="m-main-img" src="' + curSlideImgs[0] + '" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#f8fafc;border:1px solid #fde68a;">' +
+      navArrows +
+    '</div>' +
+    thumbs + vidHtml +
+    '<h3 style="margin:10px 0 4px;color:#1e293b;">' + it.title + '</h3>' +
+    '<div style="font-size:22px;font-weight:900;color:#b91c1c;margin-bottom:6px;">฿' + it.price.toLocaleString() + '</div>' +
+    '<div style="font-size:12px;color:#64748b;margin-bottom:8px;">หมวด: ' + it.cat + ' | พื้นที่: 📍 จ.' + it.prov + '</div>' +
+    '<p style="font-size:13px;color:#334155;background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:10px;">' + (it.desc || "ไม่มีรายละเอียดเพิ่มเติม") + '</p>' +
+    '<div style="font-size:13px;color:#15803d;font-weight:bold;margin-bottom:10px;">👤 ผู้ขาย: ' + it.sellerName + ' ✅ ยืนยันตัวตนแล้ว<br>📞 โทร: ' + it.phone + ' | 💬 LINE: ' + (it.line || "-") + '</div>' +
+    '<a class="btn green" style="display:block;text-align:center;text-decoration:none;margin-bottom:6px;" href="tel:' + it.phone + '">📞 โทรติดต่อผู้ขายทันที</a>' +
+    delBtn + '<button class="btn gray" style="margin-top:6px;" onclick="document.getElementById(\'modal\').classList.remove(\'show\')">ปิดหน้าต่าง</button>';
+  document.getElementById("modal").classList.add("show");
+}
+18:15
+ขอบคุณ
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>วงล้อวัดดวง วงเหล้า</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background-color: #1a1a2e;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    h1 {
+      color: #ffbe0b;
+      text-shadow: 0 0 10px rgba(255, 190, 11, 0.5);
+      margin-bottom: 10px;
+      font-size: 2rem;
+    }
+
+    p.subtitle {
+      color: #a0a0c0;
+      margin-top: 0;
+      margin-bottom: 30px;
+    }
+
+    /* กล่องวงล้อ */
+    .wheel-container {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      margin-bottom: 35px;
+    }
+
+    /* ตัววงล้อ */
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 8px solid #ffffff;
+      box-sizing: border-box;
+      background: conic-gradient(
+        #ff006e 0deg 45deg,
+        #8338ec 45deg 90deg,
+        #3a86ff 90deg 135deg,
+        #ffbe0b 135deg 180deg,
+        #fb5607 180deg 225deg,
+        #06d6a0 225deg 270deg,
+        #ef476f 270deg 315deg,
+        #118ab2 315deg 360deg
+      );
+      box-shadow: 0 0 25px rgba(255, 0, 110, 0.4);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* จุดตรงกลางวงล้อ */
+    .center-dot {
+      width: 30px;
+      height: 30px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      z-index: 2;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    /* ลูกศรชี้คนโดน (หมุนตาม) */
+    .arrow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-bottom: 115px solid #ffffff;
+      transform-origin: 50% 100%;
+      transform: translate(-50%, -100%) rotate(0deg);
+      z-index: 1;
+      filter: drop-shadow(0 0 5px rgba(0,0,0,0.7));
+      transition: transform 4s cubic-bezier(0.15, 0.85, 0.25, 1);
+    }
+
+    /* ปุ่มกดหมุน */
+    button.spin-btn {
+      background: linear-gradient(45deg, #ff006e, #fb5607);
+      color: white;
+      border: none;
+      padding: 15px 45px;
+      font-size: 1.4rem;
+      font-family: 'Kanit', sans-serif;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(255, 0, 110, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button.spin-btn:active {
+      transform: scale(0.95);
+    }
+
+    button.spin-btn:disabled {
+      background: #555;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* หน้าต่าง Popup แสดงคำถาม */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.85);
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .modal-content {
+      background-color: #16213e;
+      border: 3px solid #ffbe0b;
+      border-radius: 20px;
+      padding: 30px 25px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(255, 190, 11, 0.3);
+      animation: popIn 0.3s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title {
+      color: #ff006e;
+      font-size: 1.5rem;
+      margin-top: 0;
+      margin-bottom: 15px;
+    }
+
+    .question-text {
+      font-size: 1.35rem;
+      line-height: 1.5;
+      margin-bottom: 25px;
+      color: #ffffff;
+    }
+
+    .close-btn {
+      background-color: #06d6a0;
+      color: #1a1a2e;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1.1rem;
+      font-family: 'Kanit', sans-serif;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🍻 วงล้อวัดดวง 🍻</h1>
+  <p class="subtitle">วางมือถือไว้กลางวง แล้วกดปุ่มหมุนเลย!</p>
+
+  <div class="wheel-container">
+    <div class="wheel">
+      <div class="center-dot"></div>
+      <div class="arrow" id="arrow"></div>
+    </div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
+
+  <!-- หน้าต่างแสดงคำถาม -->
+  <div class="modal" id="questionModal">
+    <div class="modal-content">
+      <h2 class="modal-title">🎯 โดนเต็มๆ!</h2>
+      <p class="question-text" id="questionText">คำถามจะขึ้นตรงนี้</p>
+      <button class="close-btn" onclick="closeModal()">จัดไป! (เล่นต่อ)</button>
+    </div>
+  </div>
+
+  <script>
+    // เพิ่มหรือแก้ไขคำถาม/คำสั่งตลกๆ ได้ในนี้เลยครับ
+    const prompts = [
+      "สารภาพวีรกรรมตอนเมาที่ฮาที่สุดในชีวิต ถ้าไม่เล่า... ยกหมดแก้ว!",
+      "เปิดประวัติการค้นหา (Search History) ล่าสุดให้เพื่อนทางซ้ายดู หรือเลือกดื่ม 2 อึก",
+      "โทรหาแฟนเก่าหรือคนที่แอบชอบแล้วพูดว่า 'คิดถึงนะ' แล้ววางสาย (ถ้าไม่กล้า หมดแก้ว!)",
+      "ทำหน้าเซ็กซี่ที่สุดค้างไว้ 10 วินาที ให้เพื่อนในวงถ่ายรูปเก็บไว้",
+      "เล่าเรื่องโกหกที่เคยหลอกคนในวงนี้สำเร็จ ถ้าทุกคนทายไม่ถูก ทุกคนต้องดื่ม!",
+      "เลียนแบบท่าทางหรือคำพูดติดปากของคนนั่งตรงข้าม ถ้าไม่เหมือน ดื่ม 1 แก้ว",
+      "ใครในวงนี้ที่คุณคิดว่า 'เมาแล้วเรื้อนที่สุด' ชี้หน้าคนนั้น แล้วดื่มพร้อมกันคนละครึ่งแก้ว",
+      "โชว์รูปหลุดหรือรูปที่น่าอายที่สุดในมือถือให้ทุกคนดู หรือดื่มเพียว 1 ช็อต",
+      "พูดความในใจถึงคนทางขวา 1 ประโยค แบบห้ามขำ ถ้าขำ... ดื่ม!",
+      "รอดตัวไป! แต่เลือกเพื่อน 1 คนในวงให้ดื่มแทนคุณได้เลย",
+      "ตั้งสเตตัสเฟซบุ๊กหรือไอจีสตอรี่ว่า 'คืนนี้ยังอีกยาวไกล ทักมาได้นะ' ห้ามลบจนกว่าจะเช้า",
+      "ถามคำถามอะไรก็ได้ 1 ข้อกับคนทางซ้าย เขาต้องตอบความจริง ถ้าไม่ตอบ... คนถามดื่มเอง!"
+    ];
+
+    let currentRotation = 0;
+    const arrow = document.getElementById('arrow');
+    const spinBtn = document.getElementById('spinBtn');
+    const modal = document.getElementById('questionModal');
+    const questionText = document.getElementById('questionText');
+
+    function spinWheel() {
+      // ปิดปุ่มระหว่างหมุน
+      spinBtn.disabled = true;
+
+      // สุ่มองศาการหมุน (หมุนอย่างน้อย 5 รอบ + สุ่มเศษองศา 0-360)
+      const extraDegrees = Math.floor(Math.random() * 360);
+      const totalSpin = 1800 + extraDegrees; 
+      currentRotation += totalSpin;
+
+      // สั่งหมุนลูกศร
+      arrow.style.transform = translate(-50%, -100%) rotate(${currentRotation}deg);
+
+      // รอ 4 วินาที (เท่ากับเวลาอนิเมชันใน CSS) แล้วเด้งคำถาม
+      setTimeout(() => {
+        const randomIndex = Math.floor(Math.random() * prompts.length);
+        questionText.innerText = prompts[randomIndex];
+        modal.style.display = 'flex';
+        spinBtn.disabled = false;
+      }, 4000);
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>

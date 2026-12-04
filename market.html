@@ -358,21 +358,64 @@ async function approveUser(k) {
  await sync();
 }
 
+let postImgs = [];
+
+function compressOne(file) {
+  return new Promise(function(resolve) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const cv = document.createElement("canvas");
+        const maxW = 500, scale = Math.min(1, maxW / img.width);
+        cv.width = img.width * scale; cv.height = img.height * scale;
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL("image/jpeg", 0.68));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function previewMultiImg(input) {
+  const files = Array.from(input.files).slice(0, 4);
+  if (!files.length) return;
+  postImgs = [];
+  const box = document.getElementById("p-prev-box");
+  box.innerHTML = '<div style="grid-column:1/5;font-size:12px;color:#b45309;">กำลังย่อขนาดรูปภาพ...</div>';
+  for (let i = 0; i < files.length; i++) {
+    const b64 = await compressOne(files[i]);
+    postImgs.push(b64);
+  }
+  box.innerHTML = postImgs.map(function(src) {
+    return '<img src="' + src + '" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;border:1.5px solid #f59e0b;">';
+  }).join("");
+}
+
 async function submitPost() {
   const title = document.getElementById("p-title").value.trim();
   const price = parseInt(document.getElementById("p-price").value) || 0;
   const cat = document.getElementById("p-cat").value;
   const prov = document.getElementById("p-prov").value.trim();
   const desc = document.getElementById("p-desc").value.trim();
-  if (!imgCache["p-prev"] || !title || price <= 0 || !prov) return alert("กรุณาใส่รูปภาพ ชื่อสินค้า ราคา และจังหวัดให้ครบครับ");
+  const vidEl = document.getElementById("p-video");
+  const video = vidEl ? vidEl.value.trim() : "";
+
+  if (!postImgs || !postImgs.length) return alert("กรุณารอสักครู่ให้รูปภาพโหลดขึ้นตัวอย่าง หรือเลือกรูปสินค้าอย่างน้อย 1 รูปครับ");
+  if (!title || price <= 0 || !prov) return alert("กรุณาใส่ชื่อสินค้า ราคา และจังหวัดให้ครบครับ");
+
   const u = state.users[me] || { fullname: "แอดมิน", phone: "-", line: "-" };
   const id = "P" + Date.now();
-  const item = { id: id, seller: me, sellerName: u.fullname, phone: u.phone, line: u.line, title: title, price: price, cat: cat, prov: prov, desc: desc, img: imgCache["p-prev"], ts: Date.now() };
+  const item = { id: id, seller: me, sellerName: u.fullname, phone: u.phone, line: u.line, title: title, price: price, cat: cat, prov: prov, desc: desc, video: video, img: postImgs[0], imgs: postImgs, ts: Date.now() };
   document.getElementById("btn-submit-post").disabled = true;
   await api("rooms/market_items/" + id, "PUT", item);
   document.getElementById("btn-submit-post").disabled = false;
-  alert("ลงประกาศขายสินค้าเรียบร้อยแล้ว!");
+  alert("ลงประกาศขายสินค้า (" + postImgs.length + " รูป) เรียบร้อยแล้ว!");
+  postImgs = [];
+  if (document.getElementById("p-prev-box")) document.getElementById("p-prev-box").innerHTML = "";
   document.getElementById("p-title").value = ""; document.getElementById("p-price").value = ""; document.getElementById("p-desc").value = "";
+  if (vidEl) vidEl.value = "";
   await sync(); tab("feed");
 }
 
@@ -389,10 +432,14 @@ function renderFeed() {
     return;
   }
   items.forEach(function(it) {
+    const count = (it.imgs && it.imgs.length > 1) ? '<span style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.65);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;">📷 ' + it.imgs.length + ' รูป</span>' : '';
+    const vidBadge = it.video ? '<span style="position:absolute;top:6px;left:6px;background:#dc2626;color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;">🎬 วิดีโอ</span>' : '';
     const card = document.createElement("div");
     card.className = "item-card";
+    card.style.position = "relative";
     card.onclick = function() { openItem(it.id); };
     card.innerHTML =
+      vidBadge + count +
       '<img class="item-img" src="' + it.img + '">' +
       '<div class="item-body"><div class="item-title">' + it.title + '</div><div class="item-price">฿' + it.price.toLocaleString() + '</div>' +
       '<div class="item-meta"><span>📍 ' + it.prov + '</span><span class="badge-v">✅ ยืนยันตัวตน</span></div></div>';
@@ -400,6 +447,35 @@ function renderFeed() {
   });
 }
 
+function openItem(id) {
+  const it = state.market[id]; if (!it) return;
+  const allImgs = (it.imgs && it.imgs.length) ? it.imgs : [it.img];
+  const thumbs = allImgs.length > 1 ? '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;">' +
+    allImgs.map(function(src) {
+      return '<img src="' + src + '" onclick="document.getElementById(\'m-main-img\').src=this.src" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;border:1.5px solid #f59e0b;cursor:pointer;">';
+    }).join("") + '</div>' : '';
+  let vidHtml = "";
+  if (it.video) {
+    let ytMatch = it.video.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([a-zA-Z0-9_-]{11})/);
+    if (ytMatch) {
+      vidHtml = '<iframe style="width:100%;aspect-ratio:16/9;border-radius:12px;margin-top:8px;border:1.5px solid #f59e0b;" src="https://youtube.com' + ytMatch[1] + '" frameborder="0" allowfullscreen></iframe>';
+    } else {
+      vidHtml = '<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px;background:linear-gradient(135deg,#dc2626,#991b1b);" href="' + it.video + '" target="_blank">🎬 กดเปิดดูวิดีโอรีวิวสินค้า</a>';
+    }
+  }
+  let delBtn = (me === "admin" || me === it.seller) ? '<button class="btn red" style="margin-top:8px;" onclick="delItem(\'' + id + '\')">🗑️ ลบประกาศนี้</button>' : '';
+  document.getElementById("m-content").innerHTML =
+    '<img id="m-main-img" src="' + allImgs[0] + '" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#f8fafc;border:1px solid #fde68a;">' +
+    thumbs + vidHtml +
+    '<h3 style="margin:10px 0 4px;color:#1e293b;">' + it.title + '</h3>' +
+    '<div style="font-size:22px;font-weight:900;color:#b91c1c;margin-bottom:6px;">฿' + it.price.toLocaleString() + '</div>' +
+    '<div style="font-size:12px;color:#64748b;margin-bottom:8px;">หมวด: ' + it.cat + ' | พื้นที่: 📍 จ.' + it.prov + '</div>' +
+    '<p style="font-size:13px;color:#334155;background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:10px;">' + (it.desc || "ไม่มีรายละเอียดเพิ่มเติม") + '</p>' +
+    '<div style="font-size:13px;color:#15803d;font-weight:bold;margin-bottom:10px;">👤 ผู้ขาย: ' + it.sellerName + ' ✅ ยืนยันตัวตนแล้ว<br>📞 โทร: ' + it.phone + ' | 💬 LINE: ' + (it.line || "-") + '</div>' +
+    '<a class="btn green" style="display:block;text-align:center;text-decoration:none;margin-bottom:6px;" href="tel:' + it.phone + '">📞 โทรติดต่อผู้ขายทันที</a>' +
+    delBtn + '<button class="btn gray" style="margin-top:6px;" onclick="document.getElementById(\'modal\').classList.remove(\'show\')">ปิดหน้าต่าง</button>';
+  document.getElementById("modal").classList.add("show");
+}
 function openItem(id) {
   const it = state.market[id]; if (!it) return;
   let delBtn = (me === "admin" || me === it.seller) ? '<button class="btn red" style="margin-top:8px;" onclick="delItem(\'' + id + '\')">🗑️ ลบประกาศนี้</button>' : '';

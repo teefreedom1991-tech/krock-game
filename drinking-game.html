@@ -3,247 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>วงล้อวัดดวง วงเหล้า</title>
-  <style>
-    @import url('https://googleapis.com');
-
-    body {
-      font-family: 'Kanit', sans-serif;
-      background-color: #1a1a2e;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      overflow: hidden;
-      text-align: center;
-    }
-
-    h1 {
-      color: #ffbe0b;
-      text-shadow: 0 0 10px rgba(255, 190, 11, 0.5);
-      margin-bottom: 10px;
-      font-size: 2rem;
-    }
-
-    p.subtitle {
-      color: #a0a0c0;
-      margin-top: 0;
-      margin-bottom: 30px;
-    }
-
-    .wheel-container {
-      position: relative;
-      width: 300px;
-      height: 300px;
-      margin-bottom: 35px;
-    }
-
-    .wheel {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      border: 8px solid #ffffff;
-      box-sizing: border-box;
-      background: conic-gradient(
-        #ff006e 0deg 45deg,
-        #8338ec 45deg 90deg,
-        #3a86ff 90deg 135deg,
-        #ffbe0b 135deg 180deg,
-        #fb5607 180deg 225deg,
-        #06d6a0 225deg 270deg,
-        #ef476f 270deg 315deg,
-        #118ab2 315deg 360deg
-      );
-      box-shadow: 0 0 25px rgba(255, 0, 110, 0.4);
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .center-dot {
-      width: 30px;
-      height: 30px;
-      background-color: #ffffff;
-      border-radius: 50%;
-      z-index: 2;
-      box-shadow: 0 0 10px rgba(0,0,0,0.5);
-    }
-
-    .arrow {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 0;
-      height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-bottom: 115px solid #ffffff;
-      transform-origin: 50% 100%;
-      transform: translate(-50%, -100%) rotate(0deg);
-      z-index: 1;
-      filter: drop-shadow(0 0 5px rgba(0,0,0,0.7));
-      transition: transform 4s cubic-bezier(0.15, 0.85, 0.25, 1);
-    }
-
-    button.spin-btn {
-      background: linear-gradient(45deg, #ff006e, #fb5607);
-      color: white;
-      border: none;
-      padding: 15px 45px;
-      font-size: 1.4rem;
-      font-family: 'Kanit', sans-serif;
-      font-weight: bold;
-      border-radius: 50px;
-      cursor: pointer;
-      box-shadow: 0 5px 15px rgba(255, 0, 110, 0.4);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    button.spin-btn:active {
-      transform: scale(0.95);
-    }
-
-    button.spin-btn:disabled {
-      background: #555;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.85);
-      align-items: center;
-      justify-content: center;
-      z-index: 10;
-      padding: 20px;
-      box-sizing: border-box;
-    }
-
-    .modal-content {
-      background-color: #16213e;
-      border: 3px solid #ffbe0b;
-      border-radius: 20px;
-      padding: 30px 25px;
-      max-width: 400px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 0 30px rgba(255, 190, 11, 0.3);
-      animation: popIn 0.3s ease-out;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .modal-title {
-      color: #ff006e;
-      font-size: 1.5rem;
-      margin-top: 0;
-      margin-bottom: 15px;
-    }
-
-    .question-text {
-      font-size: 1.35rem;
-      line-height: 1.5;
-      margin-bottom: 25px;
-      color: #ffffff;
-    }
-
-    .close-btn {
-      background-color: #06d6a0;
-      color: #1a1a2e;
-      border: none;
-      padding: 12px 30px;
-      font-size: 1.1rem;
-      font-family: 'Kanit', sans-serif;
-      font-weight: bold;
-      border-radius: 30px;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-
-  <h1>🍻 วงล้อวัดดวง 🍻</h1>
-  <p class="subtitle">วางมือถือไว้กลางวง แล้วกดปุ่มหมุนเลย!</p>
-
-  <div class="wheel-container">
-    <div class="wheel">
-      <div class="center-dot"></div>
-      <div class="arrow" id="arrow"></div>
-    </div>
-  </div>
-
-  <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
-
-  <div class="modal" id="questionModal">
-    <div class="modal-content">
-      <h2 class="modal-title">🎯 โดนเต็มๆ!</h2>
-      <p class="question-text" id="questionText">คำถามจะขึ้นตรงนี้</p>
-      <button class="close-btn" onclick="closeModal()">จัดไป! (เล่นต่อ)</button>
-    </div>
-  </div>
-
-  <script>
-    const prompts = [
-      "สารภาพวีรกรรมตอนเมาที่ฮาที่สุดในชีวิต ถ้าไม่เล่า... ยกหมดแก้ว!",
-      "เปิดประวัติการค้นหา (Search History) ล่าสุดให้เพื่อนทางซ้ายดู หรือเลือกดื่ม 2 อึก",
-      "โทรหาแฟนเก่าหรือคนที่แอบชอบแล้วพูดว่า 'คิดถึงนะ' แล้ววางสาย (ถ้าไม่กล้า หมดแก้ว!)",
-      "ทำหน้าเซ็กซี่ที่สุดค้างไว้ 10 วินาที ให้เพื่อนในวงถ่ายรูปเก็บไว้",
-      "เล่าเรื่องโกหกที่เคยหลอกคนในวงนี้สำเร็จ ถ้าทุกคนทายไม่ถูก ทุกคนต้องดื่ม!",
-      "เลียนแบบท่าทางหรือคำพูดติดปากของคนนั่งตรงข้าม ถ้าไม่เหมือน ดื่ม 1 แก้ว",
-      "ใครในวงนี้ที่คุณคิดว่า 'เมาแล้วเรื้อนที่สุด' ชี้หน้าคนนั้น แล้วดื่มพร้อมกันคนละครึ่งแก้ว",
-      "โชว์รูปหลุดหรือรูปที่น่าอายที่สุดในมือถือให้ทุกคนดู หรือดื่มเพียว 1 ช็อต",
-      "พูดความในใจถึงคนทางขวา 1 ประโยค แบบห้ามขำ ถ้าขำ... ดื่ม!",
-      "รอดตัวไป! แต่เลือกเพื่อน 1 คนในวงให้ดื่มแทนคุณได้เลย",
-      "ตั้งสเตตัสเฟซบุ๊กหรือไอจีสตอรี่ว่า 'คืนนี้ยังอีกยาวไกล ทักมาได้นะ' ห้ามลบจนกว่าจะเช้า",
-      "ถามคำถามอะไรก็ได้ 1 ข้อกับคนทางซ้าย เขาต้องตอบความจริง ถ้าไม่ตอบ... คนถามดื่มเอง!"
-    ];
-
-    let currentRotation = 0;
-    const arrow = document.getElementById('arrow');
-    const spinBtn = document.getElementById('spinBtn');
-    const modal = document.getElementById('questionModal');
-    const questionText = document.getElementById('questionText');
-
-    function spinWheel() {
-      spinBtn.disabled = true;
-      const extraDegrees = Math.floor(Math.random() * 360);
-      const totalSpin = 1800 + extraDegrees; 
-      currentRotation += totalSpin;
-      arrow.style.transform = translate(-50%, -100%) rotate(${currentRotation}deg);
-
-      setTimeout(() => {
-        const randomIndex = Math.floor(Math.random() * prompts.length);
-        questionText.innerText = prompts[randomIndex];
-        modal.style.display = 'flex';
-        spinBtn.disabled = false;
-      }, 4000);
-    }
-
-    function closeModal() {
-      modal.style.display = 'none';
-    }
-  </script>
-
-</body>
-</html>
-ขอบคุณ
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>วงล้อวัดดวง วงเหล้า V.2</title>
   <style>
     @import url('https://googleapis.com');
@@ -279,7 +38,6 @@
       font-size: 0.95rem;
     }
 
-    /* แถบปุ่มเครื่องมือด้านบน */
     .top-controls {
       display: flex;
       gap: 10px;
@@ -302,7 +60,6 @@
       background: rgba(255, 255, 255, 0.22);
     }
 
-    /* กล่องวงล้อ */
     .wheel-container {
       position: relative;
       width: 290px;
@@ -342,7 +99,6 @@
       box-shadow: 0 0 12px rgba(0,0,0,0.8);
     }
 
-    /* ลูกศรชี้ */
     .arrow {
       position: absolute;
       top: 50%;
@@ -358,7 +114,6 @@
       filter: drop-shadow(0 0 6px rgba(0,0,0,0.8));
     }
 
-    /* ปุ่มหมุนหลัก */
     button.spin-btn {
       background: linear-gradient(45deg, #ff006e, #fb5607);
       color: white;
@@ -389,7 +144,6 @@
       color: #8d8db3;
     }
 
-    /* Modal Popup */
     .modal {
       display: none;
       position: fixed;
@@ -468,7 +222,6 @@
       width: 100%;
     }
 
-    /* ช่องกรอกชื่อเพื่อน */
     textarea {
       width: 100%;
       height: 110px;
@@ -505,7 +258,6 @@
   <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
   <div class="counter-text" id="remainText">เหลือคำถามในกอง 40 ข้อ</div>
 
-  <!-- Modal แสดงคำถาม/คำสั่ง -->
   <div class="modal" id="questionModal">
     <div class="modal-content">
       <div id="typeBadge" class="badge badge-q">🗣️ คำถามวัดใจ</div>
@@ -515,7 +267,6 @@
     </div>
   </div>
 
-  <!-- Modal ตั้งชื่อผู้เล่น -->
   <div class="modal" id="playerModal">
     <div class="modal-content" style="border-color: #3a86ff;">
       <h2 style="margin-top:0; color:#3a86ff;">👥 รายชื่อคนในวง</h2>
@@ -526,9 +277,7 @@
   </div>
 
   <script>
-    // คลังคำถาม (Q) และ คำสั่งทำท่าตลกๆ (D) รวม 40 ข้อ
     const allCards = [
-      // หมวดคำถาม (Q)
       { type: "Q", text: "สารภาพวีรกรรมตอนเมาที่ฮาหรือพังที่สุดในชีวิต ถ้าไม่เล่า... ยกหมดแก้ว!" },
       { type: "Q", text: "ใครในวงนี้ที่คุณคิดว่า 'ถ้าติดเกาะด้วยกัน 2 คน จะรอดตายน้อยที่สุด' เพราะอะไร?" },
       { type: "Q", text: "เคยแอบชอบแฟนเพื่อน หรือคนที่เพื่อนเคยคุยไหม? ตอบความจริงหรือดื่ม 2 ช็อต!" },
@@ -549,8 +298,6 @@
       { type: "Q", text: "ถามคำถามอะไรก็ได้ 1 ข้อกับคนทางขวา เขาต้องตอบความจริง ถ้าไม่ตอบ... คนถามดื่มเอง!" },
       { type: "Q", text: "ให้คะแนนหน้าตาตัวเองเต็ม 10 คิดว่าได้เท่าไหร่ และใครในวงหล่อ/สวยสู้คุณไม่ได้?" },
       { type: "Q", text: "เคยแอบตดในที่สาธารณะแล้วทำเนียนไหม? เล่าบรรยากาศตอนนั้น!" },
-
-      // หมวดคำสั่งทำท่าตลกๆ (D)
       { type: "D", text: "ทำหน้าเซ็กซี่ที่สุดค้างไว้ 10 วินาที ให้เพื่อนในวงถ่ายรูปเก็บไว้เป็นหลักฐาน!" },
       { type: "D", text: "เลียนแบบท่าทางหรือคำพูดติดปากของคนนั่งตรงข้าม ให้เพื่อนทายว่าเลียนแบบใคร" },
       { type: "D", text: "พูดประโยคนี้โดยห้ามให้ฟันโดนกัน: 'ยายกินลำไย น้ำลายยายไหลย้อย' 3 รอบ!" },

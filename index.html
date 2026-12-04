@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>วงล้อวัดดวง วงเหล้า</title>
+  <title>ศูนย์รวมเกมปาร์ตี้วงเหล้า</title>
   <style>
     @import url('https://googleapis.com');
 
@@ -14,503 +14,103 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       min-height: 100vh;
       margin: 0;
-      padding: 15px;
+      padding: 20px;
       box-sizing: border-box;
       text-align: center;
       user-select: none;
     }
 
-    .top-bar {
-      width: 100%;
-      max-width: 360px;
-      display: flex;
-      justify-content: flex-start;
-      margin-bottom: 5px;
-    }
-
-    .back-btn {
-      text-decoration: none;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #ffffff;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
     h1 {
       color: #ffbe0b;
-      text-shadow: 0 0 15px rgba(255, 190, 11, 0.6);
-      margin: 0 0 12px 0;
-      font-size: 1.9rem;
-      font-weight: 800;
+      text-shadow: 0 0 20px rgba(255, 190, 11, 0.6);
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin: 0 0 8px 0;
     }
 
-    .input-group {
+    p.subtitle {
+      color: #b8b8d1;
+      font-size: 1rem;
+      margin: 0 0 35px 0;
+    }
+
+    .menu-grid {
       display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
+      flex-direction: column;
+      gap: 20px;
       width: 100%;
-      max-width: 340px;
-    }
-
-    input[type="text"], select {
-      padding: 10px 14px;
-      border-radius: 20px;
-      border: 2px solid #3a86ff;
-      background: #161130;
-      color: #fff;
-      font-family: 'Kanit', sans-serif;
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    input[type="text"] { flex: 1; }
-
-    .add-btn {
-      background: #3a86ff;
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 20px;
-      font-family: 'Kanit', sans-serif;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .player-tags {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
       max-width: 360px;
-      margin-bottom: 16px;
     }
 
-    .tag {
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 4px 12px;
-      border-radius: 15px;
-      font-size: 0.85rem;
+    .game-card {
       display: flex;
       align-items: center;
-      gap: 6px;
-    }
-
-    .tag span { color: #ff006e; font-weight: bold; cursor: pointer; }
-
-    .wheel-container {
-      position: relative;
-      width: 280px;
-      height: 280px;
-      margin-bottom: 22px;
-    }
-
-    canvas {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      border: 6px solid #ffffff;
-      box-sizing: border-box;
-      box-shadow: 0 0 30px rgba(255, 0, 110, 0.5);
-    }
-
-    .center-dot {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 30px;
-      height: 30px;
-      background: radial-gradient(circle, #ffffff, #cccccc);
-      border-radius: 50%;
-      z-index: 3;
-      box-shadow: 0 0 10px rgba(0,0,0,0.8);
-    }
-
-    .arrow {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 0;
-      height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-bottom: 104px solid #ffffff;
-      transform-origin: 50% 100%;
-      transform: translate(-50%, -100%) rotate(0deg);
-      z-index: 2;
-      filter: drop-shadow(0 0 6px rgba(0,0,0,0.9));
-    }
-
-    .controls {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      justify-content: center;
-    }
-
-    button.spin-btn {
-      background: linear-gradient(45deg, #ff006e, #fb5607);
-      color: white;
-      border: none;
-      padding: 14px 40px;
-      font-size: 1.3rem;
-      font-family: 'Kanit', sans-serif;
-      font-weight: 800;
-      border-radius: 50px;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(255, 0, 110, 0.5);
-    }
-
-    button.spin-btn:disabled { background: #4a4a68; cursor: not-allowed; box-shadow: none; }
-
-    .icon-btn {
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 25px;
-      font-family: 'Kanit', sans-serif;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    .counter-text { margin-top: 12px; font-size: 0.85rem; color: #8d8db3; }
-
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background-color: rgba(10, 8, 22, 0.92);
-      align-items: center;
-      justify-content: center;
-      z-index: 20;
-      padding: 15px;
-      box-sizing: border-box;
-    }
-
-    .modal-content {
-      background: linear-gradient(145deg, #1e1842, #151030);
-      border: 3px solid #ffbe0b;
+      gap: 18px;
+      text-decoration: none;
+      color: #ffffff;
+      padding: 22px 24px;
       border-radius: 24px;
-      padding: 24px 20px;
-      max-width: 400px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 0 40px rgba(255, 190, 11, 0.35);
+      text-align: left;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 2px solid rgba(255, 255, 255, 0.2);
     }
 
-    .badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; }
-    .badge-q { background-color: #3a86ff; color: #ffffff; }
-    .badge-d { background-color: #ff006e; color: #ffffff; }
-    .badge-drink { background-color: #fb5607; color: #ffffff; }
-
-    .target-player { color: #ffbe0b; font-size: 1.5rem; font-weight: 800; margin: 5px 0 12px 0; }
-    .question-text { font-size: 1.25rem; line-height: 1.5; margin: 0 0 22px 0; color: #ffffff; }
-
-    .close-btn {
-      background: linear-gradient(45deg, #06d6a0, #00b4d8); color: #110d24; border: none;
-      padding: 11px 30px; font-size: 1.1rem; font-family: 'Kanit', sans-serif;
-      font-weight: 800; border-radius: 30px; cursor: pointer; width: 100%;
+    .game-card:active {
+      transform: scale(0.96);
     }
 
-    .card-list {
-      max-height: 200px; overflow-y: auto; text-align: left; background: #110d24;
-      border-radius: 12px; padding: 10px; margin: 12px 0; border: 1px solid #333;
+    .card-wheel {
+      background: linear-gradient(135deg, #3a86ff, #8338ec);
+      box-shadow: 0 8px 25px rgba(58, 134, 255, 0.4);
     }
-    .card-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #252042; font-size: 0.85rem; gap: 8px; }
-    .del-card-btn { background: #ff006e; color: #fff; border: none; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 0.75rem; }
+
+    .card-bomb {
+      background: linear-gradient(135deg, #ff006e, #fb5607);
+      box-shadow: 0 8px 25px rgba(255, 0, 110, 0.4);
+    }
+
+    .game-icon {
+      font-size: 3.2rem;
+    }
+
+    .game-info h2 {
+      margin: 0 0 4px 0;
+      font-size: 1.4rem;
+      font-weight: 900;
+    }
+
+    .game-info p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
   </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <a href="index.html" class="back-btn">⬅️ กลับหน้าหลัก</a>
-  </div>
+  <h1>🍻 ปาร์ตี้วงเหล้า 🍻</h1>
+  <p class="subtitle">เลือกเกมที่อยากเล่นได้เลย!</p>
 
-  <h1>🍻 วงล้อวัดดวง 🍻</h1>
-
-  <div class="input-group">
-    <input type="text" id="nameInput" placeholder="พิมพ์ชื่อเพื่อนแล้วกดเพิ่ม..." onkeypress="if(event.key==='Enter') addPlayer()">
-    <button class="add-btn" onclick="addPlayer()">+ เพิ่ม</button>
-  </div>
-
-  <div class="player-tags" id="playerTags"></div>
-
-  <div class="wheel-container">
-    <canvas id="wheelCanvas" width="400" height="400"></canvas>
-    <div class="center-dot"></div>
-    <div class="arrow" id="arrow"></div>
-  </div>
-
-  <div class="controls">
-    <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
-    <button class="icon-btn" onclick="openCardManager()">📝 เพิ่มคำถาม</button>
-    <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
-  </div>
-  <div class="counter-text" id="remainText">เหลือคำถามในกอง 0 ข้อ</div>
-
-  <div class="modal" id="questionModal">
-    <div class="modal-content">
-      <div id="typeBadge" class="badge badge-q">🗣️ คำถามวัดใจ</div>
-      <div id="targetPlayer" class="target-player">🎯 ชื่อเพื่อน</div>
-      <p class="question-text" id="questionText">ข้อความ</p>
-      <button class="close-btn" onclick="closeModal()">จัดไป! (เล่นต่อ)</button>
-    </div>
-  </div>
-
-  <div class="modal" id="cardManagerModal">
-    <div class="modal-content" style="border-color: #3a86ff;">
-      <h2 style="margin:0 0 10px 0; color:#3a86ff; font-size:1.3rem;">📝 ตั้งคำถาม / ข้อบังคับเอง</h2>
-      <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <select id="newCardType" style="width:130px;">
-          <option value="DRINK">🍻 กฎวงเหล้า</option>
-          <option value="Q">🗣️ คำถามวัดใจ</option>
-          <option value="D">🤪 คำสั่งสายฮา</option>
-        </select>
-        <input type="text" id="newCardText" placeholder="พิมพ์คำถามหรือบทลงโทษ..." onkeypress="if(event.key==='Enter') addNewCard()">
+  <div class="menu-grid">
+    <a href="drinking-game.html" class="game-card card-wheel">
+      <div class="game-icon">🎡</div>
+      <div class="game-info">
+        <h2>วงล้อวัดดวง</h2>
+        <p>สุ่มชื่อเพื่อน + คำถามวัดใจและบทลงโทษ</p>
       </div>
-      <button class="add-btn" style="width:100%; margin-bottom:8px;" onclick="addNewCard()">+ เพิ่มข้อนี้ลงกอง</button>
-      <div class="card-list" id="cardListContainer"></div>
-      <div style="display:flex; gap:8px;">
-        <button class="icon-btn" style="flex:1; border-color:#ff006e; color:#ffbe0b;" onclick="resetDefaultCards()">🔄 คืนค่าเริ่มต้น</button>
-        <button class="close-btn" style="flex:1;" onclick="closeCardManager()">เสร็จสิ้น</button>
+    </a>
+
+    <a href="bomb-game.html" class="game-card card-bomb">
+      <div class="game-icon">💣</div>
+      <div class="game-info">
+        <h2>ระเบิดเวลาต่อคำ</h2>
+        <p>พูดต่อคำตามหมวด ระเบิดคามือใครยกแก้ว!</p>
       </div>
-    </div>
+    </a>
   </div>
-
-  <script>
-    let players = ["บอย", "แนน", "ต้น", "ฝ้าย", "เอก", "มิ้นท์"];
-    const colors = ["#ff006e", "#8338ec", "#3a86ff", "#ffbe0b", "#fb5607", "#06d6a0", "#ef476f", "#118ab2", "#9b5de5", "#f15bb5"];
-
-    const defaultCards = [
-      { type: "DRINK", text: "ไม่ต้องพูดเยอะ! ยกครึ่งแก้ว เดี๋ยวนี้เลย!" },
-      { type: "DRINK", text: "จัดหนักไปเลย! ยกหมดแก้ว 1 แก้วเต็มๆ!" },
-      { type: "DRINK", text: "รอดตัวไป! โยนให้ 'คนนั่งข้างหน้า' (หรือทางซ้าย) กินแทน 1 แก้ว!" },
-      { type: "DRINK", text: "รอดตัวไป! โยนให้ 'คนนั่งข้างหลัง' (หรือทางขวา) กินแทน 1 แก้ว!" },
-      { type: "DRINK", text: "ชี้หน้า 'คนนั่งตรงข้าม' แล้วสั่งให้เขากินแทนคุณครึ่งแก้ว!" },
-      { type: "DRINK", text: "ใครในวง 'เกิดวันคี่' (1, 3, 5, 7...) ยกแก้วดื่มพร้อมกันคนละครึ่งแก้ว!" },
-      { type: "DRINK", text: "ใครในวง 'เกิดวันคู่' (2, 4, 6, 8...) ยกแก้วดื่มพร้อมกันคนละครึ่งแก้ว!" },
-      { type: "DRINK", text: "คำถามสั้นๆ: ตอนนี้ในกระเป๋ามีเงินสดเกิน 500 บาทไหม? ถ้ามี... ยก 1 แก้ว!" },
-      { type: "DRINK", text: "คำถามสั้นๆ: ใครในวงนี้ 'อายุน้อยที่สุด' ยกครึ่งแก้วฐานเด็กกว่าเพื่อน!" },
-      { type: "DRINK", text: "คำถามสั้นๆ: ใครในวงนี้ 'อายุมากที่สุด' ยก 1 แก้วฐานเป็นพี่ใหญ่!" },
-      { type: "DRINK", text: "คนโสดทั้งหมดในวง ยกแก้วชนกันแล้วดื่มครึ่งแก้ว ฉลองความโสด!" },
-      { type: "DRINK", text: "คนมีแฟนแล้วทั้งหมดในวง ยก 1 แก้ว ฐานมีคนดูแลแล้ว!" },
-      { type: "DRINK", text: "ใครใส่ 'เสื้อสีดำ' หรือ 'กางเกงสีดำ' คืนนี้ ยกครึ่งแก้ว!" },
-      { type: "DRINK", text: "แบตเตอรี่มือถือใครเหลือ 'ต่ำกว่า 50%' ยก 1 แก้ว เติมพลังหน่อย!" },
-      { type: "DRINK", text: "เป่ายิ้งฉุบกับ 'คนนั่งตรงข้าม' ใครแพ้... ยกหมดแก้ว!" },
-      { type: "Q", text: "สารภาพวีรกรรมตอนเมาที่ฮาหรือพังที่สุดในชีวิต ถ้าไม่เล่า... ยกหมดแก้ว!" },
-      { type: "Q", text: "เคยแอบชอบแฟนเพื่อน หรือคนที่เพื่อนเคยคุยไหม? ตอบความจริงหรือดื่ม 2 ช็อต!" },
-      { type: "Q", text: "เปิดประวัติการค้นหา (Search History) ล่าสุดในมือถือให้เพื่อนทางซ้ายดู หรือดื่ม 2 อึก" },
-      { type: "Q", text: "ถ้าต้องเลือกจูบคนในวงนี้ 1 คน (ห้ามปฏิเสธ) จะเลือกใคร? ตอบแล้วดื่มพร้อมกัน!" },
-      { type: "Q", text: "บอกข้อเสียของคนนั่งตรงข้าม 1 อย่างแบบตรงๆ ห้ามโกรธกัน (พูดจบดื่มทั้งคู่)" },
-      { type: "Q", text: "ความลับที่ไม่เคยบอกใครในวงนี้มาก่อน ขอ 1 เรื่องเด็ดๆ ถ้าไม่บอก... หมดแก้ว!" },
-      { type: "D", text: "ทำหน้าเซ็กซี่ที่สุดค้างไว้ 10 วินาที ให้เพื่อนในวงถ่ายรูปเก็บไว้เป็นหลักฐาน!" },
-      { type: "D", text: "เลียนแบบท่าทางหรือคำพูดติดปากของคนนั่งตรงข้าม ให้เพื่อนทายว่าเลียนแบบใคร" },
-      { type: "D", text: "พูดประโยคนี้โดยห้ามให้ฟันโดนกัน: 'ยายกินลำไย น้ำลายยายไหลย้อย' 3 รอบ!" },
-      { type: "D", text: "ทำท่าเดินแบบนางงาม/นายแบบ รอบวง 1 รอบ พร้อมโพสท่าจบสุดปัง" },
-      { type: "D", text: "จ้องตากับคนทางซ้าย 15 วินาที ใครหลุดขำหรือกะพริบตาก่อน... คนนั้นดื่ม!" },
-      { type: "D", text: "ยืนขึ้นแล้วเต้นท่าไก่ย่างถูกเผา 1 รอบแบบอินเนอร์จัดเต็ม!" }
-    ];
-
-    let allCards = JSON.parse(localStorage.getItem('krock_drinking_cards')) || [...defaultCards];
-    let availableCards = [...allCards];
-    let currentRotation = 0;
-    let soundEnabled = true;
-    let audioCtx = null;
-
-    const canvas = document.getElementById('wheelCanvas');
-    const ctx = canvas.getContext('2d');
-    const arrow = document.getElementById('arrow');
-    const spinBtn = document.getElementById('spinBtn');
-
-    function updateRemainText() {
-      document.getElementById('remainText').innerText = "เหลือคำถามในกอง " + availableCards.length + " ข้อ (ทั้งหมด " + allCards.length + " ข้อ)";
-    }
-
-    function drawWheel() {
-      const numSlices = players.length;
-      ctx.clearRect(0, 0, 400, 400);
-      if (numSlices === 0) {
-        ctx.fillStyle = "#333";
-        ctx.beginPath(); ctx.arc(200, 200, 195, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font = "bold 22px Kanit"; ctx.textAlign = "center";
-        ctx.fillText("เพิ่มชื่อเพื่อนด้านบนก่อน!", 200, 140);
-        return;
-      }
-      const arcSize = (Math.PI * 2) / numSlices;
-      const startOffset = -Math.PI / 2;
-      for (let i = 0; i < numSlices; i++) {
-        const angle = startOffset + i * arcSize;
-        ctx.beginPath(); ctx.moveTo(200, 200); ctx.arc(200, 200, 195, angle, angle + arcSize);
-        ctx.fillStyle = colors[i % colors.length]; ctx.fill();
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.stroke();
-
-        ctx.save(); ctx.translate(200, 200); ctx.rotate(angle + arcSize / 2);
-        ctx.textAlign = "right"; ctx.fillStyle = "#ffffff";
-        ctx.font = numSlices > 8 ? "bold 18px Kanit" : "bold 24px Kanit";
-        ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 4;
-        ctx.fillText(players[i], 170, 8);
-        ctx.restore();
-      }
-    }
-
-    function renderTags() {
-      const container = document.getElementById('playerTags');
-      container.innerHTML = "";
-      players.forEach((name, index) => {
-        const tag = document.createElement('div');
-        tag.className = "tag";
-        tag.innerHTML = name + ' <span onclick="removePlayer(' + index + ')">✕</span>';
-        container.appendChild(tag);
-      });
-      drawWheel();
-    }
-
-    function addPlayer() {
-      const input = document.getElementById('nameInput');
-      const name = input.value.trim();
-      if (name !== "") { players.push(name); input.value = ""; renderTags(); }
-    }
-
-    function removePlayer(index) { players.splice(index, 1); renderTags(); }
-
-    function initAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-
-    function playTickSound() {
-      if (!soundEnabled) return;
-      initAudio();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.04);
-      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.04);
-    }
-
-    function playWinSound() {
-      if (!soundEnabled) return;
-      initAudio();
-      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.08);
-        gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.08 + 0.3);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + i * 0.08); osc.stop(audioCtx.currentTime + i * 0.08 + 0.3);
-      });
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('soundBtn').innerText = soundEnabled ? '🔊' : '🔇';
-    }
-
-    function spinWheel() {
-      if (players.length === 0) { alert("กรุณาพิมพ์ชื่อเพื่อนเพิ่มอย่างน้อย 1 คนก่อนนะครับ!"); return; }
-      if (allCards.length === 0) { alert("กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อก่อนหมุนครับ!"); return; }
-      if (spinBtn.disabled) return;
-      initAudio();
-      spinBtn.disabled = true;
-
-      const duration = 4000;
-      const startRotation = currentRotation;
-      const totalSpin = 1800 + Math.floor(Math.random() * 360);
-      let startTime = null;
-      let lastTickAngle = startRotation;
-
-      function animateSpin(timestamp) {
-        if (!startTime) startTime = timestamp;
-        const progress = Math.min((timestamp - startTime) / duration, 1);
-        const easeOut = 1 - Math.pow(1 - progress, 3);
-        currentRotation = startRotation + totalSpin * easeOut;
-        arrow.style.transform = "translate(-50%, -100%) rotate(" + currentRotation + "deg)";
-        if (currentRotation - lastTickAngle >= 45) { playTickSound(); lastTickAngle = currentRotation; }
-        if (progress < 1) requestAnimationFrame(animateSpin);
-        else showResult();
-      }
-      requestAnimationFrame(animateSpin);
-    }
-
-    function showResult() {
-      playWinSound();
-      const normalizedDeg = ((currentRotation % 360) + 360) % 360;
-      const winningIndex = Math.floor(normalizedDeg / (360 / players.length));
-      const winnerName = players[winningIndex];
-
-      if (availableCards.length === 0) availableCards = [...allCards];
-      const selectedCard = availableCards.splice(Math.floor(Math.random() * availableCards.length), 1)[0];
-      updateRemainText();
-
-      const typeBadge = document.getElementById('typeBadge');
-      if (selectedCard.type === "Q") { typeBadge.className = "badge badge-q"; typeBadge.innerText = "🗣️ คำถามวัดใจ"; }
-      else if (selectedCard.type === "D") { typeBadge.className = "badge badge-d"; typeBadge.innerText = "🤪 คำสั่งสายฮา"; }
-      else { typeBadge.className = "badge badge-drink"; typeBadge.innerText = "🍻 กฎเหล็กวงเหล้า"; }
-
-      document.getElementById('targetPlayer').innerText = "🎯 โดนเต็มๆ: " + winnerName;
-      document.getElementById('questionText').innerText = selectedCard.text;
-      document.getElementById('questionModal').style.display = 'flex';
-      spinBtn.disabled = false;
-    }
-
-    function closeModal() { document.getElementById('questionModal').style.display = 'none'; }
-    function openCardManager() { renderCardList(); document.getElementById('cardManagerModal').style.display = 'flex'; }
-    function closeCardManager() { document.getElementById('cardManagerModal').style.display = 'none'; }
-
-    function renderCardList() {
-      const container = document.getElementById('cardListContainer');
-      container.innerHTML = "";
-      allCards.forEach((card, index) => {
-        const item = document.createElement('div');
-        item.className = "card-item";
-        let icon = card.type === "Q" ? "🗣️" : (card.type === "D" ? "🤪" : "🍻");
-        item.innerHTML = '<span>' + icon + ' ' + card.text + '</span><button class="del-card-btn" onclick="deleteCard(' + index + ')">ลบ</button>';
-        container.appendChild(item);
-      });
-    }
-
-    function addNewCard() {
-      const type = document.getElementById('newCardType').value;
-      const input = document.getElementById('newCardText');
-      const text = input.value.trim();
-      if (text !== "") {
-        const newCard = { type: type, text: text };
-        allCards.unshift(newCard); availableCards.unshift(newCard);
-        localStorage.setItem('krock_drinking_cards', JSON.stringify(allCards));
-        input.value = ""; renderCardList(); updateRemainText();
-      }
-    }
-
-    function deleteCard(index) {
-      allCards.splice(index, 1); availableCards = [...allCards];
-      localStorage.setItem('krock_drinking_cards', JSON.stringify(allCards));
-      renderCardList(); updateRemainText();
-    }
-
-    function resetDefaultCards() {
-      if (confirm("ต้องการล้างคำถามที่ตั้งเอง และกลับไปใช้ชุดเริ่มต้นใช่ไหม?")) {
-        allCards = [...defaultCards]; availableCards = [...allCards];
-        localStorage.removeItem('krock_drinking_cards');
-        renderCardList(); updateRemainText();
-      }
-    }
-
-    renderTags();
-    updateRemainText();
-  </script>
 
 </body>
 </html>

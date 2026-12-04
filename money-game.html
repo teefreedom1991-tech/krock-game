@@ -201,6 +201,7 @@ function handleCell(p, c) {
     } else if (c.owner !== undefined && c.owner !== p.id) {
       let fee = Math.floor(c.income * 0.8 * (c.lv || 1)); p.cash = Math.max(0, p.cash - fee); players[c.owner].cash += fee; beep(220, 0.2); setLog(p.name + " จ่ายค่าบริการให้ " + players[c.owner].name + " -฿" + fee.toLocaleString());
     }
+  }
    function endTurn() {
   render(); const winner = players.find(function(p) { return p.passive >= 5000; });
   if (winner) { setTimeout(function() { beep(1000, 0.4); alert("🏆 ยินดีด้วย! " + winner.name + " สร้าง Passive Income ถึง ฿" + winner.passive.toLocaleString() + "/รอบ และชนะเกมนี้!"); }, 200); busy = true; render(); return; }

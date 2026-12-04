@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ปาร์ตี้วงเหล้า: วงล้อวัดดวง & ระเบิดเวลา</title>
+  <title>วงล้อวัดดวง วงเหล้า</title>
   <style>
     @import url('https://googleapis.com');
 
@@ -20,50 +20,25 @@
       box-sizing: border-box;
       text-align: center;
       user-select: none;
-      overflow-x: hidden;
     }
 
-    /* แถบสลับ 2 เกมด้านบนสุด */
-    .game-tabs {
-      display: flex;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 5px;
-      border-radius: 30px;
-      margin-bottom: 15px;
+    .top-bar {
       width: 100%;
-      max-width: 350px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      max-width: 360px;
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 5px;
     }
 
-    .tab-btn {
-      flex: 1;
-      padding: 10px 12px;
-      border: none;
-      border-radius: 25px;
-      background: transparent;
-      color: #b8b8d1;
-      font-family: 'Kanit', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.25s;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(45deg, #ff006e, #fb5607);
+    .back-btn {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       color: #ffffff;
-      box-shadow: 0 4px 15px rgba(255, 0, 110, 0.4);
-    }
-
-    .game-section {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-    }
-
-    .game-section.active {
-      display: flex;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
     }
 
     h1 {
@@ -71,10 +46,9 @@
       text-shadow: 0 0 15px rgba(255, 190, 11, 0.6);
       margin: 0 0 12px 0;
       font-size: 1.9rem;
-      font-weight: 900;
+      font-weight: 800;
     }
 
-    /* === สไตล์เกมที่ 1: วงล้อวัดดวง === */
     .input-group {
       display: flex;
       gap: 8px;
@@ -137,7 +111,7 @@
       margin-bottom: 22px;
     }
 
-    canvas#wheelCanvas {
+    canvas {
       width: 100%;
       height: 100%;
       border-radius: 50%;
@@ -209,130 +183,28 @@
 
     .counter-text { margin-top: 12px; font-size: 0.85rem; color: #8d8db3; }
 
-    /* === สไตล์เกมที่ 2: ระเบิดเวลาต่อคำ === */
-    .shake-screen { animation: screenShake 0.6s cubic-bezier(.36,.07,.19,.97) both; }
-    @keyframes screenShake {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      10%, 30%, 50%, 70%, 90% { transform: translate(-12px, 8px) rotate(-2deg); }
-      20%, 40%, 60%, 80% { transform: translate(12px, -8px) rotate(2deg); }
-    }
-
-    .flash-overlay {
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: #ffffff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 50;
-    }
-    .flash-active { animation: flashBoom 0.7s ease-out; }
-    @keyframes flashBoom {
-      0% { opacity: 0.95; background: #ffffff; }
-      30% { opacity: 0.8; background: #ff5500; }
-      100% { opacity: 0; }
-    }
-
-    #explosionCanvas {
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      pointer-events: none;
-      z-index: 40;
-    }
-
-    .category-box {
-      background: rgba(255, 255, 255, 0.1);
-      border: 2px solid #ff006e;
-      border-radius: 20px;
-      padding: 14px 18px;
-      width: 100%;
-      max-width: 350px;
-      box-shadow: 0 0 25px rgba(255, 0, 110, 0.3);
-      box-sizing: border-box;
-    }
-
-    .cat-label { font-size: 0.85rem; color: #ff85a1; margin-bottom: 4px; }
-    .cat-text { font-size: 1.5rem; font-weight: 900; color: #ffffff; min-height: 38px; display: flex; align-items: center; justify-content: center; }
-
-    .bomb-stage {
-      position: relative;
-      width: 200px;
-      height: 220px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 15px 0;
-    }
-
-    .bomb-body {
-      width: 155px;
-      height: 155px;
-      background: radial-gradient(circle at 35% 30%, #4a4a5e, #1a1a24 65%, #09090d);
-      border-radius: 50%;
-      position: relative;
-      box-shadow: 0 15px 35px rgba(0,0,0,0.😎, inset -10px -10px 20px rgba(0,0,0,0.9);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .bomb-cap {
-      position: absolute; top: -15px; width: 42px; height: 20px;
-      background: linear-gradient(90deg, #2b2b36, #5c5c70, #2b2b36);
-      border-radius: 6px; border-bottom: 3px solid #111;
-    }
-
-    .bomb-fuse {
-      position: absolute; top: -48px; right: 42px; width: 42px; height: 42px;
-      border: 6px solid #d4a373; border-color: #d4a373 transparent transparent #d4a373;
-      border-radius: 50%; transform: rotate(25deg);
-    }
-
-    .spark {
-      position: absolute; top: -52px; right: 33px; width: 22px; height: 22px;
-      background: radial-gradient(circle, #ffffff 20%, #ffbe0b 50%, #ff006e 80%, transparent);
-      border-radius: 50%; display: none;
-      box-shadow: 0 0 20px #ffbe0b, 0 0 35px #ff5500;
-    }
-
-    .spark-active { display: block; animation: sparkFlicker 0.12s infinite alternate; }
-    @keyframes sparkFlicker {
-      from { transform: scale(0.😎 rotate(0deg); opacity: 0.8; }
-      to { transform: scale(1.4) rotate(45deg); opacity: 1; }
-    }
-
-    .bomb-ticking { animation: bombPulse 0.5s infinite alternate; }
-    @keyframes bombPulse {
-      from { transform: scale(1); box-shadow: 0 0 20px rgba(255, 0, 110, 0.3); }
-      to { transform: scale(1.08); box-shadow: 0 0 45px rgba(255, 0, 110, 0.85); }
-    }
-
-    .bomb-danger {
-      animation: bombPanic 0.18s infinite alternate !important;
-      background: radial-gradient(circle at 35% 30%, #ff4d6d, #590d22 70%, #1a0008) !important;
-    }
-    @keyframes bombPanic {
-      from { transform: scale(1.05) rotate(-3deg); box-shadow: 0 0 40px #ff0000; }
-      to { transform: scale(1.15) rotate(3deg); box-shadow: 0 0 70px #ffbe0b; }
-    }
-
-    .bomb-icon { font-size: 3.3rem; }
-
-    /* === หน้าต่าง Popup (Modal) ใช้ร่วมกัน === */
     .modal {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background-color: rgba(10, 8, 22, 0.92); align-items: center; justify-content: center;
-      z-index: 30; padding: 15px; box-sizing: border-box;
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(10, 8, 22, 0.92);
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 15px;
+      box-sizing: border-box;
     }
 
     .modal-content {
       background: linear-gradient(145deg, #1e1842, #151030);
-      border: 3px solid #ffbe0b; border-radius: 24px; padding: 24px 20px;
-      max-width: 400px; width: 100%; text-align: center;
+      border: 3px solid #ffbe0b;
+      border-radius: 24px;
+      padding: 24px 20px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
       box-shadow: 0 0 40px rgba(255, 190, 11, 0.35);
-      animation: popIn 0.25s ease-out;
     }
-
-    @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
     .badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; }
     .badge-q { background-color: #3a86ff; color: #ffffff; }
@@ -342,8 +214,9 @@
     .target-player { color: #ffbe0b; font-size: 1.5rem; font-weight: 800; margin: 5px 0 12px 0; }
     .question-text { font-size: 1.25rem; line-height: 1.5; margin: 0 0 22px 0; color: #ffffff; }
 
+    .close-btn {
       background: linear-gradient(45deg, #06d6a0, #00b4d8); color: #110d24; border: none;
-      padding: 12px 30px; font-size: 1.1rem; font-family: 'Kanit', sans-serif;
+      padding: 11px 30px; font-size: 1.1rem; font-family: 'Kanit', sans-serif;
       font-weight: 800; border-radius: 30px; cursor: pointer; width: 100%;
     }
 
@@ -355,65 +228,33 @@
     .del-card-btn { background: #ff006e; color: #fff; border: none; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 0.75rem; }
   </style>
 </head>
-<body id="gameBody">
+<body>
 
-  <div class="flash-overlay" id="flashOverlay"></div>
-  <canvas id="explosionCanvas"></canvas>
-
-  <div class="game-tabs">
-    <button class="tab-btn active" id="tabWheel" onclick="switchGame('wheel')">🎡 วงล้อวัดดวง</button>
-    <button class="tab-btn" id="tabBomb" onclick="switchGame('bomb')">💣 ระเบิดเวลาต่อคำ</button>
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">⬅️ กลับหน้าหลัก</a>
   </div>
 
-  <div class="game-section active" id="sectionWheel">
-    <h1>🍻 วงล้อวัดดวง 🍻</h1>
+  <h1>🍻 วงล้อวัดดวง 🍻</h1>
 
-    <div class="input-group">
-      <input type="text" id="nameInput" placeholder="พิมพ์ชื่อเพื่อนแล้วกดเพิ่ม..." onkeypress="if(event.key==='Enter') addPlayer()">
-      <button class="add-btn" onclick="addPlayer()">+ เพิ่ม</button>
-    </div>
-
-    <div class="player-tags" id="playerTags"></div>
-
-    <div class="wheel-container">
-      <canvas id="wheelCanvas" width="400" height="400"></canvas>
-      <div class="center-dot"></div>
-      <div class="arrow" id="arrow"></div>
-    </div>
-
-    <div class="controls">
-      <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
-      <button class="icon-btn" onclick="openCardManager()">📝 เพิ่มคำถาม</button>
-      <button class="icon-btn" id="soundBtn1" onclick="toggleSound()">🔊</button>
-    </div>
-    <div class="counter-text" id="remainText">เหลือคำถามในกอง 0 ข้อ</div>
+  <div class="input-group">
+    <input type="text" id="nameInput" placeholder="พิมพ์ชื่อเพื่อนแล้วกดเพิ่ม..." onkeypress="if(event.key==='Enter') addPlayer()">
+    <button class="add-btn" onclick="addPlayer()">+ เพิ่ม</button>
   </div>
 
-  <div class="game-section" id="sectionBomb">
-    <h1>💣 ระเบิดเวลาต่อคำ 💣</h1>
+  <div class="player-tags" id="playerTags"></div>
 
-    <div class="category-box">
-      <div class="cat-label">หมวดหมู่รอบนี้:</div>
-      <div class="cat-text" id="categoryText">กดปุ่ม "จุดชนวน!" เพื่อเริ่ม</div>
-    </div>
-
-    <div class="bomb-stage">
-      <div class="bomb-body" id="bombBody">
-        <div class="bomb-cap"></div>
-        <div class="bomb-fuse"></div>
-        <div class="spark" id="bombSpark"></div>
-        <div class="bomb-icon" id="bombIcon">💀</div>
-      </div>
-    </div>
-
-    <div style="display:flex; flex-direction:column; gap:10px; width:100%; max-width:340px;">
-      <button class="spin-btn" id="startBombBtn" onclick="startBomb()" style="width:100%;">🔥 จุดชนวน!</button>
-      <div style="display:flex; gap:10px;">
-        <button class="icon-btn" id="skipCatBtn" onclick="changeCategory()" style="flex:1;" disabled>🔄 เปลี่ยนหมวด</button>
-        <button class="icon-btn" id="soundBtn2" onclick="toggleSound()" style="flex:1;">🔊 เสียง: เปิด</button>
-      </div>
-    </div>
+  <div class="wheel-container">
+    <canvas id="wheelCanvas" width="400" height="400"></canvas>
+    <div class="center-dot"></div>
+    <div class="arrow" id="arrow"></div>
   </div>
+
+  <div class="controls">
+    <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
+    <button class="icon-btn" onclick="openCardManager()">📝 เพิ่มคำถาม</button>
+    <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+  </div>
+  <div class="counter-text" id="remainText">เหลือคำถามในกอง 0 ข้อ</div>
 
   <div class="modal" id="questionModal">
     <div class="modal-content">
@@ -440,46 +281,12 @@
       <div style="display:flex; gap:8px;">
         <button class="icon-btn" style="flex:1; border-color:#ff006e; color:#ffbe0b;" onclick="resetDefaultCards()">🔄 คืนค่าเริ่มต้น</button>
         <button class="close-btn" style="flex:1;" onclick="closeCardManager()">เสร็จสิ้น</button>
+      </div>
     </div>
   </div>
 
-  <div class="modal" id="boomModal">
-    <div class="modal-content" style="background: linear-gradient(145deg, #3b0d1e, #1a060e); box-shadow: 0 0 50px rgba(255, 85, 0, 0.7);">
-      <div style="font-size:2.4rem; font-weight:900; color:#ffbe0b; margin-bottom:10px; text-shadow:0 0 20px #ff0000;">💥 ตู้มมม!! 💥</div>
-      <p class="question-text" id="penaltyText">ระเบิดคามือใคร คนนั้นยกหมดแก้ว!</p>
-      <button class="close-btn" onclick="closeBoomModal()">เล่นรอบต่อไป 🔥</button>
-    </div>
-  </div>
-      
-      <script>
-    // ระบบสลับหน้าเกม
-    function switchGame(game) {
-      if (isBombRunning) {
-        alert("รอให้ระเบิดทำงานจบก่อนค่อยเปลี่ยนเกมนะครับ!");
-        return;
-      }
-      document.getElementById('tabWheel').classList.toggle('active', game === 'wheel');
-      document.getElementById('tabBomb').classList.toggle('active', game === 'bomb');
-      document.getElementById('sectionWheel').classList.toggle('active', game === 'wheel');
-      document.getElementById('sectionBomb').classList.toggle('active', game === 'bomb');
-    }
-
-    // ระบบเสียงร่วมกัน
-    let soundEnabled = true;
-    let audioCtx = null;
-
-    function initAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('soundBtn1').innerText = soundEnabled ? '🔊' : '🔇';
-      document.getElementById('soundBtn2').innerText = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
-    }
-
-    // ================= ระบบเกมที่ 1: วงล้อวัดดวง =================
-    let players = ["ตี๋", "แนน", "ต้น", "ฝ้าย", "เอก", "มิ้นท์"];
+  <script>
+    let players = ["บอย", "แนน", "ต้น", "ฝ้าย", "เอก", "มิ้นท์"];
     const colors = ["#ff006e", "#8338ec", "#3a86ff", "#ffbe0b", "#fb5607", "#06d6a0", "#ef476f", "#118ab2", "#9b5de5", "#f15bb5"];
 
     const defaultCards = [
@@ -515,6 +322,8 @@
     let allCards = JSON.parse(localStorage.getItem('krock_drinking_cards')) || [...defaultCards];
     let availableCards = [...allCards];
     let currentRotation = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
 
     const canvas = document.getElementById('wheelCanvas');
     const ctx = canvas.getContext('2d');
@@ -572,6 +381,10 @@
 
     function removePlayer(index) { players.splice(index, 1); renderTags(); }
 
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
     function playTickSound() {
       if (!soundEnabled) return;
       initAudio();
@@ -599,6 +412,11 @@
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(audioCtx.currentTime + i * 0.08); osc.stop(audioCtx.currentTime + i * 0.08 + 0.3);
       });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').innerText = soundEnabled ? '🔊' : '🔇';
     }
 
     function spinWheel() {
@@ -647,7 +465,8 @@
       document.getElementById('questionModal').style.display = 'flex';
       spinBtn.disabled = false;
     }
-        function closeModal() { document.getElementById('questionModal').style.display = 'none'; }
+
+    function closeModal() { document.getElementById('questionModal').style.display = 'none'; }
     function openCardManager() { renderCardList(); document.getElementById('cardManagerModal').style.display = 'flex'; }
     function closeCardManager() { document.getElementById('cardManagerModal').style.display = 'none'; }
 
@@ -687,183 +506,6 @@
         localStorage.removeItem('krock_drinking_cards');
         renderCardList(); updateRemainText();
       }
-    }
-
-    // ================= ระบบเกมที่ 2: ระเบิดเวลาต่อคำ =================
-    const categories = [
-      "เมนูกับแกล้มในวงเหล้า", "ยี่ห้อรถยนต์", "ชื่อสัตว์ 4 ขา", "จังหวัดในประเทศไทย",
-      "ชื่อผลไม้ไทย", "ยี่ห้อเบียร์ / เหล้า / เครื่องดื่ม", "ชื่อดาราหรือนักร้องไทย",
-      "สิ่งของที่อยู่ในห้องน้ำ", "เมนูอาหารตามสั่ง", "ชื่อประเทศในเอเชีย",
-      "ยี่ห้อมือถือ / แอปในมือถือ", "คำขึ้นต้นด้วยตัว 'ก'", "คำขึ้นต้นด้วยตัว 'ส'",
-      "ชื่อสัตว์ที่ออกลูกเป็นไข่", "สถานที่ท่องเที่ยวทะเล", "ชื่อขนมในเซเว่น",
-      "ของใช้ในครัว", "ชื่อดอกไม้", "เหตุผลที่คนชอบอ้างเวลาเมา", "ชื่อเพลงฮิตติดหู"
-    ];
-
-    const penalties = [
-      "ระเบิดคามือเต็มๆ! ยกหมดแก้ว 1 แก้วแบบห้ามบ่น!",
-      "ช้าไปก้าวเดียว! ยกครึ่งแก้ว แล้วส่งต่อให้คนทางขวาอีกครึ่งแก้ว!",
-      "ตู้ม! คนถือระเบิดดื่ม 1 แก้ว และคนทางซ้ายดื่มเป็นเพื่อนอีกครึ่งแก้ว!",
-      "นึกไม่ออกล่ะสิ! ยกเพียว 1 ช็อต หรือ ยกแก้วตัวเอง 2 อึกใหญ่!",
-      "ระเบิดลง! ทุกคนในวงรอด มีแค่คุณคนเดียวที่ต้องยกหมดแก้ว!"
-    ];
-
-    let isBombRunning = false;
-    let bombTimer = null;
-    let tickInterval = null;
-    let dangerTimeout = null;
-
-    function playBombTick(isFast) {
-      if (!soundEnabled) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(isFast ? 950 : 750, now);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.05);
-    }
-
-    function playExplosionSound() {
-      if (!soundEnabled) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const oscGain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(140, now);
-      osc.frequency.exponentialRampToValueAtTime(20, now + 1.2);
-      oscGain.gain.setValueAtTime(0.6, now);
-      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-      osc.connect(oscGain); oscGain.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 1.2);
-
-      const bufferSize = audioCtx.sampleRate * 1.2;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'lowpass'; filter.frequency.setValueAtTime(1000, now); filter.frequency.exponentialRampToValueAtTime(100, now + 1.2);
-      const noiseGain = audioCtx.createGain();
-      noiseGain.gain.setValueAtTime(0.7, now); noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-      noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(audioCtx.destination);
-      noise.start(now);
-    }
-
-    function pickRandomCategory() {
-      document.getElementById('categoryText').innerText = categories[Math.floor(Math.random() * categories.length)];
-    }
-
-    function changeCategory() { if (isBombRunning) pickRandomCategory(); }
-
-    function startBomb() {
-      if (isBombRunning) return;
-      initAudio();
-      isBombRunning = true;
-      pickRandomCategory();
-
-      const startBombBtn = document.getElementById('startBombBtn');
-      const skipCatBtn = document.getElementById('skipCatBtn');
-      const bombBody = document.getElementById('bombBody');
-
-      startBombBtn.disabled = true;
-      startBombBtn.innerText = "⏳ รีบพูดแล้วส่งต่อ!";
-      skipCatBtn.disabled = false;
-
-      bombBody.classList.add('bomb-ticking');
-      bombBody.classList.remove('bomb-danger');
-      document.getElementById('bombSpark').classList.add('spark-active');
-      document.getElementById('bombIcon').innerText = "💣";
-
-      const totalTime = Math.floor(Math.random() * 16000) + 12000;
-      playBombTick(false);
-      tickInterval = setInterval(() => playBombTick(false), 600);
-
-      dangerTimeout = setTimeout(() => {
-        bombBody.classList.add('bomb-danger');
-        document.getElementById('bombIcon').innerText = "🔥";
-        clearInterval(tickInterval);
-        tickInterval = setInterval(() => playBombTick(true), 200);
-      }, totalTime - 4000);
-
-      bombTimer = setTimeout(() => explodeBomb(), totalTime);
-    }
-
-    function explodeBomb() {
-      isBombRunning = false;
-      clearInterval(tickInterval);
-      clearTimeout(dangerTimeout);
-      playExplosionSound();
-
-      const body = document.getElementById('gameBody');
-      const flash = document.getElementById('flashOverlay');
-      body.classList.remove('shake-screen'); flash.classList.remove('flash-active');
-      void body.offsetWidth;
-      body.classList.add('shake-screen'); flash.classList.add('flash-active');
-
-      launchExplosionParticles();
-
-      const bombBody = document.getElementById('bombBody');
-      bombBody.classList.remove('bomb-ticking', 'bomb-danger');
-      document.getElementById('bombSpark').classList.remove('spark-active');
-      document.getElementById('bombIcon').innerText = "💥";
-
-      document.getElementById('penaltyText').innerText = penalties[Math.floor(Math.random() * penalties.length)];
-
-      setTimeout(() => {
-        document.getElementById('boomModal').style.display = 'flex';
-        const startBombBtn = document.getElementById('startBombBtn');
-        startBombBtn.disabled = false;
-        startBombBtn.innerText = "🔥 จุดชนวน!";
-        document.getElementById('skipCatBtn').disabled = true;
-      }, 650);
-    }
-
-    function closeBoomModal() {
-      document.getElementById('boomModal').style.display = 'none';
-      document.getElementById('bombIcon').innerText = "💀";
-      document.getElementById('categoryText').innerText = 'กดปุ่ม "จุดชนวน!" เพื่อเริ่ม';
-    }
-
-    function launchExplosionParticles() {
-      const expCanvas = document.getElementById('explosionCanvas');
-      const expCtx = expCanvas.getContext('2d');
-      expCanvas.width = window.innerWidth;
-      expCanvas.height = window.innerHeight;
-
-      const particles = [];
-      const pColors = ['#ffbe0b', '#fb5607', '#ff006e', '#ffffff', '#ff4d6d'];
-      for (let i = 0; i < 90; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 14 + 4;
-        particles.push({
-          x: expCanvas.width / 2, y: expCanvas.height / 2,
-          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-          size: Math.random() * 8 + 4,
-          color: pColors[Math.floor(Math.random() * pColors.length)], alpha: 1
-        });
-      }
-
-      function animateParticles() {
-        expCtx.clearRect(0, 0, expCanvas.width, expCanvas.height);
-        let active = false;
-        particles.forEach(p => {
-          if (p.alpha > 0) {
-            active = true;
-            p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.alpha -= 0.02;
-            expCtx.save(); expCtx.globalAlpha = Math.max(0, p.alpha);
-            expCtx.fillStyle = p.color; expCtx.beginPath(); expCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); expCtx.fill();
-            expCtx.restore();
-          }
-        });
-        if (active) requestAnimationFrame(animateParticles);
-        else expCtx.clearRect(0, 0, expCanvas.width, expCanvas.height);
-      }
-      animateParticles();
     }
 
     renderTags();

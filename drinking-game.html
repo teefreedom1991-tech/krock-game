@@ -299,11 +299,25 @@
     <div class="arrow" id="arrow"></div>
   </div>
 
-  <div class="controls">
+  <div class="controls" style="flex-wrap: wrap; justify-content: center;">
     <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
     <button class="icon-btn" onclick="openCardManager()">📝 เพิ่มคำถาม</button>
     <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
     <button class="icon-btn" id="musicBtn" onclick="toggleMusic()">🎵 เพลง: ปิด</button>
+    <button class="icon-btn" style="border-color:#ff0000; color:#ff6b6b;" onclick="toggleYouTubeBox()">📺 YouTube</button>
+  </div>
+
+  <div id="ytBox" style="display:none; width:100%; max-width:340px; margin-top:15px; background:#161130; border:2px solid #ff0000; border-radius:16px; padding:12px; box-sizing:border-box;">
+    <div style="display:flex; gap:6px; margin-bottom:8px;">
+      <input type="text" id="ytUrlInput" placeholder="วางลิงก์ YouTube ที่นี่..." style="font-size:0.85rem; padding:8px 12px;">
+      <button class="add-btn" style="background:#ff0000; padding:8px 14px;" onclick="loadCustomYouTube()">เล่น</button>
+    </div>
+    <div style="display:flex; gap:6px; justify-content:center; margin-bottom:10px; flex-wrap:wrap;">
+      <button class="tag" style="cursor:pointer; color:#fff;" onclick="playPresetYT('jfKfPfyJRdk')">🎧 Lo-Fi ชิลล์ๆ</button>
+      <button class="tag" style="cursor:pointer; color:#fff;" onclick="playPresetYT('4xDzrJKXOOY')">🕺 Synthwave</button>
+      <button class="tag" style="cursor:pointer; color:#fff;" onclick="playPresetYT('rUxyKA_-grg')">🌙 เพลงคลอเบาๆ</button>
+    </div>
+    <div id="ytPlayerFrame" style="border-radius:10px; overflow:hidden;"></div>
   </div>
   <div class="counter-text" id="remainText">เหลือคำถามในกอง 0 ข้อ</div>
 

@@ -303,7 +303,6 @@
     <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
     <button class="icon-btn" onclick="openCardManager()">📝 เพิ่มคำถาม</button>
     <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
-    <button class="icon-btn" id="musicBtn" onclick="toggleMusic()">🎵 เพลง: ปิด</button>
     <button class="icon-btn" style="border-color:#ff0000; color:#ff6b6b;" onclick="toggleYouTubeBox()">📺 YouTube</button>
   </div>
 
@@ -724,7 +723,34 @@ let musicEnabled = false;
         updateRemainText();
       }
     }
+function toggleYouTubeBox() {
+      const box = document.getElementById('ytBox');
+      if (box.style.display === 'none') {
+        box.style.display = 'block';
+        if (document.getElementById('ytPlayerFrame').innerHTML === '') {
+          playPresetYT('jfKfPfyJRdk');
+        }
+      } else {
+        box.style.display = 'none';
+      }
+    }
 
+    function playPresetYT(videoId) {
+      const frame = document.getElementById('ytPlayerFrame');
+      frame.innerHTML = '<iframe width="100%" height="160" src="https://youtube.com' + videoId + '?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+    }
+
+    function loadCustomYouTube() {
+      const url = document.getElementById('ytUrlInput').value.trim();
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      if (match && match[1]) {
+        playPresetYT(match[1]);
+        document.getElementById('ytUrlInput').value = "";
+      } else {
+        alert("กรุณาวางลิงก์วิดีโอ YouTube ให้ถูกต้องนะครับ!");
+      }
+    }
     renderTags();
     updateRemainText();
   </script>

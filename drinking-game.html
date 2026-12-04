@@ -736,9 +736,18 @@ function toggleYouTubeBox() {
       }
     }
 
-    function playPresetYT(videoId) {
+   function playPresetYT(videoId) {
       const frame = document.getElementById('ytPlayerFrame');
-      frame.innerHTML = '<iframe width="100%" height="160" src="https://youtube.com' + videoId + '?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+      frame.innerHTML = '<iframe width="100%" height="160" src="https://youtube.com' + videoId + '?autoplay=1&playsinline=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+    }
+
+    function searchOnYouTube() {
+      const query = document.getElementById('ytUrlInput').value.trim();
+      if (query !== "") {
+        window.open('https://youtube.com' + encodeURIComponent(query), '_blank');
+      } else {
+        alert("พิมพ์ชื่อเพลงที่ต้องการค้นหาก่อนนะครับ!");
+      }
     }
 
     function loadCustomYouTube() {
@@ -749,7 +758,7 @@ function toggleYouTubeBox() {
         playPresetYT(match[1]);
         document.getElementById('ytUrlInput').value = "";
       } else {
-        alert("กรุณาวางลิงก์วิดีโอ YouTube ให้ถูกต้องนะครับ!");
+        alert("ถ้าพิมพ์ชื่อเพลงให้กดปุ่ม '🔍 หา' ก่อน แล้วค่อยก๊อปลิงก์มาวางกด 'เล่น' นะครับ!");
       }
     }
     renderTags();

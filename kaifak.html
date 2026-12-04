@@ -3,27 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ขายฝากเชียงราย | บริการรับขายฝากบ้าน ที่ดิน ถูกกฎหมาย</title>
+<title>ขายฝากเชียงราย | แม่จัน แม่สาย พิจารณาพิเศษ</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Sarabun', sans-serif; }
   body { margin: 0; background: #0b132b; color: #f8fafc; line-height: 1.6; }
   .wrap { max-width: 480px; margin: 0 auto; padding-bottom: 85px; }
-  .hero { background: linear-gradient(160deg, #1c2541 0%, #0b132b 100%); padding: 28px 20px; text-align: center; border-bottom: 2px solid #d4af37; }
-  .badge { display: inline-block; background: rgba(212,175,55,0.15); color: #facc15; border: 1px solid #d4af37; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+  .hero { background: linear-gradient(160deg, #1c2541 0%, #0b132b 100%); padding: 26px 18px; text-align: center; border-bottom: 2px solid #d4af37; }
+  .badge { display: inline-block; background: rgba(250,204,21,0.18); color: #fde047; border: 1.5px solid #facc15; padding: 5px 14px; border-radius: 20px; font-size: 12.5px; font-weight: bold; margin-bottom: 10px; }
   .hero h1 { margin: 0 0 8px; font-size: 24px; color: #ffffff; }
   .hero h1 span { color: #facc15; }
-  .hero p { margin: 0; font-size: 14px; color: #cbd5e1; }
-  .sec { padding: 18px 16px; }
-  .sec-title { font-size: 17px; font-weight: bold; color: #facc15; margin: 0 0 12px; display: flex; align-items: center; gap: 6px; border-left: 4px solid #facc15; padding-left: 10px; }
+  .hero p { margin: 0; font-size: 13.5px; color: #cbd5e1; }
+  .promo-box { margin: 16px 16px 4px; background: linear-gradient(135deg, #991b1b, #b91c1c, #7f1d1d); border: 2px solid #fde047; border-radius: 16px; padding: 16px; text-align: center; box-shadow: 0 6px 20px rgba(220,38,38,0.35); }
+  .promo-box h2 { margin: 0 0 4px; font-size: 18px; color: #ffffff; }
+  .promo-box .pct { font-size: 32px; font-weight: 900; color: #fde047; line-height: 1.1; margin: 4px 0; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .promo-box p { margin: 4px 0 0; font-size: 13px; color: #fef2f2; }
+  .sec { padding: 16px 16px 8px; }
+  .sec-title { font-size: 17px; font-weight: bold; color: #facc15; margin: 0 0 10px; border-left: 4px solid #facc15; padding-left: 10px; }
+  .info-box { background: #1c2541; border: 1px solid #334155; border-radius: 14px; padding: 14px; font-size: 13.5px; color: #e2e8f0; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .card { background: #1c2541; border: 1px solid #334155; border-radius: 14px; padding: 14px 12px; }
+  .card { background: #1c2541; border: 1px solid #334155; border-radius: 14px; padding: 12px; }
   .card h3 { margin: 4px 0; font-size: 14px; color: #ffffff; }
   .card p { margin: 0; font-size: 12px; color: #94a3b8; }
-  .step { display: flex; gap: 12px; background: #1c2541; border: 1px solid #334155; border-radius: 14px; padding: 12px; margin-bottom: 10px; align-items: flex-start; }
-  .step-num { background: linear-gradient(135deg, #facc15, #ca8a04); color: #0b132b; font-weight: 900; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+  .step { display: flex; gap: 12px; background: #1c2541; border: 1px solid #334155; border-radius: 14px; padding: 12px; margin-bottom: 9px; align-items: flex-start; }
+  .step-num { background: linear-gradient(135deg, #facc15, #ca8a04); color: #0b132b; font-weight: 900; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; }
   .step-txt h4 { margin: 0 0 2px; font-size: 14px; color: #fff; }
   .step-txt p { margin: 0; font-size: 12.5px; color: #cbd5e1; }
-  .doc-list { background: #1c2541; border: 1px solid #334155; border-radius: 14px; padding: 14px 16px; margin: 0; list-style: none; }
+  .doc-list { background: #1c2541; border: 1px solid #334155; border-radius: 14px; padding: 12px 16px; margin: 0; list-style: none; }
   .doc-list li { padding: 6px 0; border-bottom: 1px dashed #334155; font-size: 13.5px; color: #e2e8f0; }
   .doc-list li:last-child { border-bottom: none; }
   .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(11,19,43,0.95); border-top: 1.5px solid #d4af37; padding: 10px 16px; display: flex; justify-content: center; z-index: 50; }
@@ -33,41 +38,54 @@
 <body>
 <div class="wrap">
   <div class="hero">
-    <div class="badge">📍 พื้นที่จังหวัดเชียงราย และใกล้เคียง</div>
-    <h1>บริการรับ<span>ขายฝากบ้าน ที่ดิน</span></h1>
-    <p>อนุมัติไว วงเงินสูง ทำสัญญาถูกต้องตามกฎหมาย ณ สำนักงานที่ดิน โปร่งใส ปลอดภัย 100%</p>
+    <div class="badge">📍 แม่จัน • แม่สาย • เชียงราย (พิจารณาพิเศษ)</div>
+    <h1>ขายฝากเชียงราย <span>อนุมัติไว ได้เงินเร็ว</span></h1>
+    <p>ปรึกษาฟรี ไม่มีค่าใช้จ่าย • ไม่เช็กแบล็กลิสต์ • ทำสัญญาถูกต้องตามกฎหมาย ณ สำนักงานที่ดิน</p>
   </div>
+  <div class="promo-box">
+    <h2>📢 แนะนำลูกค้ามาขายฝากกับเรา</h2>
+    <div class="pct">รับค่าคอมทันที 3%</div>
+    <p>📍 พื้นที่ <b>แม่จัน แม่สาย</b> พิจารณาอนุมัติเป็นพิเศษ<br>ชวนกันมา... ได้ทั้งผู้แนะนำและลูกค้า คุ้มสุดๆ!</p>
+  </div>
+
   <div class="sec">
-    <h2 class="sec-title">จุดเด่นบริการของเรา</h2>
+    <h2 class="sec-title">ขายฝาก คืออะไร?</h2>
+    <div class="info-box">
+      <b>การขายฝาก</b> คือ การทำสัญญาซื้อขายอสังหาริมทรัพย์ (บ้าน ที่ดิน อาคารพาณิชย์) โดยจดทะเบียนต่อหน้าเจ้าพนักงาน ณ สำนักงานที่ดิน ซึ่ง <b>ผู้ขายฝากมีสิทธิ์ไถ่ถอนทรัพย์สินคืนได้ตามระยะเวลาที่ตกลงกัน</b> ถูกต้องตามกฎหมาย 100% โปร่งใส และปลอดภัยทั้งสองฝ่าย
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2 class="sec-title">จุดเด่น & อัตราดอกเบี้ย</h2>
     <div class="grid-2">
-      <div class="card"><div style="font-size:22px;">⚡</div><h3>อนุมัติไว ทราบผลเร็ว</h3><p>ประเมินราคาเบื้องต้นฟรี รู้ผลวงเงินภายใน 24 ชั่วโมง</p></div>
-      <div class="card"><div style="font-size:22px;">⚖️</div><h3>ถูกต้องตามกฎหมาย</h3><p>จดทะเบียนทำสัญญาต่อหน้าเจ้าพนักงาน ณ สำนักงานที่ดิน</p></div>
-      <div class="card"><div style="font-size:22px;">💰</div><h3>วงเงินสูง ดอกเบี้ยเป็นธรรม</h3><p>คิดอัตราดอกเบี้ยตามที่กฎหมายกำหนด ไม่มีค่าใช้จ่ายแอบแฝง</p></div>
-      <div class="card"><div style="font-size:22px;">🤝</div><h3>ไม่เช็กเครดิตบูโร</h3><p>ติดแบล็กลิสต์หรือภาระหนี้สูงก็สามารถยื่นพิจารณาได้</p></div>
+      <div class="card"><h3>✅ ดอกเบี้ยเป็นธรรม</h3><p>คิดอัตราดอกเบี้ยตามที่กฎหมายกำหนด ผ่อนสบาย ไม่เอาเปรียบ</p></div>
+      <div class="card"><h3>⚡ อนุมัติไว ได้เงินเร็ว</h3><p>ประเมินราคาฟรี รู้ผลวงเงินภายใน 24 ชม. รับเงินทันทีที่กรมที่ดิน</p></div>
+      <div class="card"><h3>🔓 ไม่เช็กแบล็กลิสต์</h3><p>ติดเครดิตบูโรหรือมีภาระหนี้สูงก็ยื่นพิจารณาอนุมัติได้</p></div>
+      <div class="card"><h3>🛡️ ปรึกษาฟรี ไม่มีค่าใช้จ่าย</h3><p>ไม่มีการเก็บค่าดำเนินการล่วงหน้าก่อนทำสัญญาจริง</p></div>
     </div>
   </div>
 
   <div class="sec">
     <h2 class="sec-title">4 ขั้นตอนง่ายๆ ในการขายฝาก</h2>
-    <div class="step"><div class="step-num">1</div><div class="step-txt"><h4>ส่งข้อมูลประเมินราคาฟรี</h4><p>ถ่ายรูปหน้า-หลังโฉนดที่ดิน พร้อมปักหมุดตำแหน่งทรัพย์ส่งเข้าแชต LINE</p></div></div>
-    <div class="step"><div class="step-num">2</div><div class="step-txt"><h4>แจ้งวงเงินและนัดดูทรัพย์</h4><p>ทีมงานประเมินราคาและแจ้งวงเงินอนุมัติ พร้อมนัดลงพื้นที่ดูทรัพย์จริงในเชียงราย</p></div></div>
-    <div class="step"><div class="step-num">3</div><div class="step-txt"><h4>ทำสัญญา ณ สำนักงานที่ดิน</h4><p>นัดทำนิติกรรมสัญญาขายฝากอย่างถูกต้องตามกฎหมาย ณ สำนักงานที่ดินจังหวัด/อำเภอ</p></div></div>
-    <div class="step"><div class="step-num">4</div><div class="step-txt"><h4>รับเงินสด/เงินโอนทันที</h4><p>รับเงินเต็มจำนวนทันทีหลังจดทะเบียนเสร็จสิ้น และสามารถไถ่ถอนคืนได้ตามกำหนด</p></div></div>
+    <div class="step"><div class="step-num">1</div><div class="step-txt"><h4>ส่งรูปโฉนดประเมินราคาฟรี</h4><p>ส่งรูปถ่ายโฉนดหน้า-หลัง และปักหมุดตำแหน่งทรัพย์เข้าแชต LINE</p></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-txt"><h4>แจ้งวงเงินและนัดดูทรัพย์</h4><p>ประเมินวงเงินอนุมัติ (พื้นที่แม่จัน แม่สาย พิจารณาพิเศษ) และนัดดูทรัพย์จริง</p></div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-txt"><h4>ทำสัญญา ณ สำนักงานที่ดิน</h4><p>จดทะเบียนสัญญาขายฝากอย่างถูกต้องตามกฎหมาย ณ สำนักงานที่ดิน</p></div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-txt"><h4>รับเงินสด/โอนทันที</h4><p>รับเงินเต็มจำนวนทันทีหลังจดทะเบียนเสร็จสิ้น และไถ่ถอนคืนได้ตามกำหนด</p></div></div>
   </div>
 
   <div class="sec">
     <h2 class="sec-title">เอกสารที่ต้องเตรียม</h2>
     <ul class="doc-list">
-      <li>✅ โฉนดที่ดินตัวจริง (น.ส.4 จ.) หรือเอกสารสิทธิ์</li>
-      <li>✅ บัตรประจำตัวประชาชน และทะเบียนบ้าน</li>
-      <li>✅ ใบเปลี่ยนชื่อ-นามสกุล หรือทะเบียนสมรส (ถ้ามี)</li>
-      <li>✅ ใบประเมินราคาที่ดิน (ขอคัดได้ที่สำนักงานที่ดิน)</li>
+      <li>📄 โฉนดที่ดินตัวจริง (น.ส.4 จ.) หรือเอกสารสิทธิ์</li>
+      <li>🪪 บัตรประจำตัวประชาชน และทะเบียนบ้าน</li>
+      <li>📑 ใบเปลี่ยนชื่อ-นามสกุล หรือทะเบียนสมรส (ถ้ามี)</li>
+      <li>🏢 ใบประเมินราคาที่ดิน (ขอคัดได้ที่สำนักงานที่ดิน)</li>
     </ul>
   </div>
 </div>
 
 <div class="bottom-bar">
-  <a class="btn-line" href="https://line.me">💬 ทักแชตส่งรูปโฉนดประเมินราคาฟรี (LINE)</a>
+  <a class="btn-line" href="https://line.me">💬 ปรึกษาฟรี / ส่งรูปโฉนดประเมินราคา (LINE)</a>
 </div>
 </body>
 </html>

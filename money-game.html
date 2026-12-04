@@ -146,6 +146,7 @@ function render() {
     return '<div class="p-card ' + (i === turn ? 'active' : '') + '">' +
       '<div class="p-top"><span style="color:' + p.color + '">● ' + p.name + '</span><span>฿' + p.cash.toLocaleString() + '</span></div>' +
       '<div style="color:#94a3b8;">Passive: <b style="color:#4ade80;">+฿' + p.passive.toLocaleString() + '</b>/รอบ</div>' +
+     '</div>'; }).join("");
  const bd = document.getElementById("board");
   bd.querySelectorAll(".cell").forEach(function(e) { e.remove(); });
   CELLS.forEach(function(c, idx) {

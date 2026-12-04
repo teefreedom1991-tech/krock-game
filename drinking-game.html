@@ -303,6 +303,7 @@
     <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
     <button class="icon-btn" onclick="openCardManager()">📝 เพิ่มคำถาม</button>
     <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+    <button class="icon-btn" id="musicBtn" onclick="toggleMusic()">🎵 เพลง: ปิด</button>
   </div>
   <div class="counter-text" id="remainText">เหลือคำถามในกอง 0 ข้อ</div>
 
@@ -504,7 +505,74 @@
       soundEnabled = !soundEnabled;
       document.getElementById('soundBtn').innerText = soundEnabled ? '🔊' : '🔇';
     }
+let musicEnabled = false;
+    let bgmInterval = null;
+    let beatStep = 0;
 
+    const chords = [
+      [174.61, 220.00, 261.63, 329.63],
+      [164.81, 196.00, 246.94, 293.66],
+      [146.83, 174.61, 220.00, 261.63],
+      [130.81, 164.81, 196.00, 246.94]
+    ];
+
+    function playChillBeat() {
+      if (!musicEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+
+      if (beatStep % 4 === 0) {
+        const chordIndex = (beatStep / 4) % chords.length;
+        const notes = chords[chordIndex];
+        notes.forEach((freq) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.025, now + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 2.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 2.2);
+        });
+      }
+
+      if (beatStep % 2 === 0) {
+        const kick = audioCtx.createOscillator();
+        const kickGain = audioCtx.createGain();
+        kick.type = 'sine';
+        kick.frequency.setValueAtTime(110, now);
+        kick.frequency.exponentialRampToValueAtTime(45, now + 0.12);
+        kickGain.gain.setValueAtTime(0.05, now);
+        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        kick.connect(kickGain);
+        kickGain.connect(audioCtx.destination);
+        kick.start(now);
+        kick.stop(now + 0.12);
+      }
+
+      beatStep++;
+    }
+
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      const btn = document.getElementById('musicBtn');
+      if (musicEnabled) {
+        btn.innerText = '🎵 เพลง: เปิด';
+        btn.style.borderColor = '#06d6a0';
+        btn.style.color = '#06d6a0';
+        beatStep = 0;
+        playChillBeat();
+        bgmInterval = setInterval(playChillBeat, 600);
+      } else {
+        btn.innerText = '🎵 เพลง: ปิด';
+        btn.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+        btn.style.color = '#fff';
+        clearInterval(bgmInterval);
+      }
+    }
     function spinWheel() {
       if (players.length === 0) {
         alert("กรุณาพิมพ์ชื่อเพื่อนเพิ่มอย่างน้อย 1 คนก่อนนะครับ!");

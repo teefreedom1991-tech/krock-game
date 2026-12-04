@@ -25,7 +25,7 @@
     h1 {
       color: #ffbe0b;
       text-shadow: 0 0 15px rgba(255, 190, 11, 0.6);
-      margin: 0 0 10px 0;
+      margin: 0 0 12px 0;
       font-size: 2rem;
       font-weight: 800;
     }
@@ -71,7 +71,7 @@
       justify-content: center;
       gap: 6px;
       max-width: 360px;
-      margin-bottom: 15px;
+      margin-bottom: 18px;
     }
 
     .tag {
@@ -93,9 +93,9 @@
 
     .wheel-container {
       position: relative;
-      width: 280px;
-      height: 280px;
-      margin-bottom: 20px;
+      width: 290px;
+      height: 290px;
+      margin-bottom: 24px;
     }
 
     canvas {
@@ -128,7 +128,7 @@
       height: 0;
       border-left: 14px solid transparent;
       border-right: 14px solid transparent;
-      border-bottom: 105px solid #ffffff;
+      border-bottom: 108px solid #ffffff;
       transform-origin: 50% 100%;
       transform: translate(-50%, -100%) rotate(0deg);
       z-index: 2;
@@ -139,13 +139,14 @@
       display: flex;
       gap: 10px;
       align-items: center;
+      justify-content: center;
     }
 
     button.spin-btn {
       background: linear-gradient(45deg, #ff006e, #fb5607);
       color: white;
       border: none;
-      padding: 13px 42px;
+      padding: 14px 42px;
       font-size: 1.35rem;
       font-family: 'Kanit', sans-serif;
       font-weight: 800;
@@ -172,7 +173,7 @@
     }
 
     .counter-text {
-      margin-top: 12px;
+      margin-top: 14px;
       font-size: 0.85rem;
       color: #8d8db3;
     }
@@ -249,7 +250,6 @@
       width: 100%;
     }
 
-    /* รายการคำถามในหน้าตั้งค่า */
     .card-list {
       max-height: 220px;
       overflow-y: auto;
@@ -299,29 +299,13 @@
     <div class="arrow" id="arrow"></div>
   </div>
 
-  <div class="controls" style="flex-wrap: wrap; justify-content: center;">
+  <div class="controls">
     <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
     <button class="icon-btn" onclick="openCardManager()">📝 เพิ่มคำถาม</button>
     <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
-    <button class="icon-btn" style="border-color:#ff0000; color:#ff6b6b;" onclick="toggleYouTubeBox()">📺 YouTube</button>
-  </div>
-
- <div id="ytBox" style="display:none; width:100%; max-width:340px; margin-top:15px; background:#161130; border:2px solid #ff0000; border-radius:16px; padding:12px; box-sizing:border-box;">
-    <div style="display:flex; gap:6px; margin-bottom:8px;">
-      <input type="text" id="ytUrlInput" placeholder="พิมพ์ชื่อเพลง หรือ วางลิงก์..." style="font-size:0.85rem; padding:8px 12px;">
-      <button class="add-btn" style="background:#3a86ff; padding:8px 10px; font-size:0.85rem;" onclick="searchOnYouTube()">🔍 หา</button>
-      <button class="add-btn" style="background:#ff0000; padding:8px 12px; font-size:0.85rem;" onclick="loadCustomYouTube()">เล่น</button>
-    </div>
-    <div style="display:flex; gap:6px; justify-content:center; margin-bottom:10px; flex-wrap:wrap;">
-      <button class="tag" style="cursor:pointer; color:#fff;" onclick="playPresetYT('lTRiuFIWV54')">🎧 Lo-Fi ชิลล์ๆ</button>
-      <button class="tag" style="cursor:pointer; color:#fff;" onclick="playPresetYT('n61ULEU7CO0')">🌙 เพลงคลอเบาๆ</button>
-      <button class="tag" style="cursor:pointer; color:#fff;" onclick="playPresetYT('DWcJFNfaw9c')">☕ คาเฟ่ชิลล์</button>
-    </div>
-    <div id="ytPlayerFrame" style="border-radius:10px; overflow:hidden;"></div>
   </div>
   <div class="counter-text" id="remainText">เหลือคำถามในกอง 0 ข้อ</div>
 
-  <!-- หน้าต่างแสดงผลเมื่อหมุนโดน -->
   <div class="modal" id="questionModal">
     <div class="modal-content">
       <div id="typeBadge" class="badge badge-q">🗣️ คำถามวัดใจ</div>
@@ -331,11 +315,9 @@
     </div>
   </div>
 
-  <!-- หน้าต่างให้คนเล่นตั้งคำถาม/ข้อบังคับเอง -->
   <div class="modal" id="cardManagerModal">
     <div class="modal-content" style="border-color: #3a86ff;">
       <h2 style="margin:0 0 10px 0; color:#3a86ff; font-size:1.3rem;">📝 ตั้งคำถาม / ข้อบังคับเอง</h2>
-      
       <div style="display:flex; gap:6px; margin-bottom:8px;">
         <select id="newCardType" style="width:130px;">
           <option value="DRINK">🍻 กฎวงเหล้า</option>
@@ -345,9 +327,7 @@
         <input type="text" id="newCardText" placeholder="พิมพ์คำถามหรือบทลงโทษ..." onkeypress="if(event.key==='Enter') addNewCard()">
       </div>
       <button class="add-btn" style="width:100%; margin-bottom:8px;" onclick="addNewCard()">+ เพิ่มข้อนี้ลงกอง</button>
-
       <div class="card-list" id="cardListContainer"></div>
-
       <div style="display:flex; gap:8px;">
         <button class="icon-btn" style="flex:1; border-color:#ff006e; color:#ffbe0b;" onclick="resetDefaultCards()">🔄 คืนค่าเริ่มต้น</button>
         <button class="close-btn" style="flex:1;" onclick="closeCardManager()">เสร็จสิ้น</button>
@@ -356,7 +336,7 @@
   </div>
 
   <script>
-    let players = ["ตี๋", "แนน", "ต้น", "ฝ้าย", "เอก", "มิ้นท์"];
+    let players = ["บอย", "แนน", "ต้น", "ฝ้าย", "เอก", "มิ้นท์"];
     const colors = ["#ff006e", "#8338ec", "#3a86ff", "#ffbe0b", "#fb5607", "#06d6a0", "#ef476f", "#118ab2", "#9b5de5", "#f15bb5"];
 
     const defaultCards = [
@@ -391,7 +371,6 @@
       { type: "D", text: "พูดลงท้ายทุกประโยคด้วยคำว่า 'จ๊ะเอ๋ตัวเอง' จนกว่าจะถึงตาคุณรอบหน้า" }
     ];
 
-    // โหลดคำถามที่บันทึกไว้ในเครื่อง (ถ้าไม่มีให้ใช้ค่าเริ่มต้น)
     let allCards = JSON.parse(localStorage.getItem('krock_drinking_cards')) || [...defaultCards];
     let availableCards = [...allCards];
     let currentRotation = 0;
@@ -519,74 +498,7 @@
       soundEnabled = !soundEnabled;
       document.getElementById('soundBtn').innerText = soundEnabled ? '🔊' : '🔇';
     }
-let musicEnabled = false;
-    let bgmInterval = null;
-    let beatStep = 0;
 
-    const chords = [
-      [174.61, 220.00, 261.63, 329.63],
-      [164.81, 196.00, 246.94, 293.66],
-      [146.83, 174.61, 220.00, 261.63],
-      [130.81, 164.81, 196.00, 246.94]
-    ];
-
-    function playChillBeat() {
-      if (!musicEnabled) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-
-      if (beatStep % 4 === 0) {
-        const chordIndex = (beatStep / 4) % chords.length;
-        const notes = chords[chordIndex];
-        notes.forEach((freq) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.025, now + 0.15);
-          gain.gain.exponentialRampToValueAtTime(0.0005, now + 2.2);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 2.2);
-        });
-      }
-
-      if (beatStep % 2 === 0) {
-        const kick = audioCtx.createOscillator();
-        const kickGain = audioCtx.createGain();
-        kick.type = 'sine';
-        kick.frequency.setValueAtTime(110, now);
-        kick.frequency.exponentialRampToValueAtTime(45, now + 0.12);
-        kickGain.gain.setValueAtTime(0.05, now);
-        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        kick.connect(kickGain);
-        kickGain.connect(audioCtx.destination);
-        kick.start(now);
-        kick.stop(now + 0.12);
-      }
-
-      beatStep++;
-    }
-
-    function toggleMusic() {
-      musicEnabled = !musicEnabled;
-      const btn = document.getElementById('musicBtn');
-      if (musicEnabled) {
-        btn.innerText = '🎵 เพลง: เปิด';
-        btn.style.borderColor = '#06d6a0';
-        btn.style.color = '#06d6a0';
-        beatStep = 0;
-        playChillBeat();
-        bgmInterval = setInterval(playChillBeat, 600);
-      } else {
-        btn.innerText = '🎵 เพลง: ปิด';
-        btn.style.borderColor = 'rgba(255, 255, 255, 0.3)';
-        btn.style.color = '#fff';
-        clearInterval(bgmInterval);
-      }
-    }
     function spinWheel() {
       if (players.length === 0) {
         alert("กรุณาพิมพ์ชื่อเพื่อนเพิ่มอย่างน้อย 1 คนก่อนนะครับ!");
@@ -724,47 +636,7 @@ let musicEnabled = false;
         updateRemainText();
       }
     }
-function toggleYouTubeBox() {
-      const box = document.getElementById('ytBox');
-      if (box.style.display === 'none') {
-        box.style.display = 'block';
-        if (document.getElementById('ytPlayerFrame').innerHTML === '') {
-          playPresetYT('lTRiuFIWV54');
-        }
-      } else {
-        box.style.display = 'none';
-      }
-    }
 
-function playPresetYT(videoId) {
-      const frame = document.getElementById('ytPlayerFrame');
-      frame.innerHTML = '<iframe width="100%" height="180" src="https://youtube-nocookie.com' + 'embed/' + videoId + '?autoplay=1&playsinline=1&rel=0" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
-    }
-  function searchOnYouTube() {
-      const query = document.getElementById('ytUrlInput').value.trim();
-      if (query === "") {
-        alert("พิมพ์ชื่อเพลง หรือ วางลิงก์ YouTube ก่อนนะครับ!");
-        return;
-      }
-      // ถ้าสิ่งที่พิมพ์มาเป็นลิงก์ YouTube อยู่แล้ว ให้สั่งเล่นเพลงทันที
-      if (query.includes("youtube.com") || query.includes("youtu.be")) {
-        loadCustomYouTube();
-      } else {
-        window.open("https://youtube.com/" + "results?search_query=" + encodeURIComponent(query), "_blank");
-      }
-    }
-
-    function loadCustomYouTube() {
-      const url = document.getElementById('ytUrlInput').value.trim();
-      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-      const match = url.match(regExp);
-      if (match && match[1]) {
-        playPresetYT(match[1]);
-        document.getElementById('ytUrlInput').value = "";
-      } else {
-        alert("ถ้าพิมพ์ชื่อเพลงให้กดปุ่ม '🔍 หา' ก่อน แล้วค่อยก๊อปลิงก์มาวางกด 'เล่น' นะครับ!");
-      }
-    }
     renderTags();
     updateRemainText();
   </script>

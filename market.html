@@ -172,9 +172,9 @@
       <h3 style="margin:0 0 10px;color:#b45309;">📸 ลงประกาศขายของมือสอง</h3>
       <div id="post-guard"></div>
       <div id="post-form" class="hide" style="display:flex;flex-direction:column;gap:9px;">
-        <label style="font-size:12px;color:#475569;font-weight:bold;">1. เลือกรูปถ่ายสินค้า (บังคับ):</label>
-        <input type="file" id="p-file" accept="image/*" onchange="previewImg(this, 'p-prev')">
-        <img id="p-prev" style="width:100%;max-height:200px;object-fit:contain;border-radius:10px;display:none;background:#f8fafc;border:1px solid #e2e8f0;">
+       <label style="font-size:12px;color:#475569;font-weight:bold;">1. เลือกรูปถ่ายสินค้า (เลือกได้สูงสุด 4 รูป):</label>
+        <input type="file" id="p-file" accept="image/*" multiple onchange="previewMultiImg(this)">
+        <div id="p-prev-box" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;"></div>
         <input type="text" id="p-title" placeholder="ชื่อสินค้า (เช่น iPhone 13 มือสอง สภาพดี)">
         <input type="number" id="p-price" placeholder="ราคาขาย (บาท)">
         <select id="p-cat">

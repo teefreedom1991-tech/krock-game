@@ -736,9 +736,8 @@ function toggleYouTubeBox() {
       }
     }
 
-   function playPresetYT(videoId) {
-      // เปิดหน้าต่างเล็กๆ สำหรับเล่นเพลง YouTube โดยไม่โดนบล็อก
-      window.open('https://youtube.com' + videoId, 'YouTubeMusic', 'width=400,height=300');
+function playPresetYT(videoId) {
+      window.open("https://youtube.com" + videoId, "YouTubeMusic", "width=420,height=320");
     }
   function searchOnYouTube() {
       const query = document.getElementById('ytUrlInput').value.trim();

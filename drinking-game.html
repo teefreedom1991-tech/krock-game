@@ -342,7 +342,117 @@
     .target-player { color: #ffbe0b; font-size: 1.5rem; font-weight: 800; margin: 5px 0 12px 0; }
     .question-text { font-size: 1.25rem; line-height: 1.5; margin: 0 0 22px 0; color: #ffffff; }
 
-    .close-btn {
+   .close-btn {
+      background: linear-gradient(45deg, #06d6a0, #00b4d8); color: #110d24; border: none;
+      padding: 12px 30px; font-size: 1.1rem; font-family: 'Kanit', sans-serif;
+      font-weight: 800; border-radius: 30px; cursor: pointer; width: 100%;
+    }
+
+    .card-list {
+      max-height: 200px; overflow-y: auto; text-align: left; background: #110d24;
+      border-radius: 12px; padding: 10px; margin: 12px 0; border: 1px solid #333;
+    }
+    .card-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #252042; font-size: 0.85rem; gap: 8px; }
+    .del-card-btn { background: #ff006e; color: #fff; border: none; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 0.75rem; }
+  </style>
+</head>
+<body id="gameBody">
+
+  <div class="flash-overlay" id="flashOverlay"></div>
+  <canvas id="explosionCanvas"></canvas>
+
+  <div class="game-tabs">
+    <button class="tab-btn active" id="tabWheel" onclick="switchGame('wheel')">🎡 วงล้อวัดดวง</button>
+    <button class="tab-btn" id="tabBomb" onclick="switchGame('bomb')">💣 ระเบิดเวลาต่อคำ</button>
+  </div>
+
+  <div class="game-section active" id="sectionWheel">
+    <h1>🍻 วงล้อวัดดวง 🍻</h1>
+
+    <div class="input-group">
+      <input type="text" id="nameInput" placeholder="พิมพ์ชื่อเพื่อนแล้วกดเพิ่ม..." onkeypress="if(event.key==='Enter') addPlayer()">
+      <button class="add-btn" onclick="addPlayer()">+ เพิ่ม</button>
+    </div>
+
+    <div class="player-tags" id="playerTags"></div>
+
+    <div class="wheel-container">
+      <canvas id="wheelCanvas" width="400" height="400"></canvas>
+      <div class="center-dot"></div>
+      <div class="arrow" id="arrow"></div>
+    </div>
+
+    <div class="controls">
+      <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
+      <button class="icon-btn" onclick="openCardManager()">📝 เพิ่มคำถาม</button>
+      <button class="icon-btn" id="soundBtn1" onclick="toggleSound()">🔊</button>
+    </div>
+    <div class="counter-text" id="remainText">เหลือคำถามในกอง 0 ข้อ</div>
+  </div>
+
+  <div class="game-section" id="sectionBomb">
+    <h1>💣 ระเบิดเวลาต่อคำ 💣</h1>
+
+    <div class="category-box">
+      <div class="cat-label">หมวดหมู่รอบนี้:</div>
+      <div class="cat-text" id="categoryText">กดปุ่ม "จุดชนวน!" เพื่อเริ่ม</div>
+    </div>
+
+    <div class="bomb-stage">
+      <div class="bomb-body" id="bombBody">
+        <div class="bomb-cap"></div>
+        <div class="bomb-fuse"></div>
+        <div class="spark" id="bombSpark"></div>
+        <div class="bomb-icon" id="bombIcon">💀</div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; width:100%; max-width:340px;">
+      <button class="spin-btn" id="startBombBtn" onclick="startBomb()" style="width:100%;">🔥 จุดชนวน!</button>
+      <div style="display:flex; gap:10px;">
+        <button class="icon-btn" id="skipCatBtn" onclick="changeCategory()" style="flex:1;" disabled>🔄 เปลี่ยนหมวด</button>
+        <button class="icon-btn" id="soundBtn2" onclick="toggleSound()" style="flex:1;">🔊 เสียง: เปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="questionModal">
+    <div class="modal-content">
+      <div id="typeBadge" class="badge badge-q">🗣️ คำถามวัดใจ</div>
+      <div id="targetPlayer" class="target-player">🎯 ชื่อเพื่อน</div>
+      <p class="question-text" id="questionText">ข้อความ</p>
+      <button class="close-btn" onclick="closeModal()">จัดไป! (เล่นต่อ)</button>
+    </div>
+  </div>
+
+  <div class="modal" id="cardManagerModal">
+    <div class="modal-content" style="border-color: #3a86ff;">
+      <h2 style="margin:0 0 10px 0; color:#3a86ff; font-size:1.3rem;">📝 ตั้งคำถาม / ข้อบังคับเอง</h2>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <select id="newCardType" style="width:130px;">
+          <option value="DRINK">🍻 กฎวงเหล้า</option>
+          <option value="Q">🗣️ คำถามวัดใจ</option>
+          <option value="D">🤪 คำสั่งสายฮา</option>
+        </select>
+        <input type="text" id="newCardText" placeholder="พิมพ์คำถามหรือบทลงโทษ..." onkeypress="if(event.key==='Enter') addNewCard()">
+      </div>
+      <button class="add-btn" style="width:100%; margin-bottom:8px;" onclick="addNewCard()">+ เพิ่มข้อนี้ลงกอง</button>
+      <div class="card-list" id="cardListContainer"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" style="flex:1; border-color:#ff006e; color:#ffbe0b;" onclick="resetDefaultCards()">🔄 คืนค่าเริ่มต้น</button>
+        <button class="close-btn" style="flex:1;" onclick="closeCardManager()">เสร็จสิ้น</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="boomModal">
+    <div class="modal-content" style="background: linear-gradient(145deg, #3b0d1e, #1a060e); box-shadow: 0 0 50px rgba(255, 85, 0, 0.7);">
+      <div style="font-size:2.4rem; font-weight:900; color:#ffbe0b; margin-bottom:10px; text-shadow:0 0 20px #ff0000;">💥 ตู้มมม!! 💥</div>
+      <p class="question-text" id="penaltyText">ระเบิดคามือใคร คนนั้นยกหมดแก้ว!</p>
+      <button class="close-btn" onclick="closeBoomModal()">เล่นรอบต่อไป 🔥</button>
+    </div>
+  </div>
+      
       <script>
     // ระบบสลับหน้าเกม
     function switchGame(game) {

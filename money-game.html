@@ -12,10 +12,10 @@
   .header h1 { margin: 0; font-size: 16px; color: #38bdf8; }
   .players { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .p-card { background: #1e293b; padding: 8px 10px; border-radius: 10px; border: 2px solid transparent; font-size: 12px; }
-  .p-card.active { border-color: #facc15; background: #1e293b; box-shadow: 0 0 10px rgba(250,204,21,0.3); }
+  .p-card.active { border-color: #facc15; box-shadow: 0 0 10px rgba(250,204,21,0.3); }
   .p-top { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 2px; }
   .board { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 4px; aspect-ratio: 1/1; background: #020617; padding: 6px; border-radius: 14px; border: 2px solid #334155; }
-  .cell { background: #1e293b; border-radius: 8px; padding: 3px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; font-size: 10px; position: relative; border: 1px solid #334155; }
+  .cell { background: #1e293b; border-radius: 8px; padding: 3px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; font-size: 10px; border: 1px solid #334155; }
   .cell .c-head { width: 100%; height: 6px; border-radius: 4px; }
   .cell .c-name { font-weight: 700; line-height: 1.1; color: #f1f5f9; }
   .cell .c-price { font-size: 9px; color: #94a3b8; }
@@ -23,12 +23,13 @@
   .tok { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #fff; }
   .center-box { grid-column: 2 / 5; grid-row: 2 / 5; background: #0f172a; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; text-align: center; gap: 8px; border: 1px dashed #334155; }
   .dice { width: 52px; height: 52px; background: #fff; color: #0f172a; border-radius: 12px; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
-  .btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; width: 100%; }
+  .btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; width: 100%; }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn.green { background: linear-gradient(135deg, #16a34a, #15803d); }
+  .btn.amber { background: linear-gradient(135deg, #d97706, #b45309); }
   .btn.gray { background: #475569; }
   .log { background: #1e293b; padding: 8px 12px; border-radius: 10px; font-size: 12px; color: #e2e8f0; min-height: 38px; display: flex; align-items: center; justify-content: center; text-align: center; border: 1px solid #334155; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
   .modal.show { display: flex; }
   .m-card { background: #1e293b; border: 1.5px solid #38bdf8; border-radius: 16px; padding: 18px; width: 100%; max-width: 360px; text-align: center; }
   .m-card h3 { margin: 0 0 8px; color: #38bdf8; }
@@ -39,12 +40,12 @@
 <div class="app">
   <div class="header">
     <h1>💰 เศรษฐีการเงิน (Money Tycoon)</h1>
-    <button class="btn gray" style="width:auto;padding:5px 10px;font-size:12px;" onclick="setupGame()">เริ่มใหม่</button>
+    <button class="btn gray" style="width:auto;padding:5px 10px;font-size:12px;" onclick="openMenu()">ตั้งค่าเกม</button>
   </div>
   <div class="players" id="p-list"></div>
   <div class="board" id="board">
     <div class="center-box">
-      <div style="font-size:11px;color:#94a3b8;">เป้าหมาย: สร้าง Passive Income ฿5,000/รอบ</div>
+      <div style="font-size:11px;color:#94a3b8;">เป้าหมาย: Passive Income ฿5,000/รอบ</div>
       <div class="dice" id="dice">🎲</div>
       <button class="btn" id="roll-btn" onclick="rollDice()">ทอยลูกเต๋า</button>
     </div>
@@ -52,17 +53,22 @@
   <div class="log" id="log">กด "ทอยลูกเต๋า" เพื่อเริ่มสร้างอิสรภาพทางการเงิน!</div>
 </div>
 
-<div class="modal" id="modal">
+<div class="modal show" id="modal">
   <div class="m-card">
-    <h3 id="m-title">หัวข้อ</h3>
-    <p id="m-desc" style="font-size:14px;color:#cbd5e1;line-height:1.4;"></p>
-    <div class="m-opts" id="m-opts"></div>
+    <h3 id="m-title">🎮 เลือกโหมดการเล่น</h3>
+    <p id="m-desc" style="font-size:13px;color:#cbd5e1;line-height:1.4;">เลือกจำนวนผู้เล่นและโหมดคำถามความรู้การเงิน</p>
+    <div class="m-opts" id="m-opts">
+      <button class="btn green" onclick="startGame(2, true, 'kid')">👦 เล่น 2 คน (สู้บอท AI) - โหมดเด็ก/เริ่มต้น</button>
+      <button class="btn" onclick="startGame(2, true, 'adult')">💼 เล่น 2 คน (สู้บอท AI) - โหมดผู้ใหญ่/ลงทุน</button>
+      <button class="btn amber" onclick="startGame(2, false, 'adult')">👥 เล่น 2 คน (สลับกันเล่นจอเดียว)</button>
+      <button class="btn gray" onclick="startGame(4, true, 'adult')">🏆 เล่น 4 คน (คุณ + บอท 3 ตัว)</button>
+    </div>
   </div>
 </div>
 
 <script>
 const CELLS = [
-  { name: "จุดเริ่มต้น", type: "start", color: "#22c55e", desc: "รับเงินเดือน +฿3,000" },
+  { name: "จุดเริ่มต้น", type: "start", color: "#22c55e" },
   { name: "กองทุนรวม", type: "asset", color: "#38bdf8", price: 2000, income: 600 },
   { name: "การ์ดการเงิน", type: "quiz", color: "#facc15" },
   { name: "ร้านกาแฟ", type: "asset", color: "#38bdf8", price: 3000, income: 1000 },
@@ -87,36 +93,60 @@ const GRID_POS = [
   [4,1],[3,1],[2,1]
 ];
 
-const QUIZZES = [
-  { q: "ถ้าเงินเฟ้อปีละ 3% การเก็บเงินสดไว้ในลิ้นชักเฉยๆ จะเกิดอะไรขึ้น?", opts: [
-    { t: "อำนาจซื้อลดลง ของแพงขึ้นแต่เงินเท่าเดิม", ok: true, tip: "ถูกต้อง! เงินเฟ้อทำให้เงินจำนวนเท่าเดิมซื้อของได้น้อยลง ควรนำไปลงทุนให้ชนะเงินเฟ้อ" },
-    { t: "เงินงอกเงยเพิ่มขึ้นเอง", ok: false, tip: "ผิดครับ เงินสดที่ไม่ลงทุนจะเสียมูลค่าจากเงินเฟ้อ" }
-  ]},
-  { q: "ข้อใดคือ 'สินทรัพย์ (Asset)' ตามหลักการเงิน?", opts: [
-    { t: "คอนโดที่ปล่อยเช่าแล้วมีเงินเข้ากระเป๋าทุกเดือน", ok: true, tip: "เยี่ยม! สินทรัพย์คือสิ่งที่สร้างกระแสเงินสด (Passive Income) เข้ากระเป๋าเรา" },
-    { t: "สมาร์ทโฟนรุ่นใหม่ที่ซื้อผ่อน 0%", ok: false, tip: "ยังไม่ใช่ครับ ของใช้ที่ทำให้เงินออกจากกระเป๋าจัดเป็นหนี้สิน/ค่าใช้จ่าย" }
-  ]},
-  { q: "เงินสำรองฉุกเฉิน ควรมีเก็บไว้อย่างน้อยกี่เท่าของค่าใช้จ่ายต่อเดือน?", opts: [
-    { t: "3 - 6 เท่าของค่าใช้จ่ายรายเดือน", ok: true, tip: "ถูกต้อง! เพื่อรับมือเหตุไม่คาดฝันโดยไม่ต้องเป็นหนี้" },
-    { t: "ไม่จำเป็นต้องมี ใช้บัตรเครดิตแทนได้", ok: false, tip: "อันตรายครับ ดอกเบี้ยบัตรเครดิตสูงมากหากหมุนเงินไม่ทัน" }
-  ]}
-];
+const QUIZ_BANK = {
+  kid: [
+    { q: "เมื่อได้ค่าขนมมา 100 บาท วิธีออมเงินที่ดีที่สุดคือข้อใด?", opts: [
+      { t: "แบ่งเงินออมเก็บไว้ก่อน แล้วค่อยนำส่วนที่เหลือไปใช้", ok: true, tip: "เก่งมาก! สมการ 'รายได้ - เงินออม = รายจ่าย' ช่วยให้มีเงินเก็บแน่นอน" },
+      { t: "ใช้ซื้อขนมให้หมดก่อน เหลือเท่าไหร่ค่อยเก็บ", ok: false, tip: "ถ้าใช้ก่อนออม มักจะไม่เหลือเงินเก็บครับ" }
+    ]},
+    { q: "ข้อใดคือความแตกต่างระหว่าง 'ความจำเป็น (Need)' กับ 'ความต้องการ (Want)'?", opts: [
+      { t: "ข้าวกลางวันคือความจำเป็น ของเล่นราคาแพงคือความต้องการ", ok: true, tip: "ถูกต้อง! เราควรจ่ายเงินกับสิ่งจำเป็นก่อนเสมอ" },
+      { t: "ของทุกอย่างที่อยากได้คือความจำเป็นทั้งหมด", ok: false, tip: "ไม่ใช่ครับ ถ้าซื้อทุกอย่างที่อยากได้เงินจะหมดเร็วมาก" }
+    ]}
+  ],
+  adult: [
+    { q: "ถ้าเงินเฟ้อปีละ 3% การเก็บเงินสดไว้ในลิ้นชักเฉยๆ จะเกิดอะไรขึ้น?", opts: [
+      { t: "อำนาจซื้อลดลง ของแพงขึ้นแต่เงินเท่าเดิม", ok: true, tip: "ถูกต้อง! เงินเฟ้อทำให้เงินจำนวนเท่าเดิมซื้อของได้น้อยลง ควรนำไปลงทุนให้ชนะเงินเฟ้อ" },
+      { t: "เงินงอกเงยเพิ่มขึ้นเอง", ok: false, tip: "ผิดครับ เงินสดที่ไม่ลงทุนจะเสียมูลค่าจากเงินเฟ้อ" }
+    ]},
+    { q: "ข้อใดคือ 'สินทรัพย์ (Asset)' ตามหลักการเงิน?", opts: [
+      { t: "คอนโดที่ปล่อยเช่าแล้วมีเงินเข้ากระเป๋าทุกเดือน", ok: true, tip: "เยี่ยม! สินทรัพย์คือสิ่งที่สร้างกระแสเงินสด (Passive Income) เข้ากระเป๋าเรา" },
+      { t: "สมาร์ทโฟนรุ่นใหม่ที่ซื้อผ่อน 0%", ok: false, tip: "ยังไม่ใช่ครับ ของใช้ที่ทำให้เงินออกจากกระเป๋าจัดเป็นหนี้สิน/ค่าใช้จ่าย" }
+    ]},
+    { q: "เงินสำรองฉุกเฉิน ควรมีเก็บไว้อย่างน้อยกี่เท่าของค่าใช้จ่ายต่อเดือน?", opts: [
+      { t: "3 - 6 เท่าของค่าใช้จ่ายรายเดือน", ok: true, tip: "ถูกต้อง! เพื่อรับมือเหตุไม่คาดฝันโดยไม่ต้องเป็นหนี้" },
+      { t: "ไม่จำเป็นต้องมี ใช้บัตรเครดิตแทนได้", ok: false, tip: "อันตรายครับ ดอกเบี้ยบัตรเครดิตสูงมากหากหมุนเงินไม่ทัน" }
+    ]}
+  ]
+};
 
-let players = [], turn = 0, busy = false;
+let players = [], turn = 0, busy = false, quizMode = 'adult';
 
-function setupGame() {
-  let mode = prompt("พิมพ์จำนวนผู้เล่น (2, 3 หรือ 4 คน):", "2");
-  let n = Math.min(4, Math.max(2, parseInt(mode) || 2));
+function openMenu() {
+  document.getElementById("m-title").innerText = "🎮 เลือกโหมดการเล่น";
+  document.getElementById("m-desc").innerText = "เลือกจำนวนผู้เล่นและโหมดคำถามความรู้การเงิน";
+  document.getElementById("m-opts").innerHTML = `
+    <button class="btn green" onclick="startGame(2, true, 'kid')">👦 เล่น 2 คน (สู้บอท AI) - โหมดเด็ก/เริ่มต้น</button>
+    <button class="btn" onclick="startGame(2, true, 'adult')">💼 เล่น 2 คน (สู้บอท AI) - โหมดผู้ใหญ่/ลงทุน</button>
+    <button class="btn amber" onclick="startGame(2, false, 'adult')">👥 เล่น 2 คน (สลับกันเล่นจอเดียว)</button>
+    <button class="btn gray" onclick="startGame(4, true, 'adult')">🏆 เล่น 4 คน (คุณ + บอท 3 ตัว)</button>
+  `;
+  document.getElementById("modal").classList.add("show");
+}
+
+function startGame(n, vsBot, mode) {
+  quizMode = mode;
   const colors = ["#ef4444", "#3b82f6", "#22c55e", "#eab308"];
   players = [];
   for (let i = 0; i < n; i++) {
-    let isBot = (i > 0 && confirm(ให้ผู้เล่นคนที่ ${i+1} เป็นบอท AI หรือไม่? (กด OK = บอท, Cancel = คนเล่น)));
+    let isBot = (i > 0 && vsBot);
     players.push({ id: i, name: isBot ? บอท ${i+1} : ผู้เล่น ${i+1}, color: colors[i], pos: 0, cash: 8000, passive: 0, bot: isBot });
   }
   CELLS.forEach(c => delete c.owner);
   turn = 0; busy = false;
+  closeModal();
   render();
-  checkBotTurn();
+  setLog(เริ่มเกม! ตาของ ${players[0].name} กดทอยลูกเต๋าได้เลย);
 }
 
 function render() {
@@ -127,58 +157,3 @@ function render() {
       <div style="color:#94a3b8;">Passive: <b style="color:#4ade80;">+฿${p.passive.toLocaleString()}</b>/รอบ</div>
     </div>
   `).join("");
-
-  const bd = document.getElementById("board");
-  bd.querySelectorAll(".cell").forEach(e => e.remove());
-  CELLS.forEach((c, idx) => {
-    const [r, col] = GRID_POS[idx];
-    const div = document.createElement("div");
-    div.className = "cell";
-    div.style.gridRow = r;
-    div.style.gridColumn = col;
-    if (c.owner !== undefined) div.style.borderColor = players[c.owner].color;
-    const toks = players.filter(p => p.pos === idx).map(p => <div class="tok" style="background:${p.color}"></div>).join("");
-    div.innerHTML = `
-      <div class="c-head" style="background:${c.owner !== undefined ? players[c.owner].color : c.color}"></div>
-      <div class="c-name">${c.name}</div>
-      <div class="c-price">${c.price ? '฿'+c.price.toLocaleString() : (c.cost ? '-฿'+c.cost : '')}</div>
-      <div class="tokens">${toks}</div>
-    `;
-    bd.appendChild(div);
-  });
-  document.getElementById("roll-btn").disabled = busy || players[turn].bot;
-}
-
-function setLog(t) { document.getElementById("log").innerText = t; }
-
-async function rollDice() {
-  if (busy) return;
-  busy = true; render();
-  const dEl = document.getElementById("dice");
-  let roll = 1;
-  for (let i = 0; i < 8; i++) {
-    roll = Math.floor(Math.random() * 6) + 1;
-    dEl.innerText = roll;
-    await new Promise(r => setTimeout(r, 60));
-  }
-  const p = players[turn];
-  let oldPos = p.pos;
-  p.pos = (p.pos + roll) % CELLS.length;
-  if (p.pos < oldPos) {
-    let gain = 3000 + p.passive;
-    p.cash += gain;
-    setLog(${p.name} ครบรอบ! รับเงินเดือน + ปันผลรวม +฿${gain.toLocaleString()});
-  } else {
-    setLog(${p.name} ทอยได้ ${roll} เดินไปที่ "${CELLS[p.pos].name}");
-  }
-  render();
-  await new Promise(r => setTimeout(r, 400));
-  handleCell(p, CELLS[p.pos]);
-}
-
-function handleCell(p, c) {
-  if (c.type === "asset") {
-    if (c.owner === undefined) {
-      if (p.cash >= c.price) {
-        if (p.bot) {
-          p.cash -= c.price; p.passive += c.income; c.owner = p.id;

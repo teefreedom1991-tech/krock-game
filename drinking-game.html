@@ -737,7 +737,7 @@ function toggleYouTubeBox() {
     }
 
 function playPresetYT(videoId) {
-      window.open("https://youtube.com" + "watch?v=" + videoId, "YouTubeMusic", "width=420,height=320");
+      window.open("https://youtube.com/" + "watch?v=" + videoId, "YouTubeMusic", "width=420,height=320");
     }
   function searchOnYouTube() {
       const query = document.getElementById('ytUrlInput').value.trim();
@@ -749,7 +749,7 @@ function playPresetYT(videoId) {
       if (query.includes("youtube.com") || query.includes("youtu.be")) {
         loadCustomYouTube();
       } else {
-        window.open("https://youtube.com" + "results?search_query=" + encodeURIComponent(query), "_blank");
+        window.open("https://youtube.com/" + "results?search_query=" + encodeURIComponent(query), "_blank");
       }
     }
 

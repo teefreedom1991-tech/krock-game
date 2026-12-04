@@ -113,6 +113,7 @@ const QUIZ_BANK = {
   ]
 };
 let players = [], turn = 0, busy = false, quizMode = 'adult';
+let players = [], turn = 0, busy = false, quizMode = 'adult';
 function openMenu() {
   document.getElementById("m-title").innerText = "🎮 เลือกโหมดการเล่น";
   document.getElementById("m-desc").innerText = "เลือกจำนวนผู้เล่นและโหมดคำถามความรู้การเงิน";
@@ -147,3 +148,128 @@ function render() {
     </div>
   `).join("");
   const bd = document.getElementById("board");
+  bd.querySelectorAll(".cell").forEach(e => e.remove());
+  CELLS.forEach((c, idx) => {
+    const [r, col] = GRID_POS[idx];
+    const div = document.createElement("div");
+    div.className = "cell";
+    div.style.gridRow = r;
+    div.style.gridColumn = col;
+    if (c.owner !== undefined) div.style.borderColor = players[c.owner].color;
+    const toks = players.filter(p => p.pos === idx).map(p => <div class="tok" style="background:${p.color}"></div>).join("");
+    div.innerHTML = `
+      <div class="c-head" style="background:${c.owner !== undefined ? players[c.owner].color : c.color}"></div>
+      <div class="c-name">${c.name}</div>
+      <div class="c-price">${c.price ? '฿'+c.price.toLocaleString() : (c.cost ? '-฿'+c.cost : '')}</div>
+      <div class="tokens">${toks}</div>
+    `;
+    bd.appendChild(div);
+  });
+  document.getElementById("roll-btn").disabled = busy || !players.length || players[turn].bot;
+}
+function setLog(t) { document.getElementById("log").innerText = t; }
+async function rollDice() {
+  if (busy || !players.length) return;
+  busy = true; render();
+  const dEl = document.getElementById("dice");
+  let roll = 1;
+  for (let i = 0; i < 8; i++) {
+    roll = Math.floor(Math.random() * 6) + 1;
+    dEl.innerText = roll;
+    await new Promise(r => setTimeout(r, 60));
+  }
+  const p = players[turn];
+  let oldPos = p.pos;
+  p.pos = (p.pos + roll) % CELLS.length;
+  if (p.pos < oldPos) {
+    let gain = 3000 + p.passive;
+    p.cash += gain;
+    setLog(${p.name} ครบรอบ! รับเงินเดือน + ปันผลรวม +฿${gain.toLocaleString()});
+  } else {
+    setLog(${p.name} ทอยได้ ${roll} เดินไปที่ "${CELLS[p.pos].name}");
+  }
+  render();
+  await new Promise(r => setTimeout(r, 400));
+  handleCell(p, CELLS[p.pos]);
+}
+function handleCell(p, c) {
+  if (c.type === "asset") {
+    if (c.owner === undefined) {
+      if (p.cash >= c.price) {
+        if (p.bot) {
+          p.cash -= c.price; p.passive += c.income; c.owner = p.id;
+          setLog(${p.name} ลงทุนซื้อ "${c.name}" (+฿${c.income}/รอบ));
+          endTurn();
+        } else {
+          showModal(ลงทุนใน "${c.name}", ราคาซื้อ: ฿${c.price.toLocaleString()}<br>สร้างรายได้ Passive: <b style="color:#4ade80">+฿${c.income.toLocaleString()}/รอบ</b><br>คุณต้องการลงทุนหรือไม่?, [
+            { text: "✅ ซื้อสินทรัพย์นี้", cls: "green", fn: () => { p.cash -= c.price; p.passive += c.income; c.owner = p.id; setLog(${p.name} ซื้อ "${c.name}" สำเร็จ!); closeModal(); endTurn(); } },
+            { text: "❌ ข้ามไปก่อน", cls: "gray", fn: () => { closeModal(); endTurn(); } }
+          ]);
+        }
+        return;
+      } else {
+        setLog(${p.name} เงินสดไม่พอซื้อ "${c.name}");
+      }
+    } else if (c.owner !== p.id) {
+      let fee = Math.floor(c.income * 0.8);
+      p.cash = Math.max(0, p.cash - fee);
+      players[c.owner].cash += fee;
+      setLog(${p.name} จ่ายค่าบริการให้ ${players[c.owner].name} -฿${fee.toLocaleString()});
+    }
+  } else if (c.type === "tax") {
+    p.cash = Math.max(0, p.cash - c.cost);
+    setLog(${p.name} จ่ายค่าใช้จ่าย "${c.name}" -฿${c.cost.toLocaleString()});
+  } else if (c.type === "quiz") {
+    const list = QUIZ_BANK[quizMode];
+    const q = list[Math.floor(Math.random() * list.length)];
+    if (p.bot) {
+      p.cash += 1000;
+      setLog(${p.name} ตอบคำถามการเงินถูก รับโบนัส +฿1,000);
+      endTurn();
+    } else {
+      showModal("💡 คำถามความรู้การเงิน", q.q, q.opts.map(o => ({
+        text: o.t,
+        cls: "",
+        fn: () => {
+          if (o.ok) { p.cash += 1500; alert("🎉 " + o.tip + "\n(รับโบนัส +฿1,500)"); }
+          else { alert("📚 " + o.tip); }
+          closeModal(); endTurn();
+        }
+      })));
+    }
+    return;
+  }
+  endTurn();
+}
+function endTurn() {
+  render();
+  const winner = players.find(p => p.passive >= 5000);
+  if (winner) {
+    setTimeout(() => alert🏆 ยินดีด้วย! ${winner.name} สร้าง Passive Income ถึง ฿${winner.passive.toLocaleString()}/รอบ และชนะเกมนี้!`), 200);
+    busy = true; render(); return;
+  }
+  turn = (turn + 1) % players.length;
+  busy = false;
+  render();
+  if (!busy && players[turn].bot) setTimeout(rollDice, 900);
+}
+function showModal(title, desc, opts) {
+  document.getElementById("m-title").innerText = title;
+  document.getElementById("m-desc").innerHTML = desc;
+  const box = document.getElementById("m-opts");
+  box.innerHTML = "";
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "btn " + (o.cls || "");
+    b.innerText = o.text;
+    b.onclick = o.fn;
+    box.appendChild(b);
+  });
+  document.getElementById("modal").classList.add("show");
+}
+function closeModal() { document.getElementById("modal").classList.remove("show"); }
+window.openMenu = openMenu; window.startGame = startGame; window.rollDice = rollDice;
+startGame(2, true, 'adult');
+</script>
+</body>
+</html>

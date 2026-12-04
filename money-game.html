@@ -149,7 +149,7 @@ const QUIZ_BANK = {
 const GRID_POS = [[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5],[5,4],[5,3],[5,2],[5,1],[4,1],[3,1],[2,1]];
 const ALL_AVATARS = [{icon:"🐱",name:"น้องแมว"},{icon:"🐷",name:"น้องหมู"},{icon:"🐴",name:"น้องม้า"},{icon:"🐶",name:"น้องหมา"},{icon:"🐰",name:"น้องกระต่าย"},{icon:"🐻",name:"น้องหมี"}];
 let cells = [], players = [], turn = 0, busy = false, quizMode = 'adult', myIcon = "🐱", myName = "น้องแมว";
-function beep(freq, dur) { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(), g = ctx.createGain(); osc.frequency.value = freq; osc.type = "triangle"; g.gain.setValueAtTime(0.15, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur); osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + dur); } catch (e) {} }
+let aCtx = null; function beep(freq, dur) { try { if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)(); if (aCtx.state === 'suspended') aCtx.resume(); const osc = aCtx.createOscillator(), g = aCtx.createGain(); osc.frequency.value = freq; osc.type = "triangle"; g.gain.setValueAtTime(0.12, aCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, aCtx.currentTime + dur); osc.connect(g); g.connect(aCtx.destination); osc.start(); osc.stop(aCtx.currentTime + dur); } catch (e) {} }
 function pickAv(btn, icon, name) { document.querySelectorAll(".av-btn").forEach(function(b) { b.classList.remove("sel"); }); btn.classList.add("sel"); myIcon = icon; myName = name; beep(600, 0.08); }
 function openMenu() {
   document.getElementById("m-title").innerText = "🐾 เลือกตัวละครและวัยที่เล่น";

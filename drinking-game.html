@@ -238,3 +238,488 @@
 
 </body>
 </html>
+ขอบคุณ
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>วงล้อวัดดวง วงเหล้า V.2</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: radial-gradient(circle at top, #241b4b, #110d24);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 15px;
+      box-sizing: border-box;
+      overflow-x: hidden;
+      text-align: center;
+      user-select: none;
+    }
+
+    h1 {
+      color: #ffbe0b;
+      text-shadow: 0 0 15px rgba(255, 190, 11, 0.6);
+      margin: 0 0 5px 0;
+      font-size: 2.1rem;
+      font-weight: 800;
+    }
+
+    p.subtitle {
+      color: #b8b8d1;
+      margin: 0 0 20px 0;
+      font-size: 0.95rem;
+    }
+
+    /* แถบปุ่มเครื่องมือด้านบน */
+    .top-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* กล่องวงล้อ */
+    .wheel-container {
+      position: relative;
+      width: 290px;
+      height: 290px;
+      margin-bottom: 30px;
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 8px solid #ffffff;
+      box-sizing: border-box;
+      background: conic-gradient(
+        #ff006e 0deg 45deg,
+        #8338ec 45deg 90deg,
+        #3a86ff 90deg 135deg,
+        #ffbe0b 135deg 180deg,
+        #fb5607 180deg 225deg,
+        #06d6a0 225deg 270deg,
+        #ef476f 270deg 315deg,
+        #118ab2 315deg 360deg
+      );
+      box-shadow: 0 0 35px rgba(255, 0, 110, 0.5), inset 0 0 20px rgba(0,0,0,0.4);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-dot {
+      width: 34px;
+      height: 34px;
+      background: radial-gradient(circle, #ffffff, #cccccc);
+      border-radius: 50%;
+      z-index: 3;
+      box-shadow: 0 0 12px rgba(0,0,0,0.8);
+    }
+
+    /* ลูกศรชี้ */
+    .arrow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-bottom: 112px solid #ffffff;
+      transform-origin: 50% 100%;
+      transform: translate(-50%, -100%) rotate(0deg);
+      z-index: 2;
+      filter: drop-shadow(0 0 6px rgba(0,0,0,0.8));
+    }
+
+    /* ปุ่มหมุนหลัก */
+    button.spin-btn {
+      background: linear-gradient(45deg, #ff006e, #fb5607);
+      color: white;
+      border: none;
+      padding: 16px 50px;
+      font-size: 1.5rem;
+      font-family: 'Kanit', sans-serif;
+      font-weight: 800;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 0, 110, 0.5);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    button.spin-btn:active {
+      transform: scale(0.94);
+    }
+
+    button.spin-btn:disabled {
+      background: #4a4a68;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .counter-text {
+      margin-top: 15px;
+      font-size: 0.85rem;
+      color: #8d8db3;
+    }
+
+    /* Modal Popup */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(10, 8, 22, 0.9);
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .modal-content {
+      background: linear-gradient(145deg, #1e1842, #151030);
+      border: 3px solid #ffbe0b;
+      border-radius: 24px;
+      padding: 28px 22px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255, 190, 11, 0.35);
+      animation: popIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .badge-q {
+      background-color: #3a86ff;
+      color: #ffffff;
+    }
+
+    .badge-d {
+      background-color: #ff006e;
+      color: #ffffff;
+    }
+
+    .target-player {
+      color: #ffbe0b;
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 5px 0 12px 0;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      line-height: 1.5;
+      margin: 0 0 25px 0;
+      color: #ffffff;
+    }
+
+    .close-btn {
+      background: linear-gradient(45deg, #06d6a0, #00b4d8);
+      color: #110d24;
+      border: none;
+      padding: 12px 35px;
+      font-size: 1.15rem;
+      font-family: 'Kanit', sans-serif;
+      font-weight: 800;
+      border-radius: 30px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* ช่องกรอกชื่อเพื่อน */
+    textarea {
+      width: 100%;
+      height: 110px;
+      border-radius: 12px;
+      border: 2px solid #3a86ff;
+      background: #110d24;
+      color: #fff;
+      font-family: 'Kanit', sans-serif;
+      font-size: 1rem;
+      padding: 10px;
+      box-sizing: border-box;
+      margin-bottom: 15px;
+      resize: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🍻 วงล้อวัดดวง 🍻</h1>
+  <p class="subtitle">วางมือถือไว้กลางวง หรือตั้งชื่อเพื่อนแล้วกดหมุน!</p>
+
+  <div class="top-controls">
+    <button class="tool-btn" onclick="openPlayerModal()">👥 ตั้งชื่อเพื่อน (<span id="playerCount">0</span>)</button>
+    <button class="tool-btn" id="soundBtn" onclick="toggleSound()">🔊 เสียง: เปิด</button>
+  </div>
+
+  <div class="wheel-container">
+    <div class="wheel">
+      <div class="center-dot"></div>
+      <div class="arrow" id="arrow"></div>
+    </div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย!</button>
+  <div class="counter-text" id="remainText">เหลือคำถามในกอง 40 ข้อ</div>
+
+  <!-- Modal แสดงคำถาม/คำสั่ง -->
+  <div class="modal" id="questionModal">
+    <div class="modal-content">
+      <div id="typeBadge" class="badge badge-q">🗣️ คำถามวัดใจ</div>
+      <div id="targetPlayer" class="target-player">🎯 คนที่ลูกศรชี้โดนเต็มๆ!</div>
+      <p class="question-text" id="questionText">ข้อความ</p>
+      <button class="close-btn" onclick="closeModal()">จัดไป! (เล่นต่อ)</button>
+    </div>
+  </div>
+
+  <!-- Modal ตั้งชื่อผู้เล่น -->
+  <div class="modal" id="playerModal">
+    <div class="modal-content" style="border-color: #3a86ff;">
+      <h2 style="margin-top:0; color:#3a86ff;">👥 รายชื่อคนในวง</h2>
+      <p style="font-size:0.9rem; color:#ccc; margin-top:0;">พิมพ์ชื่อเพื่อน คั่นด้วยเว้นวรรคหรือขึ้นบรรทัดใหม่<br>(ถ้าปล่อยว่าง ระบบจะใช้ลูกศรชี้กลางวงอย่างเดียว)</p>
+      <textarea id="playerInput" placeholder="เช่น บอย แนน ต้น ฝ้าย เอก"></textarea>
+      <button class="close-btn" onclick="savePlayers()">บันทึกชื่อ</button>
+    </div>
+  </div>
+
+  <script>
+    // คลังคำถาม (Q) และ คำสั่งทำท่าตลกๆ (D) รวม 40 ข้อ
+    const allCards = [
+      // หมวดคำถาม (Q)
+      { type: "Q", text: "สารภาพวีรกรรมตอนเมาที่ฮาหรือพังที่สุดในชีวิต ถ้าไม่เล่า... ยกหมดแก้ว!" },
+      { type: "Q", text: "ใครในวงนี้ที่คุณคิดว่า 'ถ้าติดเกาะด้วยกัน 2 คน จะรอดตายน้อยที่สุด' เพราะอะไร?" },
+      { type: "Q", text: "เคยแอบชอบแฟนเพื่อน หรือคนที่เพื่อนเคยคุยไหม? ตอบความจริงหรือดื่ม 2 ช็อต!" },
+      { type: "Q", text: "เรื่องโกหกที่เนียนที่สุดที่เคยหลอกพ่อแม่หรือแฟนคือเรื่องอะไร?" },
+      { type: "Q", text: "เปิดประวัติการค้นหา (Search History) ล่าสุดในมือถือให้เพื่อนทางซ้ายดู หรือดื่ม 2 อึก" },
+      { type: "Q", text: "ถ้าต้องเลือกจูบคนในวงนี้ 1 คน (ห้ามปฏิเสธ) จะเลือกใคร? ตอบแล้วดื่มพร้อมกัน!" },
+      { type: "Q", text: "สเปกที่แท้จริงกับคนที่คบผ่านมา ตรงกันไหม? เล่ามาหรือยกแก้ว!" },
+      { type: "Q", text: "เคยทำของพังหรือทำเรื่องพลาดแล้วโยนความผิดให้คนอื่นไหม? สารภาพมา!" },
+      { type: "Q", text: "บอกข้อเสียของคนนั่งตรงข้าม 1 อย่างแบบตรงๆ ห้ามโกรธกัน (พูดจบดื่มทั้งคู่)" },
+      { type: "Q", text: "ความลับที่ไม่เคยบอกใครในวงนี้มาก่อน ขอ 1 เรื่องเด็ดๆ ถ้าไม่บอก... หมดแก้ว!" },
+      { type: "Q", text: "ใครในวงนี้ดู 'เจ้าชู้เงียบ' ที่สุดในสายตาคุณ? ชี้หน้าคนนั้นแล้วชนแก้ว!" },
+      { type: "Q", text: "เคยแอบส่องโซเชียลแฟนเก่าครั้งล่าสุดเมื่อไหร่? ตอบตามตรง!" },
+      { type: "Q", text: "ถ้าพรุ่งนี้ถูกหวย 30 ล้าน สิ่งแรกที่จะทำคืออะไร และจะแบ่งคนในวงคนละเท่าไหร่?" },
+      { type: "Q", text: "ประโยคบอกเลิกที่เจ็บที่สุดที่เคยเจอ หรือเคยพูดกับคนอื่นคือคำว่าอะไร?" },
+      { type: "Q", text: "ในวงนี้ ใครมีโอกาส 'เมาแล้วภาพตัด' ก่อนเพื่อนที่สุด คืนนี้?" },
+      { type: "Q", text: "เคยอ่อยใครแล้วนกแบบหน้าแตกยับไหม? เล่าเหตุการณ์ให้ฟังหน่อย!" },
+      { type: "Q", text: "โชว์รูปที่ถ่ายแล้วหน้าเหวอหรือหลุดที่สุดในเครื่องให้ทุกคนดู หรือดื่มเพียว 1 ช็อต" },
+      { type: "Q", text: "ถามคำถามอะไรก็ได้ 1 ข้อกับคนทางขวา เขาต้องตอบความจริง ถ้าไม่ตอบ... คนถามดื่มเอง!" },
+      { type: "Q", text: "ให้คะแนนหน้าตาตัวเองเต็ม 10 คิดว่าได้เท่าไหร่ และใครในวงหล่อ/สวยสู้คุณไม่ได้?" },
+      { type: "Q", text: "เคยแอบตดในที่สาธารณะแล้วทำเนียนไหม? เล่าบรรยากาศตอนนั้น!" },
+
+      // หมวดคำสั่งทำท่าตลกๆ (D)
+      { type: "D", text: "ทำหน้าเซ็กซี่ที่สุดค้างไว้ 10 วินาที ให้เพื่อนในวงถ่ายรูปเก็บไว้เป็นหลักฐาน!" },
+      { type: "D", text: "เลียนแบบท่าทางหรือคำพูดติดปากของคนนั่งตรงข้าม ให้เพื่อนทายว่าเลียนแบบใคร" },
+      { type: "D", text: "พูดประโยคนี้โดยห้ามให้ฟันโดนกัน: 'ยายกินลำไย น้ำลายยายไหลย้อย' 3 รอบ!" },
+      { type: "D", text: "ทำท่าเดินแบบนางงาม/นายแบบ รอบวง 1 รอบ พร้อมโพสท่าจบสุดปัง" },
+      { type: "D", text: "ใช้ข้อศอกหรือจมูกพิมพ์คำว่า 'ฉันยังไหว' ส่งเข้าแชทกลุ่มนี้ให้สำเร็จใน 15 วินาที!" },
+      { type: "D", text: "จ้องตากับคนทางซ้าย 15 วินาที ใครหลุดขำหรือกะพริบตาก่อน... คนนั้นดื่ม!" },
+      { type: "D", text: "ร้องเพลงท่อนฮุกเพลงอะไรก็ได้ ด้วยเสียงเป็ดหรือเสียงบีบจมูก 1 ท่อนเต็มๆ" },
+      { type: "D", text: "โพสต์รูปเซลฟี่หน้าหลุดๆ ลงสตอรี่ไอจีหรือเฟซบุ๊ก เปิดสาธารณะ 10 นาที (ห้ามลบก่อน!)" },
+      { type: "D", text: "ทำท่าแมวอ้อนใส่คนนั่งตรงข้าม พร้อมพูดว่า 'เมี๊ยวๆ คืนนี้ดูแลเค้าด้วยนะ'" },
+      { type: "D", text: "สลับแก้วหรือสลับที่นั่งกับคนทางขวา ทันที!" },
+      { type: "D", text: "ยืนขึ้นแล้วเต้นท่าไก่ย่างถูกเผา 1 รอบแบบอินเนอร์จัดเต็ม!" },
+      { type: "D", text: "ให้เพื่อนทางขวาเป็นคนป้อนเครื่องดื่มเข้าปากคุณ 1 อึกแบบห้ามใช้มือจับแก้ว" },
+      { type: "D", text: "พูดลงท้ายทุกประโยคด้วยคำว่า 'จ๊ะเอ๋ตัวเอง' จนกว่าจะถึงตาคุณหมุนรอบหน้า" },
+      { type: "D", text: "โทรหาเพื่อนที่ไม่ได้มาคืนนี้ แล้วพูดว่า 'กูรักมึงนะเพื่อน' แล้ววางสายทันที!" },
+      { type: "D", text: "ทำท่าสโลว์โมชันตอนยกแก้วดื่มให้ดูหน่อย เอาแบบเหมือนถ่ายโฆษณา!" },
+      { type: "D", text: "รอดตัวไป! แต่คุณได้สิทธิ์สั่งให้เพื่อน 1 คนในวงดื่มแทนคุณได้เลย 1 แก้ว" },
+      { type: "D", text: "ห้ามพูดคำว่า 'กู, มึง, เรา, ฉัน, เหล้า, เบียร์' จนกว่าจะวนครบ 1 รอบ หลุดพูดดื่มทันที!" },
+      { type: "D", text: "เอามือจับติ่งหูตัวเองไขว้กัน แล้วลุกนั่ง 5 ครั้ง ถ้าไม่ทำ... ดื่ม!" },
+      { type: "D", text: "ชมคนในวงทุกคนคนละ 1 ประโยค แบบห้ามซ้ำคำกันและห้ามขำ" },
+      { type: "D", text: "ทุกคนในวงต้องยกแก้วชนกัน แล้วดื่มพร้อมกันคนละ 1 อึกใหญ่!" }
+    ];
+
+    let availableCards = [...allCards];
+    let players = [];
+    let currentRotation = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const arrow = document.getElementById('arrow');
+    const spinBtn = document.getElementById('spinBtn');
+    const modal = document.getElementById('questionModal');
+    const questionText = document.getElementById('questionText');
+    const typeBadge = document.getElementById('typeBadge');
+    const targetPlayer = document.getElementById('targetPlayer');
+    const remainText = document.getElementById('remainText');
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTickSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.04);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.04);
+    }
+
+    function playWinSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.08);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.08 + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + i * 0.08);
+        osc.stop(audioCtx.currentTime + i * 0.08 + 0.3);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').innerText = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+    }
+
+    function spinWheel() {
+      if (spinBtn.disabled) return;
+      initAudio();
+      spinBtn.disabled = true;
+
+      const duration = 4000;
+      const startRotation = currentRotation;
+      const extraDegrees = Math.floor(Math.random() * 360);
+      const totalSpin = 1800 + extraDegrees;
+
+      let startTime = null;
+      let lastTickAngle = startRotation;
+
+      function animateSpin(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        currentRotation = startRotation + totalSpin * easeOut;
+
+        arrow.style.transform = translate(-50%, -100%) rotate(${currentRotation}deg);
+
+        if (currentRotation - lastTickAngle >= 45) {
+          playTickSound();
+          lastTickAngle = currentRotation;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animateSpin);
+        } else {
+          showResult();
+        }
+      }
+
+      requestAnimationFrame(animateSpin);
+    }
+
+    function showResult() {
+      playWinSound();
+
+      if (availableCards.length === 0) {
+        availableCards = [...allCards];
+      }
+
+      const randomIndex = Math.floor(Math.random() * availableCards.length);
+      const selectedCard = availableCards.splice(randomIndex, 1)[0];
+      remainText.innerText = เหลือคำถามในกอง ${availableCards.length} ข้อ;
+
+      if (selectedCard.type === "Q") {
+        typeBadge.className = "badge badge-q";
+        typeBadge.innerText = "🗣️ คำถามวัดใจ";
+      } else {
+        typeBadge.className = "badge badge-d";
+        typeBadge.innerText = "🤪 คำสั่งสายฮา";
+      }
+
+      if (players.length > 0) {
+        const randomPlayer = players[Math.floor(Math.random() * players.length)];
+        targetPlayer.innerText =🎯 ผู้โชคดี: ${randomPlayer}`;
+      } else {
+        targetPlayer.innerText =🎯 คนที่ลูกศรชี้โดนเต็มๆ!`;
+      }
+
+      questionText.innerText = selectedCard.text;
+      modal.style.display = 'flex';
+      spinBtn.disabled = false;
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+
+    function openPlayerModal() {
+      document.getElementById('playerModal').style.display = 'flex';
+    }
+
+    function savePlayers() {
+      const rawText = document.getElementById('playerInput').value.trim();
+      if (rawText === "") {
+        players = [];
+      } else {
+        players = rawText.split(/[\s,]+/).filter(name => name.trim() !== "");
+      }
+      document.getElementById('playerCount').innerText = players.length;
+      document.getElementById('playerModal').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>

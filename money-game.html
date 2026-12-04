@@ -105,7 +105,7 @@ const BOARDS = {
     { name: "ร้านออนไลน์", icon: "📱", type: "asset", color: "#f97316", price: 4500, income: 1600 }
   ]
 };
-const CHANCES = {
+ const CHANCES = {
   kid: [
     { txt: "🌟 ช่วยคุณพ่อคุณแม่ล้างจานและกวาดบ้าน ได้ค่าขนมพิเศษ +฿1,200!", diff: 1200 },
     { txt: "🏆 ชนะประกวดวาดภาพระบายสี ได้เงินรางวัล +฿1,500!", diff: 1500 },
@@ -118,7 +118,7 @@ const CHANCES = {
   ]
 };
 const QUIZ_BANK = {
- kid: [
+  kid: [
     { q: "ได้ค่าขนมมา 100 บาท อยากมีเงินซื้อจักรยานราคา 1,000 บาท ควรทำอย่างไร?", opts: [
       { t: "ก. แบ่งเงินหยอดกระปุกออมสินทุกวันจนครบ", ok: true, tip: "เก่งมาก! ออมก่อนใช้ทุกวัน ทำให้ซื้อของชิ้นใหญ่ได้โดยไม่ต้องเป็นหนี้" },
       { t: "ข. ซื้อขนมกินให้หมดก่อน เหลือค่อยเก็บ", ok: false, tip: "ถ้าใช้ก่อนออม มักจะเพลินจนไม่เหลือเงินเก็บครับ" },
@@ -133,22 +133,7 @@ const QUIZ_BANK = {
       { t: "ก. มีเงินออมเพิ่มขึ้นในกระปุก", ok: false, tip: "ใช้เกินที่มี เงินออมจะไม่เพิ่มครับ" },
       { t: "ข. กลายเป็นหนี้สินและไม่มีเงินสำรองใช้", ok: true, tip: "เยี่ยมมาก! การไม่ใช้เงินเกินตัวช่วยให้เราไม่เป็นหนี้ตั้งแต่เด็ก" },
       { t: "ค. ร้านค้าจะแถมเงินคืนให้ฟรีๆ", ok: false, tip: "ไม่มีร้านไหนแถมเงินให้ฟรีครับ เราต้องวางแผนใช้เงินให้พอดี" }
-    ]},
-    { q: "สมุดวาดเขียนแบบเดียวกัน ร้าน A ขาย 20 บาท ร้าน B ขาย 30 บาท ควรซื้อร้านไหน?", opts: [
-      { t: "ก. ซื้อร้าน A ราคา 20 บาท เพื่อประหยัดเงิน 10 บาท", ok: true, tip: "ฉลาดมาก! รู้จักเปรียบเทียบราคาก่อนซื้อ ช่วยให้มีเงินเหลือออมมากขึ้น" },
-      { t: "ข. ซื้อร้าน B เพราะแพงกว่าน่าจะดีกว่า", ok: false, tip: "สินค้าเหมือนกัน ซื้อร้านที่ถูกกว่าย่อมคุ้มค่ากว่าครับ" },
-      { t: "ค. ซื้อทั้งสองร้านเลย", ok: false, tip: "ซื้อเกินความจำเป็นทำให้สิ้นเปลืองเงินครับ" }
-    ]},
-    { q: "ช่วงวันหยุดเสาร์-อาทิตย์ เด็กดีสามารถช่วยเพิ่มเงินออมให้ตัวเองได้อย่างไร?", opts: [
-      { t: "ก. นอนดูการ์ตูนทั้งวันแล้วขอเงินเพิ่ม", ok: false, tip: "การขอเงินเพิ่มโดยไม่ทำอะไรไม่ช่วยให้รู้จักคุณค่าของเงินครับ" },
-      { t: "ข. แอบหยิบเงินในกระเป๋าคุณพ่อคุณแม่", ok: false, tip: "ห้ามทำเด็ดขาดครับ เป็นสิ่งที่ไม่ซื่อสัตย์" },
-      { t: "ค. ช่วยทำงานบ้าน หรือแยกขวดพลาสติกไปขาย", ok: true, tip: "สุดยอด! รู้จักขยันและหารายได้เสริมด้วยตัวเอง น่าชื่นชมมากครับ" }
-    ]},
-    { q: "ถ้าเห็นเพื่อนซื้อของเล่นราคาแพงตามกระแส เราควรทำอย่างไร?", opts: [
-      { t: "ก. รีบซื้อตามทันทีกลัวคุยกับเพื่อนไม่รู้เรื่อง", ok: false, tip: "การซื้อตามเพื่อนโดยไม่จำเป็น ทำให้เงินออมหมดไวครับ" },
-      { t: "ข. คิดทบทวนว่าจำเป็นไหม และดูเงินออมของตัวเองก่อน", ok: true, tip: "เก่งที่สุด! รู้จักคิดก่อนซื้อ ไม่ตามกระแส ทำให้มีเงินเหลือเก็บครับ" },
-      { t: "ค. ร้องไห้งอแงให้ผู้ปกครองซื้อให้เดี๋ยวนั้น", ok: false, tip: "เราควรฝึกอดทนและเก็บออมซื้อเองจะน่าภูมิใจกว่าครับ" }
-  }],
+    ]}
   ],
   adult: [
     { q: "ถ้าเงินเฟ้อปีละ 3% การเก็บเงินสดไว้ในลิ้นชักเฉยๆ จะเกิดอะไรขึ้น?", opts: [
@@ -158,140 +143,66 @@ const QUIZ_BANK = {
     { q: "ข้อใดคือ สินทรัพย์ (Asset) ตามหลักการเงิน?", opts: [
       { t: "คอนโดที่ปล่อยเช่าแล้วมีเงินเข้ากระเป๋าทุกเดือน", ok: true, tip: "เยี่ยม! สินทรัพย์คือสิ่งที่สร้างกระแสเงินสด (Passive Income) เข้ากระเป๋าเรา" },
       { t: "สมาร์ทโฟนรุ่นใหม่ที่ซื้อผ่อน 0%", ok: false, tip: "ยังไม่ใช่ครับ ของใช้ที่ทำให้เงินออกจากกระเป๋าจัดเป็นหนี้สิน/ค่าใช้จ่าย" }
-    ]},
-    { q: "เงินสำรองฉุกเฉิน ควรมีเก็บไว้อย่างน้อยกี่เท่าของค่าใช้จ่ายต่อเดือน?", opts: [
-      { t: "3 - 6 เท่าของค่าใช้จ่ายรายเดือน", ok: true, tip: "ถูกต้อง! เพื่อรับมือเหตุไม่คาดฝันโดยไม่ต้องเป็นหนี้" },
-      { t: "ไม่จำเป็นต้องมี ใช้บัตรเครดิตแทนได้", ok: false, tip: "อันตรายครับ ดอกเบี้ยบัตรเครดิตสูงมากหากหมุนเงินไม่ทัน" }
     ]}
   ]
 };
 const GRID_POS = [[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5],[5,4],[5,3],[5,2],[5,1],[4,1],[3,1],[2,1]];
 const ALL_AVATARS = [{icon:"🐱",name:"น้องแมว"},{icon:"🐷",name:"น้องหมู"},{icon:"🐴",name:"น้องม้า"},{icon:"🐶",name:"น้องหมา"},{icon:"🐰",name:"น้องกระต่าย"},{icon:"🐻",name:"น้องหมี"}];
 let cells = [], players = [], turn = 0, busy = false, quizMode = 'adult', myIcon = "🐱", myName = "น้องแมว";
-
-function beep(freq, dur) {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.frequency.value = freq; osc.type = "triangle";
-    g.gain.setValueAtTime(0.15, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(); osc.stop(ctx.currentTime + dur);
-  } catch (e) {}
-}
-function pickAv(btn, icon, name) {
-  document.querySelectorAll(".av-btn").forEach(function(b) { b.classList.remove("sel"); });
-  btn.classList.add("sel"); myIcon = icon; myName = name; beep(600, 0.08);
-}
+function beep(freq, dur) { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(), g = ctx.createGain(); osc.frequency.value = freq; osc.type = "triangle"; g.gain.setValueAtTime(0.15, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur); osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + dur); } catch (e) {} }
+function pickAv(btn, icon, name) { document.querySelectorAll(".av-btn").forEach(function(b) { b.classList.remove("sel"); }); btn.classList.add("sel"); myIcon = icon; myName = name; beep(600, 0.08); }
 function openMenu() {
   document.getElementById("m-title").innerText = "🐾 เลือกตัวละครและวัยที่เล่น";
   document.getElementById("m-desc").innerText = "กระดานและคำถามจะเปลี่ยนตามโหมดที่เลือก";
-  document.getElementById("m-body").innerHTML =
-    '<div class="avatar-grid">' + ALL_AVATARS.map(function(a) {
-      return '<button class="av-btn ' + (a.icon === myIcon ? 'sel' : '') + '" onclick="pickAv(this, \'' + a.icon + '\', \'' + a.name + '\')"><span>' + a.icon + '</span>' + a.name + '</button>';
-    }).join("") + '</div><div class="m-opts">' +
-    '<button class="btn green" onclick="startGame(2, true, \'kid\')">👦 โหมดเด็ก (กระดานค่าขนม + สู้บอท 1 ตัว)</button>' +
-    '<button class="btn" onclick="startGame(2, true, \'adult\')">💼 โหมดผู้ใหญ่ (กระดานลงทุน + สู้บอท 1 ตัว)</button>' +
-    '<button class="btn amber" onclick="startGame(2, false, \'kid\')">👨‍👩‍👧 เล่น 2 คนจอเดียว (โหมดเด็ก/ครอบครัว)</button>' +
-    '<button class="btn pink" onclick="startGame(4, true, \'adult\')">🏆 แข่ง 4 คน (คุณ + บอทสัตว์ 3 ตัว)</button></div>';
+  document.getElementById("m-body").innerHTML = '<div class="avatar-grid">' + ALL_AVATARS.map(function(a) { return '<button class="av-btn ' + (a.icon === myIcon ? 'sel' : '') + '" onclick="pickAv(this, \'' + a.icon + '\', \'' + a.name + '\')"><span>' + a.icon + '</span>' + a.name + '</button>'; }).join("") + '</div><div class="m-opts"><button class="btn green" onclick="startGame(2, true, \'kid\')">👦 โหมดเด็ก (กระดานค่าขนม + สู้บอท 1 ตัว)</button><button class="btn" onclick="startGame(2, true, \'adult\')">💼 โหมดผู้ใหญ่ (กระดานลงทุน + สู้บอท 1 ตัว)</button><button class="btn amber" onclick="startGame(2, false, \'kid\')">👨‍👩‍👧 เล่น 2 คนจอเดียว (โหมดเด็ก/ครอบครัว)</button><button class="btn pink" onclick="startGame(4, true, \'adult\')">🏆 แข่ง 4 คน (คุณ + บอทสัตว์ 3 ตัว)</button></div>';
   document.getElementById("modal").classList.add("show");
 }
 function startGame(n, vsBot, mode) {
-  quizMode = mode;
-  cells = JSON.parse(JSON.stringify(BOARDS[mode]));
+  quizMode = mode; cells = JSON.parse(JSON.stringify(BOARDS[mode]));
   document.getElementById("game-title").innerText = mode === 'kid' ? "🎈 เศรษฐีน้อยนักออม" : "💼 เศรษฐีนักลงทุน";
-  const colors = ["#ef4444", "#3b82f6", "#22c55e", "#eab308"];
-  const others = ALL_AVATARS.filter(function(a) { return a.icon !== myIcon; });
+  const colors = ["#ef4444", "#3b82f6", "#22c55e", "#eab308"], others = ALL_AVATARS.filter(function(a) { return a.icon !== myIcon; });
   players = [];
-  for (let i = 0; i < n; i++) {
-    let isBot = (i > 0 && vsBot), av = (i === 0) ? { icon: myIcon, name: myName } : others[(i - 1) % others.length];
-    players.push({ id: i, icon: av.icon, name: (isBot ? av.icon + " บอท" : av.icon + " ") + av.name, color: colors[i], pos: 0, cash: 8000, passive: 0, bot: isBot });
-  }
+  for (let i = 0; i < n; i++) { let isBot = (i > 0 && vsBot), av = (i === 0) ? { icon: myIcon, name: myName } : others[(i - 1) % others.length]; players.push({ id: i, icon: av.icon, name: (isBot ? av.icon + " บอท" : av.icon + " ") + av.name, color: colors[i], pos: 0, cash: 8000, passive: 0, bot: isBot }); }
   turn = 0; busy = false; closeModal(); render(); beep(800, 0.15);
   setLog("เริ่มเกม! ตาของ " + players[0].name + " กดทอยลูกเต๋าได้เลย");
 }
 function render() {
-  document.getElementById("p-list").innerHTML = players.map(function(p, i) {
-    return '<div class="p-card ' + (i === turn ? 'active' : '') + '"><div class="p-top"><span style="color:' + p.color + '">' + p.name + '</span><span>฿' + p.cash.toLocaleString() + '</span></div><div style="color:#94a3b8;">Passive: <b style="color:#4ade80;">+฿' + p.passive.toLocaleString() + '</b>/รอบ</div></div>';
-  }).join("");
-  const bd = document.getElementById("board");
-  bd.querySelectorAll(".cell").forEach(function(e) { e.remove(); });
+  document.getElementById("p-list").innerHTML = players.map(function(p, i) { return '<div class="p-card ' + (i === turn ? 'active' : '') + '"><div class="p-top"><span style="color:' + p.color + '">' + p.name + '</span><span>฿' + p.cash.toLocaleString() + '</span></div><div style="color:#94a3b8;">Passive: <b style="color:#4ade80;">+฿' + p.passive.toLocaleString() + '</b>/รอบ</div></div>'; }).join("");
+  const bd = document.getElementById("board"); bd.querySelectorAll(".cell").forEach(function(e) { e.remove(); });
   cells.forEach(function(c, idx) {
-    const pos = GRID_POS[idx], div = document.createElement("div");
-    div.className = "cell"; div.style.gridRow = pos[0]; div.style.gridColumn = pos[1];
+    const pos = GRID_POS[idx], div = document.createElement("div"); div.className = "cell"; div.style.gridRow = pos[0]; div.style.gridColumn = pos[1];
     if (c.owner !== undefined) { div.style.borderColor = players[c.owner].color; div.style.background = "#fef9c3"; }
     const toks = players.filter(function(p) { return p.pos === idx; }).map(function(p) { return '<span class="tok">' + p.icon + '</span>'; }).join("");
-    const stars = c.lv ? "⭐".repeat(c.lv) : "";
-    const priceTxt = c.price ? "฿" + c.price.toLocaleString() : (c.cost ? "-฿" + c.cost : (c.type === "start" ? "+฿3,000" : "ลุ้น!"));
+    const stars = c.lv ? "⭐".repeat(c.lv) : "", priceTxt = c.price ? "฿" + c.price.toLocaleString() : (c.cost ? "-฿" + c.cost : (c.type === "start" ? "+฿3,000" : "ลุ้น!"));
     div.innerHTML = '<div class="c-head" style="background:' + (c.owner !== undefined ? players[c.owner].color : c.color) + '"></div><div class="c-icon">' + c.icon + '</div><div class="c-name">' + c.name + stars + '</div><div class="c-price">' + priceTxt + '</div><div class="tokens">' + toks + '</div>';
     bd.appendChild(div);
   });
- document.getElementById("roll-btn").disabled = busy || !players.length || players[turn].bot;
+  document.getElementById("roll-btn").disabled = busy || !players.length || players[turn].bot;
 }
 function setLog(t) { document.getElementById("log").innerText = t; }
 async function rollDice() {
-  if (busy || !players.length) return;
-  busy = true; render();
-  const dEl = document.getElementById("dice");
-  let roll = 1;
-  for (let i = 0; i < 7; i++) {
-    roll = Math.floor(Math.random() * 6) + 1; dEl.innerText = roll; beep(300 + i * 50, 0.05);
-    await new Promise(function(r) { setTimeout(r, 60); });
-  }
-  const p = players[turn], oldPos = p.pos;
-  p.pos = (p.pos + roll) % cells.length;
-  if (p.pos < oldPos) {
-    let gain = 3000 + p.passive; p.cash += gain; beep(900, 0.2);
-    setLog(p.name + " ครบรอบ! รับเงินเดือน + ปันผลรวม +฿" + gain.toLocaleString());
-  } else { setLog(p.name + " ทอยได้ " + roll + " เดินไปที่ " + cells[p.pos].icon + " " + cells[p.pos].name); }
-  render(); await new Promise(function(r) { setTimeout(r, 350); });
-  handleCell(p, cells[p.pos]);
+  if (busy || !players.length) return; busy = true; render();
+  const dEl = document.getElementById("dice"); let roll = 1;
+  for (let i = 0; i < 7; i++) { roll = Math.floor(Math.random() * 6) + 1; dEl.innerText = roll; beep(300 + i * 50, 0.05); await new Promise(function(r) { setTimeout(r, 60); }); }
+  const p = players[turn], oldPos = p.pos; p.pos = (p.pos + roll) % cells.length;
+  if (p.pos < oldPos) { let gain = 3000 + p.passive; p.cash += gain; beep(900, 0.2); setLog(p.name + " ครบรอบ! รับเงินเดือน + ปันผลรวม +฿" + gain.toLocaleString()); }
+  else { setLog(p.name + " ทอยได้ " + roll + " เดินไปที่ " + cells[p.pos].icon + " " + cells[p.pos].name); }
+  render(); await new Promise(function(r) { setTimeout(r, 350); }); handleCell(p, cells[p.pos]);
 }
 function handleCell(p, c) {
   if (c.type === "asset") {
     if (c.owner === undefined && p.cash >= c.price) {
       if (p.bot) { p.cash -= c.price; p.passive += c.income; c.owner = p.id; c.lv = 1; setLog(p.name + " ซื้อ " + c.name); endTurn(); return; }
-      showModal(c.icon + " ลงทุนใน " + c.name, "ราคาซื้อ: ฿" + c.price.toLocaleString() + '<br>รับ Passive: <b style="color:#4ade80">+฿' + c.income.toLocaleString() + "/รอบ</b>", [
-        { text: "✅ ซื้อสินทรัพย์นี้", cls: "green", fn: function() { p.cash -= c.price; p.passive += c.income; c.owner = p.id; c.lv = 1; beep(850, 0.15); setLog(p.name + " ซื้อ " + c.name + " สำเร็จ!"); closeModal(); endTurn(); } },
-        { text: "❌ ข้ามไปก่อน", cls: "gray", fn: function() { closeModal(); endTurn(); } }
-      ]); return;
+      showModal(c.icon + " ลงทุนใน " + c.name, "ราคาซื้อ: ฿" + c.price.toLocaleString() + '<br>รับ Passive: <b style="color:#4ade80">+฿' + c.income.toLocaleString() + "/รอบ</b>", [{ text: "✅ ซื้อสินทรัพย์นี้", cls: "green", fn: function() { p.cash -= c.price; p.passive += c.income; c.owner = p.id; c.lv = 1; beep(850, 0.15); setLog(p.name + " ซื้อ " + c.name + " สำเร็จ!"); closeModal(); endTurn(); } }, { text: "❌ ข้ามไปก่อน", cls: "gray", fn: function() { closeModal(); endTurn(); } }]); return;
     } else if (c.owner === p.id && (c.lv || 1) < 3 && p.cash >= Math.floor(c.price * 0.7)) {
       let upCost = Math.floor(c.price * 0.7), addInc = Math.floor(c.income * 0.8);
-      if (p.bot) { p.cash -= upCost; p.passive += addInc; c.lv = (c.lv || 1) + 1; setLog(p.name + " อัปเกรด " + c.name + " เป็น " + c.lv + " ดาว!"); endTurn(); return; }
-      showModal("⭐ อัปเกรด " + c.name, "จ่ายค่าขยายร้าน: ฿" + upCost.toLocaleString() + '<br>รับ Passive เพิ่มอีก: <b style="color:#4ade80">+฿' + addInc.toLocaleString() + "/รอบ</b>", [
-        { text: "⭐ อัปเกรดเลย!", cls: "amber", fn: function() { p.cash -= upCost; p.passive += addInc; c.lv = (c.lv || 1) + 1; beep(950, 0.2); setLog(p.name + " อัปเกรด " + c.name + " สำเร็จ!"); closeModal(); endTurn(); } },
-        { text: "ไว้คราวหน้า", cls: "gray", fn: function() { closeModal(); endTurn(); } }
-      ]); return;
+      if (p.bot) { p.cash -= upCost; p.passive += addInc; c.lv = (c.lv || 1) + 1; setLog(p.name + " อัปเกรด " + c.name); endTurn(); return; }
+      showModal("⭐ อัปเกรด " + c.name, "จ่ายค่าขยายร้าน: ฿" + upCost.toLocaleString() + '<br>รับ Passive เพิ่มอีก: <b style="color:#4ade80">+฿' + addInc.toLocaleString() + "/รอบ</b>", [{ text: "⭐ อัปเกรดเลย!", cls: "amber", fn: function() { p.cash -= upCost; p.passive += addInc; c.lv = (c.lv || 1) + 1; beep(950, 0.2); setLog(p.name + " อัปเกรด " + c.name + " สำเร็จ!"); closeModal(); endTurn(); } }, { text: "ไว้คราวหน้า", cls: "gray", fn: function() { closeModal(); endTurn(); } }]); return;
     } else if (c.owner !== undefined && c.owner !== p.id) {
-      let fee = Math.floor(c.income * 0.8 * (c.lv || 1));
-      p.cash = Math.max(0, p.cash - fee); players[c.owner].cash += fee; beep(220, 0.2);
-      setLog(p.name + " จ่ายค่าบริการให้ " + players[c.owner].name + " -฿" + fee.toLocaleString());
+      let fee = Math.floor(c.income * 0.8 * (c.lv || 1)); p.cash = Math.max(0, p.cash - fee); players[c.owner].cash += fee; beep(220, 0.2); setLog(p.name + " จ่ายค่าบริการให้ " + players[c.owner].name + " -฿" + fee.toLocaleString());
     }
-  } else if (c.type === "tax") {
-    p.cash = Math.max(0, p.cash - c.cost); beep(200, 0.25);
-    setLog(p.name + " จ่ายค่าใช้จ่าย " + c.icon + " " + c.name + " -฿" + c.cost.toLocaleString());
-  } else if (c.type === "chance") {
-    const ev = CHANCES[quizMode][Math.floor(Math.random() * CHANCES[quizMode].length)];
-    p.cash = Math.max(0, p.cash + ev.diff); beep(ev.diff > 0 ? 880 : 220, 0.2);
-    if (!p.bot) { showModal("🎁 กล่องสุ่มเหตุการณ์!", ev.txt, [{ text: "ตกลง", cls: "green", fn: function() { closeModal(); endTurn(); } }]); return; }
-    setLog(p.name + " เปิดกล่องสุ่ม: " + ev.txt);
-  } else if (c.type === "quiz") {
-    const q = QUIZ_BANK[quizMode][Math.floor(Math.random() * QUIZ_BANK[quizMode].length)];
-    if (p.bot) { p.cash += 1000; setLog(p.name + " ตอบคำถามถูก +฿1,000"); endTurn(); return; }
-    showModal("💡 คำถามความรู้การเงิน", q.q, q.opts.map(function(o) {
-      return { text: o.t, cls: "", fn: function() {
-        if (o.ok) { p.cash += 1500; beep(950, 0.2); alert("🎉 " + o.tip + "\n(รับโบนัส +฿1,500)"); }
-        else { beep(200, 0.2); alert("📚 " + o.tip); }
-        closeModal(); endTurn();
-      }};
-    })); return;
-  }
-  endTurn();
-}
-function endTurn() {
-  render();
-  const winner = players.find(function(p) { return p.passive >= 5000; });
+   function endTurn() {
+  render(); const winner = players.find(function(p) { return p.passive >= 5000; });
   if (winner) { setTimeout(function() { beep(1000, 0.4); alert("🏆 ยินดีด้วย! " + winner.name + " สร้าง Passive Income ถึง ฿" + winner.passive.toLocaleString() + "/รอบ และชนะเกมนี้!"); }, 200); busy = true; render(); return; }
   turn = (turn + 1) % players.length; busy = false; render();
   if (!busy && players[turn].bot) setTimeout(rollDice, 850);
@@ -299,8 +210,7 @@ function endTurn() {
 function showModal(title, desc, opts) {
   document.getElementById("m-title").innerText = title; document.getElementById("m-desc").innerHTML = desc;
   document.getElementById("m-body").innerHTML = '<div class="m-opts" id="m-opts"></div>';
-  const box = document.getElementById("m-opts");
-  opts.forEach(function(o) { const b = document.createElement("button"); b.className = "btn " + (o.cls || ""); b.innerText = o.text; b.onclick = o.fn; box.appendChild(b); });
+  const box = document.getElementById("m-opts"); opts.forEach(function(o) { const b = document.createElement("button"); b.className = "btn " + (o.cls || ""); b.innerText = o.text; b.onclick = o.fn; box.appendChild(b); });
   document.getElementById("modal").classList.add("show");
 }
 function closeModal() { document.getElementById("modal").classList.remove("show"); }

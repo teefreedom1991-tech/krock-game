@@ -400,7 +400,7 @@
         const easeOut = 1 - Math.pow(1 - progress, 3);
         currentRotation = startRotation + totalSpin * easeOut;
 
-        arrow.style.transform = translate(-50%, -100%) rotate(${currentRotation}deg);
+       arrow.style.transform = "translate(-50%, -100%) rotate(" + currentRotation + "deg)";
 
         if (currentRotation - lastTickAngle >= 45) {
           playTickSound();

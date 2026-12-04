@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ระเบิดเวลาต่อคำ วงเหล้า</title>
- <style>
+  <style>
     @import url('https://googleapis.com');
 
     body {
@@ -24,25 +24,6 @@
       user-select: none;
     }
 
-    .top-bar {
-      width: 100%;
-      max-width: 360px;
-      display: flex;
-      justify-content: flex-start;
-      margin-bottom: 5px;
-    }
-
-    .back-btn {
-      text-decoration: none;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #ffffff;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
     .shake-screen { animation: screenShake 0.6s cubic-bezier(.36,.07,.19,.97) both; }
     @keyframes screenShake {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
@@ -50,198 +31,55 @@
       20%, 40%, 60%, 80% { transform: translate(12px, -8px) rotate(2deg); }
     }
 
-    .flash-overlay {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: #ffffff; opacity: 0; pointer-events: none; z-index: 50;
-    }
-    .flash-active { animation: flashBoom 0.7s ease-out; }
-    @keyframes flashBoom {
-      0% { opacity: 0.95; background: #ffffff; }
-      30% { opacity: 0.8; background: #ff5500; }
-      100% { opacity: 0; }
-    }
-
     #explosionCanvas {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 40;
-    }
-
-    h1 {
-      color: #ffbe0b;
-      text-shadow: 0 0 15px rgba(255, 190, 11, 0.6);
-      margin: 0 0 8px 0;
-      font-size: 1.8rem;
-      font-weight: 900;
-    }
-
-    .category-box {
-      background: rgba(255, 255, 255, 0.1);
-      border: 2px solid #ff006e;
-      border-radius: 20px;
-      padding: 14px 18px;
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 100%;
-      max-width: 350px;
-      box-shadow: 0 0 25px rgba(255, 0, 110, 0.3);
-      box-sizing: border-box;
-    }
-
-    .cat-label { font-size: 0.85rem; color: #ff85a1; margin-bottom: 4px; }
-    .cat-text { font-size: 1.55rem; font-weight: 900; color: #ffffff; min-height: 40px; display: flex; align-items: center; justify-content: center; }
-
-    .bomb-stage {
-      position: relative;
-      width: 210px;
-      height: 230px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 5px 0;
-    }
-
-    .bomb-body {
-      width: 160px;
-      height: 160px;
-      background: radial-gradient(circle at 35% 30%, #4a4a5e, #1a1a24 65%, #09090d);
-      border-radius: 50%;
-      position: relative;
-      box-shadow: 0 15px 35px rgba(0,0,0,0.😎, inset -10px -10px 20px rgba(0,0,0,0.9);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .bomb-cap {
-      position: absolute; top: -15px; width: 42px; height: 20px;
-      background: linear-gradient(90deg, #2b2b36, #5c5c70, #2b2b36);
-      border-radius: 6px; border-bottom: 3px solid #111;
-    }
-
-    .bomb-fuse {
-      position: absolute; top: -48px; right: 42px; width: 42px; height: 42px;
-      border: 6px solid #d4a373; border-color: #d4a373 transparent transparent #d4a373;
-      border-radius: 50%; transform: rotate(25deg);
-    }
-
-    .spark {
-      position: absolute; top: -52px; right: 33px; width: 22px; height: 22px;
-      background: radial-gradient(circle, #ffffff 20%, #ffbe0b 50%, #ff006e 80%, transparent);
-      border-radius: 50%; display: none;
-      box-shadow: 0 0 20px #ffbe0b, 0 0 35px #ff5500;
-    }
-
-    .spark-active { display: block; animation: sparkFlicker 0.12s infinite alternate; }
-    @keyframes sparkFlicker {
-      from { transform: scale(0.😎 rotate(0deg); opacity: 0.8; }
-      to { transform: scale(1.4) rotate(45deg); opacity: 1; }
-    }
-
-    .bomb-ticking { animation: bombPulse 0.5s infinite alternate; }
-    @keyframes bombPulse {
-      from { transform: scale(1); box-shadow: 0 0 20px rgba(255, 0, 110, 0.3); }
-      to { transform: scale(1.08); box-shadow: 0 0 45px rgba(255, 0, 110, 0.85); }
-    }
-
-    .bomb-danger {
-      animation: bombPanic 0.18s infinite alternate !important;
-      background: radial-gradient(circle at 35% 30%, #ff4d6d, #590d22 70%, #1a0008) !important;
-    }
-    @keyframes bombPanic {
-      from { transform: scale(1.05) rotate(-3deg); box-shadow: 0 0 40px #ff0000; }
-      to { transform: scale(1.15) rotate(3deg); box-shadow: 0 0 70px #ffbe0b; }
-    }
-
-    .bomb-icon { font-size: 3.4rem; }
-
-    .btn-group {
-      display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 340px;
-    }
-
-    .main-btn {
-      background: linear-gradient(45deg, #ff006e, #fb5607);
-      color: #ffffff; border: none; padding: 15px 30px; font-size: 1.35rem;
-      font-family: 'Kanit', sans-serif; font-weight: 900; border-radius: 50px;
-      cursor: pointer; box-shadow: 0 6px 25px rgba(255, 0, 110, 0.5);
-    }
-    .main-btn:disabled { background: #4a4a68; cursor: not-allowed; box-shadow: none; }
-
-    .sub-controls { display: flex; gap: 10px; justify-content: center; }
-    .sub-btn {
-      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #fff; padding: 10px 16px; border-radius: 25px;
-      font-family: 'Kanit', sans-serif; font-size: 0.9rem; cursor: pointer; flex: 1;
-    }
-
-    .modal {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(15, 5, 10, 0.88); align-items: center; justify-content: center;
-      z-index: 30; padding: 20px; box-sizing: border-box;
-    }
-
-    .modal-content {
-      background: linear-gradient(145deg, #3b0d1e, #1a060e);
-      border: 4px solid #ffbe0b; border-radius: 26px; padding: 30px 22px;
-      max-width: 380px; width: 100%; text-align: center;
-      box-shadow: 0 0 50px rgba(255, 85, 0, 0.7);
-      animation: boomPop 0.35s ease-out;
-    }
-    @keyframes boomPop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-    .boom-title { font-size: 2.5rem; font-weight: 900; color: #ffbe0b; margin: 0 0 10px 0; text-shadow: 0 0 20px #ff0000; }
-    .penalty-text { font-size: 1.3rem; line-height: 1.5; color: #ffffff; margin: 0 0 25px 0; }
-    .restart-btn {
-      background: linear-gradient(45deg, #06d6a0, #00b4d8); color: #110d24; border: none;
-      padding: 14px 35px; font-size: 1.15rem; font-family: 'Kanit', sans-serif;
-      font-weight: 900; border-radius: 30px; cursor: pointer; width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
     }
   </style>
 </head>
-<body id="gameBody" style="font-family:'Kanit',sans-serif; background:radial-gradient(circle at center, #2b102f, #0f0714); color:#ffffff; display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-height:100vh; margin:0; padding:18px 15px; box-sizing:border-box; text-align:center; overflow:hidden; user-select:none;">
+<body id="gameBody">
 
-  <div class="flash-overlay" id="flashOverlay"></div>
   <canvas id="explosionCanvas"></canvas>
 
-  <!-- แถบปุ่มกลับหน้าหลัก -->
+  <!-- ปุ่มกลับหน้าหลัก -->
   <div style="width:100%; max-width:360px; display:flex; justify-content:flex-start;">
-    <a href="index.html" style="text-decoration:none; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:#ffffff; padding:8px 16px; border-radius:25px; font-size:0.9rem; font-weight:600; box-shadow:0 4px 10px rgba(0,0,0,0.3);">⬅️ กลับหน้าหลัก</a>
+    <a href="index.html" style="text-decoration:none; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:#ffffff; padding:8px 16px; border-radius:25px; font-size:0.9rem; font-weight:600;">⬅️ กลับหน้าหลัก</a>
   </div>
 
-  <!-- หัวข้อและกล่องหมวดหมู่ตัวหนังสือสวยเรืองแสง -->
+  <!-- หัวข้อและกล่องหมวดหมู่ตัวหนังสือเรืองแสง -->
   <div style="width:100%; max-width:360px;">
-    <h1 style="color:#ffbe0b; text-shadow:0 0 18px rgba(255,190,11,0.85), 0 4px 8px rgba(0,0,0,0.9); margin:0 0 12px 0; font-size:2.1rem; font-weight:900; letter-spacing:1px;">💣 ระเบิดเวลาต่อคำ 💣</h1>
-    <div style="background:linear-gradient(145deg, rgba(255,0,110,0.22), rgba(22,17,48,0.9)); border:2.5px solid #ff006e; border-radius:22px; padding:16px 20px; box-shadow:0 0 30px rgba(255,0,110,0.45);">
-      <div style="font-size:0.95rem; color:#ff85a1; font-weight:600; margin-bottom:6px; letter-spacing:0.5px;">🎯 หมวดหมู่รอบนี้:</div>
-      <div id="categoryText" style="font-size:1.75rem; font-weight:900; color:#ffffff; text-shadow:0 0 15px rgba(255,255,255,0.6), 0 2px 6px rgba(0,0,0,0.9); min-height:46px; display:flex; align-items:center; justify-content:center; line-height:1.3;">กดปุ่ม "จุดชนวน!" เพื่อเริ่ม</div>
+    <h1 style="color:#ffbe0b; text-shadow:0 0 18px rgba(255,190,11,0.85), 0 4px 8px rgba(0,0,0,0.9); margin:0 0 10px 0; font-size:2rem; font-weight:900;">💣 ระเบิดเวลาต่อคำ 💣</h1>
+    <div style="background:linear-gradient(145deg, rgba(255,0,110,0.25), rgba(22,17,48,0.92)); border:2.5px solid #ff006e; border-radius:22px; padding:14px 18px; box-shadow:0 0 30px rgba(255,0,110,0.45);">
+      <div style="font-size:0.9rem; color:#ff85a1; font-weight:600; margin-bottom:4px;">🎯 หมวดหมู่รอบนี้:</div>
+      <div id="categoryText" style="font-size:1.7rem; font-weight:900; color:#ffffff; text-shadow:0 0 15px rgba(255,255,255,0.6); min-height:44px; display:flex; align-items:center; justify-content:center;">กดปุ่ม "จุดชนวน!" เพื่อเริ่ม</div>
     </div>
   </div>
 
-  <!-- ลูกระเบิดพร้อมสายชนวนและหัวกะโหลกใหญ่ชัดเจน -->
-  <div style="position:relative; width:210px; height:230px; display:flex; align-items:center; justify-content:center; margin:5px 0;">
-    <div id="bombBody" style="width:165px; height:165px; background:radial-gradient(circle at 35% 30%, #4a4a5e, #1a1a24 65%, #09090d); border-radius:50%; position:relative; box-shadow:0 15px 35px rgba(0,0,0,0.85), inset -10px -10px 20px rgba(0,0,0,0.9); display:flex; align-items:center; justify-content:center;">
-      <div style="position:absolute; top:-16px; width:44px; height:20px; background:linear-gradient(90deg, #2b2b36, #5c5c70, #2b2b36); border-radius:6px; border-bottom:3px solid #111;"></div>
-      <div style="position:absolute; top:-48px; right:42px; width:42px; height:42px; border:6px solid #d4a373; border-color:#d4a373 transparent transparent #d4a373; border-radius:50%; transform:rotate(25deg);"></div>
-      <div id="bombSpark" style="position:absolute; top:-52px; right:33px; width:24px; height:24px; background:radial-gradient(circle, #ffffff 20%, #ffbe0b 50%, #ff006e 80%, transparent); border-radius:50%; display:none; box-shadow:0 0 22px #ffbe0b, 0 0 38px #ff5500;"></div>
-      <div id="bombIcon" style="font-size:4rem; filter:drop-shadow(0 4px 10px rgba(0,0,0,0.8));">💀</div>
-    </div>
-  </div>
+  <!-- แคนวาสวาดลูกระเบิดพร้อมสายชนวนและไฟวิ่งเผาไหม้สมจริง -->
+  <canvas id="bombCanvas" width="260" height="250" style="margin: 0 auto;"></canvas>
 
-  <!-- ปุ่มกดใหญ่สีสันจัดจ้านและปุ่มเปลี่ยนหมวดที่กดได้ตลอด -->
-  <div style="display:flex; flex-direction:column; gap:12px; width:100%; max-width:350px;">
-    <button id="startBtn" onclick="startBomb()" style="background:linear-gradient(45deg, #ff006e, #fb5607); color:#ffffff; border:none; padding:16px 30px; font-size:1.45rem; font-family:'Kanit',sans-serif; font-weight:900; border-radius:50px; cursor:pointer; box-shadow:0 6px 25px rgba(255,0,110,0.6); width:100%; text-shadow:0 2px 4px rgba(0,0,0,0.4);">🔥 จุดชนวน!</button>
+  <!-- ปุ่มกดใหญ่สีสันจัดจ้าน -->
+  <div style="display:flex; flex-direction:column; gap:10px; width:100%; max-width:350px;">
+    <button id="startBtn" onclick="startBomb()" style="background:linear-gradient(45deg, #ff006e, #fb5607); color:#ffffff; border:none; padding:16px 30px; font-size:1.45rem; font-family:'Kanit',sans-serif; font-weight:900; border-radius:50px; cursor:pointer; box-shadow:0 6px 25px rgba(255,0,110,0.6); width:100%;">🔥 จุดชนวน!</button>
     <div style="display:flex; gap:10px; justify-content:center;">
-      <button id="skipBtn" onclick="changeCategory()" style="background:rgba(58,134,255,0.25); border:1.5px solid #3a86ff; color:#ffffff; padding:12px 16px; border-radius:25px; font-family:'Kanit',sans-serif; font-size:1rem; font-weight:700; cursor:pointer; flex:1;">🔄 เปลี่ยนหมวด</button>
+      <button onclick="pickRandomCategory()" style="background:rgba(58,134,255,0.25); border:1.5px solid #3a86ff; color:#ffffff; padding:12px 16px; border-radius:25px; font-family:'Kanit',sans-serif; font-size:1rem; font-weight:700; cursor:pointer; flex:1;">🔄 เปลี่ยนหมวด</button>
       <button id="soundBtn" onclick="toggleSound()" style="background:rgba(255,255,255,0.15); border:1.5px solid rgba(255,255,255,0.35); color:#ffffff; padding:12px 16px; border-radius:25px; font-family:'Kanit',sans-serif; font-size:1rem; font-weight:700; cursor:pointer; flex:1;">🔊 เสียง: เปิด</button>
     </div>
   </div>
 
-  <!-- หน้าต่างสรุปผลตอนระเบิดตู้ม! -->
-  <div id="boomModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,5,10,0.9); align-items:center; justify-content:center; z-index:30; padding:20px; box-sizing:border-box;">
+  <!-- หน้าต่างสรุปผลตอนระเบิดตู้ม! (ซ่อนไว้จนกว่าจะระเบิด) -->
+  <div id="boomModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,5,10,0.92); align-items:center; justify-content:center; z-index:30; padding:20px; box-sizing:border-box;">
     <div style="background:linear-gradient(145deg, #3b0d1e, #1a060e); border:4px solid #ffbe0b; border-radius:26px; padding:30px 22px; max-width:380px; width:100%; text-align:center; box-shadow:0 0 50px rgba(255,85,0,0.8);">
       <div style="font-size:2.8rem; font-weight:900; color:#ffbe0b; margin:0 0 12px 0; text-shadow:0 0 25px #ff0000;">💥 ตู้มมม!! 💥</div>
       <p id="penaltyText" style="font-size:1.4rem; font-weight:700; line-height:1.5; color:#ffffff; margin:0 0 25px 0;">ระเบิดคามือใคร คนนั้นยกหมดแก้ว!</p>
       <button onclick="closeBoomModal()" style="background:linear-gradient(45deg, #06d6a0, #00b4d8); color:#110d24; border:none; padding:14px 35px; font-size:1.2rem; font-family:'Kanit',sans-serif; font-weight:900; border-radius:30px; cursor:pointer; width:100%;">เล่นรอบต่อไป 🔥</button>
     </div>
   </div>
-
   <script>
     const categories = [
       "เมนูกับแกล้มในวงเหล้า", "ยี่ห้อรถยนต์", "ชื่อสัตว์ 4 ขา", "จังหวัดในประเทศไทย",
@@ -261,15 +99,14 @@
     ];
 
     let isRunning = false;
-    let bombTimer = null;
+    let bombStartTime = 0;
+    let bombTotalDuration = 0;
     let tickInterval = null;
-    let dangerTimeout = null;
     let soundEnabled = true;
     let audioCtx = null;
 
-    const bombBody = document.getElementById('bombBody');
-    const bombSpark = document.getElementById('bombSpark');
-    const bombIcon = document.getElementById('bombIcon');
+    const bCanvas = document.getElementById('bombCanvas');
+    const bCtx = bCanvas.getContext('2d');
     const categoryText = document.getElementById('categoryText');
     const startBtn = document.getElementById('startBtn');
 
@@ -328,8 +165,136 @@
       categoryText.innerText = categories[Math.floor(Math.random() * categories.length)];
     }
 
-    function changeCategory() {
-      pickRandomCategory();
+    // วาดลูกระเบิดพร้อมสายชนวนโค้งสมจริง (progress 0.0 -> 1.0)
+    function drawRealisticBomb(progress, isDanger) {
+      bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+
+      const cx = 120;
+      const cy = 160;
+      const pulse = isRunning ? Math.sin(Date.now() / (isDanger ? 40 : 120)) * (isDanger ? 5 : 2.5) : 0;
+      const radius = 68 + pulse;
+
+      // 1. วาดสายชนวนเชือกเกลียวโค้งยาวด้านบน
+      const p0 = { x: cx + 22, y: cy - 62 };
+      const p1 = { x: cx + 45, y: cy - 125 };
+      const p2 = { x: cx + 95, y: cy - 115 };
+      const p3 = { x: cx + 115, y: cy - 75 };
+
+      const maxT = Math.max(0.02, 1 - progress); // สายชนวนสั้นลงเรื่อยๆ ตามเวลา
+
+      // วาดเส้นเชือกชนวนที่เหลืออยู่
+      bCtx.save();
+      bCtx.beginPath();
+      bCtx.moveTo(p0.x, p0.y);
+      let tipX = p0.x, tipY = p0.y;
+      for (let t = 0; t <= maxT; t += 0.02) {
+        const u = 1 - t;
+        const x = u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x;
+        const y = u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y;
+        bCtx.lineTo(x, y);
+        tipX = x;
+        tipY = y;
+      }
+      bCtx.strokeStyle = "#d4a373";
+      bCtx.lineWidth = 7;
+      bCtx.lineCap = "round";
+      bCtx.stroke();
+
+      // ลายเกลียวเชือกสีเข้มบนสายชนวน
+      bCtx.setLineDash([4, 6]);
+      bCtx.strokeStyle = "#8c5a2b";
+      bCtx.lineWidth = 4;
+      bCtx.stroke();
+      bCtx.restore();
+
+      // 2. วาดประกายไฟเผาไหม้ที่ปลายสายชนวน (เมื่อจุดชนวนแล้ว)
+      if (isRunning) {
+        bCtx.save();
+        const sparkRadius = 10 + Math.random() * 8;
+        const grad = bCtx.createRadialGradient(tipX, tipY, 2, tipX, tipY, sparkRadius * 2);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.4, "#ffbe0b");
+        grad.addColorStop(0.8, "#ff006e");
+        grad.addColorStop(1, "rgba(255,0,0,0)");
+        bCtx.fillStyle = grad;
+        bCtx.beginPath();
+        bCtx.arc(tipX, tipY, sparkRadius * 2, 0, Math.PI * 2);
+        bCtx.fill();
+
+        // สะเก็ดไฟกระเด็นรอบปลายสาย
+        for (let i = 0; i < 6; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = Math.random() * 22 + 5;
+          bCtx.fillStyle = i % 2 === 0 ? "#ffbe0b" : "#ffffff";
+          bCtx.beginPath();
+          bCtx.arc(tipX + Math.cos(ang) * dist, tipY + Math.sin(ang) * dist, 2.2, 0, Math.PI * 2);
+          bCtx.fill();
+        }
+        bCtx.restore();
+      }
+
+      // 3. วาดหัวจุกเหล็กเชื่อมสายชนวน
+      bCtx.save();
+      bCtx.translate(cx + 20, cy - 60);
+      bCtx.rotate(0.35);
+      bCtx.fillStyle = "#4a4a5e";
+      bCtx.strokeStyle = "#111";
+      bCtx.lineWidth = 2;
+      bCtx.fillRect(-14, -10, 28, 18);
+      bCtx.strokeRect(-14, -10, 28, 18);
+      bCtx.restore();
+
+      // 4. วาดตัวลูกระเบิดทรงกลม 3 มิติ
+      bCtx.save();
+      const bodyGrad = bCtx.createRadialGradient(cx - 22, cy - 22, 8, cx, cy, radius);
+      if (isDanger) {
+        bodyGrad.addColorStop(0, "#ff4d6d");
+        bodyGrad.addColorStop(0.5, "#800f2f");
+        bodyGrad.addColorStop(1, "#1a0008");
+        bCtx.shadowColor = "#ff0000";
+        bCtx.shadowBlur = 35;
+      } else {
+        bodyGrad.addColorStop(0, "#5c5c75");
+        bodyGrad.addColorStop(0.45, "#232330");
+        bodyGrad.addColorStop(1, "#09090d");
+        bCtx.shadowColor = "rgba(0,0,0,0.😎";
+        bCtx.shadowBlur = 20;
+      }
+      bCtx.fillStyle = bodyGrad;
+      bCtx.beginPath();
+      bCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      bCtx.fill();
+
+      // แสงสะท้อนมันวาวบนผิวลูกระเบิด
+      bCtx.fillStyle = "rgba(255,255,255,0.18)";
+      bCtx.beginPath();
+      bCtx.ellipse(cx - 24, cy - 26, 16, 8, -0.6, 0, Math.PI * 2);
+      bCtx.fill();
+
+      // รูปหัวกะโหลกตรงกลางลูกระเบิด
+      bCtx.font = "44px Kanit";
+      bCtx.textAlign = "center";
+      bCtx.textBaseline = "middle";
+      bCtx.fillText(isDanger ? "🔥" : (isRunning ? "💣" : "💀"), cx, cy + 4);
+      bCtx.restore();
+    }
+
+    function bombAnimationLoop() {
+      if (!isRunning) {
+        drawRealisticBomb(0, false);
+        return;
+      }
+      const elapsed = Date.now() - bombStartTime;
+      const progress = Math.min(elapsed / bombTotalDuration, 1);
+      const isDanger = (bombTotalDuration - elapsed) <= 4000;
+
+      drawRealisticBomb(progress, isDanger);
+
+      if (progress < 1) {
+        requestAnimationFrame(bombAnimationLoop);
+      } else {
+        explodeBomb();
+      }
     }
 
     function startBomb() {
@@ -337,40 +302,41 @@
       initAudio();
       isRunning = true;
       pickRandomCategory();
+
       startBtn.disabled = true;
       startBtn.style.background = "#4a4a68";
       startBtn.innerText = "⏳ รีบพูดแล้วส่งต่อ!";
 
-      bombSpark.style.display = "block";
-      bombIcon.innerText = "💣";
+      bombStartTime = Date.now();
+      bombTotalDuration = Math.floor(Math.random() * 16000) + 12000;
 
-      const totalTime = Math.floor(Math.random() * 16000) + 12000;
       playTick(false);
-      tickInterval = setInterval(() => playTick(false), 600);
+      let switchedToFast = false;
+      tickInterval = setInterval(() => {
+        const remain = bombTotalDuration - (Date.now() - bombStartTime);
+        if (remain <= 4000 && !switchedToFast) {
+          switchedToFast = true;
+          clearInterval(tickInterval);
+          tickInterval = setInterval(() => playTick(true), 200);
+        } else {
+          playTick(switchedToFast);
+        }
+      }, 600);
 
-      dangerTimeout = setTimeout(() => {
-        bombBody.style.background = "radial-gradient(circle at 35% 30%, #ff4d6d, #590d22 70%, #1a0008)";
-        bombBody.style.boxShadow = "0 0 60px #ff0000";
-        bombIcon.innerText = "🔥";
-        clearInterval(tickInterval);
-        tickInterval = setInterval(() => playTick(true), 200);
-      }, totalTime - 4000);
-
-      bombTimer = setTimeout(() => explodeBomb(), totalTime);
+      requestAnimationFrame(bombAnimationLoop);
     }
 
     function explodeBomb() {
       isRunning = false;
       clearInterval(tickInterval);
-      clearTimeout(dangerTimeout);
       playExplosionSound();
 
-      launchExplosionParticles();
+      const body = document.getElementById('gameBody');
+      body.classList.remove('shake-screen');
+      void body.offsetWidth;
+      body.classList.add('shake-screen');
 
-      bombBody.style.background = "radial-gradient(circle at 35% 30%, #4a4a5e, #1a1a24 65%, #09090d)";
-      bombBody.style.boxShadow = "0 15px 35px rgba(0,0,0,0.85)";
-      bombSpark.style.display = "none";
-      bombIcon.innerText = "💥";
+      launchExplosionParticles();
 
       document.getElementById('penaltyText').innerText = penalties[Math.floor(Math.random() * penalties.length)];
 
@@ -379,13 +345,14 @@
         startBtn.disabled = false;
         startBtn.style.background = "linear-gradient(45deg, #ff006e, #fb5607)";
         startBtn.innerText = "🔥 จุดชนวน!";
+        drawRealisticBomb(0, false);
       }, 650);
     }
 
     function closeBoomModal() {
       document.getElementById('boomModal').style.display = 'none';
-      bombIcon.innerText = "💀";
       categoryText.innerText = 'กดปุ่ม "จุดชนวน!" เพื่อเริ่ม';
+      drawRealisticBomb(0, false);
     }
 
     function launchExplosionParticles() {
@@ -424,6 +391,9 @@
       }
       animateParticles();
     }
+
+    drawRealisticBomb(0, false);
   </script>
+
 </body>
 </html>

@@ -10,17 +10,17 @@
         h1 { text-align: center; color: #8c5828; font-size: 24px; margin-bottom: 5px; }
         p.subtitle { text-align: center; color: #777; font-size: 14px; margin-top: 0; }
         .section-title { font-weight: bold; color: #8c5828; border-bottom: 2px solid #f0e1cc; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px; }
-        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #eee; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #eee; }
         .item-info { flex: 1; }
         .item-name { font-weight: bold; font-size: 16px; }
         .item-price { color: #666; font-size: 14px; }
         .qty-control { display: flex; align-items: center; gap: 10px; }
-        .qty-btn { width: 30px; height: 30px; border: none; background: #e8d5b7; color: #5c3a18; font-weight: bold; border-radius: 50%; cursor: pointer; font-size: 18px; }
-        .qty-val { font-weight: bold; width: 20px; text-align: center; }
+        .qty-btn { width: 32px; height: 32px; border: none; background: #e8d5b7; color: #5c3a18; font-weight: bold; border-radius: 50%; cursor: pointer; font-size: 18px; }
+        .qty-val { font-weight: bold; width: 22px; text-align: center; font-size: 16px; }
         .option-group label { display: block; padding: 6px 0; cursor: pointer; font-size: 15px; }
         input[type="text"], textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
         .summary-box { background: #fff8eb; padding: 15px; border-radius: 10px; margin-top: 20px; text-align: right; }
-        .total-price { font-size: 20px; font-weight: bold; color: #d9534f; }
+        .total-price { font-size: 22px; font-weight: bold; color: #d9534f; }
         .line-btn { width: 100%; background-color: #06C755; color: white; border: none; padding: 15px; font-size: 18px; font-weight: bold; border-radius: 10px; margin-top: 15px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; }
         .line-btn:hover { background-color: #05b34c; }
     </style>
@@ -65,12 +65,12 @@
 
 <script>
     const menus = [
-        { id: 1, name: "น้ำเต้าหู้ร้อน (ถุง/แก้ว)", price: 10, qty: 0 },
-        { id: 2, name: "น้ำเต้าหู้เย็น (ขวด)", price: 15, qty: 0 },
-        { id: 3, name: "น้ำเต้าหู้งาดำ", price: 15, qty: 0 },
-        { id: 4, name: "น้ำเต้าหู้ชาเขียว", price: 20, qty: 0 },
-        { id: 5, name: "ปาท่องโก๋ (ตัวละ)", price: 3, qty: 0 },
-        { id: 6, name: "สังขยาใบเตย (กระปุก)", price: 15, qty: 0 }
+        { id: 1, name: "น้ำเต้าหู้", price: 10, qty: 0 },
+        { id: 2, name: "น้ำเต้าหู้ชาเขียว", price: 10, qty: 0 },
+        { id: 3, name: "น้ำเต้าหู้งาดำ", price: 10, qty: 0 },
+        { id: 4, name: "น้ำเต้าหู้ชาไทย", price: 10, qty: 0 },
+        { id: 5, name: "ปาท่องโก๋ (ชุด 2 ตัว)", price: 5, qty: 0 },
+        { id: 6, name: "ซาลาเปา (ชุด 2 ตัว)", price: 5, qty: 0 }
     ];
 
     const menuContainer = document.getElementById("menu-list");
@@ -118,7 +118,6 @@
     }
 
     function sendToLine() {
-        // * แก้ @your_line_id เป็น LINE ID ของร้านคุณตรงนี้ *
         const lineId = "@845mlqow"; 
 
         let orderItems = [];

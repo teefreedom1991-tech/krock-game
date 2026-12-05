@@ -64,7 +64,6 @@
 </div>
 
 <script>
-    // แก้ไขรายการเมนูและราคาตรงนี้ได้เลย
     const menus = [
         { id: 1, name: "น้ำเต้าหู้ร้อน (ถุง/แก้ว)", price: 10, qty: 0 },
         { id: 2, name: "น้ำเต้าหู้เย็น (ขวด)", price: 15, qty: 0 },
@@ -115,8 +114,7 @@
     }
 
     function sendToLine() {
-        // * ใส่ LINE ID ของร้านคุณตรงนี้ (ต้องมี @ นำหน้า) *
-        const lineId = "@845mlqow"; 
+        const lineId = "@your_line_id"; 
 
         let orderItems = [];
         menus.forEach(m => {
@@ -140,7 +138,6 @@
         const note = document.getElementById('note').value || "-";
         const total = calculateTotal();
 
-        // สร้างข้อความสรุปออเดอร์
         let message = 📋 *ออเดอร์สั่งน้ำเต้าหู้*\n;
         message +=👤 ลูกค้า: ${custName}\n`;
         message += ------------------\n;
@@ -153,7 +150,6 @@
         message += ------------------\n;
         message +=💰 *ยอดรวม: ${total} บาท*`;
 
-        // เปิดแอป LINE พร้อมข้อความอัตโนมัติ
         const encodedMessage = encodeURIComponent(message);
         const lineUrl = https://line.me{lineId}/?${encodedMessage};
         window.open(lineUrl, '_blank');

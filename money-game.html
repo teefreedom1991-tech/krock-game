@@ -443,7 +443,7 @@
         diceEl.innerText = diceIcons[Math.floor(Math.random() * 6)];
         count++;
         if (count >= 8) {
-          clearInterval(anim);
+          clearInterval(anim); 
           const roll = Math.floor(Math.random() * 6) + 1;
           diceEl.innerText = diceIcons[roll - 1];
           movePlayer(roll);

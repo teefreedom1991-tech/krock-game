@@ -158,7 +158,7 @@
         message += "💰 ยอดรวม: " + total + " บาท";
 
         const encodedMessage = encodeURIComponent(message);
-        const lineUrl = "https://line.me" + lineId + "/?" + encodedMessage;
+        const lineUrl = "https://line.me" + "/R/oaMessage/" + lineId + "/?" + encodedMessage;
         window.open(lineUrl, "_blank");
     }
 

@@ -209,7 +209,7 @@
 
       <div class="promptpay-box">
         <div style="font-size:0.85rem; color:#ff85a1;">พร้อมเพย์ (PromptPay)</div>
-        <div id="ppNumber" style="font-size:1.35rem; font-weight:900; color:#ffffff; letter-spacing:1px; margin:4px 0;">08X-XXX-XXXX</div>
+        <div id="ppNumber" style="font-size:1.35rem; font-weight:900; color:#ffffff; letter-spacing:1px; margin:4px 0;">061-378-8745</div>
         <div style="font-size:0.85rem; color:#8d8db3;">ชื่อบัญชี: นาย ธนันชัย คงเกื้อกูล</div>
         <button class="copy-num-btn" onclick="copyPromptPay()">📋 0613788745</button>
       </div>
@@ -217,7 +217,20 @@
       <button class="close-btn" onclick="closeSupport()">ปิดหน้าต่าง</button>
     </div>
   </div>
+<div class="modal" id="shareModal">
+    <div class="modal-content" style="border-color: #3a86ff;">
+      <div style="font-size:2.5rem; margin-bottom:6px;">📤</div>
+      <h2 style="margin:0 0 12px 0; color:#3a86ff; font-size:1.4rem;">ชวนเพื่อนมาสนุกด้วยกัน!</h2>
+      
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:15px;">
+        <button onclick="shareToLine()" style="background:#06c755; color:#fff; border:none; padding:12px; border-radius:16px; font-family:'Kanit',sans-serif; font-size:1.05rem; font-weight:700; cursor:pointer;">💬 แชร์ไปที่ LINE</button>
+        <button onclick="shareToFacebook()" style="background:#1877f2; color:#fff; border:none; padding:12px; border-radius:16px; font-family:'Kanit',sans-serif; font-size:1.05rem; font-weight:700; cursor:pointer;">📘 แชร์ไปที่ Facebook</button>
+        <button onclick="copyLinkOnly()" style="background:rgba(255,255,255,0.15); border:1.5px solid rgba(255,255,255,0.3); color:#fff; padding:12px; border-radius:16px; font-family:'Kanit',sans-serif; font-size:1.05rem; font-weight:700; cursor:pointer;">📋 คัดลอกลิงก์ส่งเอง</button>
+      </div>
 
+      <button class="close-btn" onclick="closeShare()">ปิดหน้าต่าง</button>
+    </div>
+  </div>
   <script>
     function shareWeb() {
       const shareData = {

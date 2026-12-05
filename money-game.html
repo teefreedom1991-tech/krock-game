@@ -496,6 +496,49 @@
       }
     }
 
+   let audioCtx = null;
+    function playSound(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'dice') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(300 + Math.random() * 400, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.05);
+        } else if (type === 'step') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.12);
+        } else if (type === 'coin') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(980, now);
+          osc.frequency.setValueAtTime(1320, now + 0.08);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'lose') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.3);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.3);
+        }
+      } catch (e) {}
+    }
+
     function rollDice() {
       if (isBusy) return;
       isBusy = true;
@@ -506,11 +549,13 @@
       let count = 0;
       const anim = setInterval(() => {
         diceEl.innerText = diceIcons[Math.floor(Math.random() * 6)];
+        playSound('dice');
         count++;
         if (count > 7) {
           clearInterval(anim);
           const roll = Math.floor(Math.random() * 6) + 1;
           diceEl.innerText = diceIcons[roll - 1];
+          playSound('step');
           movePlayer(roll);
         }
       }, 60);
@@ -576,12 +621,13 @@
       endTurn();
     }
 
-    function confirmBuy(buy) {
+   function confirmBuy(buy) {
       document.getElementById('buyModal').style.display = 'none';
       if (buy && pendingCell) {
         const p = players[currentTurn];
         owners[pendingCell.id] = p.id;
         p.money -= pendingCell.price;
+        playSound('coin');
         document.getElementById('gameLog').innerText = p.name + " ซื้อโฉนด " + pendingCell.name + " สำเร็จ!";
       }
       pendingCell = null;

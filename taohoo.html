@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สั่งน้ำเต้าหู้ & ปาท่องโก๋</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #fdf8f0; margin: 0; padding: 15px; color: #333; }
+        .container { max-width: 480px; margin: auto; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: #8c5828; font-size: 24px; margin-bottom: 5px; }
+        p.subtitle { text-align: center; color: #777; font-size: 14px; margin-top: 0; }
+        .section-title { font-weight: bold; color: #8c5828; border-bottom: 2px solid #f0e1cc; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #eee; }
+        .item-info { flex: 1; }
+        .item-name { font-weight: bold; font-size: 16px; }
+        .item-price { color: #666; font-size: 14px; }
+        .qty-control { display: flex; align-items: center; gap: 10px; }
+        .qty-btn { width: 30px; height: 30px; border: none; background: #e8d5b7; color: #5c3a18; font-weight: bold; border-radius: 50%; cursor: pointer; font-size: 18px; }
+        .qty-val { font-weight: bold; width: 20px; text-align: center; }
+        .option-group label { display: block; padding: 6px 0; cursor: pointer; font-size: 15px; }
+        input[type="text"], textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+        .summary-box { background: #fff8eb; padding: 15px; border-radius: 10px; margin-top: 20px; text-align: right; }
+        .total-price { font-size: 20px; font-weight: bold; color: #d9534f; }
+        .line-btn { width: 100%; background-color: #06C755; color: white; border: none; padding: 15px; font-size: 18px; font-weight: bold; border-radius: 10px; margin-top: 15px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .line-btn:hover { background-color: #05b34c; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🥛 ร้านน้ำเต้าหู้ทรงเครื่อง</h1>
+    <p class="subtitle">ติ๊กเลือกเมนูที่ต้องการ แล้วกดส่งออเดอร์เข้า LINE ได้เลย</p>
+
+    <div class="section-title">1. เลือกเมนูหลัก</div>
+    <div id="menu-list"></div>
+
+    <div class="section-title">2. เพิ่มเครื่อง / ท็อปปิ้ง (+5 บาท/อย่าง)</div>
+    <div class="option-group" id="topping-list">
+        <label><input type="checkbox" value="แมงลัก" data-price="5" onchange="calculateTotal()"> แมงลัก (+5฿)</label>
+        <label><input type="checkbox" value="ลูกเดือย" data-price="5" onchange="calculateTotal()"> ลูกเดือย (+5฿)</label>
+        <label><input type="checkbox" value="ถั่วแดง" data-price="5" onchange="calculateTotal()"> ถั่วแดง (+5฿)</label>
+        <label><input type="checkbox" value="วุ้นมะพร้าว" data-price="5" onchange="calculateTotal()"> วุ้นมะพร้าว (+5฿)</label>
+        <label><input type="checkbox" value="แปะก๊วย" data-price="5" onchange="calculateTotal()"> แปะก๊วย (+5฿)</label>
+    </div>
+
+    <div class="section-title">3. ระดับความหวาน</div>
+    <div class="option-group">
+        <label><input type="radio" name="sweetness" value="หวานปกติ (100%)" checked> หวานปกติ (100%)</label>
+        <label><input type="radio" name="sweetness" value="หวานน้อย (50%)"> หวานน้อย (50%)</label>
+        <label><input type="radio" name="sweetness" value="ไม่ใส่น้ำตาล (0%)"> ไม่ใส่น้ำตาล (0%)</label>
+    </div>
+
+    <div class="section-title">4. ข้อมูลผู้สั่ง</div>
+    <input type="text" id="customer-name" placeholder="ชื่อลูกค้า / เบอร์โทร (เช่น คุณบี 081-xxx-xxxx)">
+    <textarea id="note" rows="2" placeholder="หมายเหตุเพิ่มเติม (เช่น แยกน้ำแข็ง, รับหน้าร้าน 18:30 น.)"></textarea>
+
+    <div class="summary-box">
+        ยอดรวมทั้งหมด: <span class="total-price" id="total-display">0</span> บาท
+    </div>
+
+    <button class="line-btn" onclick="sendToLine()">
+        💬 ส่งออเดอร์ผ่าน LINE
+    </button>
+</div>
+
+<script>
+    // แก้ไขรายการเมนูและราคาตรงนี้ได้เลย
+    const menus = [
+        { id: 1, name: "น้ำเต้าหู้ร้อน (ถุง/แก้ว)", price: 10, qty: 0 },
+        { id: 2, name: "น้ำเต้าหู้เย็น (ขวด)", price: 15, qty: 0 },
+        { id: 3, name: "น้ำเต้าหู้งาดำ", price: 15, qty: 0 },
+        { id: 4, name: "น้ำเต้าหู้ชาเขียว", price: 20, qty: 0 },
+        { id: 5, name: "ปาท่องโก๋ (ตัวละ)", price: 3, qty: 0 },
+        { id: 6, name: "สังขยาใบเตย (กระปุก)", price: 15, qty: 0 }
+    ];
+
+    const menuContainer = document.getElementById('menu-list');
+
+    function renderMenus() {
+        menuContainer.innerHTML = '';
+        menus.forEach((item, index) => {
+            menuContainer.innerHTML += `
+                <div class="item-row">
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-price">${item.price} บาท</div>
+                    </div>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                        <span class="qty-val">${item.qty}</span>
+                        <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function updateQty(index, change) {
+        if (menus[index].qty + change >= 0) {
+            menus[index].qty += change;
+            renderMenus();
+            calculateTotal();
+        }
+    }
+
+    function calculateTotal() {
+        let total = 0;
+        menus.forEach(m => total += m.price * m.qty);
+        
+        const toppings = document.querySelectorAll('#topping-list input:checked');
+        toppings.forEach(t => total += parseInt(t.getAttribute('data-price')));
+
+        document.getElementById('total-display').innerText = total;
+        return total;
+    }
+
+    function sendToLine() {
+        // * ใส่ LINE ID ของร้านคุณตรงนี้ (ต้องมี @ นำหน้า) *
+        const lineId = "@845mlqow"; 
+
+        let orderItems = [];
+        menus.forEach(m => {
+            if (m.qty > 0) {
+                orderItems.push(- ${m.name} x ${m.qty} (${m.price * m.qty}฿));
+            }
+        });
+
+        if (orderItems.length === 0) {
+            alert("กรุณาเลือกเมนูอย่างน้อย 1 รายการครับ");
+            return;
+        }
+
+        let selectedToppings = [];
+        document.querySelectorAll('#topping-list input:checked').forEach(t => {
+            selectedToppings.push(t.value);
+        });
+
+        const sweetness = document.querySelector('input[name="sweetness"]:checked').value;
+        const custName = document.getElementById('customer-name').value || "ไม่ระบุ";
+        const note = document.getElementById('note').value || "-";
+        const total = calculateTotal();
+
+        // สร้างข้อความสรุปออเดอร์
+        let message = 📋 *ออเดอร์สั่งน้ำเต้าหู้*\n;
+        message +=👤 ลูกค้า: ${custName}\n`;
+        message += ------------------\n;
+        message += orderItems.join('\n') + \n;
+        if (selectedToppings.length > 0) {
+            message += ➕ เพิ่มเครื่อง: ${selectedToppings.join(', ')}\n;
+        }
+        message +=🍯 ความหวาน: ${sweetness}\n`;
+        message +=📝 หมายเหตุ: ${note}\n`;
+        message += ------------------\n;
+        message +=💰 *ยอดรวม: ${total} บาท*`;
+
+        // เปิดแอป LINE พร้อมข้อความอัตโนมัติ
+        const encodedMessage = encodeURIComponent(message);
+        const lineUrl = https://line.me{lineId}/?${encodedMessage};
+        window.open(lineUrl, '_blank');
+    }
+
+    renderMenus();
+</script>
+
+</body>
+</html>

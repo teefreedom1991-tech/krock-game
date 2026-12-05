@@ -28,19 +28,19 @@
       text-shadow: 0 0 20px rgba(255, 190, 11, 0.6);
       font-size: 2.3rem;
       font-weight: 900;
-      margin: 0 0 8px 0;
+      margin: 0 0 6px 0;
     }
 
     p.subtitle {
       color: #b8b8d1;
       font-size: 1rem;
-      margin: 0 0 35px 0;
+      margin: 0 0 28px 0;
     }
 
     .menu-grid {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
       width: 100%;
       max-width: 360px;
     }
@@ -51,16 +51,14 @@
       gap: 18px;
       text-decoration: none;
       color: #ffffff;
-      padding: 22px 24px;
+      padding: 20px 22px;
       border-radius: 24px;
       text-align: left;
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: transform 0.2s;
       border: 2px solid rgba(255, 255, 255, 0.2);
     }
 
-    .game-card:active {
-      transform: scale(0.96);
-    }
+    .game-card:active { transform: scale(0.96); }
 
     .card-wheel {
       background: linear-gradient(135deg, #3a86ff, #8338ec);
@@ -72,20 +70,99 @@
       box-shadow: 0 8px 25px rgba(255, 0, 110, 0.4);
     }
 
-    .game-icon {
-      font-size: 3.2rem;
+    .game-icon { font-size: 3.1rem; }
+    .game-info h2 { margin: 0 0 4px 0; font-size: 1.35rem; font-weight: 900; }
+    .game-info p { margin: 0; font-size: 0.88rem; color: rgba(255, 255, 255, 0.85); }
+
+    .extra-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 360px;
+      margin-top: 26px;
     }
 
-    .game-info h2 {
-      margin: 0 0 4px 0;
-      font-size: 1.4rem;
-      font-weight: 900;
+    .action-btn {
+      padding: 13px 20px;
+      border-radius: 30px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s;
     }
 
-    .game-info p {
-      margin: 0;
-      font-size: 0.9rem;
-      color: rgba(255, 255, 255, 0.85);
+    .action-btn:active { transform: scale(0.96); }
+
+    .share-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+
+    .support-btn {
+      background: linear-gradient(45deg, #ffbe0b, #fb5607);
+      color: #110d24;
+      box-shadow: 0 4px 18px rgba(255, 190, 11, 0.35);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(10, 8, 22, 0.92);
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .modal-content {
+      background: linear-gradient(145deg, #1e1842, #151030);
+      border: 3px solid #ffbe0b;
+      border-radius: 24px;
+      padding: 26px 20px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255, 190, 11, 0.35);
+    }
+
+    .promptpay-box {
+      background: #110d24;
+      border: 1.5px dashed #ffbe0b;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 15px 0;
+    }
+
+    .copy-num-btn {
+      background: #3a86ff;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 15px;
+      font-family: 'Kanit', sans-serif;
+      font-weight: 600;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .close-btn {
+      background: linear-gradient(45deg, #06d6a0, #00b4d8);
+      color: #110d24;
+      border: none;
+      padding: 11px 30px;
+      font-size: 1.05rem;
+      font-family: 'Kanit', sans-serif;
+      font-weight: 800;
+      border-radius: 30px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
     }
   </style>
 </head>
@@ -111,6 +188,58 @@
       </div>
     </a>
   </div>
+
+  <div class="extra-actions">
+    <button class="action-btn share-btn" onclick="shareWeb()">📤 ชวนเพื่อนมาเล่น (แชร์ลิงก์)</button>
+    <button class="action-btn support-btn" onclick="openSupport()">🍻 ถูกใจเกมนี้ เลี้ยงค่ากับแกล้มผู้พัฒนา</button>
+  </div>
+
+  <div class="modal" id="supportModal">
+    <div class="modal-content">
+      <div style="font-size:2.5rem; margin-bottom:6px;">🍻</div>
+      <h2 style="margin:0 0 8px 0; color:#ffbe0b; font-size:1.4rem;">ขอบคุณที่แวะมาสนุกด้วยกัน!</h2>
+      <p style="font-size:0.95rem; color:#d0d0e8; margin:0; line-height:1.5;">หากเกมนี้ช่วยให้วงเหล้าของคุณสนุกขึ้น สามารถร่วมสนับสนุนค่ากับแกล้มให้คนทำเว็บได้ตามกำลังศรัทธาเลยครับ 🙏</p>
+
+      <div class="promptpay-box">
+        <div style="font-size:0.85rem; color:#ff85a1;">พร้อมเพย์ (PromptPay)</div>
+        <div id="ppNumber" style="font-size:1.35rem; font-weight:900; color:#ffffff; letter-spacing:1px; margin:4px 0;">08X-XXX-XXXX</div>
+        <div style="font-size:0.85rem; color:#8d8db3;">ชื่อบัญชี: นาย ธนันชัย คงเกื้อกูล</div>
+        <button class="copy-num-btn" onclick="copyPromptPay()">📋 0613788745</button>
+      </div>
+
+      <button class="close-btn" onclick="closeSupport()">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <script>
+    function shareWeb() {
+      const shareData = {
+        title: 'ปาร์ตี้วงเหล้า - วงล้อวัดดวง & ระเบิดเวลา',
+        text: 'มาเล่นเกมวงเหล้ากัน! ไม่ต้องโหลดแอป กดเล่นได้เลย 🍻💣',
+        url: window.location.href
+      };
+      if (navigator.share) {
+        navigator.share(shareData).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        alert("คัดลอกลิงก์เว็บเรียบร้อยแล้ว! ส่งเข้าแชทกลุ่มเพื่อนได้เลย 🍻");
+      }
+    }
+
+    function openSupport() {
+      document.getElementById('supportModal').style.display = 'flex';
+    }
+
+    function closeSupport() {
+      document.getElementById('supportModal').style.display = 'none';
+    }
+
+    function copyPromptPay() {
+      const num = document.getElementById('ppNumber').innerText.replace(/-/g, '');
+      navigator.clipboard.writeText(num);
+      alert("คัดลอกหมายเลขพร้อมเพย์เรียบร้อยแล้ว ขอบคุณมากครับ! 🙏🍻");
+    }
+  </script>
 
 </body>
 </html>

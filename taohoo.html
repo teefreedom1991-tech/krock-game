@@ -34,13 +34,12 @@
     <div class="section-title">1. เลือกเมนูหลัก</div>
     <div id="menu-list"></div>
 
-    <div class="section-title">2. เพิ่มเครื่อง / ท็อปปิ้ง (ฟรี)</div>
+    <div class="section-title">2. เพิ่มเครื่อง / ท็อปปิ้ง (ฟรี!)</div>
     <div class="option-group" id="topping-list">
-        <label><input type="checkbox" value="แมงลัก" data-price="5" onchange="calculateTotal()"> แมงลัก (0฿)</label>
-        <label><input type="checkbox" value="สาคู" data-price="5" onchange="calculateTotal()"> สาคู (0฿)</label>
-        <label><input type="checkbox" value="บาร์เลย์" data-price="5" onchange="calculateTotal()"> บาร์เลย์ (0฿)</label>
-        <label><input type="checkbox" value="วุ้น" data-price="5" onchange="calculateTotal()"> วุ้น (0฿)</label>
-        
+        <label><input type="checkbox" value="แมงลัก" data-price="0" onchange="calculateTotal()"> 1. แมงลัก</label>
+        <label><input type="checkbox" value="สาคู" data-price="0" onchange="calculateTotal()"> 2. สาคู</label>
+        <label><input type="checkbox" value="บาร์เลย์" data-price="0" onchange="calculateTotal()"> 3. บาร์เลย์</label>
+        <label><input type="checkbox" value="วุ้น" data-price="0" onchange="calculateTotal()"> 4. วุ้น</label>
     </div>
 
     <div class="section-title">3. ระดับความหวาน</div>
@@ -52,7 +51,7 @@
 
     <div class="section-title">4. ข้อมูลผู้สั่ง</div>
     <input type="text" id="customer-name" placeholder="ชื่อลูกค้า / เบอร์โทร (เช่น คุณบี 081-xxx-xxxx)">
-    <textarea id="note" rows="2" placeholder="หมายเหตุเพิ่มเติม (เช่น แยกน้ำตาล, รับหน้าร้าน 18:30 น.)"></textarea>
+    <textarea id="note" rows="2" placeholder="หมายเหตุเพิ่มเติม (เช่น แยกน้ำแข็ง, รับหน้าร้าน 18:30 น.)"></textarea>
 
     <div class="summary-box">
         ยอดรวมทั้งหมด: <span class="total-price" id="total-display">0</span> บาท
@@ -149,7 +148,7 @@
         message += "------------------\n";
         message += orderItems.join("\n") + "\n";
         if (selectedToppings.length > 0) {
-            message += "➕ เพิ่มเครื่อง: " + selectedToppings.join(", ") + "\n";
+            message += "➕ เพิ่มเครื่อง (ฟรี): " + selectedToppings.join(", ") + "\n";
         }
         message += "🍯 ความหวาน: " + sweetness + "\n";
         message += "📝 หมายเหตุ: " + note + "\n";

@@ -73,25 +73,25 @@
         { id: 6, name: "สังขยาใบเตย (กระปุก)", price: 15, qty: 0 }
     ];
 
-    const menuContainer = document.getElementById('menu-list');
+    const menuContainer = document.getElementById("menu-list");
 
     function renderMenus() {
-        menuContainer.innerHTML = '';
-        menus.forEach((item, index) => {
-            menuContainer.innerHTML += `
-                <div class="item-row">
-                    <div class="item-info">
-                        <div class="item-name">${item.name}</div>
-                        <div class="item-price">${item.price} บาท</div>
-                    </div>
-                    <div class="qty-control">
-                        <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
-                        <span class="qty-val">${item.qty}</span>
-                        <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
-                    </div>
-                </div>
-            `;
-        });
+        menuContainer.innerHTML = "";
+        for (let i = 0; i < menus.length; i++) {
+            let item = menus[i];
+            menuContainer.innerHTML += 
+                '<div class="item-row">' +
+                    '<div class="item-info">' +
+                        '<div class="item-name">' + item.name + '</div>' +
+                        '<div class="item-price">' + item.price + ' บาท</div>' +
+                    '</div>' +
+                    '<div class="qty-control">' +
+                        '<button class="qty-btn" onclick="updateQty(' + i + ', -1)">-</button>' +
+                        '<span class="qty-val">' + item.qty + '</span>' +
+                        '<button class="qty-btn" onclick="updateQty(' + i + ', 1)">+</button>' +
+                    '</div>' +
+                '</div>';
+        }
     }
 
     function updateQty(index, change) {
@@ -104,24 +104,30 @@
 
     function calculateTotal() {
         let total = 0;
-        menus.forEach(m => total += m.price * m.qty);
+        for (let i = 0; i < menus.length; i++) {
+            total += menus[i].price * menus[i].qty;
+        }
         
-        const toppings = document.querySelectorAll('#topping-list input:checked');
-        toppings.forEach(t => total += parseInt(t.getAttribute('data-price')));
+        const toppings = document.querySelectorAll("#topping-list input:checked");
+        for (let i = 0; i < toppings.length; i++) {
+            total += parseInt(toppings[i].getAttribute("data-price"));
+        }
 
-        document.getElementById('total-display').innerText = total;
+        document.getElementById("total-display").innerText = total;
         return total;
     }
 
     function sendToLine() {
+        // * แก้ @your_line_id เป็น LINE ID ของร้านคุณตรงนี้ *
         const lineId = "@your_line_id"; 
 
         let orderItems = [];
-        menus.forEach(m => {
+        for (let i = 0; i < menus.length; i++) {
+            let m = menus[i];
             if (m.qty > 0) {
-                orderItems.push(- ${m.name} x ${m.qty} (${m.price * m.qty}฿));
+                orderItems.push("- " + m.name + " x " + m.qty + " (" + (m.price * m.qty) + "฿)");
             }
-        });
+        }
 
         if (orderItems.length === 0) {
             alert("กรุณาเลือกเมนูอย่างน้อย 1 รายการครับ");
@@ -129,30 +135,31 @@
         }
 
         let selectedToppings = [];
-        document.querySelectorAll('#topping-list input:checked').forEach(t => {
-            selectedToppings.push(t.value);
-        });
+        const checkedToppings = document.querySelectorAll("#topping-list input:checked");
+        for (let i = 0; i < checkedToppings.length; i++) {
+            selectedToppings.push(checkedToppings[i].value);
+        }
 
         const sweetness = document.querySelector('input[name="sweetness"]:checked').value;
-        const custName = document.getElementById('customer-name').value || "ไม่ระบุ";
-        const note = document.getElementById('note').value || "-";
+        const custName = document.getElementById("customer-name").value || "ไม่ระบุ";
+        const note = document.getElementById("note").value || "-";
         const total = calculateTotal();
 
-        let message = 📋 *ออเดอร์สั่งน้ำเต้าหู้*\n;
-        message +=👤 ลูกค้า: ${custName}\n`;
-        message += ------------------\n;
-        message += orderItems.join('\n') + \n;
+        let message = "📋 ออเดอร์สั่งน้ำเต้าหู้\n";
+        message += "👤 ลูกค้า: " + custName + "\n";
+        message += "------------------\n";
+        message += orderItems.join("\n") + "\n";
         if (selectedToppings.length > 0) {
-            message += ➕ เพิ่มเครื่อง: ${selectedToppings.join(', ')}\n;
+            message += "➕ เพิ่มเครื่อง: " + selectedToppings.join(", ") + "\n";
         }
-        message +=🍯 ความหวาน: ${sweetness}\n`;
-        message +=📝 หมายเหตุ: ${note}\n`;
-        message += ------------------\n;
-        message +=💰 *ยอดรวม: ${total} บาท*`;
+        message += "🍯 ความหวาน: " + sweetness + "\n";
+        message += "📝 หมายเหตุ: " + note + "\n";
+        message += "------------------\n";
+        message += "💰 ยอดรวม: " + total + " บาท";
 
         const encodedMessage = encodeURIComponent(message);
-        const lineUrl = https://line.me{lineId}/?${encodedMessage};
-        window.open(lineUrl, '_blank');
+        const lineUrl = "https://line.me" + lineId + "/?" + encodedMessage;
+        window.open(lineUrl, "_blank");
     }
 
     renderMenus();

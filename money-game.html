@@ -314,17 +314,42 @@
   </div>
 
   <script>
-    function getCityArt(bg1, bg2, icon, waveColor) {
-      const svg = '<svg xmlns="http://w3.org' + '/2000/svg" viewBox="0 0 120 120">' +
-        '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
-        '<rect width="120" height="120" fill="url(#g)"/>' +
-        '<circle cx="92" cy="28" r="14" fill="#ffd166" opacity="0.7"/>' +
-        '<path d="M0 85 Q 30 70 60 85 T 120 85 L 120 120 L 0 120 Z" fill="' + waveColor + '" opacity="0.65"/>' +
-        '<text x="60" y="68" font-size="44" text-anchor="middle" dominant-baseline="middle">' + icon + '</text>' +
-        '</svg>';
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-    }
+   function getCityArt(bg1, bg2, icon, waveColor) {
+      const c = document.createElement('canvas');
+      c.width = 120;
+      c.height = 120;
+      const ctx = c.getContext('2d');
 
+      const grad = ctx.createLinearGradient(0, 0, 0, 120);
+      grad.addColorStop(0, bg1);
+      grad.addColorStop(1, bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 120, 120);
+
+      ctx.fillStyle = "rgba(255, 209, 102, 0.75)";
+      ctx.beginPath();
+      ctx.arc(90, 30, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = waveColor;
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath();
+      ctx.moveTo(0, 85);
+      ctx.quadraticCurveTo(30, 65, 60, 85);
+      ctx.quadraticCurveTo(90, 105, 120, 85);
+      ctx.lineTo(120, 120);
+      ctx.lineTo(0, 120);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.globalAlpha = 1;
+      ctx.font = "44px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(icon, 60, 62);
+
+      return c.toDataURL();
+    }
     const cellsData = [
       { id: 0, name: "🏁 จุดเริ่ม", type: "start", price: 0, bar: "#06d6a0", img: getCityArt("#06d6a0", "#073b4c", "🚩", "#ffd166"), row: 1, col: 1 },
       { id: 1, name: "พัทยา", type: "land", price: 1000, rent: 400, bar: "#4cc9f0", img: getCityArt("#00b4d8", "#03045e", "🏖️", "#90e0ef"), row: 1, col: 2 },

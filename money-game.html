@@ -314,23 +314,34 @@
   </div>
 
   <script>
+    function getCityArt(bg1, bg2, icon, waveColor) {
+      const svg = '<svg xmlns="http://w3.org' + '/2000/svg" viewBox="0 0 120 120">' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
+        '<rect width="120" height="120" fill="url(#g)"/>' +
+        '<circle cx="92" cy="28" r="14" fill="#ffd166" opacity="0.7"/>' +
+        '<path d="M0 85 Q 30 70 60 85 T 120 85 L 120 120 L 0 120 Z" fill="' + waveColor + '" opacity="0.65"/>' +
+        '<text x="60" y="68" font-size="44" text-anchor="middle" dominant-baseline="middle">' + icon + '</text>' +
+        '</svg>';
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
     const cellsData = [
-      { id: 0, name: "🏁 จุดเริ่ม", type: "start", price: 0, bar: "#06d6a0", img: "https://unsplash.com", row: 1, col: 1 },
-      { id: 1, name: "พัทยา", type: "land", price: 1000, rent: 400, bar: "#4cc9f0", img: "https://unsplash.com", row: 1, col: 2 },
-      { id: 2, name: "บางแสน", type: "land", price: 1200, rent: 500, bar: "#4cc9f0", img: "https://unsplash.com", row: 1, col: 3 },
-      { id: 3, name: "❓ วัดดวง", type: "chance", price: 0, bar: "#f72585", img: "https://unsplash.com", row: 1, col: 4 },
-      { id: 4, name: "หัวหิน", type: "land", price: 1500, rent: 600, bar: "#4361ee", img: "https://unsplash.com", row: 1, col: 5 },
-      { id: 5, name: "เชียงใหม่", type: "land", price: 1800, rent: 750, bar: "#7209b7", img: "https://unsplash.com", row: 2, col: 5 },
-      { id: 6, name: "🍻 วงเหล้า", type: "party", price: 0, bar: "#ffbe0b", img: "https://unsplash.com", row: 3, col: 5 },
-      { id: 7, name: "เชียงราย", type: "land", price: 2000, rent: 850, bar: "#7209b7", img: "https://unsplash.com", row: 4, col: 5 },
-      { id: 8, name: "🚓 ติดคุก!", type: "jail", price: 0, bar: "#ef233c", img: "https://unsplash.com", row: 5, col: 5 },
-      { id: 9, name: "ขอนแก่น", type: "land", price: 2200, rent: 950, bar: "#fb5607", img: "https://unsplash.com", row: 5, col: 4 },
-      { id: 10, name: "❓ วัดดวง", type: "chance", price: 0, bar: "#f72585", img: "https://unsplash.com", row: 5, col: 3 },
-      { id: 11, name: "โคราช", type: "land", price: 2500, rent: 1100, bar: "#fb5607", img: "https://unsplash.com", row: 5, col: 2 },
-      { id: 12, name: "ภูเก็ต", type: "land", price: 3000, rent: 1400, bar: "#ff006e", img: "https://unsplash.com", row: 5, col: 1 },
-      { id: 13, name: "สมุย", type: "land", price: 3200, rent: 1500, bar: "#ff006e", img: "https://unsplash.com", row: 4, col: 1 },
-      { id: 14, name: "💸 จ่ายภาษี", type: "tax", price: 1000, bar: "#8d99ae", img: "https://unsplash.com", row: 3, col: 1 },
-      { id: 15, name: "กรุงเทพฯ", type: "land", price: 4000, rent: 2000, bar: "#ffd166", img: "https://unsplash.com", row: 2, col: 1 }
+      { id: 0, name: "🏁 จุดเริ่ม", type: "start", price: 0, bar: "#06d6a0", img: getCityArt("#06d6a0", "#073b4c", "🚩", "#ffd166"), row: 1, col: 1 },
+      { id: 1, name: "พัทยา", type: "land", price: 1000, rent: 400, bar: "#4cc9f0", img: getCityArt("#00b4d8", "#03045e", "🏖️", "#90e0ef"), row: 1, col: 2 },
+      { id: 2, name: "บางแสน", type: "land", price: 1200, rent: 500, bar: "#4cc9f0", img: getCityArt("#48cae4", "#023e8a", "🌴", "#ade8f4"), row: 1, col: 3 },
+      { id: 3, name: "❓ วัดดวง", type: "chance", price: 0, bar: "#f72585", img: getCityArt("#b5179e", "#3a0ca3", "🃏", "#f72585"), row: 1, col: 4 },
+      { id: 4, name: "หัวหิน", type: "land", price: 1500, rent: 600, bar: "#4361ee", img: getCityArt("#3a86ff", "#1d3557", "🐎", "#a8dadc"), row: 1, col: 5 },
+      { id: 5, name: "เชียงใหม่", type: "land", price: 1800, rent: 750, bar: "#7209b7", img: getCityArt("#7209b7", "#240046", "🏯", "#c77dff"), row: 2, col: 5 },
+      { id: 6, name: "🍻 วงเหล้า", type: "party", price: 0, bar: "#ffbe0b", img: getCityArt("#f77f00", "#540b0e", "🍻", "#fcbf49"), row: 3, col: 5 },
+      { id: 7, name: "เชียงราย", type: "land", price: 2000, rent: 850, bar: "#7209b7", img: getCityArt("#4cc9f0", "#3c096c", "⛩️", "#e0aaff"), row: 4, col: 5 },
+      { id: 8, name: "🚓 ติดคุก!", type: "jail", price: 0, bar: "#ef233c", img: getCityArt("#d90429", "#2b2d42", "⛓️", "#8d99ae"), row: 5, col: 5 },
+      { id: 9, name: "ขอนแก่น", type: "land", price: 2200, rent: 950, bar: "#fb5607", img: getCityArt("#fb8500", "#370617", "🦕", "#ffb703"), row: 5, col: 4 },
+      { id: 10, name: "❓ วัดดวง", type: "chance", price: 0, bar: "#f72585", img: getCityArt("#b5179e", "#3a0ca3", "🎲", "#f72585"), row: 5, col: 3 },
+      { id: 11, name: "โคราช", type: "land", price: 2500, rent: 1100, bar: "#fb5607", img: getCityArt("#e85d04", "#370617", "🗿", "#faa307"), row: 5, col: 2 },
+      { id: 12, name: "ภูเก็ต", type: "land", price: 3000, rent: 1400, bar: "#ff006e", img: getCityArt("#ff006e", "#0077b6", "⛵", "#00b4d8"), row: 5, col: 1 },
+      { id: 13, name: "สมุย", type: "land", price: 3200, rent: 1500, bar: "#ff006e", img: getCityArt("#ff4d6d", "#023e8a", "🏝️", "#48cae4"), row: 4, col: 1 },
+      { id: 14, name: "💸 จ่ายภาษี", type: "tax", price: 1000, bar: "#8d99ae", img: getCityArt("#4a4e69", "#1a1a2e", "💸", "#9a8c98"), row: 3, col: 1 },
+      { id: 15, name: "กรุงเทพฯ", type: "land", price: 4000, rent: 2000, bar: "#ffd166", img: getCityArt("#ffb703", "#5f0f40", "👑", "#ffd166"), row: 2, col: 1 }
     ];
 
     const playerColors = ["#ff006e", "#00bbf9", "#fee440", "#00f5d4"];

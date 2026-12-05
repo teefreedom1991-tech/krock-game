@@ -9,7 +9,7 @@
 
     body {
       font-family: 'Kanit', sans-serif;
-      background: radial-gradient(circle at top, #1b3b2b, #0d1f17);
+      background: radial-gradient(circle at top, #2b1954, #110926 80%);
       color: #ffffff;
       display: flex;
       flex-direction: column;
@@ -23,7 +23,7 @@
 
     .top-bar {
       width: 100%;
-      max-width: 420px;
+      max-width: 410px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -32,10 +32,11 @@
 
     .nav-btn {
       text-decoration: none;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
       color: #ffffff;
-      padding: 6px 14px;
+      padding: 7px 15px;
       border-radius: 20px;
       font-family: 'Kanit', sans-serif;
       font-size: 0.85rem;
@@ -43,16 +44,15 @@
       cursor: pointer;
     }
 
-    /* หน้าเลือกโหมดการเล่น */
     .setup-box {
-      background: rgba(20, 45, 34, 0.9);
-      border: 2px solid #06d6a0;
-      border-radius: 24px;
-      padding: 24px 20px;
+      background: linear-gradient(145deg, rgba(43, 25, 84, 0.9), rgba(20, 12, 46, 0.95));
+      border: 2.5px solid #ffd166;
+      border-radius: 28px;
+      padding: 28px 22px;
       width: 100%;
       max-width: 380px;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(255, 209, 102, 0.25);
       margin-top: 20px;
     }
 
@@ -60,64 +60,68 @@
       width: 100%;
       padding: 15px;
       margin-bottom: 12px;
-      border: none;
-      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
       font-family: 'Kanit', sans-serif;
       font-size: 1.1rem;
       font-weight: 800;
       color: #ffffff;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
       transition: transform 0.15s;
     }
-
     .mode-btn:active { transform: scale(0.96); }
 
-    /* กระดานเกม 5x5 (16 ช่องรอบนอก) */
+    /* กระดานเกมสไตล์พรีเมียม */
     .board {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       grid-template-rows: repeat(5, 1fr);
-      gap: 4px;
+      gap: 5px;
       width: 100%;
-      max-width: 400px;
+      max-width: 405px;
       aspect-ratio: 1 / 1;
-      background: #091510;
+      background: linear-gradient(135deg, #ffd166, #f77f00);
       padding: 6px;
-      border-radius: 16px;
-      border: 3px solid #ffbe0b;
-      box-shadow: 0 0 25px rgba(6, 214, 160, 0.3);
+      border-radius: 20px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.7), 0 0 25px rgba(255, 209, 102, 0.35);
       box-sizing: border-box;
     }
 
     .cell {
-      background: #1e3f30;
-      border-radius: 8px;
-      padding: 3px;
+      background: linear-gradient(180deg, #241744, #180f30);
+      border-radius: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
       text-align: center;
       position: relative;
-      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
       overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .cell-bar {
+      width: 100%;
+      height: 11px;
+      background: #4a4e69;
     }
 
     .cell-name {
-      font-size: 0.65rem;
-      font-weight: 700;
+      font-size: 0.68rem;
+      font-weight: 800;
       line-height: 1.1;
       color: #ffffff;
+      padding: 0 2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     }
 
     .cell-price {
-      font-size: 0.6rem;
-      color: #ffbe0b;
-      font-weight: 600;
+      font-size: 0.62rem;
+      color: #ffd166;
+      font-weight: 700;
+      padding-bottom: 3px;
     }
 
     .tokens {
@@ -126,108 +130,103 @@
       justify-content: center;
       gap: 2px;
       min-height: 16px;
+      z-index: 2;
     }
 
     .token {
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      border: 1.5px solid #ffffff;
-      font-size: 0.55rem;
+      border: 2px solid #ffffff;
+      font-size: 0.6rem;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
     }
 
-    /* พื้นที่ตรงกลางกระดาน (3x3) */
+    /* พื้นที่ตรงกลางกระดาน */
     .center-area {
       grid-column: 2 / 5;
       grid-row: 2 / 5;
-      background: radial-gradient(circle, #173628, #0e2219);
-      border-radius: 12px;
+      background: radial-gradient(circle, #321d63, #170d33);
+      border-radius: 14px;
+      border: 2px solid rgba(255, 209, 102, 0.4);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px;
-      text-align: center;
+      padding: 8px;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
     }
 
     .dice-box {
-      font-size: 2.6rem;
-      margin: 4px 0;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+      font-size: 3rem;
+      margin: 2px 0;
+      filter: drop-shadow(0 0 12px rgba(255, 209, 102, 0.7));
     }
 
     .roll-btn {
       background: linear-gradient(45deg, #ffbe0b, #fb5607);
-      color: #110d24;
-      border: none;
-      padding: 10px 22px;
+      color: #110926;
+      border: 2px solid #ffffff;
+      padding: 9px 22px;
       border-radius: 25px;
       font-family: 'Kanit', sans-serif;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 4px 15px rgba(255, 190, 11, 0.4);
+      box-shadow: 0 4px 15px rgba(251, 86, 7, 0.6);
+    }
+    .roll-btn:disabled { background: #4a4a68; border-color: #666; color: #aaa; cursor: not-allowed; box-shadow: none; }
+
+    .log-box {
+      width: 100%;
+      max-width: 405px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #ffd166;
+      text-align: center;
+      box-sizing: border-box;
     }
 
-    .roll-btn:disabled {
-      background: #4a5d54;
-      color: #999;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    /* แถบแสดงเงินของผู้เล่นด้านล่าง */
     .players-panel {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       width: 100%;
-      max-width: 400px;
-      margin-top: 10px;
+      max-width: 405px;
+      margin-top: 8px;
     }
 
     .p-card {
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.1);
       border-radius: 14px;
-      padding: 8px 10px;
+      padding: 8px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
     }
 
     .p-card.active-turn {
-      border-color: #ffbe0b;
-      background: rgba(255, 190, 11, 0.15);
-      box-shadow: 0 0 12px rgba(255, 190, 11, 0.3);
+      border-color: #ffd166;
+      background: linear-gradient(90deg, rgba(255, 209, 102, 0.2), rgba(251, 86, 7, 0.15));
+      box-shadow: 0 0 15px rgba(255, 209, 102, 0.35);
     }
 
-    .log-box {
-      width: 100%;
-      max-width: 400px;
-      background: rgba(0, 0, 0, 0.45);
-      border-radius: 12px;
-      padding: 8px 12px;
-      margin-top: 8px;
-      font-size: 0.85rem;
-      color: #a8e6cf;
-      text-align: center;
-      box-sizing: border-box;
-      min-height: 36px;
-    }
-
-    /* Popup ซื้อที่ดิน / จบเกม */
     .modal {
       display: none;
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(5, 15, 10, 0.88);
+      background: rgba(10, 5, 22, 0.9);
       align-items: center;
       justify-content: center;
       z-index: 30;
@@ -236,13 +235,14 @@
     }
 
     .modal-content {
-      background: linear-gradient(145deg, #1b3b2b, #0f241a);
-      border: 3px solid #ffbe0b;
-      border-radius: 24px;
-      padding: 24px 20px;
+      background: linear-gradient(145deg, #2b1954, #140c2e);
+      border: 3px solid #ffd166;
+      border-radius: 26px;
+      padding: 26px 20px;
       max-width: 350px;
       width: 100%;
       text-align: center;
+      box-shadow: 0 0 40px rgba(255, 209, 102, 0.4);
     }
   </style>
 </head>
@@ -250,72 +250,68 @@
 
   <div class="top-bar">
     <a href="index.html" class="nav-btn">⬅️ กลับหน้าหลัก</a>
-    <button id="resetMenuBtn" onclick="backToSetup()" class="nav-btn" style="display:none; border-color:#ffbe0b; color:#ffbe0b;">🔄 เปลี่ยนจำนวนคน</button>
+    <button id="resetMenuBtn" onclick="backToSetup()" class="nav-btn" style="display:none; border-color:#ffd166; color:#ffd166;">🔄 เปลี่ยนจำนวนคน</button>
   </div>
 
-  <!-- หน้าเลือกโหมดการเล่น -->
   <div id="setupScreen" class="setup-box">
-    <h1 style="color:#ffbe0b; margin:0 0 6px 0; font-size:1.9rem; font-weight:900;">💰 เกมเศรษฐี 💰</h1>
-    <p style="color:#b8d8c8; font-size:0.95rem; margin:0 0 22px 0;">เลือกโหมดการเล่น (ผลัดกันทอยในเครื่องเดียว)</p>
+    <div style="font-size:3rem; margin-bottom:4px;">👑</div>
+    <h1 style="color:#ffd166; text-shadow:0 0 15px rgba(255,209,102,0.5); margin:0 0 6px 0; font-size:2rem; font-weight:900;">เกมเศรษฐีปาร์ตี้</h1>
+    <p style="color:#d0c4eb; font-size:0.95rem; margin:0 0 22px 0;">เลือกโหมดการเล่น (ผลัดกันทอยในเครื่องเดียว)</p>
 
     <button class="mode-btn" onclick="startGame('ai')" style="background:linear-gradient(45deg, #3a86ff, #8338ec);">🤖 เล่นคนเดียว แข่งกับ AI</button>
     <button class="mode-btn" onclick="startGame('2p')" style="background:linear-gradient(45deg, #06d6a0, #118ab2);">👥 เล่นกับเพื่อน 2 คน (1 vs 1)</button>
-    <button class="mode-btn" onclick="startGame('3p')" style="background:linear-gradient(45deg, #ffbe0b, #fb5607); color:#110d24;">👨‍👩‍👦 เล่นเป็นกลุ่ม 3 คน</button>
+    <button class="mode-btn" onclick="startGame('3p')" style="background:linear-gradient(45deg, #ffd166, #fb5607); color:#110926;">👨‍👩‍👦 เล่นเป็นกลุ่ม 3 คน</button>
     <button class="mode-btn" onclick="startGame('4p')" style="background:linear-gradient(45deg, #ff006e, #fb5607);">🎉 เล่นปาร์ตี้ 4 คน</button>
   </div>
 
-  <!-- หน้ากระดานเกม -->
   <div id="gameScreen" style="display:none; flex-direction:column; align-items:center; width:100%;">
     <div class="board" id="boardGrid"></div>
     <div class="log-box" id="gameLog">กด "ทอยลูกเต๋า" เพื่อเริ่มเดิน!</div>
     <div class="players-panel" id="playersPanel"></div>
   </div>
 
-  <!-- หน้าต่างถามซื้อที่ดิน -->
   <div class="modal" id="buyModal">
     <div class="modal-content">
-      <div style="font-size:2.4rem; margin-bottom:6px;">🏠</div>
-      <h2 id="buyTitle" style="margin:0 0 8px 0; color:#ffbe0b;">ซื้อที่ดินนี้ไหม?</h2>
+      <div style="font-size:2.6rem; margin-bottom:6px;">🏰</div>
+      <h2 id="buyTitle" style="margin:0 0 8px 0; color:#ffd166;">ซื้อโฉนดนี้ไหม?</h2>
       <p id="buyDesc" style="font-size:1rem; color:#ffffff; margin:0 0 20px 0;"></p>
       <div style="display:flex; gap:10px;">
-        <button onclick="confirmBuy(true)" style="flex:1; background:#06d6a0; color:#110d24; border:none; padding:12px; border-radius:20px; font-family:'Kanit',sans-serif; font-weight:800; font-size:1rem; cursor:pointer;">✅ ซื้อเลย!</button>
+        <button onclick="confirmBuy(true)" style="flex:1; background:linear-gradient(45deg,#06d6a0,#00b4d8); color:#110926; border:none; padding:12px; border-radius:20px; font-family:'Kanit',sans-serif; font-weight:900; font-size:1rem; cursor:pointer;">✅ ซื้อเลย!</button>
         <button onclick="confirmBuy(false)" style="flex:1; background:#ff006e; color:#ffffff; border:none; padding:12px; border-radius:20px; font-family:'Kanit',sans-serif; font-weight:800; font-size:1rem; cursor:pointer;">❌ ไม่ซื้อ</button>
       </div>
     </div>
   </div>
 
-  <!-- หน้าต่างสรุปผู้ชนะ -->
   <div class="modal" id="winModal">
     <div class="modal-content">
-      <div style="font-size:3rem; margin-bottom:6px;">🏆</div>
-      <h2 id="winTitle" style="margin:0 0 8px 0; color:#ffbe0b; font-size:1.6rem;">จบเกม!</h2>
+      <div style="font-size:3.2rem; margin-bottom:6px;">🏆</div>
+      <h2 id="winTitle" style="margin:0 0 8px 0; color:#ffd166; font-size:1.6rem;">จบเกม!</h2>
       <p id="winDesc" style="font-size:1.05rem; color:#ffffff; margin:0 0 22px 0;"></p>
-      <button onclick="backToSetup()" style="width:100%; background:#06d6a0; color:#110d24; border:none; padding:12px; border-radius:20px; font-family:'Kanit',sans-serif; font-weight:900; font-size:1.1rem; cursor:pointer; margin-bottom:8px;">🔄 เล่นใหม่อีกครั้ง</button>
+      <button onclick="backToSetup()" style="width:100%; background:linear-gradient(45deg,#06d6a0,#00b4d8); color:#110926; border:none; padding:12px; border-radius:20px; font-family:'Kanit',sans-serif; font-weight:900; font-size:1.1rem; cursor:pointer; margin-bottom:8px;">🔄 เล่นใหม่อีกครั้ง</button>
       <a href="index.html" style="display:block; text-decoration:none; background:rgba(255,255,255,0.15); color:#fff; padding:10px; border-radius:20px; font-weight:700;">⬅️ กลับหน้าเมนูรวมเกม</a>
     </div>
   </div>
   <script>
-    // ช่องกระดาน 16 ช่อง (เดินวนตามเข็มนาฬิกา)
     const cellsData = [
-      { id: 0, name: "🏁 จุดเริ่มต้น", type: "start", price: 0, row: 1, col: 1 },
-      { id: 1, name: "พัทยา", type: "land", price: 1000, rent: 400, row: 1, col: 2 },
-      { id: 2, name: "บางแสน", type: "land", price: 1200, rent: 500, row: 1, col: 3 },
-      { id: 3, name: "❓ วัดดวง", type: "chance", price: 0, row: 1, col: 4 },
-      { id: 4, name: "หัวหิน", type: "land", price: 1500, rent: 600, row: 1, col: 5 },
-      { id: 5, name: "เชียงใหม่", type: "land", price: 1800, rent: 750, row: 2, col: 5 },
-      { id: 6, name: "🍻 วงเหล้า", type: "party", price: 0, row: 3, col: 5 },
-      { id: 7, name: "เชียงราย", type: "land", price: 2000, rent: 850, row: 4, col: 5 },
-      { id: 8, name: "🚓 ติดคุก!", type: "jail", price: 0, row: 5, col: 5 },
-      { id: 9, name: "ขอนแก่น", type: "land", price: 2200, rent: 950, row: 5, col: 4 },
-      { id: 10, name: "❓ วัดดวง", type: "chance", price: 0, row: 5, col: 3 },
-      { id: 11, name: "โคราช", type: "land", price: 2500, rent: 1100, row: 5, col: 2 },
-      { id: 12, name: "ภูเก็ต", type: "land", price: 3000, rent: 1400, row: 5, col: 1 },
-      { id: 13, name: "สมุย", type: "land", price: 3200, rent: 1500, row: 4, col: 1 },
-      { id: 14, name: "💸 จ่ายภาษี", type: "tax", price: 1000, row: 3, col: 1 },
-      { id: 15, name: "กรุงเทพฯ", type: "land", price: 4000, rent: 2000, row: 2, col: 1 }
+      { id: 0, name: "🏁 จุดเริ่ม", type: "start", price: 0, bar: "#06d6a0", row: 1, col: 1 },
+      { id: 1, name: "พัทยา", type: "land", price: 1000, rent: 400, bar: "#4cc9f0", row: 1, col: 2 },
+      { id: 2, name: "บางแสน", type: "land", price: 1200, rent: 500, bar: "#4cc9f0", row: 1, col: 3 },
+      { id: 3, name: "❓ วัดดวง", type: "chance", price: 0, bar: "#f72585", row: 1, col: 4 },
+      { id: 4, name: "หัวหิน", type: "land", price: 1500, rent: 600, bar: "#4361ee", row: 1, col: 5 },
+      { id: 5, name: "เชียงใหม่", type: "land", price: 1800, rent: 750, bar: "#7209b7", row: 2, col: 5 },
+      { id: 6, name: "🍻 วงเหล้า", type: "party", price: 0, bar: "#ffbe0b", row: 3, col: 5 },
+      { id: 7, name: "เชียงราย", type: "land", price: 2000, rent: 850, bar: "#7209b7", row: 4, col: 5 },
+      { id: 8, name: "🚓 ติดคุก!", type: "jail", price: 0, bar: "#ef233c", row: 5, col: 5 },
+      { id: 9, name: "ขอนแก่น", type: "land", price: 2200, rent: 950, bar: "#fb5607", row: 5, col: 4 },
+      { id: 10, name: "❓ วัดดวง", type: "chance", price: 0, bar: "#f72585", row: 5, col: 3 },
+      { id: 11, name: "โคราช", type: "land", price: 2500, rent: 1100, bar: "#fb5607", row: 5, col: 2 },
+      { id: 12, name: "ภูเก็ต", type: "land", price: 3000, rent: 1400, bar: "#ff006e", row: 5, col: 1 },
+      { id: 13, name: "สมุย", type: "land", price: 3200, rent: 1500, bar: "#ff006e", row: 4, col: 1 },
+      { id: 14, name: "💸 จ่ายภาษี", type: "tax", price: 1000, bar: "#8d99ae", row: 3, col: 1 },
+      { id: 15, name: "กรุงเทพฯ", type: "land", price: 4000, rent: 2000, bar: "#ffd166", row: 2, col: 1 }
     ];
 
-    const playerColors = ["#ff006e", "#3a86ff", "#ffbe0b", "#06d6a0"];
+    const playerColors = ["#ff006e", "#00bbf9", "#fee440", "#00f5d4"];
     const diceIcons = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
     let players = [];
@@ -374,7 +370,7 @@
 
         if (owners[cell.id] !== undefined) {
           div.style.borderColor = players[owners[cell.id]].color;
-          div.style.background = players[owners[cell.id]].color + "33";
+          div.style.boxShadow = "inset 0 0 12px " + players[owners[cell.id]].color;
         }
 
         const priceText = cell.type === "land" ? (owners[cell.id] !== undefined ? "เช่า " + cell.rent : cell.price + "฿") : (cell.type === "tax" ? "-1000฿" : "");
@@ -382,18 +378,21 @@
         let tokensHtml = '<div class="tokens">';
         players.forEach(p => {
           if (!p.bankrupt && p.pos === cell.id) {
-            tokensHtml += '<div class="token" style="background:' + p.color + '; color:#fff;">' + (p.isAI ? 'B' : (p.id + 1)) + '</div>';
+            tokensHtml += '<div class="token" style="background:' + p.color + '; color:#110926;">' + (p.isAI ? 'B' : (p.id + 1)) + '</div>';
           }
         });
         tokensHtml += '</div>';
 
-        div.innerHTML = '<div class="cell-name">' + cell.name + '</div>' + tokensHtml + '<div class="cell-price">' + priceText + '</div>';
+        div.innerHTML = '<div class="cell-bar" style="background:' + cell.bar + ';"></div>' +
+                        '<div class="cell-name">' + cell.name + '</div>' +
+                        tokensHtml +
+                        '<div class="cell-price">' + priceText + '</div>';
         grid.appendChild(div);
       });
 
       const center = document.createElement('div');
       center.className = "center-area";
-      center.innerHTML = '<div id="turnTitle" style="font-size:0.95rem; font-weight:800; color:#ffbe0b;">ตาของ...</div>' +
+      center.innerHTML = '<div id="turnTitle" style="font-size:0.95rem; font-weight:900; color:#ffd166;">ตาของ...</div>' +
                          '<div id="diceDisplay" class="dice-box">🎲</div>' +
                          '<button id="rollBtn" class="roll-btn" onclick="rollDice()">ทอยลูกเต๋า</button>';
       grid.appendChild(center);
@@ -406,8 +405,8 @@
         const card = document.createElement('div');
         card.className = "p-card" + (idx === currentTurn && !p.bankrupt ? " active-turn" : "");
         if (p.bankrupt) card.style.opacity = "0.4";
-        card.innerHTML = '<span style="font-weight:700; color:' + p.color + ';">● ' + p.name + '</span>' +
-                         '<span style="font-weight:800;">' + (p.bankrupt ? "ล้มละลาย" : p.money.toLocaleString() + "฿") + '</span>';
+        card.innerHTML = '<span style="font-weight:800; color:' + p.color + ';">● ' + p.name + '</span>' +
+                         '<span style="font-weight:900; color:#fff;">' + (p.bankrupt ? "ล้มละลาย" : p.money.toLocaleString() + "฿") + '</span>';
         panel.appendChild(card);
       });
     }
@@ -423,7 +422,7 @@
 
       if (p.isAI) {
         btn.disabled = true;
-        btn.innerText = "AI กำลังคิด...";
+        btn.innerText = "AI กำลังทอย...";
         setTimeout(() => rollDice(), 900);
       } else {
         btn.disabled = isBusy;
@@ -442,8 +441,8 @@
       const anim = setInterval(() => {
         diceEl.innerText = diceIcons[Math.floor(Math.random() * 6)];
         count++;
-        if (count >= 8) {
-          clearInterval(anim); 
+        if (count > 7) {
+          clearInterval(anim);
           const roll = Math.floor(Math.random() * 6) + 1;
           diceEl.innerText = diceIcons[roll - 1];
           movePlayer(roll);
@@ -459,7 +458,7 @@
       let msg = p.name + " ทอยได้ " + steps + " แต้ม เดินไปที่ " + cellsData[p.pos].name;
       if (p.pos < oldPos) {
         p.money += 1500;
-        msg += " (ผ่านจุดเริ่มต้น +1,500฿)";
+        msg += " (ผ่านจุดเริ่ม +1,500฿)";
       }
       document.getElementById('gameLog').innerText = msg;
 
@@ -478,11 +477,11 @@
             if (p.isAI) {
               owners[cell.id] = p.id;
               p.money -= cell.price;
-              document.getElementById('gameLog').innerText = p.name + " ซื้อที่ดิน " + cell.name + "!";
+              document.getElementById('gameLog').innerText = p.name + " ซื้อโฉนด " + cell.name + "!";
               endTurn();
             } else {
               pendingCell = cell;
-              document.getElementById('buyTitle').innerText = "ซื้อ " + cell.name + " ไหม?";
+              document.getElementById('buyTitle').innerText = "ซื้อโฉนด " + cell.name + " ไหม?";
               document.getElementById('buyDesc').innerText = "ราคา " + cell.price.toLocaleString() + "฿ (ค่าผ่านทาง " + cell.rent.toLocaleString() + "฿)";
               document.getElementById('buyModal').style.display = 'flex';
             }
@@ -491,7 +490,7 @@
         } else if (ownerId !== p.id && !players[ownerId].bankrupt) {
           p.money -= cell.rent;
           players[ownerId].money += cell.rent;
-          document.getElementById('gameLog').innerText = p.name + " จ่ายค่าเช่าให้ " + players[ownerId].name + " -" + cell.rent.toLocaleString() + "฿";
+          document.getElementById('gameLog').innerText = p.name + " จ่ายค่าผ่านทางให้ " + players[ownerId].name + " -" + cell.rent.toLocaleString() + "฿";
         }
       } else if (cell.type === "tax") {
         p.money -= cell.price;
@@ -501,7 +500,7 @@
         document.getElementById('gameLog').innerText = p.name + " ติดคุก! เสียค่าประกันตัว -800฿";
       } else if (cell.type === "party") {
         p.money += 1000;
-        document.getElementById('gameLog').innerText = "🍻 ปาร์ตี้วงเหล้า! " + p.name + " ได้รับเงินขวัญถุง +1,000฿ (หรือสั่งเพื่อนดื่ม 1 แก้ว!)";
+        document.getElementById('gameLog').innerText = "🍻 ปาร์ตี้วงเหล้า! " + p.name + " รับเงินขวัญถุง +1,000฿!";
       } else if (cell.type === "chance") {
         const bonus = Math.random() > 0.5 ? 1200 : -800;
         p.money += bonus;
@@ -517,7 +516,7 @@
         const p = players[currentTurn];
         owners[pendingCell.id] = p.id;
         p.money -= pendingCell.price;
-        document.getElementById('gameLog').innerText = p.name + " ซื้อที่ดิน " + pendingCell.name + " สำเร็จ!";
+        document.getElementById('gameLog').innerText = p.name + " ซื้อโฉนด " + pendingCell.name + " สำเร็จ!";
       }
       pendingCell = null;
       endTurn();
@@ -539,7 +538,7 @@
 
       const alive = players.filter(pl => !pl.bankrupt);
       if (alive.length <= 1) {
-       document.getElementById('winTitle').innerText = "🏆 ผู้ชนะคือ " + alive[0].name + "!";
+        document.getElementById('winTitle').innerText = "🏆 ผู้ชนะคือ " + alive[0].name + "!";
         document.getElementById('winDesc').innerText = "เหลือเงินสุทธิ " + alive[0].money.toLocaleString() + "฿ (คนที่เหลือยกหมดแก้ว!)";
         document.getElementById('winModal').style.display = 'flex';
         return;

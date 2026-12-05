@@ -1,245 +1,559 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>เกมเศรษฐีการเงิน (Money Tycoon)</title>
-<style>
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: linear-gradient(135deg, #1e1b4b, #312e81, #0f172a); color: #f8fafc; display: flex; justify-content: center; min-height: 100vh; }
-  .app { width: 100%; max-width: 440px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-  .header { display: flex; justify-content: space-between; align-items: center; background: rgba(30,41,59,0.95); padding: 8px 12px; border-radius: 14px; border: 2px solid #6366f1; }
-  .header h1 { margin: 0; font-size: 15px; color: #fde047; }
-  .players { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-  .p-card { background: rgba(30,41,59,0.95); padding: 7px 10px; border-radius: 12px; border: 2px solid #334155; font-size: 12px; transition: 0.2s; }
-  .p-card.active { border-color: #facc15; background: #1e293b; box-shadow: 0 0 12px rgba(250,204,21,0.5); transform: scale(1.02); }
-  .p-top { display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 2px; }
-  .board { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 4px; aspect-ratio: 1/1; background: #0f172a; padding: 6px; border-radius: 18px; border: 3px solid #6366f1; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
-  .cell { background: linear-gradient(180deg, #ffffff, #f1f5f9); border-radius: 10px; padding: 2px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; font-size: 9.5px; border: 2px solid #cbd5e1; color: #0f172a; }
-  .cell .c-head { width: 100%; height: 6px; border-radius: 4px; }
-  .cell .c-icon { font-size: 19px; line-height: 1.05; }
-  .cell .c-name { font-weight: 800; line-height: 1.05; color: #1e293b; font-size: 9px; }
-  .cell .c-price { font-size: 8.5px; font-weight: 700; color: #0284c7; }
-  .tokens { display: flex; gap: 1px; flex-wrap: wrap; justify-content: center; min-height: 16px; }
-  .tok { font-size: 14px; line-height: 1; animation: bounce 0.5s infinite alternate; }
-  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-2px); } }
-  .center-box { grid-column: 2 / 5; grid-row: 2 / 5; background: radial-gradient(circle, #1e293b, #0f172a); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; text-align: center; gap: 5px; border: 2px dashed #6366f1; }
-  .dice { width: 50px; height: 50px; background: linear-gradient(145deg, #ffffff, #e2e8f0); color: #0f172a; border-radius: 14px; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5); border: 2px solid #94a3b8; }
-  .btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; padding: 9px 14px; border-radius: 12px; font-weight: bold; font-size: 13px; cursor: pointer; width: 100%; }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn.green { background: linear-gradient(135deg, #16a34a, #15803d); }
-  .btn.amber { background: linear-gradient(135deg, #f59e0b, #d97706); }
-  .btn.pink { background: linear-gradient(135deg, #ec4899, #db2777); }
-  .btn.gray { background: #475569; }
-  .log { background: rgba(30,41,59,0.95); padding: 8px 10px; border-radius: 12px; font-size: 12px; color: #fde047; font-weight: 600; min-height: 36px; display: flex; align-items: center; justify-content: center; text-align: center; border: 1.5px solid #4f46e5; }
-  .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.92); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
-  .modal.show { display: flex; }
-  .m-card { background: #1e293b; border: 2px solid #818cf8; border-radius: 20px; padding: 16px; width: 100%; max-width: 370px; text-align: center; }
-  .m-card h3 { margin: 0 0 6px; color: #fde047; font-size: 17px; }
-  .m-opts { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
-  .avatar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
-  .av-btn { background: #0f172a; border: 2px solid #334155; border-radius: 12px; padding: 6px 4px; color: #fff; cursor: pointer; font-size: 11px; font-weight: bold; }
-  .av-btn.sel { border-color: #fde047; background: #312e81; }
-  .av-btn span { font-size: 24px; display: block; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมเศรษฐี ปาร์ตี้วงเหล้า</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: radial-gradient(circle at top, #1b3b2b, #0d1f17);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 12px;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* หน้าเลือกโหมดการเล่น */
+    .setup-box {
+      background: rgba(20, 45, 34, 0.9);
+      border: 2px solid #06d6a0;
+      border-radius: 24px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      margin-top: 20px;
+    }
+
+    .mode-btn {
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 12px;
+      border: none;
+      border-radius: 18px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s;
+    }
+
+    .mode-btn:active { transform: scale(0.96); }
+
+    /* กระดานเกม 5x5 (16 ช่องรอบนอก) */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 1 / 1;
+      background: #091510;
+      padding: 6px;
+      border-radius: 16px;
+      border: 3px solid #ffbe0b;
+      box-shadow: 0 0 25px rgba(6, 214, 160, 0.3);
+      box-sizing: border-box;
+    }
+
+    .cell {
+      background: #1e3f30;
+      border-radius: 8px;
+      padding: 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+    }
+
+    .cell-name {
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .cell-price {
+      font-size: 0.6rem;
+      color: #ffbe0b;
+      font-weight: 600;
+    }
+
+    .tokens {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2px;
+      min-height: 16px;
+    }
+
+    .token {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      font-size: 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    /* พื้นที่ตรงกลางกระดาน (3x3) */
+    .center-area {
+      grid-column: 2 / 5;
+      grid-row: 2 / 5;
+      background: radial-gradient(circle, #173628, #0e2219);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .dice-box {
+      font-size: 2.6rem;
+      margin: 4px 0;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+    }
+
+    .roll-btn {
+      background: linear-gradient(45deg, #ffbe0b, #fb5607);
+      color: #110d24;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 25px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255, 190, 11, 0.4);
+    }
+
+    .roll-btn:disabled {
+      background: #4a5d54;
+      color: #999;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* แถบแสดงเงินของผู้เล่นด้านล่าง */
+    .players-panel {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 400px;
+      margin-top: 10px;
+    }
+
+    .p-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .p-card.active-turn {
+      border-color: #ffbe0b;
+      background: rgba(255, 190, 11, 0.15);
+      box-shadow: 0 0 12px rgba(255, 190, 11, 0.3);
+    }
+
+    .log-box {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #a8e6cf;
+      text-align: center;
+      box-sizing: border-box;
+      min-height: 36px;
+    }
+
+    /* Popup ซื้อที่ดิน / จบเกม */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(5, 15, 10, 0.88);
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .modal-content {
+      background: linear-gradient(145deg, #1b3b2b, #0f241a);
+      border: 3px solid #ffbe0b;
+      border-radius: 24px;
+      padding: 24px 20px;
+      max-width: 350px;
+      width: 100%;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
-<div class="app">
-  <div class="header">
-    <h1 id="game-title">🏰 เศรษฐีการเงิน</h1>
-    <button class="btn gray" style="width:auto;padding:5px 10px;font-size:12px;" onclick="openMenu()">เปลี่ยนโหมด/ตัวละคร</button>
+
+  <div class="top-bar">
+    <a href="index.html" class="nav-btn">⬅️ กลับหน้าหลัก</a>
+    <button id="resetMenuBtn" onclick="backToSetup()" class="nav-btn" style="display:none; border-color:#ffbe0b; color:#ffbe0b;">🔄 เปลี่ยนจำนวนคน</button>
   </div>
-  <div class="players" id="p-list"></div>
-  <div class="board" id="board">
-    <div class="center-box">
-      <div id="goal-txt" style="font-size:10px;color:#cbd5e1;font-weight:bold;">เป้าหมาย: Passive Income ฿5,000/รอบ</div>
-      <div class="dice" id="dice">🎲</div>
-      <button class="btn green" id="roll-btn" onclick="rollDice()">🎲 ทอยลูกเต๋า</button>
+
+  <!-- หน้าเลือกโหมดการเล่น -->
+  <div id="setupScreen" class="setup-box">
+    <h1 style="color:#ffbe0b; margin:0 0 6px 0; font-size:1.9rem; font-weight:900;">💰 เกมเศรษฐี 💰</h1>
+    <p style="color:#b8d8c8; font-size:0.95rem; margin:0 0 22px 0;">เลือกโหมดการเล่น (ผลัดกันทอยในเครื่องเดียว)</p>
+
+    <button class="mode-btn" onclick="startGame('ai')" style="background:linear-gradient(45deg, #3a86ff, #8338ec);">🤖 เล่นคนเดียว แข่งกับ AI</button>
+    <button class="mode-btn" onclick="startGame('2p')" style="background:linear-gradient(45deg, #06d6a0, #118ab2);">👥 เล่นกับเพื่อน 2 คน (1 vs 1)</button>
+    <button class="mode-btn" onclick="startGame('3p')" style="background:linear-gradient(45deg, #ffbe0b, #fb5607); color:#110d24;">👨‍👩‍👦 เล่นเป็นกลุ่ม 3 คน</button>
+    <button class="mode-btn" onclick="startGame('4p')" style="background:linear-gradient(45deg, #ff006e, #fb5607);">🎉 เล่นปาร์ตี้ 4 คน</button>
+  </div>
+
+  <!-- หน้ากระดานเกม -->
+  <div id="gameScreen" style="display:none; flex-direction:column; align-items:center; width:100%;">
+    <div class="board" id="boardGrid"></div>
+    <div class="log-box" id="gameLog">กด "ทอยลูกเต๋า" เพื่อเริ่มเดิน!</div>
+    <div class="players-panel" id="playersPanel"></div>
+  </div>
+
+  <!-- หน้าต่างถามซื้อที่ดิน -->
+  <div class="modal" id="buyModal">
+    <div class="modal-content">
+      <div style="font-size:2.4rem; margin-bottom:6px;">🏠</div>
+      <h2 id="buyTitle" style="margin:0 0 8px 0; color:#ffbe0b;">ซื้อที่ดินนี้ไหม?</h2>
+      <p id="buyDesc" style="font-size:1rem; color:#ffffff; margin:0 0 20px 0;"></p>
+      <div style="display:flex; gap:10px;">
+        <button onclick="confirmBuy(true)" style="flex:1; background:#06d6a0; color:#110d24; border:none; padding:12px; border-radius:20px; font-family:'Kanit',sans-serif; font-weight:800; font-size:1rem; cursor:pointer;">✅ ซื้อเลย!</button>
+        <button onclick="confirmBuy(false)" style="flex:1; background:#ff006e; color:#ffffff; border:none; padding:12px; border-radius:20px; font-family:'Kanit',sans-serif; font-weight:800; font-size:1rem; cursor:pointer;">❌ ไม่ซื้อ</button>
+      </div>
     </div>
   </div>
-  <div class="log" id="log">เลือกตัวละครและโหมดการเล่นเพื่อเริ่มต้น!</div>
-</div>
-<div class="modal show" id="modal">
-  <div class="m-card">
-    <h3 id="m-title">🐾 เลือกตัวละครและวัยที่เล่น</h3>
-    <p id="m-desc" style="font-size:12px;color:#cbd5e1;margin:0;">กระดานและคำถามจะเปลี่ยนตามโหมดที่เลือก</p>
-    <div id="m-body"></div>
+
+  <!-- หน้าต่างสรุปผู้ชนะ -->
+  <div class="modal" id="winModal">
+    <div class="modal-content">
+      <div style="font-size:3rem; margin-bottom:6px;">🏆</div>
+      <h2 id="winTitle" style="margin:0 0 8px 0; color:#ffbe0b; font-size:1.6rem;">จบเกม!</h2>
+      <p id="winDesc" style="font-size:1.05rem; color:#ffffff; margin:0 0 22px 0;"></p>
+      <button onclick="backToSetup()" style="width:100%; background:#06d6a0; color:#110d24; border:none; padding:12px; border-radius:20px; font-family:'Kanit',sans-serif; font-weight:900; font-size:1.1rem; cursor:pointer; margin-bottom:8px;">🔄 เล่นใหม่อีกครั้ง</button>
+      <a href="index.html" style="display:block; text-decoration:none; background:rgba(255,255,255,0.15); color:#fff; padding:10px; border-radius:20px; font-weight:700;">⬅️ กลับหน้าเมนูรวมเกม</a>
+    </div>
   </div>
-</div>
-<script>
-const BOARDS = {
-  kid: [
-    { name: "จุดเริ่มต้น", icon: "🏁", type: "start", color: "#22c55e" },
-    { name: "กระปุกออมสิน", icon: "🐷", type: "asset", color: "#38bdf8", price: 1500, income: 500 },
-    { name: "คำถามการออม", icon: "💡", type: "quiz", color: "#facc15" },
-    { name: "ร้านไอศกรีม", icon: "🍦", type: "asset", color: "#38bdf8", price: 2500, income: 900 },
-    { name: "ซื้อขนมเพลิน", icon: "🍭", type: "tax", color: "#ef4444", cost: 800 },
-    { name: "จักรยานเช่า", icon: "🚲", type: "asset", color: "#a855f7", price: 3500, income: 1200 },
-    { name: "กล่องสุ่มลุ้นโชค", icon: "🎁", type: "chance", color: "#ec4899" },
-    { name: "ร้านเครื่องเขียน", icon: "🎨", type: "asset", color: "#a855f7", price: 4500, income: 1600 },
-    { name: "เติมเกมมือถือ", icon: "🎮", type: "tax", color: "#ef4444", cost: 1200 },
-    { name: "สวนผักปลอดสาร", icon: "🥕", type: "asset", color: "#14b8a6", price: 2000, income: 700 },
-    { name: "คำถามการออม", icon: "💡", type: "quiz", color: "#facc15" },
-    { name: "ร้านหนังสือการ์ตูน", icon: "📚", type: "asset", color: "#14b8a6", price: 5000, income: 1800 },
-    { name: "ทำของเล่นพัง", icon: "🧸", type: "tax", color: "#ef4444", cost: 1000 },
-    { name: "สวนสนุกจำลอง", icon: "🎡", type: "asset", color: "#f97316", price: 6500, income: 2400 },
-    { name: "กล่องสุ่มลุ้นโชค", icon: "🎁", type: "chance", color: "#ec4899" },
-    { name: "ขายของทำมือ", icon: "🧶", type: "asset", color: "#f97316", price: 4000, income: 1500 }
-  ],
-  adult: [
-    { name: "จุดเริ่มต้น", icon: "🏁", type: "start", color: "#22c55e" },
-    { name: "กองทุนรวม", icon: "📊", type: "asset", color: "#38bdf8", price: 2000, income: 600 },
-    { name: "การ์ดการเงิน", icon: "💡", type: "quiz", color: "#facc15" },
-    { name: "ร้านกาแฟ", icon: "☕", type: "asset", color: "#38bdf8", price: 3000, income: 1000 },
-    { name: "ภาษีสังคม", icon: "💸", type: "tax", color: "#ef4444", cost: 1000 },
-    { name: "หุ้นปันผล", icon: "📈", type: "asset", color: "#a855f7", price: 4000, income: 1400 },
-    { name: "กล่องสุ่มเหตุการณ์", icon: "🎁", type: "chance", color: "#ec4899" },
-    { name: "คอนโดเช่า", icon: "🏢", type: "asset", color: "#a855f7", price: 5000, income: 1800 },
-    { name: "ช้อปปิ้งฟุ่มเฟือย", icon: "🛍️", type: "tax", color: "#ef4444", cost: 1500 },
-    { name: "พันธบัตร", icon: "📜", type: "asset", color: "#14b8a6", price: 2500, income: 800 },
-    { name: "การ์ดการเงิน", icon: "💡", type: "quiz", color: "#facc15" },
-    { name: "แฟรนไชส์", icon: "🏪", type: "asset", color: "#14b8a6", price: 6000, income: 2200 },
-    { name: "ซ่อมรถฉุกเฉิน", icon: "🔧", type: "tax", color: "#ef4444", cost: 1200 },
-    { name: "ห้างสรรพสินค้า", icon: "🏬", type: "asset", color: "#f97316", price: 7000, income: 2600 },
-    { name: "กล่องสุ่มเหตุการณ์", icon: "🎁", type: "chance", color: "#ec4899" },
-    { name: "ร้านออนไลน์", icon: "📱", type: "asset", color: "#f97316", price: 4500, income: 1600 }
-  ]
-};
- const CHANCES = {
-  kid: [
-    { txt: "🌟 ช่วยคุณพ่อคุณแม่ล้างจานและกวาดบ้าน ได้ค่าขนมพิเศษ +฿1,200!", diff: 1200 },
-    { txt: "🏆 ชนะประกวดวาดภาพระบายสี ได้เงินรางวัล +฿1,500!", diff: 1500 },
-    { txt: "🍦 เลี้ยงไอศกรีมเพื่อนๆ ในวันเกิด จ่ายเงิน -฿700", diff: -700 }
-  ],
-  adult: [
-    { txt: "📈 บริษัทจ่ายเงินปันผลพิเศษประจำปี รับเงินเข้ากระเป๋า +฿2,000!", diff: 2000 },
-    { txt: "💡 ขายของมือสองที่ไม่ได้ใช้แล้ว ได้เงินสดเพิ่ม +฿1,200!", diff: 1200 },
-    { txt: "🏥 ป่วยกระทันหันและลืมทำประกันสุขภาพ จ่ายค่ารักษา -฿1,500", diff: -1500 }
-  ]
-};
-const QUIZ_BANK = {
-  kid: [
-    { q: "ได้ค่าขนมมา 100 บาท อยากมีเงินซื้อจักรยานราคา 1,000 บาท ควรทำอย่างไร?", opts: [
-      { t: "ก. แบ่งเงินหยอดกระปุกออมสินทุกวันจนครบ", ok: true, tip: "เก่งมาก! ออมก่อนใช้ทุกวัน ทำให้ซื้อของชิ้นใหญ่ได้โดยไม่ต้องเป็นหนี้" },
-      { t: "ข. ซื้อขนมกินให้หมดก่อน เหลือค่อยเก็บ", ok: false, tip: "ถ้าใช้ก่อนออม มักจะเพลินจนไม่เหลือเงินเก็บครับ" },
-      { t: "ค. ยืมเงินเพื่อนมาซื้อก่อนแล้วค่อยคืน", ok: false, tip: "ไม่ควรยืมเงินเพื่อซื้อของเล่นครับ" }
-    ]},
-    { q: "มีเงินอยู่ 40 บาท เดินผ่านร้านค้าหน้าโรงเรียน ควรเลือกซื้ออะไรก่อน?", opts: [
-      { t: "ก. สติกเกอร์ลายการ์ตูนสุดฮิต", ok: false, tip: "สติกเกอร์เป็นแค่ของอยากได้ ยังไม่จำเป็นครับ" },
-      { t: "ข. ดินสอและยางลบที่ต้องใช้สอบพรุ่งนี้", ok: true, tip: "ถูกต้อง! เราต้องซื้อ 'ของจำเป็น' ก่อน 'ของอยากได้' เสมอ" },
-      { t: "ค. ลูกอมและน้ำอัดลมแก้วใหญ่", ok: false, tip: "ซื้อของจำเป็นในการเรียนก่อนดีกว่าครับ" }
-    ]},
-    { q: "ถ้าเราใช้เงินซื้อของมากกว่าเงินค่าขนมที่มีอยู่ จะเกิดผลอย่างไร?", opts: [
-      { t: "ก. มีเงินออมเพิ่มขึ้นในกระปุก", ok: false, tip: "ใช้เกินที่มี เงินออมจะไม่เพิ่มครับ" },
-      { t: "ข. กลายเป็นหนี้สินและไม่มีเงินสำรองใช้", ok: true, tip: "เยี่ยมมาก! การไม่ใช้เงินเกินตัวช่วยให้เราไม่เป็นหนี้ตั้งแต่เด็ก" },
-      { t: "ค. ร้านค้าจะแถมเงินคืนให้ฟรีๆ", ok: false, tip: "ไม่มีร้านไหนแถมเงินให้ฟรีครับ เราต้องวางแผนใช้เงินให้พอดี" }
-    ]}
-  ],
-  adult: [
-    { q: "ถ้าเงินเฟ้อปีละ 3% การเก็บเงินสดไว้ในลิ้นชักเฉยๆ จะเกิดอะไรขึ้น?", opts: [
-      { t: "อำนาจซื้อลดลง ของแพงขึ้นแต่เงินเท่าเดิม", ok: true, tip: "ถูกต้อง! เงินเฟ้อทำให้เงินจำนวนเท่าเดิมซื้อของได้น้อยลง ควรนำไปลงทุนให้ชนะเงินเฟ้อ" },
-      { t: "เงินงอกเงยเพิ่มขึ้นเอง", ok: false, tip: "ผิดครับ เงินสดที่ไม่ลงทุนจะเสียมูลค่าจากเงินเฟ้อ" }
-    ]},
-    { q: "ข้อใดคือ สินทรัพย์ (Asset) ตามหลักการเงิน?", opts: [
-      { t: "คอนโดที่ปล่อยเช่าแล้วมีเงินเข้ากระเป๋าทุกเดือน", ok: true, tip: "เยี่ยม! สินทรัพย์คือสิ่งที่สร้างกระแสเงินสด (Passive Income) เข้ากระเป๋าเรา" },
-      { t: "สมาร์ทโฟนรุ่นใหม่ที่ซื้อผ่อน 0%", ok: false, tip: "ยังไม่ใช่ครับ ของใช้ที่ทำให้เงินออกจากกระเป๋าจัดเป็นหนี้สิน/ค่าใช้จ่าย" }
-    ]}
-  ]
-};
-const GRID_POS = [[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5],[5,4],[5,3],[5,2],[5,1],[4,1],[3,1],[2,1]];
-const ALL_AVATARS = [{icon:"🐱",name:"น้องแมว"},{icon:"🐷",name:"น้องหมู"},{icon:"🐴",name:"น้องม้า"},{icon:"🐶",name:"น้องหมา"},{icon:"🐰",name:"น้องกระต่าย"},{icon:"🐻",name:"น้องหมี"}];
-let cells = [], players = [], turn = 0, busy = false, quizMode = 'adult', myIcon = "🐱", myName = "น้องแมว";
-let aCtx = null; function beep(freq, dur) { try { if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)(); if (aCtx.state === 'suspended') aCtx.resume(); const osc = aCtx.createOscillator(), g = aCtx.createGain(); osc.frequency.value = freq; osc.type = "triangle"; g.gain.setValueAtTime(0.12, aCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, aCtx.currentTime + dur); osc.connect(g); g.connect(aCtx.destination); osc.start(); osc.stop(aCtx.currentTime + dur); } catch (e) {} }
-function pickAv(btn, icon, name) { document.querySelectorAll(".av-btn").forEach(function(b) { b.classList.remove("sel"); }); btn.classList.add("sel"); myIcon = icon; myName = name; beep(600, 0.08); }
-function openMenu() {
-  document.getElementById("m-title").innerText = "🐾 เลือกตัวละครและวัยที่เล่น";
-  document.getElementById("m-desc").innerText = "กระดานและคำถามจะเปลี่ยนตามโหมดที่เลือก";
-  document.getElementById("m-body").innerHTML = '<div class="avatar-grid">' + ALL_AVATARS.map(function(a) { return '<button class="av-btn ' + (a.icon === myIcon ? 'sel' : '') + '" onclick="pickAv(this, \'' + a.icon + '\', \'' + a.name + '\')"><span>' + a.icon + '</span>' + a.name + '</button>'; }).join("") + '</div><div class="m-opts"><button class="btn green" onclick="startGame(2, true, \'kid\')">👦 โหมดเด็ก (กระดานค่าขนม + สู้บอท 1 ตัว)</button><button class="btn" onclick="startGame(2, true, \'adult\')">💼 โหมดผู้ใหญ่ (กระดานลงทุน + สู้บอท 1 ตัว)</button><button class="btn amber" onclick="startGame(2, false, \'kid\')">👨‍👩‍👧 เล่น 2 คนจอเดียว (โหมดเด็ก/ครอบครัว)</button><button class="btn pink" onclick="startGame(4, true, \'adult\')">🏆 แข่ง 4 คน (คุณ + บอทสัตว์ 3 ตัว)</button></div>';
-  document.getElementById("modal").classList.add("show");
-}
-function startGame(n, vsBot, mode) {
-  quizMode = mode; cells = JSON.parse(JSON.stringify(BOARDS[mode]));
-  document.getElementById("game-title").innerText = mode === 'kid' ? "🎈 เศรษฐีน้อยนักออม" : "💼 เศรษฐีนักลงทุน";
-  const colors = ["#ef4444", "#3b82f6", "#22c55e", "#eab308"], others = ALL_AVATARS.filter(function(a) { return a.icon !== myIcon; });
-  players = [];
-  for (let i = 0; i < n; i++) { let isBot = (i > 0 && vsBot), av = (i === 0) ? { icon: myIcon, name: myName } : others[(i - 1) % others.length]; players.push({ id: i, icon: av.icon, name: (isBot ? av.icon + " บอท" : av.icon + " ") + av.name, color: colors[i], pos: 0, cash: 8000, passive: 0, bot: isBot }); }
-  turn = 0; busy = false; closeModal(); render(); beep(800, 0.15);
-  setLog("เริ่มเกม! ตาของ " + players[0].name + " กดทอยลูกเต๋าได้เลย");
-}
-function render() {
-  document.getElementById("p-list").innerHTML = players.map(function(p, i) { return '<div class="p-card ' + (i === turn ? 'active' : '') + '"><div class="p-top"><span style="color:' + p.color + '">' + p.name + '</span><span>฿' + p.cash.toLocaleString() + '</span></div><div style="color:#94a3b8;">Passive: <b style="color:#4ade80;">+฿' + p.passive.toLocaleString() + '</b>/รอบ</div></div>'; }).join("");
-  const bd = document.getElementById("board"); bd.querySelectorAll(".cell").forEach(function(e) { e.remove(); });
-  cells.forEach(function(c, idx) {
-    const pos = GRID_POS[idx], div = document.createElement("div"); div.className = "cell"; div.style.gridRow = pos[0]; div.style.gridColumn = pos[1];
-    if (c.owner !== undefined) { div.style.borderColor = players[c.owner].color; div.style.background = "#fef9c3"; }
-    const toks = players.filter(function(p) { return p.pos === idx; }).map(function(p) { return '<span class="tok">' + p.icon + '</span>'; }).join("");
-    const stars = c.lv ? "⭐".repeat(c.lv) : "", priceTxt = c.price ? "฿" + c.price.toLocaleString() : (c.cost ? "-฿" + c.cost : (c.type === "start" ? "+฿3,000" : "ลุ้น!"));
-    div.innerHTML = '<div class="c-head" style="background:' + (c.owner !== undefined ? players[c.owner].color : c.color) + '"></div><div class="c-icon">' + c.icon + '</div><div class="c-name">' + c.name + stars + '</div><div class="c-price">' + priceTxt + '</div><div class="tokens">' + toks + '</div>';
-    bd.appendChild(div);
-  });
-  document.getElementById("roll-btn").disabled = busy || !players.length || players[turn].bot;
-}
-function setLog(t) { document.getElementById("log").innerText = t; }
-async function rollDice() {
-  if (busy || !players.length) return; busy = true; render();
-  const dEl = document.getElementById("dice"); let roll = 1;
-  for (let i = 0; i < 7; i++) { roll = Math.floor(Math.random() * 6) + 1; dEl.innerText = roll; beep(300 + i * 50, 0.05); await new Promise(function(r) { setTimeout(r, 60); }); }
-  const p = players[turn], oldPos = p.pos; p.pos = (p.pos + roll) % cells.length;
-  if (p.pos < oldPos) { let gain = 3000 + p.passive; p.cash += gain; beep(900, 0.2); setLog(p.name + " ครบรอบ! รับเงินเดือน + ปันผลรวม +฿" + gain.toLocaleString()); }
-  else { setLog(p.name + " ทอยได้ " + roll + " เดินไปที่ " + cells[p.pos].icon + " " + cells[p.pos].name); }
-  render(); await new Promise(function(r) { setTimeout(r, 350); }); handleCell(p, cells[p.pos]);
-}
-function handleCell(p, c) {
-  if (c.type === "asset") {
-    if (c.owner === undefined && p.cash >= c.price) {
-      if (p.bot) { p.cash -= c.price; p.passive += c.income; c.owner = p.id; c.lv = 1; setLog(p.name + " ซื้อ " + c.name); endTurn(); return; }
-      showModal(c.icon + " ลงทุนใน " + c.name, "ราคาซื้อ: ฿" + c.price.toLocaleString() + '<br>รับ Passive: <b style="color:#4ade80">+฿' + c.income.toLocaleString() + "/รอบ</b>", [
-        { text: "✅ ซื้อสินทรัพย์นี้", cls: "green", fn: function() { p.cash -= c.price; p.passive += c.income; c.owner = p.id; c.lv = 1; beep(850, 0.15); setLog(p.name + " ซื้อ " + c.name + " สำเร็จ!"); closeModal(); endTurn(); } },
-        { text: "❌ ข้ามไปก่อน", cls: "gray", fn: function() { closeModal(); endTurn(); } }
-      ]); return;
-    } else if (c.owner === p.id && (c.lv || 1) < 3 && p.cash >= Math.floor(c.price * 0.7)) {
-      let upCost = Math.floor(c.price * 0.7), addInc = Math.floor(c.income * 0.8);
-      if (p.bot) { p.cash -= upCost; p.passive += addInc; c.lv = (c.lv || 1) + 1; setLog(p.name + " อัปเกรด " + c.name); endTurn(); return; }
-      showModal("⭐ อัปเกรด " + c.name, "จ่ายค่าขยายร้าน: ฿" + upCost.toLocaleString() + '<br>รับ Passive เพิ่มอีก: <b style="color:#4ade80">+฿' + addInc.toLocaleString() + "/รอบ</b>", [
-        { text: "⭐ อัปเกรดเลย!", cls: "amber", fn: function() { p.cash -= upCost; p.passive += addInc; c.lv = (c.lv || 1) + 1; beep(950, 0.2); setLog(p.name + " อัปเกรด " + c.name + " สำเร็จ!"); closeModal(); endTurn(); } },
-        { text: "ไว้คราวหน้า", cls: "gray", fn: function() { closeModal(); endTurn(); } }
-      ]); return;
-    } else if (c.owner !== undefined && c.owner !== p.id) {
-      let fee = Math.floor(c.income * 0.8 * (c.lv || 1)); p.cash = Math.max(0, p.cash - fee); players[c.owner].cash += fee; beep(220, 0.2); setLog(p.name + " จ่ายค่าบริการให้ " + players[c.owner].name + " -฿" + fee.toLocaleString());
+  <script>
+    // ช่องกระดาน 16 ช่อง (เดินวนตามเข็มนาฬิกา)
+    const cellsData = [
+      { id: 0, name: "🏁 จุดเริ่มต้น", type: "start", price: 0, row: 1, col: 1 },
+      { id: 1, name: "พัทยา", type: "land", price: 1000, rent: 400, row: 1, col: 2 },
+      { id: 2, name: "บางแสน", type: "land", price: 1200, rent: 500, row: 1, col: 3 },
+      { id: 3, name: "❓ วัดดวง", type: "chance", price: 0, row: 1, col: 4 },
+      { id: 4, name: "หัวหิน", type: "land", price: 1500, rent: 600, row: 1, col: 5 },
+      { id: 5, name: "เชียงใหม่", type: "land", price: 1800, rent: 750, row: 2, col: 5 },
+      { id: 6, name: "🍻 วงเหล้า", type: "party", price: 0, row: 3, col: 5 },
+      { id: 7, name: "เชียงราย", type: "land", price: 2000, rent: 850, row: 4, col: 5 },
+      { id: 8, name: "🚓 ติดคุก!", type: "jail", price: 0, row: 5, col: 5 },
+      { id: 9, name: "ขอนแก่น", type: "land", price: 2200, rent: 950, row: 5, col: 4 },
+      { id: 10, name: "❓ วัดดวง", type: "chance", price: 0, row: 5, col: 3 },
+      { id: 11, name: "โคราช", type: "land", price: 2500, rent: 1100, row: 5, col: 2 },
+      { id: 12, name: "ภูเก็ต", type: "land", price: 3000, rent: 1400, row: 5, col: 1 },
+      { id: 13, name: "สมุย", type: "land", price: 3200, rent: 1500, row: 4, col: 1 },
+      { id: 14, name: "💸 จ่ายภาษี", type: "tax", price: 1000, row: 3, col: 1 },
+      { id: 15, name: "กรุงเทพฯ", type: "land", price: 4000, rent: 2000, row: 2, col: 1 }
+    ];
+
+    const playerColors = ["#ff006e", "#3a86ff", "#ffbe0b", "#06d6a0"];
+    const diceIcons = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+    let players = [];
+    let owners = {};
+    let currentTurn = 0;
+    let isBusy = false;
+    let pendingCell = null;
+
+    function startGame(mode) {
+      owners = {};
+      currentTurn = 0;
+      isBusy = false;
+
+      if (mode === 'ai') {
+        players = [
+          { id: 0, name: "คุณ (P1)", money: 10000, pos: 0, color: playerColors[0], isAI: false, bankrupt: false },
+          { id: 1, name: "🤖 บอท AI", money: 10000, pos: 0, color: playerColors[1], isAI: true, bankrupt: false }
+        ];
+      } else {
+        const count = parseInt(mode[0]);
+        players = [];
+        for (let i = 0; i < count; i++) {
+          players.push({
+            id: i, name: "ผู้เล่น " + (i + 1), money: 10000, pos: 0,
+            color: playerColors[i], isAI: false, bankrupt: false
+          });
+        }
+      }
+
+      document.getElementById('setupScreen').style.display = 'none';
+      document.getElementById('gameScreen').style.display = 'flex';
+      document.getElementById('resetMenuBtn').style.display = 'inline-block';
+
+      renderBoard();
+      renderPlayers();
+      updateTurnUI();
     }
-  } else if (c.type === "tax") {
-    p.cash = Math.max(0, p.cash - c.cost); beep(200, 0.25); setLog(p.name + " จ่ายค่าใช้จ่าย " + c.icon + " " + c.name + " -฿" + c.cost.toLocaleString());
-  } else if (c.type === "chance") {
-    const ev = CHANCES[quizMode][Math.floor(Math.random() * CHANCES[quizMode].length)]; p.cash = Math.max(0, p.cash + ev.diff); beep(ev.diff > 0 ? 880 : 220, 0.2);
-    if (!p.bot) { showModal("🎁 กล่องสุ่มเหตุการณ์!", ev.txt, [{ text: "ตกลง", cls: "green", fn: function() { closeModal(); endTurn(); } }]); return; }
-    setLog(p.name + " เปิดกล่องสุ่ม: " + ev.txt);
-  } else if (c.type === "quiz") {
-    const q = QUIZ_BANK[quizMode][Math.floor(Math.random() * QUIZ_BANK[quizMode].length)];
-    if (p.bot) { p.cash += 1000; setLog(p.name + " ตอบคำถามถูก +฿1,000"); endTurn(); return; }
-    showModal("💡 คำถามความรู้การเงิน", q.q, q.opts.map(function(o) {
-      return { text: o.t, cls: "", fn: function() {
-        if (o.ok) { p.cash += 1500; beep(950, 0.2); alert("🎉 " + o.tip + "\n(รับโบนัส +฿1,500)"); }
-        else { beep(200, 0.2); alert("📚 " + o.tip); }
-        closeModal(); endTurn();
-      }};
-    })); return;
-  }
-  endTurn();
-}
-   function endTurn() {
-  render(); const winner = players.find(function(p) { return p.passive >= 5000; });
-  if (winner) { setTimeout(function() { beep(1000, 0.4); alert("🏆 ยินดีด้วย! " + winner.name + " สร้าง Passive Income ถึง ฿" + winner.passive.toLocaleString() + "/รอบ และชนะเกมนี้!"); }, 200); busy = true; render(); return; }
-  turn = (turn + 1) % players.length; busy = false; render();
-  if (!busy && players[turn].bot) setTimeout(rollDice, 850);
-}
-function showModal(title, desc, opts) {
-  document.getElementById("m-title").innerText = title; document.getElementById("m-desc").innerHTML = desc;
-  document.getElementById("m-body").innerHTML = '<div class="m-opts" id="m-opts"></div>';
-  const box = document.getElementById("m-opts"); opts.forEach(function(o) { const b = document.createElement("button"); b.className = "btn " + (o.cls || ""); b.innerText = o.text; b.onclick = o.fn; box.appendChild(b); });
-  document.getElementById("modal").classList.add("show");
-}
-function closeModal() { document.getElementById("modal").classList.remove("show"); }
-openMenu();
-</script>
+
+    function backToSetup() {
+      document.getElementById('winModal').style.display = 'none';
+      document.getElementById('buyModal').style.display = 'none';
+      document.getElementById('gameScreen').style.display = 'none';
+      document.getElementById('resetMenuBtn').style.display = 'none';
+      document.getElementById('setupScreen').style.display = 'block';
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('boardGrid');
+      grid.innerHTML = "";
+
+      cellsData.forEach(cell => {
+        const div = document.createElement('div');
+        div.className = "cell";
+        div.style.gridRow = cell.row;
+        div.style.gridColumn = cell.col;
+
+        if (owners[cell.id] !== undefined) {
+          div.style.borderColor = players[owners[cell.id]].color;
+          div.style.background = players[owners[cell.id]].color + "33";
+        }
+
+        const priceText = cell.type === "land" ? (owners[cell.id] !== undefined ? "เช่า " + cell.rent : cell.price + "฿") : (cell.type === "tax" ? "-1000฿" : "");
+
+        let tokensHtml = '<div class="tokens">';
+        players.forEach(p => {
+          if (!p.bankrupt && p.pos === cell.id) {
+            tokensHtml += '<div class="token" style="background:' + p.color + '; color:#fff;">' + (p.isAI ? 'B' : (p.id + 1)) + '</div>';
+          }
+        });
+        tokensHtml += '</div>';
+
+        div.innerHTML = '<div class="cell-name">' + cell.name + '</div>' + tokensHtml + '<div class="cell-price">' + priceText + '</div>';
+        grid.appendChild(div);
+      });
+
+      const center = document.createElement('div');
+      center.className = "center-area";
+      center.innerHTML = '<div id="turnTitle" style="font-size:0.95rem; font-weight:800; color:#ffbe0b;">ตาของ...</div>' +
+                         '<div id="diceDisplay" class="dice-box">🎲</div>' +
+                         '<button id="rollBtn" class="roll-btn" onclick="rollDice()">ทอยลูกเต๋า</button>';
+      grid.appendChild(center);
+    }
+
+    function renderPlayers() {
+      const panel = document.getElementById('playersPanel');
+      panel.innerHTML = "";
+      players.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = "p-card" + (idx === currentTurn && !p.bankrupt ? " active-turn" : "");
+        if (p.bankrupt) card.style.opacity = "0.4";
+        card.innerHTML = '<span style="font-weight:700; color:' + p.color + ';">● ' + p.name + '</span>' +
+                         '<span style="font-weight:800;">' + (p.bankrupt ? "ล้มละลาย" : p.money.toLocaleString() + "฿") + '</span>';
+        panel.appendChild(card);
+      });
+    }
+
+    function updateTurnUI() {
+      const p = players[currentTurn];
+      const title = document.getElementById('turnTitle');
+      const btn = document.getElementById('rollBtn');
+      if (!title || !btn) return;
+
+      title.innerText = "ตาของ: " + p.name;
+      title.style.color = p.color;
+
+      if (p.isAI) {
+        btn.disabled = true;
+        btn.innerText = "AI กำลังคิด...";
+        setTimeout(() => rollDice(), 900);
+      } else {
+        btn.disabled = isBusy;
+        btn.innerText = "🎲 ทอยลูกเต๋า";
+      }
+    }
+
+    function rollDice() {
+      if (isBusy) return;
+      isBusy = true;
+      const btn = document.getElementById('rollBtn');
+      if (btn) btn.disabled = true;
+
+      const diceEl = document.getElementById('diceDisplay');
+      let count = 0;
+      const anim = setInterval(() => {
+        diceEl.innerText = diceIcons[Math.floor(Math.random() * 6)];
+        count++;
+        if (count >= 😎 {
+          clearInterval(anim);
+          const roll = Math.floor(Math.random() * 6) + 1;
+          diceEl.innerText = diceIcons[roll - 1];
+          movePlayer(roll);
+        }
+      }, 60);
+    }
+
+    function movePlayer(steps) {
+      const p = players[currentTurn];
+      const oldPos = p.pos;
+      p.pos = (p.pos + steps) % cellsData.length;
+
+      let msg = p.name + " ทอยได้ " + steps + " แต้ม เดินไปที่ " + cellsData[p.pos].name;
+      if (p.pos < oldPos) {
+        p.money += 1500;
+        msg += " (ผ่านจุดเริ่มต้น +1,500฿)";
+      }
+      document.getElementById('gameLog').innerText = msg;
+
+      renderBoard();
+      renderPlayers();
+      setTimeout(() => handleCellEvent(cellsData[p.pos]), 500);
+    }
+
+    function handleCellEvent(cell) {
+      const p = players[currentTurn];
+
+      if (cell.type === "land") {
+        const ownerId = owners[cell.id];
+        if (ownerId === undefined) {
+          if (p.money >= cell.price) {
+            if (p.isAI) {
+              owners[cell.id] = p.id;
+              p.money -= cell.price;
+              document.getElementById('gameLog').innerText = p.name + " ซื้อที่ดิน " + cell.name + "!";
+              endTurn();
+            } else {
+              pendingCell = cell;
+              document.getElementById('buyTitle').innerText = "ซื้อ " + cell.name + " ไหม?";
+              document.getElementById('buyDesc').innerText = "ราคา " + cell.price.toLocaleString() + "฿ (ค่าผ่านทาง " + cell.rent.toLocaleString() + "฿)";
+              document.getElementById('buyModal').style.display = 'flex';
+            }
+            return;
+          }
+        } else if (ownerId !== p.id && !players[ownerId].bankrupt) {
+          p.money -= cell.rent;
+          players[ownerId].money += cell.rent;
+          document.getElementById('gameLog').innerText = p.name + " จ่ายค่าเช่าให้ " + players[ownerId].name + " -" + cell.rent.toLocaleString() + "฿";
+        }
+      } else if (cell.type === "tax") {
+        p.money -= cell.price;
+        document.getElementById('gameLog').innerText = p.name + " โดนจ่ายภาษี -" + cell.price.toLocaleString() + "฿!";
+      } else if (cell.type === "jail") {
+        p.money -= 800;
+        document.getElementById('gameLog').innerText = p.name + " ติดคุก! เสียค่าประกันตัว -800฿";
+      } else if (cell.type === "party") {
+        p.money += 1000;
+        document.getElementById('gameLog').innerText = "🍻 ปาร์ตี้วงเหล้า! " + p.name + " ได้รับเงินขวัญถุง +1,000฿ (หรือสั่งเพื่อนดื่ม 1 แก้ว!)";
+      } else if (cell.type === "chance") {
+        const bonus = Math.random() > 0.5 ? 1200 : -800;
+        p.money += bonus;
+        document.getElementById('gameLog').innerText = bonus > 0 ? ("❓ ดวงดี! " + p.name + " ถูกรางวัล +1,200฿") : ("❓ ดวงซวย! " + p.name + " ทำเงินหล่น -800฿");
+      }
+
+      endTurn();
+    }
+
+    function confirmBuy(buy) {
+      document.getElementById('buyModal').style.display = 'none';
+      if (buy && pendingCell) {
+        const p = players[currentTurn];
+        owners[pendingCell.id] = p.id;
+        p.money -= pendingCell.price;
+        document.getElementById('gameLog').innerText = p.name + " ซื้อที่ดิน " + pendingCell.name + " สำเร็จ!";
+      }
+      pendingCell = null;
+      endTurn();
+    }
+
+    function endTurn() {
+      const p = players[currentTurn];
+      if (p.money <= 0) {
+        p.bankrupt = true;
+        p.money = 0;
+        for (let key in owners) {
+          if (owners[key] === p.id) delete owners[key];
+        }
+        document.getElementById('gameLog').innerText = "💥 " + p.name + " เงินหมด ล้มละลายออกจากเกม!";
+      }
+
+      renderBoard();
+      renderPlayers();
+
+      const alive = players.filter(pl => !pl.bankrupt);
+      if (alive.length <= 1) {
+       document.getElementById('winTitle').innerText = "🏆 ผู้ชนะคือ " + alive[0].name + "!";
+        document.getElementById('winDesc').innerText = "เหลือเงินสุทธิ " + alive[0].money.toLocaleString() + "฿ (คนที่เหลือยกหมดแก้ว!)";
+        document.getElementById('winModal').style.display = 'flex';
+        return;
+      }
+
+      do {
+        currentTurn = (currentTurn + 1) % players.length;
+      } while (players[currentTurn].bankrupt);
+
+      isBusy = false;
+      renderPlayers();
+      updateTurnUI();
+    }
+  </script>
+
 </body>
 </html>

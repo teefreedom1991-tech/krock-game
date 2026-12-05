@@ -233,17 +233,26 @@
   </div>
   <script>
     function shareWeb() {
-      const shareData = {
-        title: 'ปาร์ตี้วงเหล้า - วงล้อวัดดวง & ระเบิดเวลา',
-        text: 'มาเล่นเกมวงเหล้ากัน! ไม่ต้องโหลดแอป กดเล่นได้เลย 🍻💣',
-        url: window.location.href
-      };
-      if (navigator.share) {
-        navigator.share(shareData).catch(() => {});
-      } else {
-        navigator.clipboard.writeText(window.location.href);
-        alert("คัดลอกลิงก์เว็บเรียบร้อยแล้ว! ส่งเข้าแชทกลุ่มเพื่อนได้เลย 🍻");
-      }
+      document.getElementById('shareModal').style.display = 'flex';
+    }
+
+    function closeShare() {
+      document.getElementById('shareModal').style.display = 'none';
+    }
+
+    function shareToLine() {
+      const url = encodeURIComponent(window.location.href);
+      window.open("https://line.me" + url, "_blank");
+    }
+
+    function shareToFacebook() {
+      const url = encodeURIComponent(window.location.href);
+      window.open("https://facebook.com" + url, "_blank");
+    }
+
+    function copyLinkOnly() {
+      navigator.clipboard.writeText(window.location.href);
+      alert("คัดลอกลิงก์เรียบร้อยแล้ว! นำไปวางส่งให้เพื่อนได้เลย 🍻");
     }
 
     function openSupport() {

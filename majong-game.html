@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chinese Mahjong 16-Tile (ไพ่นกกระจอก 16 ใบ)</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+  body { margin: 0; background-color: #1e272e; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+  
+  #table {
+    position: relative; width: 96vw; max-width: 1150px; height: 88vh;
+    background: radial-gradient(circle, #2ecc71 0%, #27ae60 60%, #1e8449 100%);
+    border: 14px solid #8e5a2b; border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6), inset 0 0 40px rgba(0,0,0,0.3);
+    display: flex; flex-direction: column; justify-content: space-between; padding: 12px;
+  }
+
+  .player-info { background: rgba(0,0,0,0.55); padding: 4px 12px; border-radius: 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+  .active-turn { border: 2px solid #f1c40f; box-shadow: 0 0 10px #f1c40f; }
+
+  .top-area { display: flex; flex-direction: column; align-items: center; }
+  .middle-area { display: flex; justify-content: space-between; align-items: center; flex: 1; margin: 8px 0; }
+  .side-area { display: flex; flex-direction: column; align-items: center; width: 110px; }
+
+  .center-board {
+    flex: 1; height: 100%; max-width: 660px; background: rgba(0,0,0,0.18);
+    border-radius: 12px; border: 2px solid rgba(255,255,255,0.2);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px;
+  }
+  #discard-pool {
+    display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-content: flex-start;
+    width: 100%; height: 210px; overflow-y: auto; padding: 4px;
+  }
+  .status-box { background: #2c3e50; padding: 6px 18px; border-radius: 20px; font-weight: bold; font-size: 15px; color: #f1c40f; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-align: center; }
+
+  .tile {
+    width: 42px; height: 60px; background: linear-gradient(145deg, #ffffff, #e6e6e6);
+    border-radius: 6px; border: 1px solid #bdc3c7; border-bottom: 4px solid #27ae60;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; cursor: pointer; position: relative;
+    box-shadow: 2px 3px 5px rgba(0,0,0,0.4); transition: transform 0.15s;
+  }
+  .tile.small { width: 30px; height: 42px; font-size: 22px; border-bottom-width: 3px; cursor: default; }
+  .tile.back { background: linear-gradient(145deg, #2980b9, #1c5980); border-bottom-color: #154360; }
+  .tile.back.horz { width: 38px; height: 22px; margin: 1px 0; }
+  .tile.back.vert { width: 22px; height: 36px; margin: 0 1px; }
+
+  .suit-Dots { color: #2980b9; }
+  .suit-Bamboo { color: #27ae60; }
+  .suit-Characters { color: #c0392b; }
+  .suit-Wind { color: #2c3e50; }
+  .suit-Dragon-Red { color: #c0392b; }
+  .suit-Dragon-Green { color: #27ae60; }
+  .suit-Dragon-White { color: #2980b9; }
+
+  .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #player-hand-container { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  #player-melds { display: flex; gap: 6px; }
+  .meld-group { display: flex; gap: 2px; background: rgba(0,0,0,0.25); padding: 3px; border-radius: 6px; }
+  #player-hand { display: flex; gap: 3px; align-items: flex-end; min-height: 70px; }
+  #player-hand .tile:hover { transform: translateY(-12px); border-color: #f1c40f; }
+  #player-hand .tile.drawn { margin-left: 12px; border: 2px solid #f39c12; }
+
+  #action-bar { display: flex; gap: 8px; min-height: 36px; flex-wrap: wrap; justify-content: center; }
+  button {
+    padding: 7px 16px; font-size: 14px; font-weight: bold; border: none; border-radius: 8px;
+    cursor: pointer; transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  }
+  .btn-hu { background: #e74c3c; color: white; animation: pulse 1s infinite; }
+  .btn-pong { background: #f39c12; color: white; }
+  .btn-chow { background: #3498db; color: white; }
+  .btn-pass { background: #7f8c8d; color: white; }
+  .btn-sort { background: #9b59b6; color: white; }
+  .btn-restart { background: #2ecc71; color: #1e272e; }
+
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+
+<div id="table">
+  <div class="top-area">
+    <div id="info-2" class="player-info">🤖 Bot North (16 ใบ)</div>
+    <div id="hand-2" style="display:flex; margin-top:4px;"></div>
+  </div>
+
+  <div class="middle-area">
+    <div class="side-area">
+      <div id="info-3" class="player-info" style="margin-bottom:4px;">🤖 West</div>
+      <div id="hand-3" style="display:flex; flex-direction:column;"></div>
+    </div>
+
+    <div class="center-board">
+      <div class="status-box" id="status-text">กำลังเริ่มเกม...</div>
+      <div id="discard-pool"></div>
+      <div style="font-size: 13px; background: rgba(0,0,0,0.4); padding: 4px 12px; border-radius: 12px;">
+        ไพ่ในกองเหลือ: <span id="deck-count" style="color:#f1c40f; font-weight:bold;">0</span> ใบ
+      </div>
+    </div>
+
+    <div class="side-area">
+      <div id="info-1" class="player-info" style="margin-bottom:4px;">🤖 East</div>
+      <div id="hand-1" style="display:flex; flex-direction:column;"></div>
+    </div>
+  </div>
+
+  <div class="bottom-area">
+    <div id="action-bar">
+      <button id="btn-hu" class="btn-hu" style="display:none;" onclick="playerHu()">🀄 น็อก (HU!)</button>
+      <button id="btn-pong" class="btn-pong" style="display:none;" onclick="playerPong()">ตอง (PONG)</button>
+      <button id="btn-chow" class="btn-chow" style="display:none;" onclick="playerChow()">กินเรียง (CHOW)</button>
+      <button id="btn-pass" class="btn-pass" style="display:none;" onclick="playerPass()">ผ่าน (PASS)</button>
+      <button class="btn-sort" onclick="sortPlayerHand()">เรียงไพ่ (Sort)</button>
+      <button class="btn-restart" onclick="initGame()">เริ่มเกมใหม่</button>
+    </div>
+
+    <div id="player-hand-container">
+      <div id="player-melds"></div>
+      <div id="player-hand"></div>
+    </div>
+    <div id="info-0" class="player-info">👤 คุณ (South - กติกา 16 ใบ)</div>
+  </div>
+</div>
+
+<script>
+const TILE_UNICODE = {
+  'Characters-1': '🀇', 'Characters-2': '🀈', 'Characters-3': '🀉', 'Characters-4': '🀊', 'Characters-5': '🀋',
+  'Characters-6': '🀌', 'Characters-7': '🀍', 'Characters-8': '🀎', 'Characters-9': '🀏',
+  'Bamboo-1': '🀐', 'Bamboo-2': '🀑', 'Bamboo-3': '🀒', 'Bamboo-4': '🀓', 'Bamboo-5': '🀔',
+  'Bamboo-6': '🀕', 'Bamboo-7': '🀖', 'Bamboo-8': '🀗', 'Bamboo-9': '🀘',
+  'Dots-1': '🀙', 'Dots-2': '🀚', 'Dots-3': '🀛', 'Dots-4': '🀜', 'Dots-5': '🀝',
+  'Dots-6': '🀞', 'Dots-7': '🀟', 'Dots-8': '🀠', 'Dots-9': '🀡',
+  'Wind-East': '🀀', 'Wind-South': '🀁', 'Wind-West': '🀂', 'Wind-North': '🀃',
+  'Dragon-Red': '🀄', 'Dragon-Green': '🀅', 'Dragon-White': '🀆'
+};
+
+const SUIT_ORDER = { 'Characters': 1, 'Bamboo': 2, 'Dots': 3, 'Wind': 4, 'Dragon': 5 };
+const HONOR_ORDER = { 'East': 1, 'South': 2, 'West': 3, 'North': 4, 'Red': 5, 'Green': 6, 'White': 7 };
+
+let deck = [];
+let hands = [[], [], [], []];
+let melds = [[], [], [], []];
+let discards = [];
+let turn = 0;
+let lastDiscard = null;
+let lastDiscardBy = -1;
+let canPlayerDiscard = false;
+let drawnTileId = null;
+let gameOver = false;
+let botTimer = null;
+
+function createDeck() {
+  let newDeck = [];
+  let idCounter = 1;
+  const suits = ['Characters', 'Bamboo', 'Dots'];
+  for (let suit of suits) {
+    for (let val = 1; val <= 9; val++) {
+      for (let i = 0; i < 4; i++) {
+        newDeck.push({ id: idCounter++, suit, val, key: ${suit}-${val} });
+      }
+    }
+  }
+  const winds = ['East', 'South', 'West', 'North'];
+  for (let w of winds) {
+    for (let i = 0; i < 4; i++) {
+      newDeck.push({ id: idCounter++, suit: 'Wind', val: w, key: Wind-${w} });
+    }
+  }
+  const dragons = ['Red', 'Green', 'White'];
+  for (let d of dragons) {
+    for (let i = 0; i < 4; i++) {
+      newDeck.push({ id: idCounter++, suit: 'Dragon', val: d, key: Dragon-${d} });
+    }
+  }
+  for (let i = newDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newDeck[i], newDeck[j]] = [newDeck[j], newDeck[i]];
+  }
+  return newDeck;
+}
+
+function initGame() {
+  clearTimeout(botTimer);
+  deck = createDeck();
+  hands = [[], [], [], []];
+  melds = [[], [], [], []];
+  discards = [];
+  lastDiscard = null;
+  lastDiscardBy = -1;
+  gameOver = false;
+  hideActionButtons();
+
+  for (let p = 0; p < 4; p++) {
+    hands[p] = deck.splice(0, 16);
+    sortHand(hands[p]);
+  }
+
+  turn = 0;
+  drawTile(0);
+}
+
+function sortHand(hand) {
+  hand.sort((a, b) => {
+    if (SUIT_ORDER[a.suit] !== SUIT_ORDER[b.suit]) return SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit];
+    if (typeof a.val === 'number') return a.val - b.val;
+    return HONOR_ORDER[a.val] - HONOR_ORDER[b.val];
+  });
+}
+
+function sortPlayerHand() {
+  drawnTileId = null;
+  sortHand(hands[0]);
+  render();
+}
+
+function drawTile(playerIdx) {
+  if (gameOver) return;
+  if (deck.length === 0) {
+    setStatus("ไพ่หมดกองแล้ว! เสมอกัน (Draw Game)");
+    gameOver = true;
+    return;
+  }
+
+  const tile = deck.pop();
+  hands[playerIdx].push(tile);
+
+  if (playerIdx === 0) {
+    drawnTileId = tile.id;
+    canPlayerDiscard = true;
+    setStatus("ตาของคุณ: คลิกเลือกไพ่ 1 ใบเพื่อทิ้ง");
+    render();
+    if (canWin16(hands[0])) {
+      document.getElementById('btn-hu').style.display = 'inline-block';
+      setStatus("🎉 คุณมีไพ่ครบชุดแล้ว! กดปุ่ม น็อก (HU!) ได้เลย");
+    }
+  } else {
+    canPlayerDiscard = false;
+    setStatus(ตาของ Bot ${getBotName(playerIdx)}...);
+    render();
+    botTimer = setTimeout(() => botTurn(playerIdx), 700);
+  }
+}
+
+function botTurn(playerIdx) {
+  if (gameOver) return;
+  if (canWin16(hands[playerIdx])) {
+    gameOver = true;
+    setStatus🤖 Bot ${getBotName(playerIdx)} น็อก (HU) ชนะแล้ว!`);
+    render();
+    return;
+  }
+  sortHand(hands[playerIdx]);
+  let discardIdx = Math.floor(Math.random() * hands[playerIdx].length);
+  const discarded = hands[playerIdx].splice(discardIdx, 1)[0];
+  handleDiscard(playerIdx, discarded);
+}
+
+function handleDiscard(playerIdx, tile) {
+  discards.push(tile);
+  lastDiscard = tile;
+  lastDiscardBy = playerIdx;
+  drawnTileId = null;
+  render();
+
+  if (playerIdx !== 0) {
+    const canHu = canWin16([...hands[0], tile]);
+    const canPong = hands[0].filter(t => t.key === tile.key).length >= 2;
+    const canChow = (playerIdx === 3) && checkCanChow(hands[0], tile);
+
+    if (canHu || canPong || canChow) {
+      setStatus(Bot ${getBotName(playerIdx)} ทิ้ง ${TILE_UNICODE[tile.key]} คุณต้องการทำรายการหรือไม่?);
+      if (canHu) document.getElementById('btn-hu').style.display = 'inline-block';
+      if (canPong) document.getElementById('btn-pong').style.display = 'inline-block';
+      if (canChow) document.getElementById('btn-chow').style.display = 'inline-block';
+      document.getElementById('btn-pass').style.display = 'inline-block';
+      return;
+    }
+  }
+
+  nextTurn();
+}
+
+function nextTurn() {
+  if (gameOver) return;
+  turn = (lastDiscardBy + 1) % 4;
+  drawTile(turn);
+}
+
+function onTileClick(index) {
+  if (!canPlayerDiscard || gameOver) return;
+  hideActionButtons();
+  canPlayerDiscard = false;
+  const discarded = hands[0].splice(index, 1)[0];
+  sortHand(hands[0]);
+  handleDiscard(0, discarded);
+}
+
+function playerPass() {
+  hideActionButtons();
+  nextTurn();
+}
+
+function playerPong() {
+  hideActionButtons();
+  discards.pop();
+  const matches = [];
+  for (let i = hands[0].length - 1; i >= 0 && matches.length < 2; i--) {
+    if (hands[0][i].key === lastDiscard.key) {
+      matches.push(hands[0].splice(i, 1)[0]);
+    }
+  }
+  melds[0].push([lastDiscard, ...matches]);
+  turn = 0;
+  canPlayerDiscard = true;
+  setStatus("ตองสำเร็จ! กรุณาเลือกทิ้งไพ่ 1 ใบ");
+  render();
+}
+
+function playerChow() {
+  hideActionButtons();
+  const options = getChowCombinations(hands[0], lastDiscard);
+  if (options.length === 0) return;
+  const chosen = options[0];
+  discards.pop();
+
+  const meldTiles = [lastDiscard];
+  for (let targetVal of chosen) {
+    const idx = hands[0].findIndex(t => t.suit === lastDiscard.suit && t.val === targetVal);
+    if (idx !== -1) meldTiles.push(hands[0].splice(idx, 1)[0]);
+  }
+  meldTiles.sort((a, b) => a.val - b.val);
+  melds[0].push(meldTiles);
+
+  turn = 0;
+  canPlayerDiscard = true;
+  setStatus("กินเรียงสำเร็จ! กรุณาเลือกทิ้งไพ่ 1 ใบ");
+  render();
+}
+
+function playerHu() {
+  hideActionButtons();
+  if (!canPlayerDiscard && lastDiscard) {
+    discards.pop();
+    hands[0].push(lastDiscard);
+  }
+  gameOver = true;
+  sortHand(hands[0]);
+  setStatus("🏆 ยินดีด้วย! คุณน็อก (HU) ชนะในตานี้แล้ว!");
+  render();
+}
+
+function hideActionButtons() {
+  ['btn-hu', 'btn-pong', 'btn-chow', 'btn-pass'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+}
+
+function getChowCombinations(hand, tile) {
+  if (typeof tile.val !== 'number') return [];
+  const v = tile.val;
+  const has = (num) => hand.some(t => t.suit === tile.suit && t.val === num);
+  let combos = [];
+  if (has(v - 2) && has(v - 1)) combos.push([v - 2, v - 1]);
+  if (has(v - 1) && has(v + 1)) combos.push([v - 1, v + 1]);
+  if (has(v + 1) && has(v + 2)) combos.push([v + 1, v + 2]);
+  return combos;
+}
+
+function checkCanChow(hand, tile) {
+  return getChowCombinations(hand, tile).length > 0;
+}
+
+function canWin16(handTiles) {
+  if (handTiles.length % 3 !== 2) return false;
+
+  let counts = {};
+  for (let t of handTiles) {
+    counts[t.key] = (counts[t.key] || 0) + 1;
+  }
+
+  for (let key in counts) {
+    if (counts[key] >= 2) {
+      let tempCounts = { ...counts };
+      tempCounts[key] -= 2;
+      if (canFormSets(tempCounts, (handTiles.length - 2) / 3)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function canFormSets(counts, setsNeeded) {
+  if (setsNeeded === 0) return true;
+
+  let firstKey = null;
+  const allKeys = Object.keys(TILE_UNICODE);
+  for (let k of allKeys) {
+    if (counts[k] > 0) {
+      firstKey = k;
+      break;
+    }
+  }
+  if (!firstKey) return false;
+
+  if (counts[firstKey] >= 3) {
+    counts[firstKey] -= 3;
+    if (canFormSets(counts, setsNeeded - 1)) return true;
+    counts[firstKey] += 3;
+  }
+
+  const [suit, valStr] = firstKey.split('-');
+  const val = parseInt(valStr);
+  if (!isNaN(val) && val <= 7) {
+    const k2 = ${suit}-${val + 1};
+    const k3 = ${suit}-${val + 2};
+    if (counts[k2] > 0 && counts[k3] > 0) {
+      counts[firstKey]--;
+      counts[k2]--;
+      counts[k3]--;
+      if (canFormSets(counts, setsNeeded - 1)) return true;
+      counts[firstKey]++;
+      counts[k2]++;
+      counts[k3]++;
+    }
+  }
+
+  return false;
+}
+
+function getTileColorClass(tile) {
+  if (tile.suit === 'Dragon') return suit-Dragon-${tile.val};
+  return suit-${tile.suit};
+}
+
+function getBotName(idx) {
+  return ['', 'East', 'North', 'West'][idx];
+}
+
+function setStatus(msg) {
+  document.getElementById('status-text').innerText = msg;
+}
+
+function render() {
+  document.getElementById('deck-count').innerText = deck.length;
+
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById(info-${i});
+    if (i === turn && !gameOver) el.classList.add('active-turn');
+    else el.classList.remove('active-turn');
+  }
+
+  document.getElementById('hand-2').innerHTML = hands[2].map(() => <div class="tile back vert"></div>).join('');
+  document.getElementById('hand-1').innerHTML = hands[1].map(() => <div class="tile back horz"></div>).join('');
+  document.getElementById('hand-3').innerHTML = hands[3].map(() => <div class="tile back horz"></div>).join('');
+
+  const discardEl = document.getElementById('discard-pool');
+  discardEl.innerHTML = discards.map(t =>
+    <div class="tile small ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>
+  ).join('');
+  discardEl.scrollTop = discardEl.scrollHeight;
+
+  const meldsEl = document.getElementById('player-melds');
+  meldsEl.innerHTML = melds[0].map(group =>
+    <div class="meld-group">${group.map(t => `<div class="tile small ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>).join('')}</div>`
+  ).join('');
+
+  const handEl = document.getElementById('player-hand');
+  handEl.innerHTML = hands[0].map((t, idx) => {
+    const isDrawn = (t.id === drawnTileId) ? 'drawn' : '';
+    return <div class="tile ${getTileColorClass(t)} ${isDrawn}" onclick="onTileClick(${idx})">${TILE_UNICODE[t.key]}</div>;
+  }).join('');
+}
+
+initGame();
+</script>
+</body>
+</html>

@@ -3,25 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chinese Mahjong 16-Tile Smart AI (ไพ่นกกระจอก 16 ใบ บอทฉลาด)</title>
+<title>Chinese Mahjong 16-Tile Online & AI (Smart Chow + Kong + Credit 100)</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
   body { margin: 0; background-color: #1e272e; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
-  
+
+  /* หน้า Lobby */
+  #lobby-screen {
+    width: 95vw; max-width: 780px; background: #2c3e50; border-radius: 18px;
+    padding: 28px; box-shadow: 0 15px 40px rgba(0,0,0,0.6); text-align: center;
+    border: 2px solid #34495e;
+  }
+  .lobby-title { font-size: 32px; font-weight: bold; color: #f1c40f; margin-bottom: 6px; }
+  .lobby-sub { font-size: 15px; color: #bdc3c7; margin-bottom: 22px; }
+  .input-group { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+  input[type="text"], input[type="number"], select {
+    padding: 10px 14px; border-radius: 8px; border: 1px solid #7f8c8d; font-size: 15px; background: #1e272e; color: white;
+  }
+  .mode-cards { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .mode-card {
+    background: #34495e; padding: 20px; border-radius: 14px; width: 220px; cursor: pointer;
+    border: 2px solid transparent; transition: 0.2s;
+  }
+  .mode-card:hover { border-color: #f1c40f; transform: translateY(-4px); }
+  .mode-card h3 { margin: 0 0 8px 0; color: #2ecc71; }
+  .mode-card p { margin: 0; font-size: 13px; color: #ecf0f1; }
+
+  /* ห้องรอออนไลน์ */
+  #room-panel { display: none; background: #1e272e; padding: 18px; border-radius: 12px; margin-top: 15px; }
+  .seat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0; }
+  .seat-box { background: #2c3e50; padding: 12px; border-radius: 10px; border: 1px solid #485460; display: flex; justify-content: space-between; align-items: center; }
+
+  /* โต๊ะไพ่ */
+  #game-screen { display: none; width: 100vw; height: 100vh; flex-direction: column; align-items: center; justify-content: center; }
+  #top-bar {
+    width: 96vw; max-width: 1180px; display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; padding: 6px 14px; background: #2c3e50; border-radius: 10px;
+  }
   #table {
-    position: relative; width: 96vw; max-width: 1200px; height: 90vh;
+    position: relative; width: 96vw; max-width: 1180px; height: 86vh;
     background: radial-gradient(circle, #2ecc71 0%, #27ae60 60%, #1e8449 100%);
     border: 14px solid #8e5a2b; border-radius: 20px;
     box-shadow: 0 15px 35px rgba(0,0,0,0.6), inset 0 0 40px rgba(0,0,0,0.3);
     display: flex; flex-direction: column; justify-content: space-between; padding: 10px;
   }
 
-  .player-info { background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+  .player-info { background: rgba(0,0,0,0.65); padding: 4px 12px; border-radius: 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+  .credit-badge { background: #f1c40f; color: #1e272e; font-weight: bold; padding: 2px 8px; border-radius: 6px; }
   .active-turn { border: 2px solid #f1c40f; box-shadow: 0 0 12px #f1c40f; }
 
-  .top-area { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .top-area { display: flex; flex-direction: column; align-items: center; }
   .middle-area { display: flex; justify-content: space-between; align-items: center; flex: 1; margin: 6px 0; }
-  .side-area { display: flex; flex-direction: column; align-items: center; width: 130px; gap: 4px; }
+  .side-area { display: flex; flex-direction: column; align-items: center; width: 130px; }
 
   .center-board {
     flex: 1; height: 100%; max-width: 680px; background: rgba(0,0,0,0.18);
@@ -29,11 +63,12 @@
     display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px;
   }
   #discard-pool {
-    display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; align-content: flex-start;
-    width: 100%; height: 220px; overflow-y: auto; padding: 4px;
+    display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-content: flex-start;
+    width: 100%; height: 210px; overflow-y: auto; padding: 4px;
   }
   .status-box { background: #2c3e50; padding: 6px 18px; border-radius: 20px; font-weight: bold; font-size: 14px; color: #f1c40f; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-align: center; }
 
+  /* ตัวไพ่ */
   .tile {
     width: 42px; height: 60px; background: linear-gradient(145deg, #ffffff, #e6e6e6);
     border-radius: 6px; border: 1px solid #bdc3c7; border-bottom: 4px solid #27ae60;
@@ -41,11 +76,11 @@
     font-size: 32px; cursor: pointer; position: relative;
     box-shadow: 2px 3px 5px rgba(0,0,0,0.4); transition: transform 0.15s;
   }
-  .tile.small { width: 28px; height: 40px; font-size: 21px; border-bottom-width: 3px; cursor: default; }
-  .tile.mini { width: 22px; height: 32px; font-size: 16px; border-bottom-width: 2px; cursor: default; }
-  .tile.back { background: linear-gradient(145deg, #2980b9, #1c5980); border-bottom-color: #154360; }
-  .tile.back.horz { width: 34px; height: 18px; margin: 1px 0; }
-  .tile.back.vert { width: 20px; height: 32px; margin: 0 1px; }
+  .tile.small { width: 30px; height: 42px; font-size: 22px; border-bottom-width: 3px; cursor: default; }
+  .tile.tiny { width: 24px; height: 34px; font-size: 18px; border-bottom-width: 2px; cursor: default; }
+  .tile.back { background: linear-gradient(145deg, #2980b9, #1c5980); border-bottom-color: #154360; cursor: default; }
+  .tile.back.horz { width: 38px; height: 20px; margin: 1px 0; }
+  .tile.back.vert { width: 22px; height: 36px; margin: 0 1px; }
 
   .suit-Dots { color: #2980b9; }
   .suit-Bamboo { color: #27ae60; }
@@ -55,80 +90,190 @@
   .suit-Dragon-Green { color: #27ae60; }
   .suit-Dragon-White { color: #2980b9; }
 
-  .meld-container { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
-  .meld-group { display: flex; gap: 1px; background: rgba(0,0,0,0.3); padding: 2px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
-
   .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   #player-hand-container { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .meld-container { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+  .meld-group { display: flex; gap: 2px; background: rgba(0,0,0,0.3); padding: 3px; border-radius: 6px; }
   #player-hand { display: flex; gap: 3px; align-items: flex-end; min-height: 68px; }
   #player-hand .tile:hover { transform: translateY(-12px); border-color: #f1c40f; }
   #player-hand .tile.drawn { margin-left: 12px; border: 2px solid #f39c12; }
 
-  #action-bar { display: flex; gap: 8px; min-height: 34px; flex-wrap: wrap; justify-content: center; }
+  #action-bar { display: flex; gap: 8px; min-height: 36px; flex-wrap: wrap; justify-content: center; align-items: center; }
   button {
-    padding: 6px 14px; font-size: 13px; font-weight: bold; border: none; border-radius: 8px;
-    cursor: pointer; transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    padding: 7px 14px; font-size: 13px; font-weight: bold; border: none; border-radius: 8px;
+    cursor: pointer; transition: 0.2s; box-shadow: 0 3px 5px rgba(0,0,0,0.3);
   }
+  button:hover { opacity: 0.9; }
   .btn-hu { background: #e74c3c; color: white; animation: pulse 1s infinite; }
+  .btn-kong { background: #e67e22; color: white; }
   .btn-pong { background: #f39c12; color: white; }
   .btn-chow { background: #3498db; color: white; }
   .btn-pass { background: #7f8c8d; color: white; }
   .btn-sort { background: #9b59b6; color: white; }
-  .btn-peek { background: #16a085; color: white; }
-  .btn-restart { background: #2ecc71; color: #1e272e; }
+  .btn-green { background: #2ecc71; color: #1e272e; }
+  .btn-admin { background: #f1c40f; color: #1e272e; }
 
+  /* หน้าต่างเลือกชุดกินเรียง (Chow Picker Modal) */
+  #chow-modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 1000;
+  }
+  .chow-box {
+    background: #2c3e50; padding: 22px; border-radius: 16px; border: 2px solid #3498db;
+    text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); max-width: 90vw;
+  }
+  .chow-options-list { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+  .chow-choice-card {
+    background: #1e272e; padding: 12px 16px; border-radius: 12px; border: 2px solid #485460;
+    cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .chow-choice-card:hover { border-color: #f1c40f; transform: translateY(-4px); background: #34495e; }
+  .chow-tiles-row { display: flex; gap: 4px; }
+
+  /* Modal แอดมิน */
+  #admin-modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 999;
+  }
+  .modal-content { background: #2c3e50; padding: 24px; border-radius: 14px; width: 360px; border: 2px solid #f1c40f; text-align: center; }
   @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
 </style>
 </head>
 <body>
 
-<div id="table">
-  <div class="top-area">
-    <div id="info-2" class="player-info">🤖 Bot North (Smart AI)</div>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <div id="melds-2" class="meld-container"></div>
-      <div id="hand-2" style="display:flex; flex-wrap:wrap; justify-content:center;"></div>
+<!-- ==================== 1. หน้า LOBBY ==================== -->
+<div id="lobby-screen">
+  <div class="lobby-title">🀄 Chinese Mahjong 16-Tile</div>
+  <div class="lobby-sub">กติกา 16 ใบ (5 ชุด + 1 คู่) • เลือกชุดกินเรียงได้ • กั๊ก 4 ใบ • คิดเครดิตตาละ 100</div>
+
+  <div class="input-group">
+    <input type="text" id="player-name-input" placeholder="ใส่ชื่อเล่นของคุณ..." value="Player 1">
+  </div>
+
+  <div class="mode-cards">
+    <div class="mode-card" onclick="startSoloBotGame()">
+      <h3>🤖 Play vs Bots</h3>
+      <p>เล่นคนเดียวกับบอท AI อัจฉริยะ 3 ทิศ (เริ่มเล่นทันที)</p>
+    </div>
+    <div class="mode-card" onclick="createOnlineRoom()">
+      <h3>🌐 Create Online Room</h3>
+      <p>สร้างห้องออนไลน์ เชิญเพื่อน หรือกดเพิ่มบอทเองได้</p>
     </div>
   </div>
 
-  <div class="middle-area">
-    <div class="side-area">
-      <div id="info-3" class="player-info">🤖 West (AI)</div>
-      <div id="melds-3" class="meld-container"></div>
-      <div id="hand-3" style="display:flex; flex-direction:column; align-items:center; max-height:320px; overflow:hidden;"></div>
+  <div class="input-group">
+    <input type="text" id="join-room-id" placeholder="วางรหัสห้อง (Room ID) ที่นี่...">
+    <button class="btn-green" onclick="joinOnlineRoom()">เข้าร่วมห้อง (Join)</button>
+  </div>
+
+  <div id="room-panel">
+    <div style="font-size: 16px; margin-bottom: 8px;">
+      รหัสห้องของคุณ: <strong id="display-room-id" style="color:#f1c40f; user-select:all;">กำลังสร้าง...</strong>
+      <button class="btn-sort" style="padding:4px 10px; margin-left:8px;" onclick="copyRoomId()">คัดลอกรหัส</button>
+    </div>
+    <div style="font-size: 13px; color: #bdc3c7;">ส่งรหัสห้องนี้ให้เพื่อน หรือกดเพิ่มบอท AI ในขาที่ว่างได้เลย</div>
+
+    <div class="seat-grid" id="seat-list"></div>
+
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">
+      <button id="btn-start-online" class="btn-green" style="font-size:16px; padding:10px 24px;" onclick="hostStartGame()">▶ เริ่มเกม (Start Game)</button>
+      <button class="btn-pass" onclick="location.reload()">ออกจากห้อง</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. หน้าโต๊ะเกม ==================== -->
+<div id="game-screen">
+  <div id="top-bar">
+    <div>🀄 <strong>Mahjong 16-Tile</strong> | ห้อง: <span id="top-room-label" style="color:#f1c40f;">Solo vs AI</span></div>
+    <div style="display:flex; gap:8px;">
+      <button id="btn-admin-panel" class="btn-admin" onclick="openAdminModal()">⚙️ แอดมิน: เติมเครดิต</button>
+      <button class="btn-sort" onclick="toggleRevealBots()">👁️ ดูไพ่บอท</button>
+      <button class="btn-pass" onclick="location.reload()">ออกโต๊ะ</button>
+    </div>
+  </div>
+
+  <div id="table">
+    <!-- ทิศเหนือ (Seat 2) -->
+    <div class="top-area">
+      <div id="info-2" class="player-info">Seat 2</div>
+      <div id="melds-2" class="meld-container" style="margin-top:3px;"></div>
+      <div id="hand-2" style="display:flex; margin-top:3px;"></div>
     </div>
 
-    <div class="center-board">
-      <div class="status-box" id="status-text">กำลังเริ่มเกม...</div>
-      <div id="discard-pool"></div>
-      <div style="font-size: 13px; background: rgba(0,0,0,0.45); padding: 4px 12px; border-radius: 12px;">
-        ไพ่ในกองเหลือ: <span id="deck-count" style="color:#f1c40f; font-weight:bold;">0</span> ใบ
+    <!-- พื้นที่ตรงกลาง -->
+    <div class="middle-area">
+      <!-- ทิศตะวันตก (Seat 3) -->
+      <div class="side-area">
+        <div id="info-3" class="player-info" style="margin-bottom:3px;">Seat 3</div>
+        <div id="melds-3" class="meld-container" style="margin-bottom:3px;"></div>
+        <div id="hand-3" style="display:flex; flex-direction:column;"></div>
+      </div>
+
+      <!-- กองกลาง -->
+      <div class="center-board">
+        <div class="status-box" id="status-text">กำลังเตรียมโต๊ะ...</div>
+        <div id="discard-pool"></div>
+        <div style="font-size: 13px; background: rgba(0,0,0,0.45); padding: 4px 12px; border-radius: 12px;">
+          ไพ่ในกองเหลือ: <span id="deck-count" style="color:#f1c40f; font-weight:bold;">0</span> ใบ
+        </div>
+      </div>
+
+      <!-- ทิศตะวันออก (Seat 1) -->
+      <div class="side-area">
+        <div id="info-1" class="player-info" style="margin-bottom:3px;">Seat 1</div>
+        <div id="melds-1" class="meld-container" style="margin-bottom:3px;"></div>
+        <div id="hand-1" style="display:flex; flex-direction:column;"></div>
       </div>
     </div>
 
-    <div class="side-area">
-      <div id="info-1" class="player-info">🤖 East (AI)</div>
-      <div id="melds-1" class="meld-container"></div>
-      <div id="hand-1" style="display:flex; flex-direction:column; align-items:center; max-height:320px; overflow:hidden;"></div>
+    <!-- ทิศใต้ (ผู้เล่นหลัก) -->
+    <div class="bottom-area">
+      <div id="action-bar">
+        <button id="btn-hu" class="btn-hu" style="display:none;" onclick="sendAction('HU')">🀄 น็อก (HU!)</button>
+        <button id="btn-kong" class="btn-kong" style="display:none;" onclick="sendAction('KONG')">กั๊ก 4 ใบ (KONG)</button>
+        <button id="btn-pong" class="btn-pong" style="display:none;" onclick="sendAction('PONG')">ตอง (PONG)</button>
+        <button id="btn-chow" class="btn-chow" style="display:none;" onclick="handleChowButtonClick()">กินเรียง (CHOW)</button>
+        <button id="btn-pass" class="btn-pass" style="display:none;" onclick="sendAction('PASS')">ผ่าน (PASS)</button>
+        <button class="btn-sort" onclick="sortMyHand()">เรียงไพ่ (Sort)</button>
+        <button id="btn-next-round" class="btn-green" style="display:none;" onclick="hostNextRound()">เล่นตาถัดไป</button>
+      </div>
+
+      <div id="player-hand-container">
+        <div id="melds-0" class="meld-container"></div>
+        <div id="player-hand"></div>
+      </div>
+      <div id="info-0" class="player-info">คุณ</div>
     </div>
   </div>
+</div>
 
-  <div class="bottom-area">
-    <div id="action-bar">
-      <button id="btn-hu" class="btn-hu" style="display:none;" onclick="playerHu()">🀄 น็อก (HU!)</button>
-      <button id="btn-pong" class="btn-pong" style="display:none;" onclick="playerPong()">ตอง (PONG)</button>
-      <button id="btn-chow" class="btn-chow" style="display:none;" onclick="playerChow()">กินเรียง (CHOW)</button>
-      <button id="btn-pass" class="btn-pass" style="display:none;" onclick="playerPass()">ผ่าน (PASS)</button>
-      <button class="btn-sort" onclick="sortPlayerHand()">เรียงไพ่ (Sort)</button>
-      <button id="btn-peek" class="btn-peek" onclick="togglePeek()">👁️ เปิด/ปิด ดูไพ่บอท</button>
-      <button class="btn-restart" onclick="initGame()">เริ่มเกมใหม่</button>
-    </div>
+<!-- ==================== 3. หน้าต่างเลือกชุดกินเรียง (CHOW PICKER) ==================== -->
+<div id="chow-modal">
+  <div class="chow-box">
+    <h3 style="margin:0; color:#3498db;">เลือกชุดที่ต้องการกินเรียง (CHOW)</h3>
+    <p style="font-size:13px; color:#bdc3c7; margin:6px 0 0 0;">คลิกเลือกชุดไพ่เพื่อไม่ให้ไปตัดชุดที่คุณเรียงไว้ในมือ</p>
+    <div id="chow-options-list" class="chow-options-list"></div>
+    <button class="btn-pass" onclick="closeChowModal()">ยกเลิก (กลับไปเลือกใหม่)</button>
+  </div>
+</div>
 
-    <div id="player-hand-container">
-      <div id="melds-0" class="meld-container"></div>
-      <div id="player-hand"></div>
+<!-- ==================== 4. MODAL แอดมินเติมเครดิต ==================== -->
+<div id="admin-modal">
+  <div class="modal-content">
+    <h3 style="color:#f1c40f; margin-top:0;">⚙️ แผงควบคุมแอดมิน (เติมเครดิต)</h3>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:13px;">เลือกผู้เล่น:</label><br>
+      <select id="admin-seat-select" style="width:100%; margin-top:4px;"></select>
     </div>
-    <div id="info-0" class="player-info">👤 คุณ (South - กติกา 16 ใบ)</div>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:13px;">จำนวนเครดิตที่เติม:</label><br>
+      <input type="number" id="admin-credit-amount" value="500" style="width:100%; margin-top:4px;">
+    </div>
+    <div style="display:flex; gap:8px; justify-content:center;">
+      <button class="btn-green" onclick="adminAddCredit()">ยืนยันเติมเครดิต</button>
+      <button class="btn-pass" onclick="closeAdminModal()">ปิด</button>
+    </div>
   </div>
 </div>
 
@@ -147,42 +292,203 @@ const TILE_UNICODE = {
 const SUIT_ORDER = { 'Characters': 1, 'Bamboo': 2, 'Dots': 3, 'Wind': 4, 'Dragon': 5 };
 const HONOR_ORDER = { 'East': 1, 'South': 2, 'West': 3, 'North': 4, 'Red': 5, 'Green': 6, 'White': 7 };
 
-let deck = [];
-let hands = [[], [], [], []];
-let melds = [[], [], [], []];
-let discards = [];
-let turn = 0;
-let lastDiscard = null;
-let lastDiscardBy = -1;
-let canPlayerDiscard = false;
-let drawnTileId = null;
-let gameOver = false;
-let botTimer = null;
-let peekMode = false;
+// ระบบเครือข่าย PeerJS
+let peer = null;
+let connections = {};
+let hostConn = null;
+let isHost = true;
+let mySeat = 0;
+let revealBots = false;
 
+// สถานะห้องและเกม (Host เป็นผู้ถือ Master State)
+let seats = [
+  { name: 'Player 1', type: 'human', peerId: 'host', credit: 500 },
+  { name: 'Empty', type: 'empty', peerId: null, credit: 500 },
+  { name: 'Empty', type: 'empty', peerId: null, credit: 500 },
+  { name: 'Empty', type: 'empty', peerId: null, credit: 500 }
+];
+
+let gameState = {
+  deck: [],
+  hands: [[], [], [], []],
+  melds: [[], [], [], []],
+  discards: [],
+  turn: 0,
+  lastDiscard: null,
+  lastDiscardBy: -1,
+  drawnTileId: null,
+  waitingResponses: {},
+  gameOver: false,
+  statusMsg: 'กำลังเริ่มเกม...'
+};
+
+let botTimer = null;
+
+// ==================== 1. LOBBY & MULTIPLAYER ====================
+function getMyName() {
+  return document.getElementById('player-name-input').value.trim() || 'Player';
+}
+
+function startSoloBotGame() {
+  isHost = true;
+  mySeat = 0;
+  seats = [
+    { name: getMyName(), type: 'human', peerId: 'host', credit: 500 },
+    { name: 'Bot East', type: 'bot', peerId: null, credit: 500 },
+    { name: 'Bot North', type: 'bot', peerId: null, credit: 500 },
+    { name: 'Bot West', type: 'bot', peerId: null, credit: 500 }
+  ];
+  document.getElementById('lobby-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'flex';
+  hostStartRound();
+}
+
+function createOnlineRoom() {
+  isHost = true;
+  mySeat = 0;
+  seats[0].name = getMyName();
+  document.getElementById('room-panel').style.display = 'block';
+  renderLobbySeats();
+
+  peer = new Peer();
+  peer.on('open', (id) => {
+    document.getElementById('display-room-id').innerText = id;
+    document.getElementById('top-room-label').innerText = id;
+  });
+
+  peer.on('connection', (conn) => {
+    conn.on('data', (data) => {
+      if (data.type === 'JOIN') {
+        const emptyIdx = seats.findIndex(s => s.type === 'empty');
+        if (emptyIdx === -1) {
+          conn.send({ type: 'ERROR', msg: 'ห้องเต็มแล้ว!' });
+          return;
+        }
+        seats[emptyIdx] = { name: data.name, type: 'human', peerId: conn.peer, credit: 500 };
+        connections[conn.peer] = conn;
+        conn.send({ type: 'WELCOME', seat: emptyIdx, seats });
+        broadcastLobby();
+      } else if (data.type === 'DISCARD') {
+        hostHandleDiscard(data.seat, data.tileIndex);
+      } else if (data.type === 'ACTION') {
+        hostHandleClaimAction(data.seat, data.action, data.chowCombo);
+      } else if (data.type === 'SELF_KONG') {
+        hostHandleSelfKong(data.seat);
+      }
+    });
+
+    conn.on('close', () => {
+      const idx = seats.findIndex(s => s.peerId === conn.peer);
+      if (idx !== -1) {
+        seats[idx] = { name: 'Bot (แทนที่)', type: 'bot', peerId: null, credit: seats[idx].credit };
+        broadcastLobby();
+        broadcastGameState();
+      }
+    });
+  });
+}
+
+function joinOnlineRoom() {
+  const roomId = document.getElementById('join-room-id').value.trim();
+  if (!roomId) return alert('กรุณากรอกรหัสห้อง!');
+
+  isHost = false;
+  document.getElementById('btn-admin-panel').style.display = 'none';
+  peer = new Peer();
+  peer.on('open', () => {
+    hostConn = peer.connect(roomId);
+    hostConn.on('open', () => {
+      hostConn.send({ type: 'JOIN', name: getMyName() });
+    });
+    hostConn.on('data', (data) => {
+      if (data.type === 'ERROR') {
+        alert(data.msg);
+      } else if (data.type === 'WELCOME') {
+        mySeat = data.seat;
+        seats = data.seats;
+        document.getElementById('room-panel').style.display = 'block';
+        document.getElementById('display-room-id').innerText = roomId;
+        document.getElementById('top-room-label').innerText = roomId;
+        document.getElementById('btn-start-online').style.display = 'none';
+        renderLobbySeats();
+      } else if (data.type === 'LOBBY_UPDATE') {
+        seats = data.seats;
+        renderLobbySeats();
+      } else if (data.type === 'GAME_STATE') {
+        seats = data.seats;
+        gameState = data.gameState;
+        document.getElementById('lobby-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'flex';
+        renderTable();
+      }
+    });
+  });
+}
+
+function copyRoomId() {
+  const id = document.getElementById('display-room-id').innerText;
+  navigator.clipboard.writeText(id);
+  alert('คัดลอกรหัสห้องแล้ว: ' + id);
+}
+
+function toggleBotSeat(idx) {
+  if (!isHost || idx === 0) return;
+  if (seats[idx].type === 'empty') {
+    const botNames = ['', 'Bot East', 'Bot North', 'Bot West'];
+    seats[idx] = { name: botNames[idx], type: 'bot', peerId: null, credit: 500 };
+  } else if (seats[idx].type === 'bot') {
+    seats[idx] = { name: 'Empty', type: 'empty', peerId: null, credit: 500 };
+  }
+  broadcastLobby();
+}
+
+function renderLobbySeats() {
+  const list = document.getElementById('seat-list');
+  const dirNames = ['ทิศใต้ (Host)', 'ทิศตะวันออก (East)', 'ทิศเหนือ (North)', 'ทิศตะวันตก (West)'];
+  list.innerHTML = seats.map((s, i) => {
+    let btnHtml = '';
+    if (isHost && i > 0) {
+      if (s.type === 'empty') btnHtml = `<button class="btn-sort" style="padding:4px 8px;" onclick="toggleBotSeat(${i})">+ เพิ่มบอท AI</button>`;
+      else if (s.type === 'bot') btnHtml = `<button class="btn-pass" style="padding:4px 8px;" onclick="toggleBotSeat(${i})">ลบบอท</button>`;
+    }
+    const statusLabel = s.type === 'empty' ? '<span style="color:#7f8c8d;">ว่าง...</span>' : `<strong>${s.name}</strong> (${s.credit} เครดิต)`;
+    return `<div class="seat-box"><div><small style="color:#f1c40f;">${dirNames[i]}</small><br>${statusLabel}</div>${btnHtml}</div>`;
+  }).join('');
+}
+
+function broadcastLobby() {
+  renderLobbySeats();
+  Object.values(connections).forEach(c => c.send({ type: 'LOBBY_UPDATE', seats }));
+}
+
+function hostStartGame() {
+  if (!isHost) return;
+  for (let i = 1; i < 4; i++) {
+    if (seats[i].type === 'empty') {
+      seats[i] = { name: `Bot ${i}`, type: 'bot', peerId: null, credit: 500 };
+    }
+  }
+  document.getElementById('lobby-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'flex';
+  hostStartRound();
+}
+
+// ==================== 2. GAME ENGINE (HOST) ====================
 function createDeck() {
   let newDeck = [];
   let idCounter = 1;
   const suits = ['Characters', 'Bamboo', 'Dots'];
   for (let suit of suits) {
     for (let val = 1; val <= 9; val++) {
-      for (let i = 0; i < 4; i++) {
-        newDeck.push({ id: idCounter++, suit, val, key: `${suit}-${val}` });
-      }
+      for (let i = 0; i < 4; i++) newDeck.push({ id: idCounter++, suit, val, key: `${suit}-${val}` });
     }
   }
-  const winds = ['East', 'South', 'West', 'North'];
-  for (let w of winds) {
-    for (let i = 0; i < 4; i++) {
-      newDeck.push({ id: idCounter++, suit: 'Wind', val: w, key: `Wind-${w}` });
-    }
-  }
-  const dragons = ['Red', 'Green', 'White'];
-  for (let d of dragons) {
-    for (let i = 0; i < 4; i++) {
-      newDeck.push({ id: idCounter++, suit: 'Dragon', val: d, key: `Dragon-${d}` });
-    }
-  }
+  ['East', 'South', 'West', 'North'].forEach(w => {
+    for (let i = 0; i < 4; i++) newDeck.push({ id: idCounter++, suit: 'Wind', val: w, key: `Wind-${w}` });
+  });
+  ['Red', 'Green', 'White'].forEach(d => {
+    for (let i = 0; i < 4; i++) newDeck.push({ id: idCounter++, suit: 'Dragon', val: d, key: `Dragon-${d}` });
+  });
   for (let i = newDeck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [newDeck[i], newDeck[j]] = [newDeck[j], newDeck[i]];
@@ -190,349 +496,336 @@ function createDeck() {
   return newDeck;
 }
 
-function initGame() {
+function hostStartRound() {
   clearTimeout(botTimer);
-  deck = createDeck();
-  hands = [[], [], [], []];
-  melds = [[], [], [], []];
-  discards = [];
-  lastDiscard = null;
-  lastDiscardBy = -1;
-  gameOver = false;
-  hideActionButtons();
+  gameState = {
+    deck: createDeck(),
+    hands: [[], [], [], []],
+    melds: [[], [], [], []],
+    discards: [],
+    turn: 0,
+    lastDiscard: null,
+    lastDiscardBy: -1,
+    drawnTileId: null,
+    waitingResponses: {},
+    gameOver: false,
+    statusMsg: 'เริ่มตาใหม่!'
+  };
 
   for (let p = 0; p < 4; p++) {
-    hands[p] = deck.splice(0, 16);
-    sortHand(hands[p]);
+    gameState.hands[p] = gameState.deck.splice(0, 16);
+    sortHand(gameState.hands[p]);
+  }
+  hostDrawTile(0);
+}
+
+function hostNextRound() {
+  if (isHost) hostStartRound();
+}
+
+function hostDrawTile(seatIdx) {
+  if (gameState.gameOver) return;
+  if (gameState.deck.length === 0) {
+    gameState.gameOver = true;
+    gameState.statusMsg = 'ไพ่หมดกองแล้ว! เสมอกัน (ไม่มีใครเสียเครดิต)';
+    broadcastGameState();
+    return;
   }
 
-  turn = 0;
-  drawTile(0);
+  const tile = gameState.deck.pop();
+  gameState.hands[seatIdx].push(tile);
+  gameState.turn = seatIdx;
+  gameState.drawnTileId = tile.id;
+  gameState.waitingResponses = {};
+
+  if (seats[seatIdx].type === 'human') {
+    gameState.statusMsg = `ตาของ ${seats[seatIdx].name}: คลิกเลือกทิ้งไพ่ 1 ใบ`;
+    broadcastGameState();
+  } else {
+    gameState.statusMsg = `ตาของ ${seats[seatIdx].name} กำลังคิด...`;
+    broadcastGameState();
+    botTimer = setTimeout(() => hostBotPlayTurn(seatIdx), 800);
+  }
 }
 
-function togglePeek() {
-  peekMode = !peekMode;
-  render();
+function hostBotPlayTurn(seatIdx) {
+  if (gameState.gameOver) return;
+
+  // 1. บอทเช็กจั่วน็อกเอง (กินรอบวงขาละ 100 = +300)
+  if (canWin16(gameState.hands[seatIdx])) {
+    applySelfDrawWinCredit(seatIdx);
+    return;
+  }
+
+  // 2. บอทเช็กกั๊ก 4 ใบในมือ หรือต่อยอดจากตองที่หงายไว้
+  const selfKongKey = getSelfKongKey(seatIdx);
+  if (selfKongKey) {
+    executeSelfKong(seatIdx, selfKongKey);
+    return;
+  }
+
+  // 3. บอทเลือกทิ้งใบที่ค่าต่ำที่สุด
+  const hand = gameState.hands[seatIdx];
+  let worstIdx = 0;
+  let minScore = 9999;
+  for (let i = 0; i < hand.length; i++) {
+    const score = evaluateTileKeepScore(hand, i);
+    if (score < minScore) {
+      minScore = score;
+      worstIdx = i;
+    }
+  }
+  hostHandleDiscard(seatIdx, worstIdx);
 }
 
+function hostHandleDiscard(seatIdx, tileIndex) {
+  if (gameState.gameOver || gameState.turn !== seatIdx) return;
+  if (Object.keys(gameState.waitingResponses).length > 0) return;
+
+  const discarded = gameState.hands[seatIdx].splice(tileIndex, 1)[0];
+  sortHand(gameState.hands[seatIdx]);
+  gameState.discards.push(discarded);
+  gameState.lastDiscard = discarded;
+  gameState.lastDiscardBy = seatIdx;
+  gameState.drawnTileId = null;
+
+  let pending = {};
+  for (let p = 0; p < 4; p++) {
+    if (p === seatIdx) continue;
+    const canHu = canWin16([...gameState.hands[p], discarded]);
+    const sameCount = gameState.hands[p].filter(t => t.key === discarded.key).length;
+    const canKong = sameCount >= 3;
+    const canPong = sameCount >= 2;
+    const canChow = (p === (seatIdx + 1) % 4) && getChowCombinations(gameState.hands[p], discarded).length > 0;
+
+    if (canHu || canKong || canPong || canChow) {
+      if (seats[p].type === 'human') {
+        pending[p] = { canHu, canKong, canPong, canChow, choice: null };
+      } else {
+        // บอท AI ตัดสินใจทันที
+        if (canHu) pending[p] = { canHu, canKong, canPong, canChow, choice: 'HU' };
+        else if (canKong) pending[p] = { canHu, canKong, canPong, canChow, choice: 'KONG' };
+        else if (canPong && evaluateBotPong(gameState.hands[p], discarded)) pending[p] = { canHu, canKong, canPong, canChow, choice: 'PONG' };
+        else if (canChow && evaluateBotChow(gameState.hands[p], discarded)) pending[p] = { canHu, canKong, canPong, canChow, choice: 'CHOW', chowCombo: null };
+      }
+    }
+  }
+
+  gameState.waitingResponses = pending;
+  if (Object.keys(pending).length > 0) {
+    gameState.statusMsg = `${seats[seatIdx].name} ทิ้ง ${TILE_UNICODE[discarded.key]} รอผู้เล่นตัดสินใจ...`;
+    broadcastGameState();
+    checkAllResponsesResolved();
+  } else {
+    const nextSeat = (seatIdx + 1) % 4;
+    hostDrawTile(nextSeat);
+  }
+}
+
+function hostHandleSelfKong(seatIdx) {
+  if (gameState.gameOver || gameState.turn !== seatIdx) return;
+  const kongKey = getSelfKongKey(seatIdx);
+  if (kongKey) {
+    executeSelfKong(seatIdx, kongKey);
+  }
+}
+
+function getSelfKongKey(seatIdx) {
+  const hand = gameState.hands[seatIdx];
+  let counts = {};
+  for (let t of hand) counts[t.key] = (counts[t.key] || 0) + 1;
+  // 1. มี 4 ใบเหมือนกันในมือ
+  for (let k in counts) {
+    if (counts[k] === 4) return k;
+  }
+  // 2. มี 1 ใบในมือที่ตรงกับชุดตอง (3 ใบ) ที่หงายไว้แล้ว
+  for (let m of gameState.melds[seatIdx]) {
+    if (m.length === 3 && m[0].key === m[1].key && counts[m[0].key] >= 1) {
+      return m[0].key;
+    }
+  }
+  return null;
+}
+
+function executeSelfKong(seatIdx, kongKey) {
+  const hand = gameState.hands[seatIdx];
+  const inHand = hand.filter(t => t.key === kongKey);
+
+  if (inHand.length === 4) {
+    // กั๊กคว่ำ 4 ใบจากในมือ
+    const kongTiles = [];
+    for (let i = hand.length - 1; i >= 0; i--) {
+      if (hand[i].key === kongKey) kongTiles.push(hand.splice(i, 1)[0]);
+    }
+    gameState.melds[seatIdx].push(kongTiles);
+  } else {
+    // กั๊กต่อยอดจากชุดตอง 3 ใบเดิม
+    const meldIdx = gameState.melds[seatIdx].findIndex(m => m.length === 3 && m[0].key === kongKey);
+    const handIdx = hand.findIndex(t => t.key === kongKey);
+    if (meldIdx !== -1 && handIdx !== -1) {
+      gameState.melds[seatIdx][meldIdx].push(hand.splice(handIdx, 1)[0]);
+    }
+  }
+
+  gameState.statusMsg = `${seats[seatIdx].name} กั๊ก 4 ใบ (${TILE_UNICODE[kongKey]}) และจั่วชดเชย 1 ใบ!`;
+  hostDrawTile(seatIdx);
+}
+
+function hostHandleClaimAction(seatIdx, action, chosenChowCombo = null) {
+  if (!gameState.waitingResponses[seatIdx]) return;
+  gameState.waitingResponses[seatIdx].choice = action;
+  if (chosenChowCombo) {
+    gameState.waitingResponses[seatIdx].chowCombo = chosenChowCombo;
+  }
+  checkAllResponsesResolved();
+}
+
+function checkAllResponsesResolved() {
+  const entries = Object.entries(gameState.waitingResponses);
+  if (entries.some(([_, r]) => r.choice === null)) return;
+
+  const tile = gameState.lastDiscard;
+  const discarder = gameState.lastDiscardBy;
+
+  // 1. ตรวจสอบคนกดน็อก (HU) - รองรับน็อกพร้อมกันหลายเจ้า
+  const huWinners = entries.filter(([_, r]) => r.choice === 'HU').map(([s, _]) => parseInt(s));
+  if (huWinners.length > 0) {
+    gameState.discards.pop();
+    huWinners.forEach(w => {
+      gameState.hands[w].push(tile);
+      sortHand(gameState.hands[w]);
+    });
+    applyDiscardWinCredit(discarder, huWinners);
+    return;
+  }
+
+  // 2. ตรวจสอบคนกดกั๊ก 4 ใบ (KONG)
+  const kongClaimer = entries.find(([_, r]) => r.choice === 'KONG');
+  if (kongClaimer) {
+    const p = parseInt(kongClaimer[0]);
+    gameState.discards.pop();
+    const matches = [];
+    for (let i = gameState.hands[p].length - 1; i >= 0 && matches.length < 3; i--) {
+      if (gameState.hands[p][i].key === tile.key) matches.push(gameState.hands[p].splice(i, 1)[0]);
+    }
+    gameState.melds[p].push([tile, ...matches]);
+    gameState.waitingResponses = {};
+    gameState.statusMsg = `${seats[p].name} กั๊ก 4 ใบ (${TILE_UNICODE[tile.key]}) และจั่วชดเชย!`;
+    hostDrawTile(p);
+    return;
+  }
+
+  // 3. ตรวจสอบคนกดตอง (PONG)
+  const pongClaimer = entries.find(([_, r]) => r.choice === 'PONG');
+  if (pongClaimer) {
+    const p = parseInt(pongClaimer[0]);
+    gameState.discards.pop();
+    const matches = [];
+    for (let i = gameState.hands[p].length - 1; i >= 0 && matches.length < 2; i--) {
+      if (gameState.hands[p][i].key === tile.key) matches.push(gameState.hands[p].splice(i, 1)[0]);
+    }
+    gameState.melds[p].push([tile, ...matches]);
+    gameState.waitingResponses = {};
+    gameState.turn = p;
+    gameState.statusMsg = `${seats[p].name} กินตอง ${TILE_UNICODE[tile.key]}! กรุณาทิ้งไพ่ 1 ใบ`;
+    broadcastGameState();
+    if (seats[p].type === 'bot') botTimer = setTimeout(() => hostBotPlayTurn(p), 750);
+    return;
+  }
+
+  // 4. ตรวจสอบคนกดกินเรียง (CHOW) - ใช้ชุดที่ผู้เล่นคลิกเลือก
+  const chowClaimer = entries.find(([_, r]) => r.choice === 'CHOW');
+  if (chowClaimer) {
+    const p = parseInt(chowClaimer[0]);
+    const options = getChowCombinations(gameState.hands[p], tile);
+    if (options.length > 0) {
+      let chosen = chowClaimer[1].chowCombo;
+      // ตรวจสอบว่าชุดที่ส่งมามีในตัวเลือกจริงหรือไม่ ถ้าไม่มีให้ใช้ชุดแรก
+      if (!chosen || !options.some(opt => opt[0] === chosen[0] && opt[1] === chosen[1])) {
+        chosen = options[0];
+      }
+      gameState.discards.pop();
+      const meldTiles = [tile];
+      chosen.forEach(val => {
+        const idx = gameState.hands[p].findIndex(t => t.suit === tile.suit && t.val === val);
+        if (idx !== -1) meldTiles.push(gameState.hands[p].splice(idx, 1)[0]);
+      });
+      meldTiles.sort((a, b) => a.val - b.val);
+      gameState.melds[p].push(meldTiles);
+      gameState.waitingResponses = {};
+      gameState.turn = p;
+      gameState.statusMsg = `${seats[p].name} กินเรียง! กรุณาทิ้งไพ่ 1 ใบ`;
+      broadcastGameState();
+      if (seats[p].type === 'bot') botTimer = setTimeout(() => hostBotPlayTurn(p), 750);
+      return;
+    }
+  }
+
+  // 5. ทุกคนกดผ่าน (PASS)
+  gameState.waitingResponses = {};
+  const nextSeat = (discarder + 1) % 4;
+  hostDrawTile(nextSeat);
+}
+
+// ==================== 3. ระบบคิดเครดิต (100 / 200 / 300) ====================
+function applyDiscardWinCredit(discarderSeat, winnerSeats) {
+  gameState.gameOver = true;
+  gameState.waitingResponses = {};
+  const totalLoss = winnerSeats.length * 100;
+  seats[discarderSeat].credit -= totalLoss;
+  winnerSeats.forEach(w => { seats[w].credit += 100; });
+
+  const winnerNames = winnerSeats.map(w => seats[w].name).join(' และ ');
+  gameState.statusMsg = `🏆 ${winnerNames} กินน็อก! (${seats[discarderSeat].name} โยนเสีย -${totalLoss} เครดิต)`;
+  broadcastGameState();
+}
+
+function applySelfDrawWinCredit(winnerSeat) {
+  gameState.gameOver = true;
+  gameState.waitingResponses = {};
+  for (let p = 0; p < 4; p++) {
+    if (p === winnerSeat) seats[p].credit += 300;
+    else seats[p].credit -= 100;
+  }
+  gameState.statusMsg = `🎉 ${seats[winnerSeat].name} จั่วน็อกเอง! กินรอบวง 3 ขา (+300 เครดิต)`;
+  broadcastGameState();
+}
+
+// ==================== 4. AI อัจฉริยะ ====================
+function evaluateTileKeepScore(hand, index) {
+  const tile = hand[index];
+  let score = 0;
+  const sameCount = hand.filter(t => t.key === tile.key).length;
+  if (sameCount >= 3) score += 100;
+  else if (sameCount === 2) score += 45;
+
+  if (typeof tile.val === 'number') {
+    const v = tile.val;
+    const has = (n) => hand.some((t, idx) => idx !== index && t.suit === tile.suit && t.val === n);
+    if (has(v - 1)) score += 35;
+    if (has(v + 1)) score += 35;
+    if (has(v - 2)) score += 15;
+    if (has(v + 2)) score += 15;
+    if (v >= 3 && v <= 7) score += 8;
+  }
+  return score;
+}
+
+function evaluateBotPong(hand, tile) {
+  const idx = hand.findIndex(t => t.key === tile.key);
+  return idx !== -1 && evaluateTileKeepScore(hand, idx) < 80;
+}
+
+function evaluateBotChow(hand, tile) {
+  return getChowCombinations(hand, tile).length > 0 && Math.random() < 0.65;
+}
+
+// ==================== 5. กติกาพื้นฐาน & เช็กน็อก 16 ใบ ====================
 function sortHand(hand) {
   hand.sort((a, b) => {
     if (SUIT_ORDER[a.suit] !== SUIT_ORDER[b.suit]) return SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit];
     if (typeof a.val === 'number') return a.val - b.val;
     return HONOR_ORDER[a.val] - HONOR_ORDER[b.val];
-  });
-}
-
-function sortPlayerHand() {
-  drawnTileId = null;
-  sortHand(hands[0]);
-  render();
-}
-
-// ==========================================
-// ระบบ AI ประเมินคุณค่าไพ่ในมือ (Smart AI Heuristic)
-// ==========================================
-function evaluateHandScore(hand) {
-  let counts = {};
-  for (let t of hand) counts[t.key] = (counts[t.key] || 0) + 1;
-  let score = 0;
-
-  // 1. ให้คะแนนไพ่ซ้ำ (คู่ +12, ตอง +30)
-  for (let k in counts) {
-    if (counts[k] >= 3) score += 30;
-    else if (counts[k] === 2) score += 12;
-  }
-
-  // 2. ให้คะแนนไพ่เรียงและไพ่รอเรียง (เฉพาะไพ่ตัวเลข)
-  const suits = ['Characters', 'Bamboo', 'Dots'];
-  for (let s of suits) {
-    for (let v = 1; v <= 9; v++) {
-      let c = counts[`${s}-${v}`] || 0;
-      if (c > 0) {
-        // ไพ่ตัวกลาง (3-7) มีโอกาสต่อเรียงสูงกว่าไพ่ขอบ (1, 9)
-        if (v >= 3 && v <= 7) score += 2 * c;
-        else if (v === 2 || v === 8) score += 1 * c;
-
-        // เช็กชุดเรียง 3 ใบติดกัน (เช่น 3-4-5)
-        if (v <= 7 && (counts[`${s}-${v+1}`] || 0) > 0 && (counts[`${s}-${v+2}`] || 0) > 0) {
-          score += 22;
-        }
-        // เช็กไพ่ติดกัน 2 ใบ (เช่น 4-5)
-        if (v <= 8 && (counts[`${s}-${v+1}`] || 0) > 0) {
-          score += 8;
-        }
-        // เช็กไพ่ห่าง 1 ช่อง (เช่น 4-6 รอ 5)
-        if (v <= 7 && (counts[`${s}-${v+2}`] || 0) > 0) {
-          score += 5;
-        }
-      }
-    }
-  }
-  return score;
-}
-
-// บอทเลือกทิ้งใบที่ทำให้คะแนนรวมของไพ่ที่เหลือสูงสุด (ทิ้งใบเดี่ยว/ใบไร้ประโยชน์ก่อน)
-function chooseSmartDiscard(hand) {
-  let bestIdx = 0;
-  let bestScore = -99999;
-
-  for (let i = 0; i < hand.length; i++) {
-    let tempHand = hand.slice(0, i).concat(hand.slice(i + 1));
-    let score = evaluateHandScore(tempHand);
-    // เพิ่มค่าสุ่มเล็กน้อย (0 ถึง 0.5) เพื่อไม่ให้เดาทางง่ายเกินไปหากคะแนนเท่ากัน
-    score += Math.random() * 0.5;
-    if (score > bestScore) {
-      bestScore = score;
-      bestIdx = i;
-    }
-  }
-  return bestIdx;
-}
-
-// จั่วไพ่
-function drawTile(playerIdx) {
-  if (gameOver) return;
-  if (deck.length === 0) {
-    setStatus("ไพ่หมดกองแล้ว! เสมอกัน (Draw Game)");
-    gameOver = true;
-    peekMode = true;
-    render();
-    return;
-  }
-
-  const tile = deck.pop();
-  hands[playerIdx].push(tile);
-
-  if (playerIdx === 0) {
-    drawnTileId = tile.id;
-    canPlayerDiscard = true;
-    setStatus("ตาของคุณ: คลิกเลือกไพ่ 1 ใบเพื่อทิ้ง");
-    render();
-    if (canWin16(hands[0])) {
-      document.getElementById('btn-hu').style.display = 'inline-block';
-      setStatus("🎉 คุณมีไพ่ครบชุดแล้ว! กดปุ่ม น็อก (HU!) ได้เลย");
-    }
-  } else {
-    canPlayerDiscard = false;
-    setStatus(`ตาของ Bot ${getBotName(playerIdx)} กำลังคิด...`);
-    render();
-    botTimer = setTimeout(() => botTurn(playerIdx), 650);
-  }
-}
-
-// ตาของบอท
-function botTurn(playerIdx) {
-  if (gameOver) return;
-  if (canWin16(hands[playerIdx])) {
-    gameOver = true;
-    peekMode = true;
-    sortHand(hands[playerIdx]);
-    setStatus(`🤖 Bot ${getBotName(playerIdx)} จั่วได้ไพ่น็อก (HU) ชนะแล้ว!`);
-    render();
-    return;
-  }
-
-  let discardIdx = chooseSmartDiscard(hands[playerIdx]);
-  const discarded = hands[playerIdx].splice(discardIdx, 1)[0];
-  sortHand(hands[playerIdx]);
-  handleDiscard(playerIdx, discarded);
-}
-
-// จัดการเมื่อมีคนทิ้งไพ่ (ตรวจสอบทั้งผู้เล่นและบอทตัวอื่น)
-function handleDiscard(playerIdx, tile) {
-  discards.push(tile);
-  lastDiscard = tile;
-  lastDiscardBy = playerIdx;
-  drawnTileId = null;
-  render();
-
-  // 1. ตรวจสอบว่ามีใคร "น็อก (HU)" จากไพ่ใบนี้ไหม (เรียงตามลำดับเวียนขวา)
-  for (let offset = 1; offset <= 3; offset++) {
-    let p = (playerIdx + offset) % 4;
-    if (canWin16([...hands[p], tile])) {
-      if (p === 0) {
-        setStatus(`Bot ${getBotName(playerIdx)} ทิ้ง ${TILE_UNICODE[tile.key]} คุณน็อก (HU!) ได้เลย!`);
-        document.getElementById('btn-hu').style.display = 'inline-block';
-        document.getElementById('btn-pass').style.display = 'inline-block';
-        return;
-      } else {
-        // บอทน็อกทันที
-        discards.pop();
-        hands[p].push(tile);
-        sortHand(hands[p]);
-        gameOver = true;
-        peekMode = true;
-        setStatus(`🤖 Bot ${getBotName(p)} กินน็อก (HU) จากไพ่ ${TILE_UNICODE[tile.key]} ของ ${playerIdx === 0 ? 'คุณ' : 'Bot ' + getBotName(playerIdx)}!`);
-        render();
-        return;
-      }
-    }
-  }
-
-  // 2. ตรวจสอบสิทธิ์ "ตอง (PONG)" ของผู้เล่นและบอท
-  if (playerIdx !== 0) {
-    const canPlayerPong = hands[0].filter(t => t.key === tile.key).length >= 2;
-    const canPlayerChow = (playerIdx === 3) && checkCanChow(hands[0], tile);
-
-    if (canPlayerPong || canPlayerChow) {
-      setStatus(`Bot ${getBotName(playerIdx)} ทิ้ง ${TILE_UNICODE[tile.key]} คุณต้องการกิน/ตองหรือไม่?`);
-      if (canPlayerPong) document.getElementById('btn-pong').style.display = 'inline-block';
-      if (canPlayerChow) document.getElementById('btn-chow').style.display = 'inline-block';
-      document.getElementById('btn-pass').style.display = 'inline-block';
-      return; // รอผู้เล่นตัดสินใจก่อน ถ้าผู้เล่นกด Pass ค่อยให้บอทพิจารณา
-    }
-  }
-
-  // ถ้าผู้เล่นไม่ได้กิน/ตอง ให้บอทตัวอื่นพิจารณาตองหรือกินเรียง
-  processBotReactions(playerIdx, tile);
-}
-
-// บอทพิจารณา ตอง (Pong) และ กินเรียง (Chow)
-function processBotReactions(discarderIdx, tile) {
-  if (gameOver) return;
-
-  // เช็กบอทตัวอื่นที่สามารถ "ตอง (Pong)" ได้
-  for (let offset = 1; offset <= 3; offset++) {
-    let p = (discarderIdx + offset) % 4;
-    if (p === 0) continue; // ข้ามผู้เล่น (เพราะผู้เล่นเลือกไปแล้วหรือเป็นคนทิ้งเอง)
-    if (hands[p].filter(t => t.key === tile.key).length >= 2) {
-      // บอทตัดสินใจตอง (โอกาส 85% เพื่อความสมจริง)
-      if (Math.random() < 0.85) {
-        executeBotPong(p, tile);
-        return;
-      }
-    }
-  }
-
-  // เช็กบอทคนถัดไป (ขวา) ว่าสามารถ "กินเรียง (Chow)" ได้ไหม
-  let nextP = (discarderIdx + 1) % 4;
-  if (nextP !== 0 && checkCanChow(hands[nextP], tile)) {
-    // บอทประเมินว่าถ้ากินเรียงแล้วคะแนนมือดีขึ้นชัดเจน จึงจะกิน
-    let currentScore = evaluateHandScore(hands[nextP]);
-    let combos = getChowCombinations(hands[nextP], tile);
-    let chosen = combos[0];
-
-    let tempHand = [...hands[nextP]];
-    for (let v of chosen) {
-      let idx = tempHand.findIndex(t => t.suit === tile.suit && t.val === v);
-      if (idx !== -1) tempHand.splice(idx, 1);
-    }
-    let afterScore = evaluateHandScore(tempHand) + 25; // บวกคะแนนชุดที่หงายแล้ว
-
-    if (afterScore > currentScore) {
-      executeBotChow(nextP, tile, chosen);
-      return;
-    }
-  }
-
-  // ไม่มีใครกินหรือตอง -> เดินเกมตาถัดไปปกติ
-  nextTurn();
-}
-
-function executeBotPong(botIdx, tile) {
-  discards.pop();
-  const matches = [];
-  for (let i = hands[botIdx].length - 1; i >= 0 && matches.length < 2; i--) {
-    if (hands[botIdx][i].key === tile.key) {
-      matches.push(hands[botIdx].splice(i, 1)[0]);
-    }
-  }
-  melds[botIdx].push([tile, ...matches]);
-  turn = botIdx;
-  setStatus(`🤖 Bot ${getBotName(botIdx)} ตอง (PONG) ${TILE_UNICODE[tile.key]}!`);
-  render();
-  botTimer = setTimeout(() => botTurn(botIdx), 800);
-}
-
-function executeBotChow(botIdx, tile, chosenVals) {
-  discards.pop();
-  const meldTiles = [tile];
-  for (let targetVal of chosenVals) {
-    const idx = hands[botIdx].findIndex(t => t.suit === tile.suit && t.val === targetVal);
-    if (idx !== -1) meldTiles.push(hands[botIdx].splice(idx, 1)[0]);
-  }
-  meldTiles.sort((a, b) => a.val - b.val);
-  melds[botIdx].push(meldTiles);
-  turn = botIdx;
-  setStatus(`🤖 Bot ${getBotName(botIdx)} กินเรียง (CHOW) ${meldTiles.map(t => TILE_UNICODE[t.key]).join('')}!`);
-  render();
-  botTimer = setTimeout(() => botTurn(botIdx), 800);
-}
-
-function nextTurn() {
-  if (gameOver) return;
-  turn = (lastDiscardBy + 1) % 4;
-  drawTile(turn);
-}
-
-function onTileClick(index) {
-  if (!canPlayerDiscard || gameOver) return;
-  hideActionButtons();
-  canPlayerDiscard = false;
-  const discarded = hands[0].splice(index, 1)[0];
-  sortHand(hands[0]);
-  handleDiscard(0, discarded);
-}
-
-function playerPass() {
-  hideActionButtons();
-  // เมื่อผู้เล่นกดผ่าน ให้บอทตัวอื่นพิจารณาตอง/กินเรียงต่อ
-  processBotReactions(lastDiscardBy, lastDiscard);
-}
-
-function playerPong() {
-  hideActionButtons();
-  discards.pop();
-  const matches = [];
-  for (let i = hands[0].length - 1; i >= 0 && matches.length < 2; i--) {
-    if (hands[0][i].key === lastDiscard.key) {
-      matches.push(hands[0].splice(i, 1)[0]);
-    }
-  }
-  melds[0].push([lastDiscard, ...matches]);
-  turn = 0;
-  canPlayerDiscard = true;
-  setStatus("คุณตอง (PONG) สำเร็จ! กรุณาเลือกทิ้งไพ่ 1 ใบ");
-  render();
-}
-
-function playerChow() {
-  hideActionButtons();
-  const options = getChowCombinations(hands[0], lastDiscard);
-  if (options.length === 0) return;
-  const chosen = options[0];
-  discards.pop();
-
-  const meldTiles = [lastDiscard];
-  for (let targetVal of chosen) {
-    const idx = hands[0].findIndex(t => t.suit === lastDiscard.suit && t.val === targetVal);
-    if (idx !== -1) meldTiles.push(hands[0].splice(idx, 1)[0]);
-  }
-  meldTiles.sort((a, b) => a.val - b.val);
-  melds[0].push(meldTiles);
-
-  turn = 0;
-  canPlayerDiscard = true;
-  setStatus("คุณกินเรียง (CHOW) สำเร็จ! กรุณาเลือกทิ้งไพ่ 1 ใบ");
-  render();
-}
-
-function playerHu() {
-  hideActionButtons();
-  if (!canPlayerDiscard && lastDiscard) {
-    discards.pop();
-    hands[0].push(lastDiscard);
-  }
-  gameOver = true;
-  peekMode = true;
-  sortHand(hands[0]);
-  setStatus("🏆 ยินดีด้วย! คุณน็อก (HU) ชนะในตานี้แล้ว!");
-  render();
-}
-
-function hideActionButtons() {
-  ['btn-hu', 'btn-pong', 'btn-chow', 'btn-pass'].forEach(id => {
-    document.getElementById(id).style.display = 'none';
   });
 }
 
@@ -547,25 +840,15 @@ function getChowCombinations(hand, tile) {
   return combos;
 }
 
-function checkCanChow(hand, tile) {
-  return getChowCombinations(hand, tile).length > 0;
-}
-
 function canWin16(handTiles) {
   if (handTiles.length % 3 !== 2) return false;
-
   let counts = {};
-  for (let t of handTiles) {
-    counts[t.key] = (counts[t.key] || 0) + 1;
-  }
-
+  for (let t of handTiles) counts[t.key] = (counts[t.key] || 0) + 1;
   for (let key in counts) {
     if (counts[key] >= 2) {
       let tempCounts = { ...counts };
       tempCounts[key] -= 2;
-      if (canFormSets(tempCounts, (handTiles.length - 2) / 3)) {
-        return true;
-      }
+      if (canFormSets(tempCounts, (handTiles.length - 2) / 3)) return true;
     }
   }
   return false;
@@ -573,14 +856,9 @@ function canWin16(handTiles) {
 
 function canFormSets(counts, setsNeeded) {
   if (setsNeeded === 0) return true;
-
   let firstKey = null;
-  const allKeys = Object.keys(TILE_UNICODE);
-  for (let k of allKeys) {
-    if (counts[k] > 0) {
-      firstKey = k;
-      break;
-    }
+  for (let k of Object.keys(TILE_UNICODE)) {
+    if (counts[k] > 0) { firstKey = k; break; }
   }
   if (!firstKey) return false;
 
@@ -589,81 +867,203 @@ function canFormSets(counts, setsNeeded) {
     if (canFormSets(counts, setsNeeded - 1)) return true;
     counts[firstKey] += 3;
   }
-
   const [suit, valStr] = firstKey.split('-');
   const val = parseInt(valStr);
   if (!isNaN(val) && val <= 7) {
-    const k2 = `${suit}-${val + 1}`;
-    const k3 = `${suit}-${val + 2}`;
+    const k2 = `${suit}-${val + 1}`, k3 = `${suit}-${val + 2}`;
     if (counts[k2] > 0 && counts[k3] > 0) {
-      counts[firstKey]--;
-      counts[k2]--;
-      counts[k3]--;
+      counts[firstKey]--; counts[k2]--; counts[k3]--;
       if (canFormSets(counts, setsNeeded - 1)) return true;
-      counts[firstKey]++;
-      counts[k2]++;
-      counts[k3]++;
+      counts[firstKey]++; counts[k2]++; counts[k3]++;
     }
   }
-
   return false;
 }
 
+// ==================== 6. การควบคุมของผู้เล่น & CHOW PICKER ====================
+function onMyTileClick(index) {
+  if (gameState.gameOver || gameState.turn !== mySeat) return;
+  if (Object.keys(gameState.waitingResponses).length > 0) return;
+
+  if (isHost) hostHandleDiscard(mySeat, index);
+  else hostConn.send({ type: 'DISCARD', seat: mySeat, tileIndex: index });
+}
+
+function handleChowButtonClick() {
+  const tile = gameState.lastDiscard;
+  if (!tile) return;
+  const combos = getChowCombinations(gameState.hands[mySeat], tile);
+  if (combos.length === 0) return;
+
+  // ถ้ามีทางเลือกกินเรียงได้เพียง 1 ชุด ให้กินชุดนั้นทันที
+  if (combos.length === 1) {
+    sendAction('CHOW', combos[0]);
+    return;
+  }
+
+  // ถ้ากินเรียงได้หลายชุด (เช่น หน้า / กลาง / หลัง) ให้เปิดหน้าต่างเลือกชุดไพ่
+  const listEl = document.getElementById('chow-options-list');
+  listEl.innerHTML = combos.map((combo, idx) => {
+    const trio = [
+      { suit: tile.suit, val: combo[0], key: `${tile.suit}-${combo[0]}`, isNew: false },
+      { suit: tile.suit, val: combo[1], key: `${tile.suit}-${combo[1]}`, isNew: false },
+      { suit: tile.suit, val: tile.val, key: tile.key, isNew: true }
+    ].sort((a, b) => a.val - b.val);
+
+    const tilesHtml = trio.map(t => {
+      const highlight = t.isNew ? 'border: 2px solid #f1c40f; transform: translateY(-4px);' : '';
+      return `<div class="tile ${getTileColorClass(t)}" style="${highlight}">${TILE_UNICODE[t.key]}</div>`;
+    }).join('');
+
+    return `
+      <div class="chow-choice-card" onclick="selectChowCombo([${combo[0]}, ${combo[1]}])">
+        <div class="chow-tiles-row">${tilesHtml}</div>
+        <div style="font-size:13px; color:#f1c40f; font-weight:bold;">เลือกชุด ${trio[0].val}-${trio[1].val}-${trio[2].val}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('chow-modal').style.display = 'flex';
+}
+
+function selectChowCombo(combo) {
+  closeChowModal();
+  sendAction('CHOW', combo);
+}
+
+function closeChowModal() {
+  document.getElementById('chow-modal').style.display = 'none';
+}
+
+function sendAction(action, chowCombo = null) {
+  if (action === 'HU' && gameState.turn === mySeat && Object.keys(gameState.waitingResponses).length === 0) {
+    if (isHost) applySelfDrawWinCredit(mySeat);
+    return;
+  }
+  if (action === 'KONG' && gameState.turn === mySeat && Object.keys(gameState.waitingResponses).length === 0) {
+    if (isHost) hostHandleSelfKong(mySeat);
+    else hostConn.send({ type: 'SELF_KONG', seat: mySeat });
+    return;
+  }
+
+  if (isHost) hostHandleClaimAction(mySeat, action, chowCombo);
+  else hostConn.send({ type: 'ACTION', seat: mySeat, action, chowCombo });
+}
+
+function sortMyHand() {
+  gameState.drawnTileId = null;
+  sortHand(gameState.hands[mySeat]);
+  renderTable();
+}
+
+function toggleRevealBots() {
+  revealBots = !revealBots;
+  renderTable();
+}
+
+// ==================== 7. แผงควบคุมแอดมินเติมเครดิต ====================
+function openAdminModal() {
+  if (!isHost) return;
+  const select = document.getElementById('admin-seat-select');
+  select.innerHTML = seats.map((s, i) => `<option value="${i}">Seat ${i}: ${s.name} (ปัจจุบัน: ${s.credit})</option>`).join('');
+  document.getElementById('admin-modal').style.display = 'flex';
+}
+
+function closeAdminModal() {
+  document.getElementById('admin-modal').style.display = 'none';
+}
+
+function adminAddCredit() {
+  const seatIdx = parseInt(document.getElementById('admin-seat-select').value);
+  const amount = parseInt(document.getElementById('admin-credit-amount').value) || 0;
+  seats[seatIdx].credit += amount;
+  gameState.statusMsg = `⚙️ แอดมินเติมเครดิตให้ ${seats[seatIdx].name} จำนวน +${amount} เครดิต!`;
+  closeAdminModal();
+  broadcastGameState();
+}
+
+// ==================== 8. การแสดงผลหน้าโต๊ะ (RENDER) ====================
+function broadcastGameState() {
+  renderTable();
+  if (isHost) {
+    Object.values(connections).forEach(c => c.send({ type: 'GAME_STATE', seats, gameState }));
+  }
+}
+
 function getTileColorClass(tile) {
-  if (tile.suit === 'Dragon') return `suit-Dragon-${tile.val}`;
-  return `suit-${tile.suit}`;
+  return tile.suit === 'Dragon' ? `suit-Dragon-${tile.val}` : `suit-${tile.suit}`;
 }
 
-function getBotName(idx) {
-  return ['', 'East', 'North', 'West'][idx];
-}
+function renderTable() {
+  document.getElementById('status-text').innerText = gameState.statusMsg;
+  document.getElementById('deck-count').innerText = gameState.deck.length;
 
-function setStatus(msg) {
-  document.getElementById('status-text').innerText = msg;
-}
+  const relSeats = [mySeat, (mySeat + 1) % 4, (mySeat + 2) % 4, (mySeat + 3) % 4];
 
-function renderMelds(playerIdx) {
-  const el = document.getElementById(`melds-${playerIdx}`);
-  el.innerHTML = melds[playerIdx].map(group =>
-    `<div class="meld-group">${group.map(t => `<div class="tile mini ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('')}</div>`
-  ).join('');
-}
+  relSeats.forEach((actualSeat, uiPos) => {
+    const infoEl = document.getElementById(`info-${uiPos}`);
+    const s = seats[actualSeat];
+    infoEl.innerHTML = `${s.type === 'bot' ? '🤖' : '👤'} ${s.name} <span class="credit-badge">${s.credit} ฿</span>`;
+    if (gameState.turn === actualSeat && !gameState.gameOver) infoEl.classList.add('active-turn');
+    else infoEl.classList.remove('active-turn');
 
-function render() {
-  document.getElementById('deck-count').innerText = deck.length;
+    const meldsEl = document.getElementById(`melds-${uiPos}`);
+    const tileClass = uiPos === 0 ? 'small' : 'tiny';
+    meldsEl.innerHTML = gameState.melds[actualSeat].map(group =>
+      `<div class="meld-group">${group.map(t => `<div class="tile ${tileClass} ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('')}</div>`
+    ).join('');
 
-  for (let i = 0; i < 4; i++) {
-    const el = document.getElementById(`info-${i}`);
-    if (i === turn && !gameOver) el.classList.add('active-turn');
-    else el.classList.remove('active-turn');
-    renderMelds(i);
-  }
-
-  // แสดงไพ่บอท (คว่ำหน้า หรือ หงายหน้าเมื่อเปิดโหมด Peek / จบเกม)
-  if (peekMode) {
-    document.getElementById('hand-2').innerHTML = hands[2].map(t => `<div class="tile mini ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('');
-    document.getElementById('hand-1').innerHTML = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:2px;">` + hands[1].map(t => `<div class="tile mini ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('') + `</div>`;
-    document.getElementById('hand-3').innerHTML = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:2px;">` + hands[3].map(t => `<div class="tile mini ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('') + `</div>`;
-  } else {
-    document.getElementById('hand-2').innerHTML = hands[2].map(() => `<div class="tile back vert"></div>`).join('');
-    document.getElementById('hand-1').innerHTML = hands[1].map(() => `<div class="tile back horz"></div>`).join('');
-    document.getElementById('hand-3').innerHTML = hands[3].map(() => `<div class="tile back horz"></div>`).join('');
-  }
+    if (uiPos > 0) {
+      const handEl = document.getElementById(`hand-${uiPos}`);
+      if (revealBots || gameState.gameOver) {
+        handEl.innerHTML = gameState.hands[actualSeat].map(t => `<div class="tile tiny ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('');
+      } else {
+        const backClass = uiPos === 2 ? 'vert' : 'horz';
+        handEl.innerHTML = gameState.hands[actualSeat].map(() => `<div class="tile back ${backClass}"></div>`).join('');
+      }
+    }
+  });
 
   const discardEl = document.getElementById('discard-pool');
-  discardEl.innerHTML = discards.map(t =>
-    `<div class="tile small ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`
-  ).join('');
+  discardEl.innerHTML = gameState.discards.map(t => `<div class="tile small ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('');
   discardEl.scrollTop = discardEl.scrollHeight;
 
-  const handEl = document.getElementById('player-hand');
-  handEl.innerHTML = hands[0].map((t, idx) => {
-    const isDrawn = (t.id === drawnTileId) ? 'drawn' : '';
-    return `<div class="tile ${getTileColorClass(t)} ${isDrawn}" onclick="onTileClick(${idx})">${TILE_UNICODE[t.key]}</div>`;
+  const myHandEl = document.getElementById('player-hand');
+  myHandEl.innerHTML = gameState.hands[mySeat].map((t, idx) => {
+    const isDrawn = (t.id === gameState.drawnTileId) ? 'drawn' : '';
+    return `<div class="tile ${getTileColorClass(t)} ${isDrawn}" onclick="onMyTileClick(${idx})">${TILE_UNICODE[t.key]}</div>`;
   }).join('');
-}
 
-initGame();
+  // จัดการปุ่มคำสั่ง
+  ['btn-hu', 'btn-kong', 'btn-pong', 'btn-chow', 'btn-pass', 'btn-next-round'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+
+  if (gameState.gameOver) {
+    if (isHost) document.getElementById('btn-next-round').style.display = 'inline-block';
+    return;
+  }
+
+  // 1. จั่วน็อกเอง หรือ กั๊กในมือในเทิร์นตัวเอง
+  if (gameState.turn === mySeat && Object.keys(gameState.waitingResponses).length === 0) {
+    if (canWin16(gameState.hands[mySeat])) {
+      document.getElementById('btn-hu').style.display = 'inline-block';
+    }
+    if (getSelfKongKey(mySeat)) {
+      document.getElementById('btn-kong').style.display = 'inline-block';
+    }
+  }
+
+  // 2. มีสิทธิ์ กินเรียง / ตอง / กั๊ก / น็อก จากไพ่ที่คนอื่นทิ้ง
+  const myResp = gameState.waitingResponses[mySeat];
+  if (myResp && myResp.choice === null) {
+    if (myResp.canHu) document.getElementById('btn-hu').style.display = 'inline-block';
+    if (myResp.canKong) document.getElementById('btn-kong').style.display = 'inline-block';
+    if (myResp.canPong) document.getElementById('btn-pong').style.display = 'inline-block';
+    if (myResp.canChow) document.getElementById('btn-chow').style.display = 'inline-block';
+    document.getElementById('btn-pass').style.display = 'inline-block';
+  }
+}
 </script>
 </body>
 </html>

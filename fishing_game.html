@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<title>Deep Sea Party - เกมตกปลาอาเขต</title>
+<title>Deep Sea Party</title>
 <style>
   body { margin: 0; background: #041527; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; overflow: hidden; color: white; }
   #cabinet { position: relative; border: 14px solid #1e62d0; border-radius: 24px; box-shadow: 0 0 40px rgba(0, 174, 255, 0.5); background: #002b49; }
@@ -28,7 +28,7 @@
   <div id="overlay">
     <h1>DEEP SEA PARTY</h1>
     <p>1. ขยับเมาส์ซ้าย-ขวาเพื่อเล็ง<br>2. <b>คลิกเมาส์ซ้าย</b> เพื่อหย่อนเบ็ด<br>3. เมื่อปลากินเบ็ด ให้ <b>คลิกรัวๆ (หรือกด Spacebar)</b> เพื่อดึงปลา!</p>
-    <button onclick="startGame()">หยอดเหรียญเริ่มเกม (START)</button>
+    <button id="startBtn">หยอดเหรียญเริ่มเกม (START)</button>
   </div>
 </div>
 
@@ -74,8 +74,9 @@ function startGame() {
 function endGame() {
   gameState = 'GAMEOVER'; clearInterval(timerInterval);
   const overlay = document.getElementById('overlay');
-  overlay.innerHTML = <h1>หมดเวลา! (TIME UP)</h1><p style="font-size:26px; color:#ffd700;">น้ำหนักปลารวมทั้งหมด: <b>${score.toFixed(1)} kg</b></p><button onclick="startGame()">เล่นอีกครั้ง</button>;
+  overlay.innerHTML = '<h1>หมดเวลา! (TIME UP)</h1><p style="font-size:26px; color:#ffd700;">น้ำหนักปลารวมทั้งหมด: <b>' + score.toFixed(1) + ' kg</b></p><button id="restartBtn">เล่นอีกครั้ง</button>';
   overlay.style.display = 'flex';
+  document.getElementById('restartBtn').addEventListener('click', startGame);
 }
 
 function updateHUD() {
@@ -85,6 +86,8 @@ function updateHUD() {
   const map = { IDLE: ['พร้อมหย่อน', '#fff'], DROPPING: ['กำลังหย่อน...', '#bde0fe'], CAUGHT: ['หมุนรอกรัวๆ!', '#ff3b3b'], REELING_EMPTY: ['ดึงเบ็ดกลับ', '#ffd166'] };
   s.innerText = map[rod.state][0]; s.style.color = map[rod.state][1];
 }
+
+document.getElementById('startBtn').addEventListener('click', startGame);
 
 canvas.addEventListener('mousemove', (e) => {
   if (gameState === 'PLAYING' && rod.state === 'IDLE') {
@@ -100,7 +103,7 @@ function handleAction() {
     rod.hookY -= 26;
     if (rod.hookY <= 70) {
       const f = rod.caughtFish; score += f.weight;
-      floatingTexts.push({ x: rod.x, y: 100, text: +${f.weight} kg (${f.name}), alpha: 1 });
+      floatingTexts.push({ x: rod.x, y: 100, text: '+' + f.weight + ' kg (' + f.name + ')', alpha: 1 });
       rod.caughtFish = null; rod.hookY = 70; rod.state = 'IDLE'; updateHUD();
     }
   }

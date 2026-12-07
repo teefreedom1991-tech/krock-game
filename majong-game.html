@@ -157,20 +157,20 @@ function createDeck() {
   for (let suit of suits) {
     for (let val = 1; val <= 9; val++) {
       for (let i = 0; i < 4; i++) {
-        newDeck.push({ id: idCounter++, suit, val, key: ${suit}-${val} });
+        newDeck.push({ id: idCounter++, suit, val, key: `${suit}-${val}` });
       }
     }
   }
   const winds = ['East', 'South', 'West', 'North'];
   for (let w of winds) {
     for (let i = 0; i < 4; i++) {
-      newDeck.push({ id: idCounter++, suit: 'Wind', val: w, key: Wind-${w} });
+      newDeck.push({ id: idCounter++, suit: 'Wind', val: w, key: `Wind-${w}` });
     }
   }
   const dragons = ['Red', 'Green', 'White'];
   for (let d of dragons) {
     for (let i = 0; i < 4; i++) {
-      newDeck.push({ id: idCounter++, suit: 'Dragon', val: d, key: Dragon-${d} });
+      newDeck.push({ id: idCounter++, suit: 'Dragon', val: d, key: `Dragon-${d}` });
     }
   }
   for (let i = newDeck.length - 1; i > 0; i--) {
@@ -236,7 +236,7 @@ function drawTile(playerIdx) {
     }
   } else {
     canPlayerDiscard = false;
-    setStatus(ตาของ Bot ${getBotName(playerIdx)}...);
+    setStatus(`ตาของ Bot ${getBotName(playerIdx)}...`);
     render();
     botTimer = setTimeout(() => botTurn(playerIdx), 700);
   }
@@ -246,10 +246,11 @@ function botTurn(playerIdx) {
   if (gameOver) return;
   if (canWin16(hands[playerIdx])) {
     gameOver = true;
-    setStatus🤖 Bot ${getBotName(playerIdx)} น็อก (HU) ชนะแล้ว!`);
+    setStatus(`🤖 Bot ${getBotName(playerIdx)} น็อก (HU) ชนะแล้ว!`);
     render();
     return;
   }
+
   sortHand(hands[playerIdx]);
   let discardIdx = Math.floor(Math.random() * hands[playerIdx].length);
   const discarded = hands[playerIdx].splice(discardIdx, 1)[0];
@@ -269,7 +270,7 @@ function handleDiscard(playerIdx, tile) {
     const canChow = (playerIdx === 3) && checkCanChow(hands[0], tile);
 
     if (canHu || canPong || canChow) {
-      setStatus(Bot ${getBotName(playerIdx)} ทิ้ง ${TILE_UNICODE[tile.key]} คุณต้องการทำรายการหรือไม่?);
+      setStatus(`Bot ${getBotName(playerIdx)} ทิ้ง ${TILE_UNICODE[tile.key]} คุณต้องการทำรายการหรือไม่?`);
       if (canHu) document.getElementById('btn-hu').style.display = 'inline-block';
       if (canPong) document.getElementById('btn-pong').style.display = 'inline-block';
       if (canChow) document.getElementById('btn-chow').style.display = 'inline-block';
@@ -413,8 +414,8 @@ function canFormSets(counts, setsNeeded) {
   const [suit, valStr] = firstKey.split('-');
   const val = parseInt(valStr);
   if (!isNaN(val) && val <= 7) {
-    const k2 = ${suit}-${val + 1};
-    const k3 = ${suit}-${val + 2};
+    const k2 = `${suit}-${val + 1}`;
+    const k3 = `${suit}-${val + 2}`;
     if (counts[k2] > 0 && counts[k3] > 0) {
       counts[firstKey]--;
       counts[k2]--;
@@ -430,8 +431,8 @@ function canFormSets(counts, setsNeeded) {
 }
 
 function getTileColorClass(tile) {
-  if (tile.suit === 'Dragon') return suit-Dragon-${tile.val};
-  return suit-${tile.suit};
+  if (tile.suit === 'Dragon') return `suit-Dragon-${tile.val}`;
+  return `suit-${tile.suit}`;
 }
 
 function getBotName(idx) {
@@ -446,30 +447,30 @@ function render() {
   document.getElementById('deck-count').innerText = deck.length;
 
   for (let i = 0; i < 4; i++) {
-    const el = document.getElementById(info-${i});
+    const el = document.getElementById(`info-${i}`);
     if (i === turn && !gameOver) el.classList.add('active-turn');
     else el.classList.remove('active-turn');
   }
 
-  document.getElementById('hand-2').innerHTML = hands[2].map(() => <div class="tile back vert"></div>).join('');
-  document.getElementById('hand-1').innerHTML = hands[1].map(() => <div class="tile back horz"></div>).join('');
-  document.getElementById('hand-3').innerHTML = hands[3].map(() => <div class="tile back horz"></div>).join('');
+  document.getElementById('hand-2').innerHTML = hands[2].map(() => `<div class="tile back vert"></div>`).join('');
+  document.getElementById('hand-1').innerHTML = hands[1].map(() => `<div class="tile back horz"></div>`).join('');
+  document.getElementById('hand-3').innerHTML = hands[3].map(() => `<div class="tile back horz"></div>`).join('');
 
   const discardEl = document.getElementById('discard-pool');
   discardEl.innerHTML = discards.map(t =>
-    <div class="tile small ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>
+    `<div class="tile small ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`
   ).join('');
   discardEl.scrollTop = discardEl.scrollHeight;
 
   const meldsEl = document.getElementById('player-melds');
   meldsEl.innerHTML = melds[0].map(group =>
-    <div class="meld-group">${group.map(t => `<div class="tile small ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>).join('')}</div>`
+    `<div class="meld-group">${group.map(t => `<div class="tile small ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('')}</div>`
   ).join('');
 
   const handEl = document.getElementById('player-hand');
   handEl.innerHTML = hands[0].map((t, idx) => {
     const isDrawn = (t.id === drawnTileId) ? 'drawn' : '';
-    return <div class="tile ${getTileColorClass(t)} ${isDrawn}" onclick="onTileClick(${idx})">${TILE_UNICODE[t.key]}</div>;
+    return `<div class="tile ${getTileColorClass(t)} ${isDrawn}" onclick="onTileClick(${idx})">${TILE_UNICODE[t.key]}</div>`;
   }).join('');
 }
 

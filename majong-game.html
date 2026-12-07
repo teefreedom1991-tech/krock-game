@@ -3,36 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chinese Mahjong 16-Tile (ไพ่นกกระจอก 16 ใบ)</title>
+<title>Chinese Mahjong 16-Tile Smart AI (ไพ่นกกระจอก 16 ใบ บอทฉลาด)</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
   body { margin: 0; background-color: #1e272e; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
   
   #table {
-    position: relative; width: 96vw; max-width: 1150px; height: 88vh;
+    position: relative; width: 96vw; max-width: 1200px; height: 90vh;
     background: radial-gradient(circle, #2ecc71 0%, #27ae60 60%, #1e8449 100%);
     border: 14px solid #8e5a2b; border-radius: 20px;
     box-shadow: 0 15px 35px rgba(0,0,0,0.6), inset 0 0 40px rgba(0,0,0,0.3);
-    display: flex; flex-direction: column; justify-content: space-between; padding: 12px;
+    display: flex; flex-direction: column; justify-content: space-between; padding: 10px;
   }
 
-  .player-info { background: rgba(0,0,0,0.55); padding: 4px 12px; border-radius: 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
-  .active-turn { border: 2px solid #f1c40f; box-shadow: 0 0 10px #f1c40f; }
+  .player-info { background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+  .active-turn { border: 2px solid #f1c40f; box-shadow: 0 0 12px #f1c40f; }
 
-  .top-area { display: flex; flex-direction: column; align-items: center; }
-  .middle-area { display: flex; justify-content: space-between; align-items: center; flex: 1; margin: 8px 0; }
-  .side-area { display: flex; flex-direction: column; align-items: center; width: 110px; }
+  .top-area { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .middle-area { display: flex; justify-content: space-between; align-items: center; flex: 1; margin: 6px 0; }
+  .side-area { display: flex; flex-direction: column; align-items: center; width: 130px; gap: 4px; }
 
   .center-board {
-    flex: 1; height: 100%; max-width: 660px; background: rgba(0,0,0,0.18);
+    flex: 1; height: 100%; max-width: 680px; background: rgba(0,0,0,0.18);
     border-radius: 12px; border: 2px solid rgba(255,255,255,0.2);
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px;
   }
   #discard-pool {
-    display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-content: flex-start;
-    width: 100%; height: 210px; overflow-y: auto; padding: 4px;
+    display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; align-content: flex-start;
+    width: 100%; height: 220px; overflow-y: auto; padding: 4px;
   }
-  .status-box { background: #2c3e50; padding: 6px 18px; border-radius: 20px; font-weight: bold; font-size: 15px; color: #f1c40f; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-align: center; }
+  .status-box { background: #2c3e50; padding: 6px 18px; border-radius: 20px; font-weight: bold; font-size: 14px; color: #f1c40f; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-align: center; }
 
   .tile {
     width: 42px; height: 60px; background: linear-gradient(145deg, #ffffff, #e6e6e6);
@@ -41,10 +41,11 @@
     font-size: 32px; cursor: pointer; position: relative;
     box-shadow: 2px 3px 5px rgba(0,0,0,0.4); transition: transform 0.15s;
   }
-  .tile.small { width: 30px; height: 42px; font-size: 22px; border-bottom-width: 3px; cursor: default; }
+  .tile.small { width: 28px; height: 40px; font-size: 21px; border-bottom-width: 3px; cursor: default; }
+  .tile.mini { width: 22px; height: 32px; font-size: 16px; border-bottom-width: 2px; cursor: default; }
   .tile.back { background: linear-gradient(145deg, #2980b9, #1c5980); border-bottom-color: #154360; }
-  .tile.back.horz { width: 38px; height: 22px; margin: 1px 0; }
-  .tile.back.vert { width: 22px; height: 36px; margin: 0 1px; }
+  .tile.back.horz { width: 34px; height: 18px; margin: 1px 0; }
+  .tile.back.vert { width: 20px; height: 32px; margin: 0 1px; }
 
   .suit-Dots { color: #2980b9; }
   .suit-Bamboo { color: #27ae60; }
@@ -54,17 +55,18 @@
   .suit-Dragon-Green { color: #27ae60; }
   .suit-Dragon-White { color: #2980b9; }
 
-  .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  #player-hand-container { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  #player-melds { display: flex; gap: 6px; }
-  .meld-group { display: flex; gap: 2px; background: rgba(0,0,0,0.25); padding: 3px; border-radius: 6px; }
-  #player-hand { display: flex; gap: 3px; align-items: flex-end; min-height: 70px; }
+  .meld-container { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .meld-group { display: flex; gap: 1px; background: rgba(0,0,0,0.3); padding: 2px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+
+  .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #player-hand-container { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #player-hand { display: flex; gap: 3px; align-items: flex-end; min-height: 68px; }
   #player-hand .tile:hover { transform: translateY(-12px); border-color: #f1c40f; }
   #player-hand .tile.drawn { margin-left: 12px; border: 2px solid #f39c12; }
 
-  #action-bar { display: flex; gap: 8px; min-height: 36px; flex-wrap: wrap; justify-content: center; }
+  #action-bar { display: flex; gap: 8px; min-height: 34px; flex-wrap: wrap; justify-content: center; }
   button {
-    padding: 7px 16px; font-size: 14px; font-weight: bold; border: none; border-radius: 8px;
+    padding: 6px 14px; font-size: 13px; font-weight: bold; border: none; border-radius: 8px;
     cursor: pointer; transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
   }
   .btn-hu { background: #e74c3c; color: white; animation: pulse 1s infinite; }
@@ -72,6 +74,7 @@
   .btn-chow { background: #3498db; color: white; }
   .btn-pass { background: #7f8c8d; color: white; }
   .btn-sort { background: #9b59b6; color: white; }
+  .btn-peek { background: #16a085; color: white; }
   .btn-restart { background: #2ecc71; color: #1e272e; }
 
   @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
@@ -81,27 +84,32 @@
 
 <div id="table">
   <div class="top-area">
-    <div id="info-2" class="player-info">🤖 Bot North (16 ใบ)</div>
-    <div id="hand-2" style="display:flex; margin-top:4px;"></div>
+    <div id="info-2" class="player-info">🤖 Bot North (Smart AI)</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div id="melds-2" class="meld-container"></div>
+      <div id="hand-2" style="display:flex; flex-wrap:wrap; justify-content:center;"></div>
+    </div>
   </div>
 
   <div class="middle-area">
     <div class="side-area">
-      <div id="info-3" class="player-info" style="margin-bottom:4px;">🤖 West</div>
-      <div id="hand-3" style="display:flex; flex-direction:column;"></div>
+      <div id="info-3" class="player-info">🤖 West (AI)</div>
+      <div id="melds-3" class="meld-container"></div>
+      <div id="hand-3" style="display:flex; flex-direction:column; align-items:center; max-height:320px; overflow:hidden;"></div>
     </div>
 
     <div class="center-board">
       <div class="status-box" id="status-text">กำลังเริ่มเกม...</div>
       <div id="discard-pool"></div>
-      <div style="font-size: 13px; background: rgba(0,0,0,0.4); padding: 4px 12px; border-radius: 12px;">
+      <div style="font-size: 13px; background: rgba(0,0,0,0.45); padding: 4px 12px; border-radius: 12px;">
         ไพ่ในกองเหลือ: <span id="deck-count" style="color:#f1c40f; font-weight:bold;">0</span> ใบ
       </div>
     </div>
 
     <div class="side-area">
-      <div id="info-1" class="player-info" style="margin-bottom:4px;">🤖 East</div>
-      <div id="hand-1" style="display:flex; flex-direction:column;"></div>
+      <div id="info-1" class="player-info">🤖 East (AI)</div>
+      <div id="melds-1" class="meld-container"></div>
+      <div id="hand-1" style="display:flex; flex-direction:column; align-items:center; max-height:320px; overflow:hidden;"></div>
     </div>
   </div>
 
@@ -112,11 +120,12 @@
       <button id="btn-chow" class="btn-chow" style="display:none;" onclick="playerChow()">กินเรียง (CHOW)</button>
       <button id="btn-pass" class="btn-pass" style="display:none;" onclick="playerPass()">ผ่าน (PASS)</button>
       <button class="btn-sort" onclick="sortPlayerHand()">เรียงไพ่ (Sort)</button>
+      <button id="btn-peek" class="btn-peek" onclick="togglePeek()">👁️ เปิด/ปิด ดูไพ่บอท</button>
       <button class="btn-restart" onclick="initGame()">เริ่มเกมใหม่</button>
     </div>
 
     <div id="player-hand-container">
-      <div id="player-melds"></div>
+      <div id="melds-0" class="meld-container"></div>
       <div id="player-hand"></div>
     </div>
     <div id="info-0" class="player-info">👤 คุณ (South - กติกา 16 ใบ)</div>
@@ -149,6 +158,7 @@ let canPlayerDiscard = false;
 let drawnTileId = null;
 let gameOver = false;
 let botTimer = null;
+let peekMode = false;
 
 function createDeck() {
   let newDeck = [];
@@ -200,6 +210,11 @@ function initGame() {
   drawTile(0);
 }
 
+function togglePeek() {
+  peekMode = !peekMode;
+  render();
+}
+
 function sortHand(hand) {
   hand.sort((a, b) => {
     if (SUIT_ORDER[a.suit] !== SUIT_ORDER[b.suit]) return SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit];
@@ -214,11 +229,74 @@ function sortPlayerHand() {
   render();
 }
 
+// ==========================================
+// ระบบ AI ประเมินคุณค่าไพ่ในมือ (Smart AI Heuristic)
+// ==========================================
+function evaluateHandScore(hand) {
+  let counts = {};
+  for (let t of hand) counts[t.key] = (counts[t.key] || 0) + 1;
+  let score = 0;
+
+  // 1. ให้คะแนนไพ่ซ้ำ (คู่ +12, ตอง +30)
+  for (let k in counts) {
+    if (counts[k] >= 3) score += 30;
+    else if (counts[k] === 2) score += 12;
+  }
+
+  // 2. ให้คะแนนไพ่เรียงและไพ่รอเรียง (เฉพาะไพ่ตัวเลข)
+  const suits = ['Characters', 'Bamboo', 'Dots'];
+  for (let s of suits) {
+    for (let v = 1; v <= 9; v++) {
+      let c = counts[`${s}-${v}`] || 0;
+      if (c > 0) {
+        // ไพ่ตัวกลาง (3-7) มีโอกาสต่อเรียงสูงกว่าไพ่ขอบ (1, 9)
+        if (v >= 3 && v <= 7) score += 2 * c;
+        else if (v === 2 || v === 8) score += 1 * c;
+
+        // เช็กชุดเรียง 3 ใบติดกัน (เช่น 3-4-5)
+        if (v <= 7 && (counts[`${s}-${v+1}`] || 0) > 0 && (counts[`${s}-${v+2}`] || 0) > 0) {
+          score += 22;
+        }
+        // เช็กไพ่ติดกัน 2 ใบ (เช่น 4-5)
+        if (v <= 8 && (counts[`${s}-${v+1}`] || 0) > 0) {
+          score += 8;
+        }
+        // เช็กไพ่ห่าง 1 ช่อง (เช่น 4-6 รอ 5)
+        if (v <= 7 && (counts[`${s}-${v+2}`] || 0) > 0) {
+          score += 5;
+        }
+      }
+    }
+  }
+  return score;
+}
+
+// บอทเลือกทิ้งใบที่ทำให้คะแนนรวมของไพ่ที่เหลือสูงสุด (ทิ้งใบเดี่ยว/ใบไร้ประโยชน์ก่อน)
+function chooseSmartDiscard(hand) {
+  let bestIdx = 0;
+  let bestScore = -99999;
+
+  for (let i = 0; i < hand.length; i++) {
+    let tempHand = hand.slice(0, i).concat(hand.slice(i + 1));
+    let score = evaluateHandScore(tempHand);
+    // เพิ่มค่าสุ่มเล็กน้อย (0 ถึง 0.5) เพื่อไม่ให้เดาทางง่ายเกินไปหากคะแนนเท่ากัน
+    score += Math.random() * 0.5;
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
+// จั่วไพ่
 function drawTile(playerIdx) {
   if (gameOver) return;
   if (deck.length === 0) {
     setStatus("ไพ่หมดกองแล้ว! เสมอกัน (Draw Game)");
     gameOver = true;
+    peekMode = true;
+    render();
     return;
   }
 
@@ -236,27 +314,31 @@ function drawTile(playerIdx) {
     }
   } else {
     canPlayerDiscard = false;
-    setStatus(`ตาของ Bot ${getBotName(playerIdx)}...`);
+    setStatus(`ตาของ Bot ${getBotName(playerIdx)} กำลังคิด...`);
     render();
-    botTimer = setTimeout(() => botTurn(playerIdx), 700);
+    botTimer = setTimeout(() => botTurn(playerIdx), 650);
   }
 }
 
+// ตาของบอท
 function botTurn(playerIdx) {
   if (gameOver) return;
   if (canWin16(hands[playerIdx])) {
     gameOver = true;
-    setStatus(`🤖 Bot ${getBotName(playerIdx)} น็อก (HU) ชนะแล้ว!`);
+    peekMode = true;
+    sortHand(hands[playerIdx]);
+    setStatus(`🤖 Bot ${getBotName(playerIdx)} จั่วได้ไพ่น็อก (HU) ชนะแล้ว!`);
     render();
     return;
   }
 
-  sortHand(hands[playerIdx]);
-  let discardIdx = Math.floor(Math.random() * hands[playerIdx].length);
+  let discardIdx = chooseSmartDiscard(hands[playerIdx]);
   const discarded = hands[playerIdx].splice(discardIdx, 1)[0];
+  sortHand(hands[playerIdx]);
   handleDiscard(playerIdx, discarded);
 }
 
+// จัดการเมื่อมีคนทิ้งไพ่ (ตรวจสอบทั้งผู้เล่นและบอทตัวอื่น)
 function handleDiscard(playerIdx, tile) {
   discards.push(tile);
   lastDiscard = tile;
@@ -264,22 +346,117 @@ function handleDiscard(playerIdx, tile) {
   drawnTileId = null;
   render();
 
-  if (playerIdx !== 0) {
-    const canHu = canWin16([...hands[0], tile]);
-    const canPong = hands[0].filter(t => t.key === tile.key).length >= 2;
-    const canChow = (playerIdx === 3) && checkCanChow(hands[0], tile);
+  // 1. ตรวจสอบว่ามีใคร "น็อก (HU)" จากไพ่ใบนี้ไหม (เรียงตามลำดับเวียนขวา)
+  for (let offset = 1; offset <= 3; offset++) {
+    let p = (playerIdx + offset) % 4;
+    if (canWin16([...hands[p], tile])) {
+      if (p === 0) {
+        setStatus(`Bot ${getBotName(playerIdx)} ทิ้ง ${TILE_UNICODE[tile.key]} คุณน็อก (HU!) ได้เลย!`);
+        document.getElementById('btn-hu').style.display = 'inline-block';
+        document.getElementById('btn-pass').style.display = 'inline-block';
+        return;
+      } else {
+        // บอทน็อกทันที
+        discards.pop();
+        hands[p].push(tile);
+        sortHand(hands[p]);
+        gameOver = true;
+        peekMode = true;
+        setStatus(`🤖 Bot ${getBotName(p)} กินน็อก (HU) จากไพ่ ${TILE_UNICODE[tile.key]} ของ ${playerIdx === 0 ? 'คุณ' : 'Bot ' + getBotName(playerIdx)}!`);
+        render();
+        return;
+      }
+    }
+  }
 
-    if (canHu || canPong || canChow) {
-      setStatus(`Bot ${getBotName(playerIdx)} ทิ้ง ${TILE_UNICODE[tile.key]} คุณต้องการทำรายการหรือไม่?`);
-      if (canHu) document.getElementById('btn-hu').style.display = 'inline-block';
-      if (canPong) document.getElementById('btn-pong').style.display = 'inline-block';
-      if (canChow) document.getElementById('btn-chow').style.display = 'inline-block';
+  // 2. ตรวจสอบสิทธิ์ "ตอง (PONG)" ของผู้เล่นและบอท
+  if (playerIdx !== 0) {
+    const canPlayerPong = hands[0].filter(t => t.key === tile.key).length >= 2;
+    const canPlayerChow = (playerIdx === 3) && checkCanChow(hands[0], tile);
+
+    if (canPlayerPong || canPlayerChow) {
+      setStatus(`Bot ${getBotName(playerIdx)} ทิ้ง ${TILE_UNICODE[tile.key]} คุณต้องการกิน/ตองหรือไม่?`);
+      if (canPlayerPong) document.getElementById('btn-pong').style.display = 'inline-block';
+      if (canPlayerChow) document.getElementById('btn-chow').style.display = 'inline-block';
       document.getElementById('btn-pass').style.display = 'inline-block';
+      return; // รอผู้เล่นตัดสินใจก่อน ถ้าผู้เล่นกด Pass ค่อยให้บอทพิจารณา
+    }
+  }
+
+  // ถ้าผู้เล่นไม่ได้กิน/ตอง ให้บอทตัวอื่นพิจารณาตองหรือกินเรียง
+  processBotReactions(playerIdx, tile);
+}
+
+// บอทพิจารณา ตอง (Pong) และ กินเรียง (Chow)
+function processBotReactions(discarderIdx, tile) {
+  if (gameOver) return;
+
+  // เช็กบอทตัวอื่นที่สามารถ "ตอง (Pong)" ได้
+  for (let offset = 1; offset <= 3; offset++) {
+    let p = (discarderIdx + offset) % 4;
+    if (p === 0) continue; // ข้ามผู้เล่น (เพราะผู้เล่นเลือกไปแล้วหรือเป็นคนทิ้งเอง)
+    if (hands[p].filter(t => t.key === tile.key).length >= 2) {
+      // บอทตัดสินใจตอง (โอกาส 85% เพื่อความสมจริง)
+      if (Math.random() < 0.85) {
+        executeBotPong(p, tile);
+        return;
+      }
+    }
+  }
+
+  // เช็กบอทคนถัดไป (ขวา) ว่าสามารถ "กินเรียง (Chow)" ได้ไหม
+  let nextP = (discarderIdx + 1) % 4;
+  if (nextP !== 0 && checkCanChow(hands[nextP], tile)) {
+    // บอทประเมินว่าถ้ากินเรียงแล้วคะแนนมือดีขึ้นชัดเจน จึงจะกิน
+    let currentScore = evaluateHandScore(hands[nextP]);
+    let combos = getChowCombinations(hands[nextP], tile);
+    let chosen = combos[0];
+
+    let tempHand = [...hands[nextP]];
+    for (let v of chosen) {
+      let idx = tempHand.findIndex(t => t.suit === tile.suit && t.val === v);
+      if (idx !== -1) tempHand.splice(idx, 1);
+    }
+    let afterScore = evaluateHandScore(tempHand) + 25; // บวกคะแนนชุดที่หงายแล้ว
+
+    if (afterScore > currentScore) {
+      executeBotChow(nextP, tile, chosen);
       return;
     }
   }
 
+  // ไม่มีใครกินหรือตอง -> เดินเกมตาถัดไปปกติ
   nextTurn();
+}
+
+function executeBotPong(botIdx, tile) {
+  discards.pop();
+  const matches = [];
+  for (let i = hands[botIdx].length - 1; i >= 0 && matches.length < 2; i--) {
+    if (hands[botIdx][i].key === tile.key) {
+      matches.push(hands[botIdx].splice(i, 1)[0]);
+    }
+  }
+  melds[botIdx].push([tile, ...matches]);
+  turn = botIdx;
+  setStatus(`🤖 Bot ${getBotName(botIdx)} ตอง (PONG) ${TILE_UNICODE[tile.key]}!`);
+  render();
+  botTimer = setTimeout(() => botTurn(botIdx), 800);
+}
+
+function executeBotChow(botIdx, tile, chosenVals) {
+  discards.pop();
+  const meldTiles = [tile];
+  for (let targetVal of chosenVals) {
+    const idx = hands[botIdx].findIndex(t => t.suit === tile.suit && t.val === targetVal);
+    if (idx !== -1) meldTiles.push(hands[botIdx].splice(idx, 1)[0]);
+  }
+  meldTiles.sort((a, b) => a.val - b.val);
+  melds[botIdx].push(meldTiles);
+  turn = botIdx;
+  setStatus(`🤖 Bot ${getBotName(botIdx)} กินเรียง (CHOW) ${meldTiles.map(t => TILE_UNICODE[t.key]).join('')}!`);
+  render();
+  botTimer = setTimeout(() => botTurn(botIdx), 800);
 }
 
 function nextTurn() {
@@ -299,7 +476,8 @@ function onTileClick(index) {
 
 function playerPass() {
   hideActionButtons();
-  nextTurn();
+  // เมื่อผู้เล่นกดผ่าน ให้บอทตัวอื่นพิจารณาตอง/กินเรียงต่อ
+  processBotReactions(lastDiscardBy, lastDiscard);
 }
 
 function playerPong() {
@@ -314,7 +492,7 @@ function playerPong() {
   melds[0].push([lastDiscard, ...matches]);
   turn = 0;
   canPlayerDiscard = true;
-  setStatus("ตองสำเร็จ! กรุณาเลือกทิ้งไพ่ 1 ใบ");
+  setStatus("คุณตอง (PONG) สำเร็จ! กรุณาเลือกทิ้งไพ่ 1 ใบ");
   render();
 }
 
@@ -335,7 +513,7 @@ function playerChow() {
 
   turn = 0;
   canPlayerDiscard = true;
-  setStatus("กินเรียงสำเร็จ! กรุณาเลือกทิ้งไพ่ 1 ใบ");
+  setStatus("คุณกินเรียง (CHOW) สำเร็จ! กรุณาเลือกทิ้งไพ่ 1 ใบ");
   render();
 }
 
@@ -346,6 +524,7 @@ function playerHu() {
     hands[0].push(lastDiscard);
   }
   gameOver = true;
+  peekMode = true;
   sortHand(hands[0]);
   setStatus("🏆 ยินดีด้วย! คุณน็อก (HU) ชนะในตานี้แล้ว!");
   render();
@@ -443,6 +622,13 @@ function setStatus(msg) {
   document.getElementById('status-text').innerText = msg;
 }
 
+function renderMelds(playerIdx) {
+  const el = document.getElementById(`melds-${playerIdx}`);
+  el.innerHTML = melds[playerIdx].map(group =>
+    `<div class="meld-group">${group.map(t => `<div class="tile mini ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('')}</div>`
+  ).join('');
+}
+
 function render() {
   document.getElementById('deck-count').innerText = deck.length;
 
@@ -450,22 +636,25 @@ function render() {
     const el = document.getElementById(`info-${i}`);
     if (i === turn && !gameOver) el.classList.add('active-turn');
     else el.classList.remove('active-turn');
+    renderMelds(i);
   }
 
-  document.getElementById('hand-2').innerHTML = hands[2].map(() => `<div class="tile back vert"></div>`).join('');
-  document.getElementById('hand-1').innerHTML = hands[1].map(() => `<div class="tile back horz"></div>`).join('');
-  document.getElementById('hand-3').innerHTML = hands[3].map(() => `<div class="tile back horz"></div>`).join('');
+  // แสดงไพ่บอท (คว่ำหน้า หรือ หงายหน้าเมื่อเปิดโหมด Peek / จบเกม)
+  if (peekMode) {
+    document.getElementById('hand-2').innerHTML = hands[2].map(t => `<div class="tile mini ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('');
+    document.getElementById('hand-1').innerHTML = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:2px;">` + hands[1].map(t => `<div class="tile mini ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('') + `</div>`;
+    document.getElementById('hand-3').innerHTML = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:2px;">` + hands[3].map(t => `<div class="tile mini ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('') + `</div>`;
+  } else {
+    document.getElementById('hand-2').innerHTML = hands[2].map(() => `<div class="tile back vert"></div>`).join('');
+    document.getElementById('hand-1').innerHTML = hands[1].map(() => `<div class="tile back horz"></div>`).join('');
+    document.getElementById('hand-3').innerHTML = hands[3].map(() => `<div class="tile back horz"></div>`).join('');
+  }
 
   const discardEl = document.getElementById('discard-pool');
   discardEl.innerHTML = discards.map(t =>
     `<div class="tile small ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`
   ).join('');
   discardEl.scrollTop = discardEl.scrollHeight;
-
-  const meldsEl = document.getElementById('player-melds');
-  meldsEl.innerHTML = melds[0].map(group =>
-    `<div class="meld-group">${group.map(t => `<div class="tile small ${getTileColorClass(t)}">${TILE_UNICODE[t.key]}</div>`).join('')}</div>`
-  ).join('');
 
   const handEl = document.getElementById('player-hand');
   handEl.innerHTML = hands[0].map((t, idx) => {

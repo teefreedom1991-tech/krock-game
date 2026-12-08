@@ -3,390 +3,138 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ocean Hunter 4P - เกมยิงปลาสมจริง 4 ผู้เล่น</title>
+    <title>เกมยิงปลา 4 ผู้เล่น - เวอร์ชันอัปเกรด</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
         body {
-            background-color: #020c1b;
-            color: #ffffff;
+            margin: 0;
             overflow: hidden;
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background: #001220;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
         }
         canvas {
             display: block;
-            width: 100%;
-            height: 100%;
-            cursor: crosshair;
+            background: radial-gradient(circle at center, #004e89 0%, #001a33 100%);
         }
-        /* หน้าต่างทางเข้า / Lobby */
-        #lobby-overlay {
+        #ui-bar {
             position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at center, rgba(10, 46, 77, 0.92) 0%, rgba(2, 12, 27, 0.98) 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            padding: 20px;
-        }
-        .lobby-card {
-            background: rgba(13, 35, 62, 0.85);
-            border: 2px solid #00e5ff;
-            border-radius: 20px;
-            padding: 32px;
-            max-width: 580px;
-            width: 100%;
-            box-shadow: 0 0 40px rgba(0, 229, 255, 0.25);
-            text-align: center;
-        }
-        .game-title {
-            font-size: 2.4rem;
-            font-weight: 800;
-            background: linear-gradient(90deg, #00e5ff, #ffd700, #ff6b6b);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 8px;
-        }
-        .subtitle {
-            color: #90caf9;
-            font-size: 0.95rem;
-            margin-bottom: 24px;
-        }
-        .input-group {
-            margin-bottom: 18px;
-            text-align: left;
-        }
-        .input-group label {
-            display: block;
-            font-size: 0.9rem;
-            color: #80deea;
-            margin-bottom: 6px;
-        }
-        .input-group input, .input-group select {
-            width: 100%;
-            padding: 12px 15px;
-            border-radius: 10px;
-            border: 1px solid #1e4d7b;
-            background: #07192f;
-            color: #fff;
-            font-size: 1rem;
-            outline: none;
-        }
-        .input-group input:focus, .input-group select:focus {
-            border-color: #00e5ff;
-        }
-        .btn-row {
-            display: flex;
-            gap: 12px;
-            margin-top: 20px;
-        }
-        .btn {
-            flex: 1;
-            padding: 14px 20px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1.05rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: transform 0.15s, box-shadow 0.15s;
-        }
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-        .btn:active {
-            transform: translateY(0);
-        }
-        .btn-play {
-            background: linear-gradient(135deg, #00c853, #00e676);
-            color: #02240d;
-            box-shadow: 0 4px 15px rgba(0, 230, 118, 0.4);
-        }
-        .btn-donate {
-            background: linear-gradient(135deg, #ffb300, #ffca28);
-            color: #2b1d00;
-            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
-        }
-        .network-badge {
-            margin-top: 16px;
-            font-size: 0.82rem;
-            color: #a5d6a7;
-            background: rgba(0, 200, 83, 0.12);
-            padding: 8px 12px;
-            border-radius: 8px;
-            border: 1px solid rgba(0, 200, 83, 0.3);
-        }
-        /* หน้าต่างสนับสนุนผู้สร้าง (PromptPay Modal) */
-        #donate-modal {
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.82);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 200;
-            padding: 20px;
-        }
-        .donate-box {
-            background: #ffffff;
-            color: #1a202c;
-            border-radius: 20px;
-            max-width: 420px;
-            width: 100%;
-            overflow: hidden;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
-            text-align: center;
-        }
-        .promptpay-header {
-            background: #113566;
-            color: #ffffff;
-            padding: 16px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-        .promptpay-tag {
-            background: #00a8e8;
-            color: #fff;
-            padding: 3px 10px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-        }
-        .donate-body {
-            padding: 24px;
-        }
-        .qr-frame {
-            width: 200px;
-            height: 200px;
-            margin: 0 auto 14px;
-            border: 3px solid #113566;
-            border-radius: 12px;
-            padding: 10px;
-            background: #fff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .pp-number-box {
-            background: #f0f4f8;
-            border: 1px dashed #113566;
-            border-radius: 10px;
-            padding: 10px;
-            margin: 12px 0;
-            font-size: 1.15rem;
-            font-weight: bold;
-            color: #113566;
+            top: 10px;
+            left: 10px;
+            right: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            pointer-events: none;
+            gap: 10px;
+            flex-wrap: wrap;
         }
-        .btn-copy {
-            background: #113566;
-            color: #fff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.85rem;
-        }
-        .btn-close-donate {
-            width: 100%;
-            padding: 12px;
-            background: #e2e8f0;
-            color: #1a202c;
-            border: none;
+        .player-card {
+            background: rgba(0, 0, 0, 0.65);
+            border: 2px solid #00b4d8;
             border-radius: 10px;
+            padding: 8px 15px;
+            color: white;
+            min-width: 130px;
+            backdrop-filter: blur(5px);
+        }
+        .player-card.active {
+            border-color: #ffd166;
+            box-shadow: 0 0 15px rgba(255, 209, 102, 0.5);
+        }
+        #donate-btn {
+            pointer-events: auto;
+            background: linear-gradient(45deg, #ff9f1c, #ffbf69);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: #001220;
             font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 159, 28, 0.4);
+            transition: transform 0.2s;
+        }
+        #donate-btn:hover {
+            transform: scale(1.05);
+        }
+        #donate-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background: #023047;
+            border: 2px solid #8ecae6;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            max-width: 350px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .qr-placeholder {
+            width: 200px;
+            height: 200px;
+            background: white;
+            margin: 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-weight: bold;
+            border-radius: 10px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        .close-btn {
+            background: #ef476f;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
             cursor: pointer;
             margin-top: 10px;
-        }
-        /* HUD ในเกม */
-        #top-hud {
-            position: absolute;
-            top: 12px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: none;
-            gap: 12px;
-            z-index: 50;
-            background: rgba(4, 21, 42, 0.8);
-            padding: 8px 18px;
-            border-radius: 30px;
-            border: 1px solid rgba(0, 229, 255, 0.35);
-            align-items: center;
-        }
-        .hud-pill {
-            font-size: 0.88rem;
-            color: #e0f7fa;
-        }
-        .hud-btn {
-            background: rgba(255, 193, 7, 0.2);
-            border: 1px solid #ffca28;
-            color: #ffca28;
-            padding: 4px 12px;
-            border-radius: 15px;
-            cursor: pointer;
-            font-size: 0.82rem;
             font-weight: bold;
-        }
-        .hud-btn-lobby {
-            background: rgba(0, 229, 255, 0.15);
-            border: 1px solid #00e5ff;
-            color: #00e5ff;
-        }
-        /* แถบควบคุมปืนผู้เล่น */
-        #gun-controls {
-            position: absolute;
-            bottom: 14px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: none;
-            gap: 14px;
-            align-items: center;
-            background: rgba(3, 18, 36, 0.9);
-            padding: 8px 20px;
-            border-radius: 25px;
-            border: 2px solid #00e5ff;
-            z-index: 50;
-        }
-        .gun-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            border: none;
-            background: #00e5ff;
-            color: #021226;
-            font-size: 1.2rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        #boss-alert {
-            position: absolute;
-            top: 70px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(90deg, transparent, rgba(213, 0, 0, 0.88), transparent);
-            color: #ffd700;
-            font-size: 1.5rem;
-            font-weight: 900;
-            padding: 10px 60px;
-            letter-spacing: 2px;
-            display: none;
-            z-index: 60;
-            text-shadow: 0 2px 8px #000;
-            pointer-events: none;
         }
     </style>
 </head>
 <body>
 
-    <!-- ทางเข้าเกม (Lobby) -->
-    <div id="lobby-overlay">
-        <div class="lobby-card">
-            <div class="game-title">OCEAN HUNTER 4P</div>
-            <div class="subtitle">เกมยิงปลาสรีระสมจริง • เล่นพร้อมกันสูงสุด 4 คน • บอสยักษ์ใต้ทะเลลึก</div>
-
-            <div class="input-group">
-                <label>ชื่อผู้เล่นของคุณ</label>
-                <input type="text" id="player-name-input" value="กัปตันนักล่า" maxlength="14">
-            </div>
-
-            <div class="input-group">
-                <label>เลือกห้องออนไลน์ / ตำแหน่งป้อมปืน (รองรับ 4 ผู้เล่น)</label>
-                <select id="seat-select">
-                    <option value="0">ป้อมที่ 1 (ซ้ายล่าง - สีฟ้าคราม)</option>
-                    <option value="1">ป้อมที่ 2 (ขวาล่าง - สีเขียวมรกต)</option>
-                    <option value="2">ป้อมที่ 3 (ซ้ายบน - สีทองอำพัน)</option>
-                    <option value="3">ป้อมที่ 4 (ขวาบน - สีชมพูทับทิม)</option>
-                </select>
-            </div>
-
-            <div class="input-group">
-                <label>รหัสห้อง (เปิดหลายแท็บเบราว์เซอร์ด้วยรหัสเดียวกันเพื่อเล่นออนไลน์ 4 คนทันที)</label>
-                <input type="text" id="room-code-input" value="OCEAN-888" maxlength="12">
-            </div>
-
-            <div class="btn-row">
-                <button class="btn btn-play" onclick="startGame()">เข้าสู่ทะเลล่าบอส (เล่น 4 คน)</button>
-                <button class="btn btn-donate" onclick="openDonate()">☕ สนับสนุนผู้สร้าง (พร้อมเพย์)</button>
-            </div>
-
-            <div class="network-badge">
-                🟢 ระบบห้อง 4 ผู้เล่นพร้อมใช้งาน: เปิดไฟล์นี้พร้อมกันหลายแท็บในเครื่องเพื่อเล่นด้วยกันแบบเรียลไทม์ หรือเล่นร่วมกับบอทอัจฉริยะครบ 4 ป้อมอัตโนมัติ
-            </div>
+    <div id="ui-bar">
+        <div class="player-card active">
+            <div>ผู้เล่น 1 (คุณ)</div>
+            <div style="color: #ffd166; font-size: 18px; font-weight: bold;">คะแนน: <span id="score-p1">1000</span></div>
+        </div>
+        <div class="player-card">
+            <div>ผู้เล่น 2 (ออนไลน์)</div>
+            <div style="color: #90e0ef;">รอเข้าร่วม...</div>
+        </div>
+        <button id="donate-btn" onclick="toggleDonate(true)">☕ สนับสนุนผู้สร้างเว็บ</button>
+        <div class="player-card">
+            <div>ผู้เล่น 3 (ออนไลน์)</div>
+            <div style="color: #90e0ef;">รอเข้าร่วม...</div>
+        </div>
+        <div class="player-card">
+            <div>ผู้เล่น 4 (ออนไลน์)</div>
+            <div style="color: #90e0ef;">รอเข้าร่วม...</div>
         </div>
     </div>
 
-    <!-- หน้าต่างพร้อมเพย์สนับสนุนผู้สร้าง -->
     <div id="donate-modal">
-        <div class="donate-box">
-            <div class="promptpay-header">
-                <span>สนับสนุนผู้พัฒนาเกม</span>
-                <span class="promptpay-tag">PromptPay</span>
+        <div class="modal-content">
+            <h2>💖 สนับสนุนผู้พัฒนา</h2>
+            <p>สแกน QR Code ด้านล่างเพื่อโอนเงินเป็นกำลังใจในการพัฒนาเกม</p>
+            <div class="qr-placeholder">
+                <!-- 0613788745 เช่น <img src="qr.png" width="180"> -->
+                [ ใ0613788745 ]
             </div>
-            <div class="donate-body">
-                <p style="font-size: 0.92rem; color: #4a5568; margin-bottom: 12px;">
-                    ขอบคุณที่ร่วมสนับสนุนค่ากาแฟและค่าพัฒนาอัปเดตปลาบอสใหม่ๆ ให้กับผู้สร้างครับ!
-                </p>
-                <div class="qr-frame">
-                    <!-- กราฟิก QR Code จำลองสำหรับหน้าทางเข้า (สามารถเปลี่ยนเป็นรูป QR จริงได้) -->
-                    <svg viewBox="0 0 100 100" width="170" height="170">
-                        <rect width="100" height="100" fill="#ffffff"/>
-                        <path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M19,19 h7 v7 h-7 z" fill="#113566"/>
-                        <path d="M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M74,19 h7 v7 h-7 z" fill="#113566"/>
-                        <path d="M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M19,74 h7 v7 h-7 z" fill="#113566"/>
-                        <rect x="42" y="12" width="6" height="6" fill="#113566"/>
-                        <rect x="52" y="18" width="6" height="12" fill="#113566"/>
-                        <rect x="40" y="40" width="20" height="20" rx="3" fill="#00a8e8"/>
-                        <text x="50" y="53" font-size="8" font-weight="bold" fill="#fff" text-anchor="middle">TH QR</text>
-                        <rect x="14" y="45" width="12" height="6" fill="#113566"/>
-                        <rect x="70" y="44" width="16" height="6" fill="#113566"/>
-                        <rect x="45" y="70" width="8" height="18" fill="#113566"/>
-                        <rect x="65" y="68" width="10" height="10" fill="#113566"/>
-                        <rect x="80" y="75" width="10" height="15" fill="#113566"/>
-                    </svg>
-                </div>
-                <div style="font-size: 0.85rem; color: #718096;">หมายเลขพร้อมเพย์ (แก้ไขในโค้ดได้)</div>
-                <div class="pp-number-box">
-                    <span id="pp-account-text">0613788745</span>
-                    <button class="btn-copy" onclick="copyPromptPay()">คัดลอกเลข</button>
-                </div>
-                <div style="font-size: 0.82rem; color: #2d3748;">ชื่อบัญชี: <b>ผู้พัฒนา Ocean Hunter</b></div>
-                <button class="btn-close-donate" onclick="closeDonate()">ปิดหน้าต่าง</button>
-            </div>
+            <p style="font-size: 14px; color: #ffb703;">ชื่อบัญชี: ชื่อของคุณ<br>ธนาคาร: กรุงไทย / พร้อมเพย์</p>
+            <button class="close-btn" onclick="toggleDonate(false)">ปิดหน้าต่าง</button>
         </div>
-    </div>
-
-    <!-- แถบสถานะด้านบน -->
-    <div id="top-hud">
-        <span class="hud-pill" id="room-display">ห้อง: OCEAN-888</span>
-        <span class="hud-pill" id="players-count-display">ผู้เล่นในห้อง: 4/4</span>
-        <button class="hud-btn" onclick="openDonate()">☕ สนับสนุนพร้อมเพย์</button>
-        <button class="hud-btn hud-btn-lobby" onclick="returnLobby()">หน้าทางเข้า</button>
-    </div>
-
-    <!-- แจ้งเตือนบอสยักษ์ -->
-    <div id="boss-alert">⚠️ คำเตือน: บอสยักษ์กำลังปรากฏตัว! ⚠️</div>
-
-    <!-- ปุ่มปรับปืนของผู้เล่น -->
-    <div id="gun-controls">
-        <button class="gun-btn" onclick="changeGunPower(-1)">-</button>
-        <span id="gun-level-text" style="font-weight: bold; color: #ffd700; min-width: 125px; text-align: center;">ปืนเลเวล 1 (10)</span>
-        <button class="gun-btn" onclick="changeGunPower(1)">+</button>
-        <button id="auto-fire-btn" class="hud-btn" onclick="toggleAutoFire()">ยิงอัตโนมัติ: ปิด</button>
     </div>
 
     <canvas id="gameCanvas"></canvas>
@@ -394,938 +142,324 @@
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
 
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
+        let score = 1000;
+        const scoreEl = document.getElementById('score-p1');
 
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            updateTurretPositions();
-        });
-
-        // ข้อมูลผู้เล่น 4 ที่นั่ง
-        const SEAT_COLORS = ['#00e5ff', '#00e676', '#ffca28', '#ff4081'];
-        let mySeat = 0;
-        let myName = 'กัปตันนักล่า';
-        let roomCode = 'OCEAN-888';
-        let isGameRunning = false;
-        let autoFire = false;
-        let channel = null;
-
-        const players = [
-            { seat: 0, name: 'ป้อม 1', score: 2000, power: 1, angle: -Math.PI / 4, isHuman: false, isBot: true, lastSeen: 0 },
-            { seat: 1, name: 'ป้อม 2', score: 2000, power: 1, angle: -Math.PI * 0.75, isHuman: false, isBot: true, lastSeen: 0 },
-            { seat: 2, name: 'ป้อม 3', score: 2000, power: 1, angle: Math.PI / 4, isHuman: false, isBot: true, lastSeen: 0 },
-            { seat: 3, name: 'ป้อม 4', score: 2000, power: 1, angle: Math.PI * 0.75, isHuman: false, isBot: true, lastSeen: 0 }
-        ];
-
-        function getTurretPos(seat) {
-            const marginX = Math.max(150, width * 0.24);
-            if (seat === 0) return { x: marginX, y: height - 38, isTop: false };
-            if (seat === 1) return { x: width - marginX, y: height - 38, isTop: false };
-            if (seat === 2) return { x: marginX, y: 38, isTop: true };
-            return { x: width - marginX, y: 38, isTop: true };
+        function getTurrets() {
+            return [
+                { x: canvas.width * 0.25, y: canvas.height - 30, angle: -Math.PI / 2, color: '#ffd166' },
+                { x: canvas.width * 0.75, y: canvas.height - 30, angle: -Math.PI / 2, color: '#06d6a0' },
+                { x: canvas.width * 0.25, y: 30, angle: Math.PI / 2, color: '#118ab2' },
+                { x: canvas.width * 0.75, y: 30, angle: Math.PI / 2, color: '#ef476f' }
+            ];
         }
 
-        function updateTurretPositions() {
-            players.forEach(p => {
-                const pos = getTurretPos(p.seat);
-                p.x = pos.x;
-                p.y = pos.y;
-                p.isTop = pos.isTop;
-            });
-        }
-        updateTurretPositions();
-
-        // ระบบเปิด/ปิดหน้าต่างสนับสนุนพร้อมเพย์
-        function openDonate() {
-            document.getElementById('donate-modal').style.display = 'flex';
-        }
-        function closeDonate() {
-            document.getElementById('donate-modal').style.display = 'none';
-        }
-        function copyPromptPay() {
-            const ppText = document.getElementById('pp-account-text').innerText;
-            navigator.clipboard?.writeText(ppText);
-            alert('คัดลอกหมายเลขพร้อมเพย์เรียบร้อยแล้ว: ' + ppText);
-        }
-
-        // ระบบเชื่อมต่อห้องออนไลน์ (BroadcastChannel สำหรับเล่นข้ามแท็บทันที + บอทเติมเต็ม 4 คน)
-        function setupMultiplayerChannel(room) {
-            if (channel) channel.close();
-            channel = new BroadcastChannel('ocean_hunter_room_' + room);
-            channel.onmessage = (event) => {
-                const data = event.data;
-                if (!data || data.seat === mySeat) return;
-
-                if (data.type === 'sync_player') {
-                    const p = players[data.seat];
-                    p.name = data.name;
-                    p.score = data.score;
-                    p.power = data.power;
-                    p.angle = data.angle;
-                    p.isHuman = true;
-                    p.isBot = false;
-                    p.lastSeen = Date.now();
-                } else if (data.type === 'shoot') {
-                    spawnBullet(data.seat, data.angle, data.power, false);
-                } else if (data.type === 'fish_killed') {
-                    const idx = fishes.findIndex(f => f.id === data.fishId);
-                    if (idx !== -1) {
-                        const f = fishes[idx];
-                        createCoinBurst(f.x, f.y, players[data.killerSeat], f.reward * data.power);
-                        fishes.splice(idx, 1);
-                    }
-                }
-            };
-        }
-
-        function broadcastPlayerState() {
-            if (!channel || !isGameRunning) return;
-            const me = players[mySeat];
-            channel.postMessage({
-                type: 'sync_player',
-                seat: mySeat,
-                name: me.name,
-                score: me.score,
-                power: me.power,
-                angle: me.angle
-            });
-        }
-
-        function startGame() {
-            myName = document.getElementById('player-name-input').value.trim() || 'นักล่าใต้สมุทร';
-            mySeat = parseInt(document.getElementById('seat-select').value, 10);
-            roomCode = document.getElementById('room-code-input').value.trim() || 'OCEAN-888';
-
-            players.forEach((p, idx) => {
-                if (idx === mySeat) {
-                    p.name = myName + ' (คุณ)';
-                    p.isHuman = true;
-                    p.isBot = false;
-                    p.score = 2500;
-                } else {
-                    p.name = 'นักล่า AI #' + (idx + 1);
-                    p.isHuman = false;
-                    p.isBot = true;
-                    p.score = 2000;
-                }
-            });
-
-            updateTurretPositions();
-            setupMultiplayerChannel(roomCode);
-
-            document.getElementById('lobby-overlay').style.display = 'none';
-            document.getElementById('top-hud').style.display = 'flex';
-            document.getElementById('gun-controls').style.display = 'flex';
-            document.getElementById('room-display').innerText = 'ห้อง: ' + roomCode;
-
-            isGameRunning = true;
-            if (fishes.length === 0) initFishes();
-        }
-
-        function returnLobby() {
-            isGameRunning = false;
-            document.getElementById('lobby-overlay').style.display = 'flex';
-            document.getElementById('top-hud').style.display = 'none';
-            document.getElementById('gun-controls').style.display = 'none';
-        }
-
-        // สายพันธุ์ปลา (รวมปลาเล็ก กลาง และปลาบอสตัวใหญ่มากๆ)
-        const FISH_SPECIES = [
-            {
-                name: 'ปลาการ์ตูน',
-                tier: 'small',
-                segments: 12,
-                segLen: 5.5,
-                radius: 14,
-                speed: 2.1,
-                hp: 20,
-                reward: 20,
-                bodyColor: '#ff6d00',
-                bellyColor: '#fff3e0',
-                stripeColor: '#ffffff',
-                finColor: '#ffab40',
-                tailScale: 1.1
-            },
-            {
-                name: 'ปลาทูทอง',
-                tier: 'small',
-                segments: 14,
-                segLen: 6.5,
-                radius: 16,
-                speed: 2.6,
-                hp: 35,
-                reward: 40,
-                bodyColor: '#00acc1',
-                bellyColor: '#e0f7fa',
-                stripeColor: '#ffd54f',
-                finColor: '#26c6da',
-                tailScale: 1.25
-            },
-            {
-                name: 'ปลาคาร์ปจักรพรรดิ',
-                tier: 'medium',
-                segments: 16,
-                segLen: 9,
-                radius: 26,
-                speed: 1.75,
-                hp: 90,
-                reward: 100,
-                bodyColor: '#d50000',
-                bellyColor: '#fff8e1',
-                stripeColor: '#ffd700',
-                finColor: '#ff5252',
-                tailScale: 1.45
-            },
-            {
-                name: 'ปลากระเบนราหูยักษ์',
-                tier: 'large',
-                segments: 18,
-                segLen: 12,
-                radius: 52,
-                speed: 1.35,
-                hp: 260,
-                reward: 300,
-                bodyColor: '#283593',
-                bellyColor: '#c5cae9',
-                stripeColor: '#40c4ff',
-                finColor: '#3949ab',
-                isRay: true,
-                tailScale: 1.6
-            },
-            {
-                name: 'ฉลามขาวเจ้าสมุทร',
-                tier: 'giant',
-                segments: 22,
-                segLen: 14,
-                radius: 64,
-                speed: 1.55,
-                hp: 480,
-                reward: 600,
-                bodyColor: '#455a64',
-                bellyColor: '#eceff1',
-                stripeColor: '#78909c',
-                finColor: '#37474f',
-                isShark: true,
-                tailScale: 1.8
-            },
-            {
-                name: 'บอสวาฬสีน้ำเงินยักษ์',
-                tier: 'boss',
-                segments: 26,
-                segLen: 17,
-                radius: 88,
-                speed: 1.05,
-                hp: 1100,
-                reward: 1500,
-                bodyColor: '#0d47a1',
-                bellyColor: '#bbdefb',
-                stripeColor: '#ffd700',
-                finColor: '#1565c0',
-                isBoss: true,
-                tailScale: 2.0
-            },
-            {
-                name: 'บอสมังกรทองคำบรรพกาล',
-                tier: 'boss',
-                segments: 30,
-                segLen: 16,
-                radius: 82,
-                speed: 1.25,
-                hp: 1600,
-                reward: 2500,
-                bodyColor: '#ff8f00',
-                bellyColor: '#fff9c4',
-                stripeColor: '#d50000',
-                finColor: '#ffd600',
-                isBoss: true,
-                isDragon: true,
-                tailScale: 2.1
-            }
-        ];
-
-        let fishes = [];
+        let turrets = getTurrets();
         let bullets = [];
-        let nets = [];
+        let fishes = [];
         let particles = [];
         let floatingTexts = [];
         let bubbles = [];
-        let fishIdCounter = 1;
 
-        // สร้างฟองอากาศใต้น้ำ
-        for (let i = 0; i < 45; i++) {
+        // ฟองอากาศตกแต่งพื้นหลัง
+        for (let i = 0; i < 30; i++) {
             bubbles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                r: 1.5 + Math.random() * 4.5,
-                vy: 0.4 + Math.random() * 1.1,
-                wobble: Math.random() * Math.PI * 2
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 4 + 1,
+                speed: Math.random() * 1 + 0.3
             });
         }
 
-        class RealisticFish {
-            constructor(speciesIndex = null) {
-                if (speciesIndex === null) {
-                    const r = Math.random();
-                    if (r < 0.34) speciesIndex = 0;
-                    else if (r < 0.62) speciesIndex = 1;
-                    else if (r < 0.80) speciesIndex = 2;
-                    else if (r < 0.90) speciesIndex = 3; // กระเบนยักษ์
-                    else if (r < 0.96) speciesIndex = 4; // ฉลามยักษ์
-                    else speciesIndex = Math.random() < 0.5 ? 5 : 6; // บอสยักษ์
-                }
-
-                const sp = FISH_SPECIES[speciesIndex];
-                this.id = fishIdCounter++;
-                this.species = sp;
-                this.maxHp = sp.hp;
-                this.hp = sp.hp;
-                this.reward = sp.reward;
-                this.radius = sp.radius;
-                this.speed = sp.speed * (0.9 + Math.random() * 0.25);
-
-                const fromLeft = Math.random() < 0.5;
-                const totalLen = sp.segments * sp.segLen;
-                this.x = fromLeft ? -totalLen - 40 : width + totalLen + 40;
-                this.y = 110 + Math.random() * (height - 220);
-                this.angle = fromLeft ? (Math.random() - 0.5) * 0.4 : Math.PI + (Math.random() - 0.5) * 0.4;
-                this.targetAngle = this.angle;
-                this.turnTimer = 60 + Math.random() * 140;
-                this.swimPhase = Math.random() * Math.PI * 2;
-                this.hitFlash = 0;
-
-                // สร้างข้อต่อกระดูกสันหลัง (Spine Kinematics)
-                this.spine = [];
-                for (let i = 0; i < sp.segments; i++) {
-                    this.spine.push({
-                        x: this.x - Math.cos(this.angle) * i * sp.segLen,
-                        y: this.y - Math.sin(this.angle) * i * sp.segLen,
-                        angle: this.angle
-                    });
-                }
-
-                if (sp.isBoss) {
-                    showBossAlert(sp.name);
-                }
+        class Bullet {
+            constructor(x, y, angle, color) {
+                this.x = x;
+                this.y = y;
+                this.speed = 13;
+                this.vx = Math.cos(angle) * this.speed;
+                this.vy = Math.sin(angle) * this.speed;
+                this.color = color;
+                this.radius = 6;
             }
-
             update() {
-                this.turnTimer--;
-                if (this.turnTimer <= 0) {
-                    this.turnTimer = 80 + Math.random() * 150;
-                    this.targetAngle += (Math.random() - 0.5) * 0.85;
-                }
-
-                // บังคับให้ว่ายอยู่ในโซนกลางจอไม่หลุดขอบบนล่างง่ายเกินไป
-                const margin = 120;
-                if (this.y < margin) this.targetAngle = Math.abs(Math.sin(this.targetAngle)) * 0.6 + (Math.cos(this.angle) >= 0 ? 0.2 : Math.PI - 0.2);
-                if (this.y > height - margin) this.targetAngle = -(Math.abs(Math.sin(this.targetAngle)) * 0.6) + (Math.cos(this.angle) >= 0 ? -0.2 : Math.PI + 0.2);
-
-                // ค่อยๆ เลี้ยวโค้งอย่างนุ่มนวล
-                let diff = this.targetAngle - this.angle;
-                while (diff > Math.PI) diff -= Math.PI * 2;
-                while (diff < -Math.PI) diff += Math.PI * 2;
-                this.angle += diff * 0.03;
-
-                this.swimPhase += 0.11 * (this.speed * 0.75);
-                const headSway = Math.sin(this.swimPhase) * 0.06;
-
-                this.x += Math.cos(this.angle + headSway) * this.speed;
-                this.y += Math.sin(this.angle + headSway) * this.speed;
-
-                // อัปเดตตำแหน่งหัวและไล่ข้อต่อกระดูกสันหลังทีละปล้อง
-                this.spine[0].x = this.x;
-                this.spine[0].y = this.y;
-                this.spine[0].angle = this.angle + headSway;
-
-                const segLen = this.species.segLen;
-                for (let i = 1; i < this.spine.length; i++) {
-                    const prev = this.spine[i - 1];
-                    const curr = this.spine[i];
-                    const waveOffset = Math.sin(this.swimPhase - i * 0.42) * (i * 0.018);
-
-                    const dx = prev.x - curr.x;
-                    const dy = prev.y - curr.y;
-                    let segAngle = Math.atan2(dy, dx) + waveOffset;
-
-                    curr.x = prev.x - Math.cos(segAngle) * segLen;
-                    curr.y = prev.y - Math.sin(segAngle) * segLen;
-                    curr.angle = segAngle;
-                }
-
-                if (this.hitFlash > 0) this.hitFlash--;
-
-                // เช็กว่าว่ายพ้นจอหรือยัง
-                const tail = this.spine[this.spine.length - 1];
-                const outBound = 260;
-                return (
-                    (this.x < -outBound && tail.x < -outBound) ||
-                    (this.x > width + outBound && tail.x > width + outBound) ||
-                    (this.y < -outBound && tail.y < -outBound) ||
-                    (this.y > height + outBound && tail.y > height + outBound)
-                );
+                this.x += this.vx;
+                this.y += this.vy;
             }
-
             draw() {
-                const sp = this.species;
-                const n = this.spine.length;
                 ctx.save();
-
-                if (this.hitFlash > 0) {
-                    ctx.filter = 'brightness(1.7) saturate(1.4)';
-                }
-
-                // 1. วาดครีบอก (Pectoral Fins) และครีบเชิงกราน
-                const pecIdx = Math.floor(n * 0.25);
-                const pecNode = this.spine[pecIdx];
-                const finFlap = Math.sin(this.swimPhase * 1.1) * 0.25;
-
-                ctx.fillStyle = sp.finColor;
-                ctx.globalAlpha = 0.85;
-                for (let side of [-1, 1]) {
-                    ctx.save();
-                    ctx.translate(pecNode.x, pecNode.y);
-                    ctx.rotate(pecNode.angle + side * (1.05 + finFlap));
-                    ctx.beginPath();
-                    if (sp.isRay) {
-                        // ปีกปลากระเบนขนาดใหญ่
-                        ctx.moveTo(0, 0);
-                        ctx.quadraticCurveTo(sp.radius * 0.6, side * sp.radius * 1.4, -sp.radius * 1.1, side * sp.radius * 0.9);
-                        ctx.quadraticCurveTo(-sp.radius * 0.6, 0, 0, 0);
-                    } else {
-                        ctx.ellipse(sp.radius * 0.45, 0, sp.radius * 0.65, sp.radius * 0.26, 0, 0, Math.PI * 2);
-                    }
-                    ctx.fill();
-                    ctx.restore();
-                }
-                ctx.globalAlpha = 1;
-
-                // 2. วาดครีบหาง (Caudal Fin)
-                const tailNode = this.spine[n - 1];
-                ctx.save();
-                ctx.translate(tailNode.x, tailNode.y);
-                ctx.rotate(tailNode.angle + Math.sin(this.swimPhase - n * 0.4) * 0.25);
-                ctx.fillStyle = sp.finColor;
                 ctx.beginPath();
-                const tSize = sp.radius * sp.tailScale;
-                ctx.moveTo(0, 0);
-                ctx.quadraticCurveTo(-tSize * 0.7, -tSize * 0.85, -tSize * 1.35, -tSize * 0.65);
-                ctx.quadraticCurveTo(-tSize * 0.85, 0, -tSize * 1.35, tSize * 0.65);
-                ctx.quadraticCurveTo(-tSize * 0.7, tSize * 0.85, 0, 0);
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = this.color;
                 ctx.fill();
                 ctx.restore();
+            }
+        }
 
-                // 3. วาดลำตัวปลาแบบไล่ขนาดตามข้อต่อกระดูกสันหลัง (Contour Polygon)
-                const leftPts = [];
-                const rightPts = [];
+        class Fish {
+            constructor(isBoss = false) {
+                this.isBoss = isBoss;
+                this.fromLeft = Math.random() < 0.5;
+                this.radius = isBoss ? 85 : Math.random() * 20 + 18;
+                this.x = this.fromLeft ? -this.radius : canvas.width + this.radius;
+                this.y = Math.random() * (canvas.height - 200) + 100;
+                this.speed = isBoss ? 1.2 : Math.random() * 2 + 1.5;
+                if (!this.fromLeft) this.speed = -this.speed;
 
-                for (let i = 0; i < n; i++) {
-                    const node = this.spine[i];
-                    const t = i / (n - 1);
-                    // รูปทรงสรีระ: หัวมน -> ลำตัวอวบช่วง 28% -> เรียวไปที่โคนหาง
-                    let profile;
-                    if (t < 0.25) {
-                        profile = Math.sin((t / 0.25) * (Math.PI / 2)) * 0.95 + 0.15;
-                    } else {
-                        profile = Math.cos(((t - 0.25) / 0.75) * (Math.PI / 2)) * 0.98 + 0.12;
-                    }
-                    const r = sp.radius * profile;
-                    const perp = node.angle + Math.PI / 2;
+                this.hp = isBoss ? 40 : Math.floor(this.radius / 10);
+                this.maxHp = this.hp;
+                this.points = isBoss ? 500 : this.hp * 20;
+                this.color = isBoss ? '#4a5568' : `hsl(${Math.random() * 360}, 80%, 60%)`;
+                this.tailAngle = 0;
+            }
+            update() {
+                this.x += this.speed;
+                this.tailAngle += 0.15;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                if (!this.fromLeft) ctx.scale(-1, 1);
 
-                    leftPts.push({
-                        x: node.x + Math.cos(perp) * r,
-                        y: node.y + Math.sin(perp) * r
-                    });
-                    rightPts.push({
-                        x: node.x - Math.cos(perp) * r,
-                        y: node.y - Math.sin(perp) * r
-                    });
-                }
-
-                // ไล่เฉดสีลำตัว 3 มิติ
-                const head = this.spine[0];
-                const bodyGrad = ctx.createRadialGradient(
-                    head.x, head.y, sp.radius * 0.1,
-                    this.spine[Math.floor(n * 0.3)].x, this.spine[Math.floor(n * 0.3)].y, sp.radius * 2.5
-                );
-                bodyGrad.addColorStop(0, sp.bellyColor);
-                bodyGrad.addColorStop(0.45, sp.bodyColor);
-                bodyGrad.addColorStop(1, '#061529');
-
-                ctx.fillStyle = bodyGrad;
+                const tailWag = Math.sin(this.tailAngle) * (this.isBoss ? 15 : 8);
                 ctx.beginPath();
-                ctx.moveTo(leftPts[0].x, leftPts[0].y);
-                for (let i = 1; i < leftPts.length; i++) {
-                    ctx.lineTo(leftPts[i].x, leftPts[i].y);
-                }
-                for (let i = rightPts.length - 1; i >= 0; i--) {
-                    ctx.lineTo(rightPts[i].x, rightPts[i].y);
-                }
+                ctx.moveTo(-this.radius * 0.7, 0);
+                ctx.lineTo(-this.radius * 1.4, -this.radius * 0.5 + tailWag);
+                ctx.lineTo(-this.radius * 1.4, this.radius * 0.5 + tailWag);
                 ctx.closePath();
+                ctx.fillStyle = this.color;
                 ctx.fill();
 
-                // ลวดลายบนหลังปลา (Stripes / Dorsal Line)
-                ctx.strokeStyle = sp.stripeColor;
-                ctx.lineWidth = Math.max(2, sp.radius * 0.14);
-                ctx.lineCap = 'round';
-                ctx.globalAlpha = 0.65;
                 ctx.beginPath();
-                for (let i = 2; i < n - 3; i += 2) {
-                    const node = this.spine[i];
-                    if (i === 2) ctx.moveTo(node.x, node.y);
-                    else ctx.lineTo(node.x, node.y);
-                }
-                ctx.stroke();
-                ctx.globalAlpha = 1;
+                ctx.ellipse(0, 0, this.radius, this.radius * 0.55, 0, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
 
-                // 4. วาดดวงตาสมจริงสองข้างหัว
-                const eyeNode = this.spine[1];
-                const eyeDist = sp.radius * 0.52;
-                const eyeSize = Math.max(3, sp.radius * 0.16);
-                for (let side of [-1, 1]) {
-                    const ex = eyeNode.x + Math.cos(eyeNode.angle + side * Math.PI / 2) * eyeDist;
-                    const ey = eyeNode.y + Math.sin(eyeNode.angle + side * Math.PI / 2) * eyeDist;
-
-                    ctx.fillStyle = '#fff9c4';
+                if (this.isBoss) {
                     ctx.beginPath();
-                    ctx.arc(ex, ey, eyeSize, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = '#000000';
-                    ctx.beginPath();
-                    ctx.arc(ex + Math.cos(eyeNode.angle) * (eyeSize * 0.25), ey + Math.sin(eyeNode.angle) * (eyeSize * 0.25), eyeSize * 0.55, 0, Math.PI * 2);
+                    ctx.moveTo(-10, -this.radius * 0.5);
+                    ctx.lineTo(15, -this.radius * 0.9);
+                    ctx.lineTo(25, -this.radius * 0.45);
+                    ctx.fillStyle = '#2d3748';
                     ctx.fill();
                 }
 
-                // 5. ถ้าเป็นปลาตัวใหญ่หรือบอส แสดงชื่อและหลอดพลังเหนือตัวปลา
-                if (sp.tier === 'large' || sp.tier === 'giant' || sp.tier === 'boss') {
-                    const barW = Math.max(80, sp.radius * 1.8);
-                    const barH = 8;
-                    const bx = head.x - barW / 2;
-                    const by = head.y - sp.radius - 24;
+                ctx.beginPath();
+                ctx.arc(this.radius * 0.5, -this.radius * 0.15, this.isBoss ? 8 : 4, 0, Math.PI * 2);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(this.radius * 0.55, -this.radius * 0.15, this.isBoss ? 4 : 2, 0, Math.PI * 2);
+                ctx.fillStyle = 'black';
+                ctx.fill();
 
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-                    ctx.fillRect(bx - 2, by - 2, barW + 4, barH + 4);
+                ctx.restore();
 
-                    const hpRatio = Math.max(0, this.hp / this.maxHp);
-                    ctx.fillStyle = hpRatio > 0.5 ? '#00e676' : (hpRatio > 0.25 ? '#ffca28' : '#ff1744');
-                    ctx.fillRect(bx, by, barW * hpRatio, barH);
-
-                    ctx.fillStyle = '#ffd700';
-                    ctx.font = 'bold 13px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(`${sp.name} (x${sp.reward})`, head.x, by - 6);
+                if (this.isBoss) {
+                    const barWidth = 140;
+                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    ctx.fillRect(this.x - barWidth / 2, this.y - this.radius - 20, barWidth, 12);
+                    ctx.fillStyle = '#ef476f';
+                    ctx.fillRect(this.x - barWidth / 2, this.y - this.radius - 20, barWidth * (this.hp / this.maxHp), 12);
                 }
+            }
+        }
 
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6 + 2;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1;
+                this.color = color;
+                this.size = Math.random() * 5 + 2;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= 0.025;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
                 ctx.restore();
             }
         }
 
-        function showBossAlert(bossName) {
-            const alertBox = document.getElementById('boss-alert');
-            alertBox.innerText = `⚠️ คำเตือน: ${bossName} ปรากฏตัว! ⚠️`;
-            alertBox.style.display = 'block';
-            setTimeout(() => {
-                alertBox.style.display = 'none';
-            }, 3500);
-        }
-
-        function initFishes() {
-            fishes = [];
-            for (let i = 0; i < 16; i++) {
-                fishes.push(new RealisticFish());
+        class FloatingText {
+            constructor(x, y, text) {
+                this.x = x;
+                this.y = y;
+                this.text = text;
+                this.alpha = 1;
             }
-            // การันตีมีปลาใหญ่หรือบอสอยู่ในฉากตั้งแต่เริ่ม
-            fishes.push(new RealisticFish(4));
-            fishes.push(new RealisticFish(5));
-        }
-
-        // ระบบกระสุนและตาข่ายจับปลา
-        function spawnBullet(seat, angle, power, shouldBroadcast = true) {
-            const p = players[seat];
-            const cost = power * 10;
-            if (p.score < cost) {
-                if (p.isBot) p.score += 1500; // เติมทุนอัตโนมัติให้บอทเล่นได้ต่อเนื่อง
-                else return;
+            update() {
+                this.y -= 1.5;
+                this.alpha -= 0.02;
             }
-            p.score -= cost;
-            p.angle = angle;
-
-            const barrelLen = 46;
-            const bx = p.x + Math.cos(angle) * barrelLen;
-            const by = p.y + Math.sin(angle) * barrelLen;
-            const speed = 13;
-
-            bullets.push({
-                seat: seat,
-                x: bx,
-                y: by,
-                vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed,
-                power: power,
-                color: SEAT_COLORS[seat]
-            });
-
-            if (shouldBroadcast && channel && seat === mySeat) {
-                channel.postMessage({
-                    type: 'shoot',
-                    seat: seat,
-                    angle: angle,
-                    power: power
-                });
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.font = 'bold 22px Arial';
+                ctx.fillStyle = '#ffd166';
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = 3;
+                ctx.strokeText(this.text, this.x, this.y);
+                ctx.fillText(this.text, this.x, this.y);
+                ctx.restore();
             }
         }
 
-        function createCoinBurst(x, y, player, amount) {
-            floatingTexts.push({
-                x: x,
-                y: y,
-                text: `+${amount.toLocaleString()}`,
-                color: SEAT_COLORS[player.seat],
-                life: 65
-            });
-            for (let i = 0; i < 18; i++) {
-                const ang = Math.random() * Math.PI * 2;
-                const spd = 2 + Math.random() * 5;
-                particles.push({
-                    x: x,
-                    y: y,
-                    vx: Math.cos(ang) * spd,
-                    vy: Math.sin(ang) * spd,
-                    targetX: player.x,
-                    targetY: player.y,
-                    life: 55,
-                    color: '#ffd700'
-                });
+        function createExplosion(x, y, color, count = 25) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, color));
             }
         }
-
-        // การควบคุมเมาส์และการยิงของผู้เล่น
-        let mouseX = width / 2;
-        let mouseY = height / 2;
-        let isMouseDown = false;
-        let fireCooldown = 0;
 
         canvas.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            if (isGameRunning) {
-                const me = players[mySeat];
-                me.angle = Math.atan2(mouseY - me.y, mouseX - me.x);
-            }
+            const p1 = turrets[0];
+            p1.angle = Math.atan2(e.clientY - p1.y, e.clientX - p1.x);
         });
 
         canvas.addEventListener('mousedown', (e) => {
-            if (!isGameRunning) return;
-            isMouseDown = true;
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            const me = players[mySeat];
-            me.angle = Math.atan2(mouseY - me.y, mouseX - me.x);
-            if (fireCooldown <= 0) {
-                spawnBullet(mySeat, me.angle, me.power, true);
-                fireCooldown = 10;
+            if (e.button !== 0) return;
+            const p1 = turrets[0];
+            p1.angle = Math.atan2(e.clientY - p1.y, e.clientX - p1.x);
+            if (score >= 10) {
+                score -= 10;
+                scoreEl.innerText = score;
+                bullets.push(new Bullet(p1.x, p1.y, p1.angle, p1.color));
             }
         });
 
-        window.addEventListener('mouseup', () => {
-            isMouseDown = false;
-        });
-
-        function changeGunPower(delta) {
-            const me = players[mySeat];
-            me.power = Math.max(1, Math.min(10, me.power + delta));
-            document.getElementById('gun-level-text').innerText = `ปืนเลเวล ${me.power} (${me.power * 10})`;
-            broadcastPlayerState();
-        }
-
-        function toggleAutoFire() {
-            autoFire = !autoFire;
-            const btn = document.getElementById('auto-fire-btn');
-            btn.innerText = autoFire ? 'ยิงอัตโนมัติ: เปิด' : 'ยิงอัตโนมัติ: ปิด';
-            btn.style.background = autoFire ? '#00e676' : 'rgba(255, 193, 7, 0.2)';
-            btn.style.color = autoFire ? '#00240d' : '#ffca28';
-        }
-
-        // ระบบ AI บอทช่วยเล่นให้ครบ 4 คนในห้องเสมอ
-        let botTimer = 0;
-        function updateBotsAndSync() {
-            botTimer++;
-            const now = Date.now();
-
-            if (botTimer % 30 === 0) {
-                broadcastPlayerState();
+        setInterval(() => {
+            if (fishes.length < 15) {
+                fishes.push(new Fish(false));
             }
+        }, 1200);
 
-            players.forEach((p, idx) => {
-                if (idx === mySeat) return;
+        setInterval(() => {
+            if (!fishes.some(f => f.isBoss)) {
+                fishes.push(new Fish(true));
+            }
+        }, 25000);
 
-                // ถ้าผู้เล่นออนไลน์แท็บอื่นหลุดไปเกิน 4 วินาที ให้บอทเข้าคุมแทนอัตโนมัติ
-                if (p.isHuman && now - p.lastSeen > 4000) {
-                    p.isHuman = false;
-                    p.isBot = true;
-                    p.name = 'นักล่า AI #' + (idx + 1);
-                }
-
-                if (p.isBot && fishes.length > 0 && botTimer % (24 + idx * 7) === 0) {
-                    // บอทเล็งปลาตัวใหญ่หรือปลาที่อยู่ใกล้
-                    const target = fishes[Math.floor(Math.random() * fishes.length)];
-                    const head = target.spine[0];
-                    const aimAngle = Math.atan2(head.y - p.y, head.x - p.x);
-                    p.power = target.species.tier === 'boss' ? 5 : 2;
-                    spawnBullet(idx, aimAngle, p.power, false);
-                }
-            });
+        function toggleDonate(show) {
+            document.getElementById('donate-modal').style.display = show ? 'flex' : 'none';
         }
 
-        // วาดฉากพื้นหลังใต้น้ำ
-        function drawOceanBackground(time) {
-            const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-            bgGrad.addColorStop(0, '#042a49');
-            bgGrad.addColorStop(0.5, '#031b34');
-            bgGrad.addColorStop(1, '#010b19');
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, width, height);
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // ลำแสงแดดส่องลงใต้น้ำ
+            // วาดฟองอากาศพื้นหลัง
             ctx.save();
-            for (let i = 0; i < 5; i++) {
-                const rayX = width * (0.15 + i * 0.18) + Math.sin(time * 0.0008 + i) * 45;
-                const rayGrad = ctx.createLinearGradient(rayX, 0, rayX + 60, height * 0.85);
-                rayGrad.addColorStop(0, 'rgba(0, 229, 255, 0.11)');
-                rayGrad.addColorStop(1, 'rgba(0, 229, 255, 0)');
-                ctx.fillStyle = rayGrad;
-                ctx.beginPath();
-                ctx.moveTo(rayX - 35, 0);
-                ctx.lineTo(rayX + 35, 0);
-                ctx.lineTo(rayX + 160, height * 0.85);
-                ctx.lineTo(rayX - 100, height * 0.85);
-                ctx.closePath();
-                ctx.fill();
-            }
-            ctx.restore();
-
-            // ฟองอากาศลอยขึ้น
-            ctx.fillStyle = 'rgba(179, 229, 252, 0.28)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
             bubbles.forEach(b => {
-                b.y -= b.vy;
-                b.wobble += 0.03;
-                b.x += Math.sin(b.wobble) * 0.4;
+                b.y -= b.speed;
                 if (b.y < -10) {
-                    b.y = height + 10;
-                    b.x = Math.random() * width;
+                    b.y = canvas.height + 10;
+                    b.x = Math.random() * canvas.width;
                 }
                 ctx.beginPath();
                 ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
                 ctx.fill();
             });
-        }
+            ctx.restore();
 
-        // วาดป้อมปืนทั้ง 4 ผู้เล่น
-        function drawTurrets() {
-            players.forEach((p, idx) => {
-                const color = SEAT_COLORS[idx];
-                ctx.save();
-                ctx.translate(p.x, p.y);
-
-                // ฐานป้อมปืน
-                ctx.fillStyle = '#071d36';
-                ctx.strokeStyle = color;
-                ctx.lineWidth = idx === mySeat ? 4 : 2;
-                ctx.beginPath();
-                ctx.arc(0, 0, 34, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                // ลำกล้องปืนหมุนตามเป้าหมาย
-                ctx.save();
-                ctx.rotate(p.angle);
-                ctx.fillStyle = color;
-                ctx.fillRect(10, -8 - p.power * 0.4, 36, 16 + p.power * 0.8);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(42, -5, 6, 10);
-                ctx.restore();
-
-                // ป้ายชื่อและคะแนนผู้เล่น
-                const labelY = p.isTop ? 52 : -46;
-                ctx.fillStyle = 'rgba(2, 14, 30, 0.82)';
-                ctx.fillRect(-78, labelY - 14, 156, 34);
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 1;
-                ctx.strokeRect(-78, labelY - 14, 156, 34);
-
-                ctx.fillStyle = color;
-                ctx.font = 'bold 11px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(p.name, 0, labelY - 1);
-
-                ctx.fillStyle = '#ffd700';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.fillText(`💰 ${p.score.toLocaleString()}`, 0, labelY + 14);
-
-                ctx.restore();
-            });
-        }
-
-        // ลูปหลักของเกม
-        function gameLoop(time) {
-            drawOceanBackground(time);
-
-            if (isGameRunning) {
-                if (fireCooldown > 0) fireCooldown--;
-
-                if ((isMouseDown || autoFire) && fireCooldown <= 0) {
-                    const me = players[mySeat];
-                    spawnBullet(mySeat, me.angle, me.power, true);
-                    fireCooldown = 10;
-                }
-
-                updateBotsAndSync();
-
-                // เติมปลาในฉากให้มีชีวิตชีวาเสมอ
-                if (fishes.length < 18 && Math.random() < 0.04) {
-                    fishes.push(new RealisticFish());
-                }
-            }
-
-            // อัปเดตและวาดปลา (เรียงปลาตัวใหญ่ไว้ด้านล่างหรือบนตามขนาด)
-            for (let i = fishes.length - 1; i >= 0; i--) {
-                const f = fishes[i];
-                const out = f.update();
-                if (out) {
-                    fishes.splice(i, 1);
-                } else {
-                    f.draw();
-                }
-            }
-
-            // อัปเดตกระสุนและการชนปลา
             for (let i = bullets.length - 1; i >= 0; i--) {
                 const b = bullets[i];
-                b.x += b.vx;
-                b.y += b.vy;
+                b.update();
+                b.draw();
 
-                // กระสุนชิ่งขอบจอได้
-                if (b.x < 10 || b.x > width - 10) b.vx *= -1;
-                if (b.y < 10 || b.y > height - 10) b.vy *= -1;
-
-                // วาดกระสุนพลังงาน
-                ctx.save();
-                ctx.fillStyle = b.color;
-                ctx.shadowColor = b.color;
-                ctx.shadowBlur = 10;
-                ctx.beginPath();
-                ctx.arc(b.x, b.y, 5 + b.power * 0.4, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-
-                // เช็กการชนกับปลาทุกข้อต่อกระดูกสันหลัง
-                let hitFish = null;
-                for (let f of fishes) {
-                    for (let j = 0; j < f.spine.length; j += 2) {
-                        const node = f.spine[j];
-                        const dist = Math.hypot(b.x - node.x, b.y - node.y);
-                        if (dist < f.radius * 0.92) {
-                            hitFish = f;
-                            break;
-                        }
-                    }
-                    if (hitFish) break;
-                }
-
-                if (hitFish) {
-                    nets.push({ x: b.x, y: b.y, r: 28 + b.power * 4, color: b.color, life: 14 });
-                    hitFish.hp -= b.power * 14;
-                    hitFish.hitFlash = 5;
-
-                    if (hitFish.hp <= 0) {
-                        const killer = players[b.seat];
-                        const winAmount = hitFish.reward * b.power;
-                        killer.score += winAmount;
-                        createCoinBurst(hitFish.x, hitFish.y, killer, winAmount);
-
-                        if (channel && b.seat === mySeat) {
-                            channel.postMessage({
-                                type: 'fish_killed',
-                                fishId: hitFish.id,
-                                killerSeat: mySeat,
-                                power: b.power
-                            });
-                        }
-                        fishes = fishes.filter(item => item.id !== hitFish.id);
-                    }
-
+                if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) {
                     bullets.splice(i, 1);
+                    continue;
+                }
+
+                for (let j = fishes.length - 1; j >= 0; j--) {
+                    const f = fishes[j];
+                    const dist = Math.hypot(b.x - f.x, b.y - f.y);
+                    if (dist < f.radius + b.radius) {
+                        f.hp--;
+                        createExplosion(b.x, b.y, '#ffffff', 6);
+                        bullets.splice(i, 1);
+
+                        if (f.hp <= 0) {
+                            score += f.points;
+                            scoreEl.innerText = score;
+                            createExplosion(f.x, f.y, f.isBoss ? '#ffd166' : f.color, f.isBoss ? 80 : 30);
+                            floatingTexts.push(new FloatingText(f.x, f.y, `+${f.points}`));
+                            fishes.splice(j, 1);
+                        }
+                        break;
+                    }
                 }
             }
 
-            // วาดตาข่ายดักปลา
-            for (let i = nets.length - 1; i >= 0; i--) {
-                const net = nets[i];
-                net.life--;
+            for (let i = fishes.length - 1; i >= 0; i--) {
+                const f = fishes[i];
+                f.update();
+                f.draw();
+                if (f.x < -200 || f.x > canvas.width + 200) {
+                    fishes.splice(i, 1);
+                }
+            }
+
+            // อัปเดตตำแหน่งปืนตามขนาดจอปัจจุบัน
+            const currentTurrets = getTurrets();
+            turrets[0].x = currentTurrets[0].x;
+            turrets[0].y = currentTurrets[0].y;
+            for (let k = 1; k < 4; k++) {
+                turrets[k].x = currentTurrets[k].x;
+                turrets[k].y = currentTurrets[k].y;
+            }
+
+            turrets.forEach((t) => {
                 ctx.save();
-                ctx.strokeStyle = net.color;
-                ctx.lineWidth = 2;
-                ctx.globalAlpha = net.life / 14;
+                ctx.translate(t.x, t.y);
+                ctx.rotate(t.angle);
+                ctx.fillStyle = t.color;
+                ctx.fillRect(0, -10, 45, 20);
                 ctx.beginPath();
-                ctx.arc(net.x, net.y, net.r, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(net.x - net.r, net.y);
-                ctx.lineTo(net.x + net.r, net.y);
-                ctx.moveTo(net.x, net.y - net.r);
-                ctx.lineTo(net.x, net.y + net.r);
-                ctx.stroke();
-                ctx.restore();
-                if (net.life <= 0) nets.splice(i, 1);
-            }
-
-            // วาดเหรียญรางวัลพุ่งเข้าป้อมผู้เล่น
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const pt = particles[i];
-                pt.life--;
-                if (pt.life < 35) {
-                    pt.x += (pt.targetX - pt.x) * 0.14;
-                    pt.y += (pt.targetY - pt.y) * 0.14;
-                } else {
-                    pt.x += pt.vx;
-                    pt.y += pt.vy;
-                }
-                ctx.fillStyle = pt.color;
-                ctx.beginPath();
-                ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+                ctx.arc(0, 0, 22, 0, Math.PI * 2);
                 ctx.fill();
-                if (pt.life <= 0) particles.splice(i, 1);
-            }
-
-            // วาดตัวเลขรางวัลลอยขึ้น
-            for (let i = floatingTexts.length - 1; i >= 0; i--) {
-                const ft = floatingTexts[i];
-                ft.y -= 1.1;
-                ft.life--;
-                ctx.save();
-                ctx.fillStyle = ft.color;
-                ctx.font = 'bold 20px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.shadowColor = '#000';
-                ctx.shadowBlur = 6;
-                ctx.fillText(ft.text, ft.x, ft.y);
                 ctx.restore();
-                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            });
+
+            for (let idx = particles.length - 1; idx >= 0; idx--) {
+                const p = particles[idx];
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) particles.splice(idx, 1);
             }
 
-            if (isGameRunning) {
-                drawTurrets();
+            for (let idx = floatingTexts.length - 1; idx >= 0; idx--) {
+                const ft = floatingTexts[idx];
+                ft.update();
+                ft.draw();
+                if (ft.alpha <= 0) floatingTexts.splice(idx, 1);
             }
 
             requestAnimationFrame(gameLoop);
         }
 
-        // เริ่มแสดงปลาว่ายฉากหลังตั้งแต่หน้าทางเข้า
-        initFishes();
-        requestAnimationFrame(gameLoop);
+        gameLoop();
     </script>
 </body>
 </html>

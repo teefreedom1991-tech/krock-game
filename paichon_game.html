@@ -606,11 +606,11 @@
                 <span>คะแนนเดิมพันต่อรอบ:</span>
                 <input type="number" id="admin-bet-input" value="100" step="50" min="10">
             </div>
-            <div id="admin-players-list" style="margin: 10px 0;"></div>
-            <div style="display: flex; gap: 10px; margin-top: 15px;">
-                <button class="ctrl-btn btn-ready" style="flex:1;" onclick="saveAdminSettings()">💾 บันทึกการตั้งค่า</button>
-                <button class="ctrl-btn btn-leave" onclick="toggleModal('admin-modal', false)">ปิด</button>
-            </div>
+           <div style="display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap;">
+  <button class="ctrl-btn" style="background: #8e44ad; color: #fff; flex: 1;" onclick="addBotPlayer()">🤖 + เพิ่มบอท</button>
+  <button class="ctrl-btn btn-ready" style="flex: 1;" onclick="saveAdminSettings()">💾 บันทึกการตั้งค่า</button>
+  <button class="ctrl-btn btn-leave" onclick="toggleModal('admin-modal', false)">ปิด</button>
+</div>
         </div>
     </div>
 
@@ -676,13 +676,10 @@
         phase: 'arranging', // 'arranging' | 'showdown'
         bet: 100,
         dealerIdx: 0, // index ใน players (0-3)
-        players: [
-            { id: 'host', name: 'คุณ (แอดมิน)', score: 1000, isBot: false, cards: [], ready: false, resultText: '', resultType: '' },
-            { id: 'bot1', name: 'บอทสมชาย', score: 1000, isBot: true, cards: [], ready: true, resultText: '', resultType: '' },
-            { id: 'bot2', name: 'บอทเจ๊นก', score: 1000, isBot: true, cards: [], ready: true, resultText: '', resultType: '' },
-            { id: 'bot3', name: 'บอทเสี่ยตี๋', score: 1000, isBot: true, cards: [], ready: true, resultText: '', resultType: '' }
-        ]
-    };
+   players: [
+   { id: 'host', name: 'ผม (เจ้ามือ)', score: 1000, isBot: false, cards: [], ready: false, resultText: '', resultType: '' }
+   ]
+   };
 
     // ================= ระบบหน้าทางเข้า (LOBBY) =================
     function getMyName() {
@@ -1201,8 +1198,35 @@
     function toggleModal(id, show) {
         document.getElementById(id).style.display = show ? 'flex' : 'none';
     }
+    function addBotPlayer() {
+  if (!isHost) return;
+  if (gameState.players.length >= 4) {
+    alert('โต๊ะเต็มครบ 4 คนแล้วครับ!');
+    return;
+  }
+  const botNames = ['บอทเจ๊นก', 'บอทสมชาย', 'บอทเสี่ยตี๋', 'บอทป้าแจ่ม', 'บอทลุงพล'];
+  const usedNames = gameState.players.map(p => p.name);
+  const availableName = botNames.find(n => !usedNames.includes(n)) || ('บอท_' + Math.floor(Math.random() * 99));
+  const botId = 'bot_' + Date.now();
+
+  gameState.players.push({
+    id: botId,
+    name: availableName,
+    score: 1000,
+    isBot: true,
+    cards: [],
+    ready: true,
+    resultText: '',
+    resultType: ''
+  });
+
+  if (typeof dealCards === 'function') dealCards();
+  if (typeof broadcastState === 'function') broadcastState();
+  if (typeof renderTable === 'function') renderTable();
+  if (typeof openAdminModal === 'function') openAdminModal();
+}
 </script>
-    <a href="index.html" style="position: fixed; top: 15px; left: 15px; z-index: 9999; background: rgba(0, 0, 0, 0.7); color: #ffffff; padding: 8px 14px; border-radius: 20px; text-decoration: none; font-size: 14px; font-weight: bold; border: 1px solid rgba(255, 255, 255, 0.3); font-family: sans-serif;">
+  <a href="index.html" style="position: fixed; bottom: 55px; right: 12px; z-index: 9999; background: rgba(0, 0, 0, 0.75); color: #ffffff; padding: 6px 12px; border-radius: 16px; text-decoration: none; font-size: 12px; font-weight: bold; border: 1px solid rgba(255, 255, 255, 0.3); font-family: sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,0.4);">
   ⬅️ หน้าหลัก
 </a>
 </body>

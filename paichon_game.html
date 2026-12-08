@@ -718,9 +718,9 @@
             gameState.players[0].name = getMyName();
             gameState.players[0].id = id;
             setStatus('');
-            enterTableUI(`รหัสห้อง: ${code} (คลิกคัดลอก)`);
-            hostDealNewRound();
-        });
+     enterTableUI(รหัสห้อง: ${code} (คลิกคัดลอก));
+     renderTable();
+     });
 
         peer.on('connection', (conn) => {
             conn.on('data', (data) => {
@@ -790,21 +790,39 @@
 
     function handleHostReceiveData(conn, data) {
         if (data.type === 'join') {
-            // หาที่นั่งว่างที่เป็นบอท
-            const emptyIdx = gameState.players.findIndex((p, idx) => idx > 0 && p.isBot);
-            if (emptyIdx === -1) {
-                conn.send({ type: 'room_full' });
-                return;
-            }
-            connections.push(conn);
-            gameState.players[emptyIdx].id = data.peerId;
-            gameState.players[emptyIdx].name = data.name;
-            gameState.players[emptyIdx].isBot = false;
-            gameState.players[emptyIdx].ready = false;
-
-            conn.send({ type: 'joined_ok', seatIndex: emptyIdx, state: gameState });
-            broadcastState();
-            renderTable();
+            // หาที่นั่งว่างที่เป็นบอท หรือเพิ่มที่นั่งใหม่ถ้ายังไม่ครบ 4 คน
+    let emptyIdx = gameState.players.findIndex((p, idx) => idx > 0 && p.isBot);
+    if (emptyIdx === -1) {
+      if (gameState.players.length < 4) {
+        gameState.players.push({
+          id: data.peerId,
+          name: data.name,
+          score: 1000,
+          isBot: false,
+          cards: [],
+          ready: false,
+          resultText: '',
+          resultType: ''
+        });
+        emptyIdx = gameState.players.length - 1;
+      } else {
+        conn.send({ type: 'room_full' });
+        return;
+      }
+    } else {
+      gameState.players[emptyIdx].id = data.peerId;
+      gameState.players[emptyIdx].name = data.name;
+      gameState.players[emptyIdx].isBot = false;
+      gameState.players[emptyIdx].ready = false;
+    }
+    connections.push(conn);
+    conn.send({ type: 'joined_ok', seatIndex: emptyIdx, state: gameState });
+    if (gameState.players.length >= 2 && (!gameState.players[0].cards || gameState.players[0].cards.length === 0)) {
+      hostDealNewRound();
+    } else {
+      broadcastState();
+      renderTable();
+    }
         } else if (data.type === 'submit_hand') {
             const p = gameState.players[data.seatIndex];
             if (p) {
@@ -1220,7 +1238,7 @@
     resultType: ''
   });
 
-  if (typeof dealCards === 'function') dealCards();
+  if (typeof hostDealNewRound === 'function') hostDealNewRound();
   if (typeof broadcastState === 'function') broadcastState();
   if (typeof renderTable === 'function') renderTable();
   if (typeof openAdminModal === 'function') openAdminModal();

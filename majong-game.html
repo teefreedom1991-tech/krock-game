@@ -663,6 +663,11 @@ function resolveWin(winners, discarder) {
 }
 
 function openAdminModal() {
+ const pass = prompt("🔒 กรุณาใส่รหัสผ่านแอดมิน:");
+  if (pass !== "9999") {
+    if (pass !== null) alert("❌ รหัสผ่านไม่ถูกต้อง!");
+    return;
+  }
   document.getElementById('admin-target-seat').innerHTML = gameState.seats.map((s, i) => `<option value="${i}">ขาที่ ${i + 1}: ${s.name} (ปัจจุบัน: ${s.credit})</option>`).join('');
   document.getElementById('admin-modal').style.display = 'flex';
 }

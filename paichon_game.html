@@ -3,570 +3,701 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมไพ่ชน 4 ใบ 4 ขา - ออนไลน์ / บอท</title>
+    <title>ไพ่ชน 4 ใบ 4 ขา - เวอร์ชันเจ้ามือชน 3 ขา</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --felt-green: #0b4f32;
-            --felt-dark: #052e1c;
-            --gold: #ffd166;
-            --gold-dark: #d99b26;
-            --card-w: 64px;
-            --card-h: 92px;
-        }
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', 'Prompt', sans-serif;
             user-select: none;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         body {
-            margin: 0;
-            background: radial-gradient(circle at center, var(--felt-green) 0%, var(--felt-dark) 100%);
-            color: white;
-            height: 100vh;
-            overflow: hidden;
+            background: radial-gradient(circle at center, #0d5c36 0%, #052e1b 70%, #02140c 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
         }
 
         /* แถบด้านบน */
-        #top-bar {
+        header {
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            border-bottom: 2px solid #d4af37;
+            padding: 12px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 20px;
-            background: rgba(0, 0, 0, 0.45);
-            border-bottom: 1px solid rgba(255, 209, 102, 0.3);
-            z-index: 10;
+            z-index: 50;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
         }
-        .game-title {
-            font-size: 20px;
-            font-weight: bold;
-            color: var(--gold);
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .logo-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffd700;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+            letter-spacing: 0.5px;
         }
-        .top-actions {
+        .header-btns {
             display: flex;
-            gap: 10px;
+            gap: 12px;
         }
         .btn {
             border: none;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: bold;
+            padding: 9px 18px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 15px;
             cursor: pointer;
-            transition: transform 0.15s, box-shadow 0.15s;
-            font-size: 14px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
         }
-        .btn:hover { transform: scale(1.05); }
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
         .btn-gold {
-            background: linear-gradient(45deg, #ff9f1c, #ffd166);
-            color: #1a1a1a;
-            box-shadow: 0 3px 10px rgba(255, 159, 28, 0.4);
+            background: linear-gradient(135deg, #ffd700, #f59e0b);
+            color: #1a1200;
         }
-        .btn-outline {
-            background: rgba(255,255,255,0.1);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.3);
+        .btn-blue {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            border: 1px solid #38bdf8;
+        }
+        .btn-red {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            color: #ffffff;
+        }
+        .btn-green {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #ffffff;
+            border: 1px solid #4ade80;
         }
 
-        /* หน้า Lobby เลือกโหมด */
+        /* หน้า Lobby */
         #lobby-screen {
-            position: fixed;
-            inset: 0;
-            background: rgba(5, 35, 22, 0.96);
+            flex: 1;
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 50;
+            padding: 20px;
         }
         .lobby-box {
-            background: linear-gradient(145deg, #0d5c3b, #063320);
-            border: 2px solid var(--gold);
+            background: rgba(5, 30, 18, 0.9);
+            border: 2px solid #d4af37;
             border-radius: 20px;
-            padding: 30px;
-            width: 90%;
-            max-width: 440px;
+            padding: 35px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
             text-align: center;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
         }
         .lobby-box h1 {
-            margin: 0 0 10px;
-            color: var(--gold);
-            font-size: 28px;
+            color: #ffd700;
+            font-size: 32px;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+        }
+        .lobby-box p.subtitle {
+            color: #a7f3d0;
+            font-size: 16px;
+            margin-bottom: 24px;
         }
         .form-group {
-            margin: 15px 0;
             text-align: left;
+            margin-bottom: 18px;
         }
         .form-group label {
             display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fde68a;
             margin-bottom: 6px;
-            color: #a7f3d0;
-            font-size: 14px;
         }
         .form-group input, .form-group select {
             width: 100%;
-            padding: 10px 12px;
+            padding: 12px 15px;
             border-radius: 10px;
-            border: 1px solid #34d399;
-            background: rgba(0,0,0,0.3);
-            color: white;
-            font-size: 15px;
+            border: 2px solid #047857;
+            background: #021a0f;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
         }
-        .form-group select option { background: #063320; }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
 
-        /* โต๊ะไพ่ 4 ขา */
-        #table-area {
+        /* พื้นที่โต๊ะเล่นเกม */
+        #game-screen {
+            display: none;
             flex: 1;
-            position: relative;
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .seat {
-            position: absolute;
-            display: flex;
             flex-direction: column;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 16px;
-            padding: 10px 14px;
-            backdrop-filter: blur(4px);
-            transition: border-color 0.3s, box-shadow 0.3s;
+            justify-content: space-between;
+            padding: 15px;
+            max-width: 1320px;
+            margin: 0 auto;
+            width: 100%;
         }
-        .seat.winner {
-            border-color: var(--gold);
-            box-shadow: 0 0 20px rgba(255, 209, 102, 0.6);
-        }
-        /* ตำแหน่ง 4 ขา */
-        #seat-top { top: 12px; left: 50%; transform: translateX(-50%); }
-        #seat-left { top: 46%; left: 16px; transform: translateY(-50%); }
-        #seat-right { top: 46%; right: 16px; transform: translateY(-50%); }
-        #seat-bottom { bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.55); border-color: rgba(255, 209, 102, 0.4); }
 
-        .player-info {
+        .table-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 1fr;
+            grid-template-rows: auto auto auto;
+            gap: 15px;
+            align-items: center;
+            flex: 1;
+        }
+
+        /* การ์ดผู้เล่นแต่ละขา */
+        .seat {
+            background: rgba(0, 0, 0, 0.55);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+        .seat.dealer-seat {
+            border-color: #ffd700;
+            background: rgba(45, 30, 0, 0.65);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.3);
+        }
+        .seat.human-seat {
+            border-color: #38bdf8;
+        }
+
+        .seat-top { grid-column: 2; grid-row: 1; }
+        .seat-left { grid-column: 1; grid-row: 2; }
+        .center-hub { grid-column: 2; grid-row: 2; text-align: center; padding: 15px; }
+        .seat-right { grid-column: 3; grid-row: 2; }
+        .seat-bottom { grid-column: 2; grid-row: 3; }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        .player-name {
+            font-size: 18px;
+            font-weight: 700;
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 6px;
-            font-size: 14px;
         }
         .badge-dealer {
-            background: #ef476f;
-            color: white;
-            font-size: 11px;
-            padding: 2px 7px;
-            border-radius: 8px;
-            font-weight: bold;
+            background: linear-gradient(135deg, #ffd700, #d97706);
+            color: #1a1000;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 2px 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
         }
-        .score-tag {
-            color: var(--gold);
-            font-weight: bold;
+        .badge-player {
+            background: #0369a1;
+            color: #e0f2fe;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 12px;
         }
-
-        /* การจัด 2 กอง */
-        .hands-wrapper {
-            display: flex;
-            gap: 14px;
-            align-items: center;
-        }
-        .pile-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: rgba(255,255,255,0.06);
-            padding: 6px 8px;
-            border-radius: 10px;
-            border: 1px dashed rgba(255,255,255,0.2);
-        }
-        .pile-label {
-            font-size: 11px;
-            color: #a7f3d0;
-            margin-bottom: 4px;
-        }
-        .pile-cards {
-            display: flex;
-            gap: 4px;
-        }
-        .pile-rank {
-            margin-top: 4px;
-            font-size: 12px;
-            font-weight: bold;
-            color: var(--gold);
-            min-height: 16px;
+        .player-score {
+            font-size: 17px;
+            font-weight: 700;
+            color: #fde047;
         }
 
-        /* ตัวไพ่ */
+        /* การจัดวาง 2 กอง (กองหน้า - กองหลัง) */
+        .hands-container {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 8px;
+        }
+        .hand-group {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px dashed rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            padding: 8px 10px;
+        }
+        .hand-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        .cards-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        /* ไพ่สวยงามคมชัด */
         .card {
-            width: var(--card-w);
-            height: var(--card-h);
-            background: white;
-            border-radius: 8px;
-            color: #111;
+            width: 72px;
+            height: 104px;
+            background: linear-gradient(165deg, #ffffff 0%, #f1f5f9 100%);
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.45);
+            position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 5px 6px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
-            position: relative;
+            padding: 5px 7px;
             cursor: pointer;
-            transition: transform 0.15s, box-shadow 0.15s;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
         }
-        .card.small {
-            width: 48px;
-            height: 70px;
-            padding: 3px 4px;
-            cursor: default;
+        .card.selectable:hover {
+            transform: translateY(-6px);
+            border-color: #ffd700;
+            box-shadow: 0 8px 18px rgba(255, 215, 0, 0.5);
         }
-        .card.red { color: #d90429; }
-        .card.black { color: #1b263b; }
         .card.selected {
-            transform: translateY(-10px);
-            box-shadow: 0 0 0 3px var(--gold), 0 8px 15px rgba(0,0,0,0.6);
+            transform: translateY(-12px);
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.85);
+            background: #fefce8;
         }
-        .card.back {
-            background: repeating-linear-gradient(
-                45deg,
-                #1d4ed8,
-                #1d4ed8 6px,
-                #1e3a8a 6px,
-                #1e3a8a 12px
-            );
-            border: 2px solid white;
-            cursor: default;
-        }
-        .card-top { font-size: 14px; font-weight: bold; line-height: 1; text-align: left; }
-        .card-center { font-size: 24px; text-align: center; line-height: 1; }
-        .card.small .card-top { font-size: 11px; }
-        .card.small .card-center { font-size: 18px; }
+        .card.red { color: #dc2626; }
+        .card.black { color: #0f172a; }
 
-        /* พื้นที่ตรงกลางโต๊ะ */
-        #center-hub {
-            position: absolute;
-            top: 46%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
+        .card-corner-top {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
-            z-index: 5;
+            line-height: 1;
+            align-self: flex-start;
         }
-        #status-banner {
-            background: rgba(0, 0, 0, 0.7);
-            border: 1px solid var(--gold);
-            padding: 8px 20px;
-            border-radius: 25px;
-            font-size: 15px;
-            color: #fff;
-            max-width: 340px;
+        .card-rank {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
         }
-        .action-row {
+        .card-suit-small {
+            font-size: 16px;
+            margin-top: 1px;
+        }
+        .card-center-suit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 38px;
+            opacity: 0.92;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.12));
+        }
+        .card-corner-bottom {
             display: flex;
-            gap: 10px;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1;
+            align-self: flex-end;
+            transform: rotate(180deg);
         }
 
-        /* ผลลัพธ์แต่ละขา */
-        .round-delta {
-            font-size: 13px;
-            font-weight: bold;
-            padding: 2px 8px;
+        /* หลังไพ่ */
+        .card.back {
+            background: repeating-linear-gradient(
+                45deg,
+                #991b1b,
+                #991b1b 8px,
+                #b91c1c 8px,
+                #b91c1c 16px
+            );
+            border: 3px solid #f8fafc;
+            cursor: default;
+        }
+        .card.back::after {
+            content: "♠♥♦♣";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            color: rgba(255, 215, 0, 0.7);
+            background: rgba(127, 29, 29, 0.85);
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: 1px solid #ffd700;
+        }
+
+        /* ป้ายแสดงแต้มของแต่ละกอง */
+        .hand-rank-badge {
+            margin-top: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.65);
+            color: #f8fafc;
+            min-height: 28px;
+            display: inline-block;
+        }
+        .rank-tuy {
+            background: linear-gradient(135deg, #b45309, #78350f);
+            color: #fde047;
+            border: 1px solid #f59e0b;
+        }
+
+        /* ป้ายสรุปผลชนกับเจ้ามือ */
+        .result-banner {
+            margin-top: 10px;
+            padding: 8px 12px;
             border-radius: 10px;
-            margin-left: 6px;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            display: none;
+            animation: popIn 0.35s ease;
         }
-        .delta-win { background: #10b981; color: #022c22; }
-        .delta-lose { background: #ef4444; color: white; }
-        .delta-draw { background: #94a3b8; color: #0f172a; }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .res-win {
+            background: rgba(22, 163, 74, 0.9);
+            border: 2px solid #86efac;
+            color: #ffffff;
+        }
+        .res-lose {
+            background: rgba(225, 29, 72, 0.9);
+            border: 2px solid #fda4af;
+            color: #ffffff;
+        }
+        .res-draw {
+            background: rgba(234, 179, 8, 0.92);
+            border: 2px solid #fef08a;
+            color: #1a1200;
+        }
 
-        /* Modal กติกา & สนับสนุน */
+        /* พื้นที่ควบคุมตรงกลางโต๊ะ */
+        .center-hub {
+            background: rgba(0, 0, 0, 0.65);
+            border: 2px solid #d4af37;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+        .hub-status {
+            font-size: 19px;
+            font-weight: 700;
+            color: #fde047;
+            margin-bottom: 10px;
+        }
+        .hub-sub {
+            font-size: 15px;
+            color: #e2e8f0;
+            margin-bottom: 15px;
+        }
+        .action-btns {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-large {
+            padding: 12px 26px;
+            font-size: 18px;
+        }
+
+        /* กล่องสรุปผลรวมรอบนี้ */
+        #round-summary-box {
+            display: none;
+            margin-top: 14px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #38bdf8;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: left;
+            font-size: 15px;
+        }
+        #round-summary-box h4 {
+            color: #38bdf8;
+            font-size: 16px;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+        .summary-line {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+        }
+        .summary-line:last-child { border-bottom: none; }
+
+        /* Modal กติกา และ สนับสนุน */
         .modal {
             display: none;
             position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.82);
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
             justify-content: center;
             align-items: center;
-            z-index: 100;
+            z-index: 200;
+            padding: 15px;
         }
         .modal-card {
-            background: #083d26;
-            border: 2px solid var(--gold);
+            background: #062c1c;
+            border: 2px solid #ffd700;
             border-radius: 18px;
             padding: 25px;
-            width: 90%;
-            max-width: 400px;
+            max-width: 520px;
+            width: 100%;
+            color: #ffffff;
             text-align: center;
-            color: white;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+        }
+        .modal-card h2 {
+            color: #ffd700;
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+        .rules-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 15px;
+            text-align: left;
+        }
+        .rules-table th, .rules-table td {
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 8px 10px;
+        }
+        .rules-table th {
+            background: rgba(255, 215, 0, 0.2);
+            color: #fde047;
         }
         .qr-box {
-            width: 190px;
-            height: 190px;
-            background: white;
-            color: #222;
+            width: 210px;
+            height: 210px;
+            background: #ffffff;
+            color: #0f172a;
             margin: 15px auto;
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
-            padding: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            border: 4px solid #ffd700;
         }
-        .rules-list {
-            text-align: left;
-            font-size: 14px;
-            line-height: 1.6;
-            color: #d1fae5;
-            padding-left: 18px;
+
+        @media (max-width: 960px) {
+            .table-grid {
+                display: flex;
+                flex-direction: column;
+            }
+            .seat, .center-hub {
+                width: 100%;
+            }
+            .card {
+                width: 64px;
+                height: 92px;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- แถบเมนูด้านบน -->
-    <div id="top-bar">
-        <div class="game-title">🃏 ไพ่ชน 4 ใบ 4 ขา</div>
-        <div class="top-actions">
-            <button class="btn btn-outline" onclick="toggleModal('rules-modal', true)">📖 กติกา</button>
+    <header>
+        <div class="logo-title">♠️ ไพ่ชน 4 ใบ 4 ขา (เจ้ามือชน 3 ขา)</div>
+        <div class="header-btns">
+            <button class="btn btn-blue" onclick="toggleModal('rules-modal', true)">📖 กติกา & ลำดับไพ่</button>
             <button class="btn btn-gold" onclick="toggleModal('donate-modal', true)">☕ สนับสนุนผู้สร้าง</button>
-            <button class="btn btn-outline" onclick="backToLobby()">🏠 หน้าหลัก</button>
+            <button class="btn btn-red" id="back-lobby-btn" style="display:none;" onclick="backToLobby()">🏠 ออกไปหน้าแรก</button>
         </div>
-    </div>
+    </header>
 
-    <!-- หน้า Lobby ตั้งค่าก่อนเริ่ม -->
+    <!-- หน้า Lobby -->
     <div id="lobby-screen">
         <div class="lobby-box">
-            <h1>🃏 ไพ่ชน 4 ใบ 4 ขา</h1>
-            <p style="color:#a7f3d0; font-size:14px; margin-bottom:20px;">จัดไพ่ 4 ใบ แบ่งเป็น 2 กอง วัดแต้มชนกันบนโต๊ะ 4 ขา</p>
-            
+            <h1>ไพ่ชน 4 ใบ 4 ขา</h1>
+            <p class="subtitle">เปิดไพ่ 2 กอง ชนวัดแต้มกับเจ้ามือโดยตรง</p>
+
             <div class="form-group">
-                <label>ชื่อผู้เล่นของคุณ (ขาที่ 1)</label>
-                <input type="text" id="input-name" value="คุณ (ผู้เล่น 1)" maxlength="16">
+                <label>ชื่อของคุณบนโต๊ะ</label>
+                <input type="text" id="player-name-input" value="ผู้เล่น 1 (คุณ)" maxlength="18">
             </div>
 
             <div class="form-group">
-                <label>รูปแบบการชนบนโต๊ะ</label>
-                <select id="select-mode">
-                    <option value="all">ชนรอบวง (พบกันหมดทั้ง 4 ขา)</option>
-                    <option value="dealer">ชนเจ้ามือ (ขาบนเป็นเจ้ามือ ชน 3 ลูกขา)</option>
+                <label>เลือกตำแหน่งของคุณ</label>
+                <select id="role-select">
+                    <option value="player">เป็นลูกขา (เปิดไพ่ชนสู้กับเจ้ามือ)</option>
+                    <option value="dealer">เป็นเจ้ามือ (เปิดไพ่ชนสู้กับลูกขาทั้ง 3 คน)</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label>คะแนนเดิมพันต่อกอง</label>
-                <select id="select-bet">
-                    <option value="50">50 คะแนน / กอง</option>
-                    <option value="100" selected>100 คะแนน / กอง</option>
-                    <option value="200">200 คะแนน / กอง</option>
+                <label>คะแนนต่อกอง (ชนะ 2 กองรับเต็ม / ชนะ 1 แพ้ 1 เสมอ)</label>
+                <select id="bet-select">
+                    <option value="50">กองละ 50 คะแนน</option>
+                    <option value="100" selected>กองละ 100 คะแนน</option>
+                    <option value="200">กองละ 200 คะแนน</option>
+                    <option value="500">กองละ 500 คะแนน</option>
                 </select>
             </div>
 
-            <button class="btn btn-gold" style="width:100%; padding:12px; font-size:17px; margin-top:10px;" onclick="startGame()">เริ่มเล่นเลย</button>
+            <button class="btn btn-gold btn-large" style="width:100%; margin-top:10px;" onclick="startGame()">🎮 เข้าโต๊ะเริ่มเล่นเลย</button>
         </div>
     </div>
 
-    <!-- พื้นที่โต๊ะเล่น 4 ขา -->
-    <div id="table-area">
-        <!-- ขาบน (บอท 2) -->
-        <div class="seat" id="seat-top">
-            <div class="player-info">
-                <span id="name-2">บอทเสือ (ขา 3)</span>
-                <span class="badge-dealer" id="dealer-2" style="display:none;">เจ้ามือ</span>
-                <span class="score-tag" id="score-2">1000</span>
-                <span id="delta-2"></span>
-            </div>
-            <div class="hands-wrapper">
-                <div class="pile-box">
-                    <div class="pile-label">กอง 1</div>
-                    <div class="pile-cards" id="p2-pile1"></div>
-                    <div class="pile-rank" id="p2-rank1"></div>
-                </div>
-                <div class="pile-box">
-                    <div class="pile-label">กอง 2</div>
-                    <div class="pile-cards" id="p2-pile2"></div>
-                    <div class="pile-rank" id="p2-rank2"></div>
-                </div>
-            </div>
-        </div>
+    <!-- หน้าโต๊ะเล่นเกม -->
+    <div id="game-screen">
+        <div class="table-grid">
+            <!-- ตำแหน่งที่ 2 (ด้านบน - เจ้ามือเริ่มต้นถ้าเราเป็นลูกขา) -->
+            <div class="seat seat-top" id="seat-2"></div>
 
-        <!-- ขาซ้าย (บอท 1) -->
-        <div class="seat" id="seat-left">
-            <div class="player-info">
-                <span id="name-1">บอทสิงห์ (ขา 2)</span>
-                <span class="badge-dealer" id="dealer-1" style="display:none;">เจ้ามือ</span>
-                <span class="score-tag" id="score-1">1000</span>
-                <span id="delta-1"></span>
-            </div>
-            <div class="hands-wrapper">
-                <div class="pile-box">
-                    <div class="pile-label">กอง 1</div>
-                    <div class="pile-cards" id="p1-pile1"></div>
-                    <div class="pile-rank" id="p1-rank1"></div>
-                </div>
-                <div class="pile-box">
-                    <div class="pile-label">กอง 2</div>
-                    <div class="pile-cards" id="p1-pile2"></div>
-                    <div class="pile-rank" id="p1-rank2"></div>
-                </div>
-            </div>
-        </div>
+            <!-- ตำแหน่งที่ 1 (ด้านซ้าย) -->
+            <div class="seat seat-left" id="seat-1"></div>
 
-        <!-- ขาขวา (บอท 3) -->
-        <div class="seat" id="seat-right">
-            <div class="player-info">
-                <span id="name-3">บอทมังกร (ขา 4)</span>
-                <span class="badge-dealer" id="dealer-3" style="display:none;">เจ้ามือ</span>
-                <span class="score-tag" id="score-3">1000</span>
-                <span id="delta-3"></span>
-            </div>
-            <div class="hands-wrapper">
-                <div class="pile-box">
-                    <div class="pile-label">กอง 1</div>
-                    <div class="pile-cards" id="p3-pile1"></div>
-                    <div class="pile-rank" id="p3-rank1"></div>
+            <!-- ศูนย์กลางควบคุมเกม -->
+            <div class="center-hub">
+                <div class="hub-status" id="hub-status">จัดไพ่ 4 ใบเป็น 2 กอง (กองหน้า - กองหลัง)</div>
+                <div class="hub-sub" id="hub-sub">คลิกไพ่ 2 ใบเพื่อสลับตำแหน่ง แล้วกดปุ่มเปิดไพ่ชนกับเจ้ามือ</div>
+                <div class="action-btns">
+                    <button class="btn btn-blue" id="btn-auto-sort" onclick="autoSortHuman()">✨ จัดไพ่อัตโนมัติ</button>
+                    <button class="btn btn-gold btn-large" id="btn-showdown" onclick="showdown()">⚔️ เปิดไพ่ชนเจ้ามือ!</button>
+                    <button class="btn btn-green btn-large" id="btn-next-round" style="display:none;" onclick="startNewRound()">🔄 แจกไพ่รอบถัดไป</button>
                 </div>
-                <div class="pile-box">
-                    <div class="pile-label">กอง 2</div>
-                    <div class="pile-cards" id="p3-pile2"></div>
-                    <div class="pile-rank" id="p3-rank2"></div>
-                </div>
+                <div id="round-summary-box"></div>
             </div>
-        </div>
 
-        <!-- ศูนย์กลางควบคุมเกม -->
-        <div id="center-hub">
-            <div id="status-banner">กด "แจกไพ่" เพื่อเริ่มรอบใหม่</div>
-            <div class="action-row">
-                <button class="btn btn-outline" id="btn-auto-sort" onclick="autoSortPlayer()" style="display:none;">✨ จัดไพ่อัตโนมัติ</button>
-                <button class="btn btn-gold" id="btn-showdown" onclick="showdown()" style="display:none;">⚔️ เปิดไพ่ชน!</button>
-                <button class="btn btn-gold" id="btn-next-round" onclick="dealRound()">🃏 แจกไพ่รอบใหม่</button>
-            </div>
-        </div>
+            <!-- ตำแหน่งที่ 3 (ด้านขวา) -->
+            <div class="seat seat-right" id="seat-3"></div>
 
-        <!-- ขาล่าง (ผู้เล่นหลัก) -->
-        <div class="seat" id="seat-bottom">
-            <div class="player-info">
-                <span id="name-0" style="color:var(--gold); font-weight:bold;">คุณ (ผู้เล่น 1)</span>
-                <span class="badge-dealer" id="dealer-0" style="display:none;">เจ้ามือ</span>
-                <span class="score-tag" id="score-0">1000</span>
-                <span id="delta-0"></span>
-            </div>
-            <div class="hands-wrapper">
-                <div class="pile-box">
-                    <div class="pile-label">กอง 1 (คลิกไพ่เพื่อสลับ)</div>
-                    <div class="pile-cards" id="p0-pile1"></div>
-                    <div class="pile-rank" id="p0-rank1"></div>
-                </div>
-                <div class="pile-box">
-                    <div class="pile-label">กอง 2 (คลิกไพ่เพื่อสลับ)</div>
-                    <div class="pile-cards" id="p0-pile2"></div>
-                    <div class="pile-rank" id="p0-rank2"></div>
-                </div>
-            </div>
+            <!-- ตำแหน่งที่ 0 (ด้านล่าง - ตัวเรา) -->
+            <div class="seat seat-bottom human-seat" id="seat-0"></div>
         </div>
     </div>
 
-    <!-- Modal กติกา -->
+    <!-- หน้าต่างกติกา -->
     <div class="modal" id="rules-modal">
         <div class="modal-card">
-            <h2 style="color:var(--gold); margin-top:0;">📖 กติกาไพ่ชน 4 ใบ 4 ขา</h2>
-            <ul class="rules-list">
-                <li><b>แจกไพ่ 4 ใบ:</b> ผู้เล่นทั้ง 4 ขาจะได้ไพ่คนละ 4 ใบ แล้วจัดแบ่งเป็น <b>2 กอง (กองละ 2 ใบ)</b></li>
-                <li><b>วิธีจัดไพ่:</b> คลิกเลือกไพ่ 1 ใบ แล้วคลิกอีกใบเพื่อสลับตำแหน่งระหว่างกอง 1 และ กอง 2</li>
-                <li><b>ลำดับความใหญ่ (จากมากไปน้อย):</b>
-                    <br>1. <b>ไพ่คู่ (Pair):</b> เลขเหมือนกัน 2 ใบ (เช่น คู่ A ใหญ่สุด > คู่ K > ... > คู่ 2)
-                    <br>2. <b>แต้มป๊อก (0–9 แต้ม):</b> นับแต้มรวม 2 ใบเอาหลักหน่วย (A=1, 10/J/Q/K=0)
-                    <br>3. <b>สองเด้ง (ดอกเดียวกัน):</b> หากแต้มเท่ากัน ไพ่ดอกเดียวกันจะชนะ (และได้คะแนน x2)
-                </li>
-                <li><b>การชนวัดผล:</b> นำ กอง 1 ชน กอง 1 และ กอง 2 ชน กอง 2 ทีละคู่</li>
-            </ul>
-            <button class="btn btn-gold" onclick="toggleModal('rules-modal', false)">เข้าใจแล้ว</button>
+            <h2>📖 กติกาไพ่ชน 4 ใบ (เจ้ามือชน 3 ขา)</h2>
+            <p style="font-size:15px; color:#a7f3d0; margin-bottom:10px;">
+                ใช้ไพ่ 36 ใบ (A, 2–8, K) แจกคนละ 4 ใบ แบ่งเป็น <strong>กองหน้า (2 ใบ)</strong> และ <strong>กองหลัง (2 ใบ)</strong> โดยลูกขาทุกคนจะนำไพ่ไปเปิดชนกับ <strong>เจ้ามือ</strong> เท่านั้น
+            </p>
+            <table class="rules-table">
+                <thead>
+                    <tr>
+                        <th>ลำดับ</th>
+                        <th>ประเภทไพ่</th>
+                        <th>การนับความใหญ่และแต้ม</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1 (ใหญ่สุด)</strong></td>
+                        <td><strong>ตุ่ย (ไพ่คู่)</strong></td>
+                        <td>ไพ่เลข/ตัวอักษรเหมือนกัน 2 ใบ เรียงจากใหญ่สุดไปเล็กสุด:<br><strong>ตุ่ย K > ตุ่ย 8 > ตุ่ย 7 > ตุ่ย 6 > ตุ่ย 5 > ตุ่ย 4 > ตุ่ย 3 > ตุ่ย 2 > ตุ่ย A</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>2 (รองลงมา)</strong></td>
+                        <td><strong>ไพ่แต้ม</strong></td>
+                        <td>นำแต้ม 2 ใบรวมกันนับเฉพาะ <strong>หลักหน่วย</strong>:<br>• <strong>A</strong> = 1 แต้ม<br>• <strong>2 – 8</strong> = แต้มตามหน้าไพ่<br>• <strong>K</strong> = 0 แต้ม (10 แต้ม)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="font-size:14px; color:#fde047; text-align:left; margin-top:8px;">
+                • <strong>ชนะทั้ง 2 กอง:</strong> ชนะเต็ม ได้รับคะแนนทั้ง 2 กอง<br>
+                • <strong>ชนะ 1 กอง แพ้ 1 กอง:</strong> ถือว่า <strong>เสมอ (เจ๊า)</strong> ไม่ได้ไม่เสียคะแนน<br>
+                • <strong>แพ้ทั้ง 2 กอง:</strong> แพ้เต็ม เสียคะแนนทั้ง 2 กอง
+            </p>
+            <button class="btn btn-red" style="margin-top:15px;" onclick="toggleModal('rules-modal', false)">ปิดหน้าต่าง</button>
         </div>
     </div>
 
-    <!-- Modal สนับสนุนผู้สร้าง -->
+    <!-- หน้าต่างสนับสนุนผู้สร้าง -->
     <div class="modal" id="donate-modal">
         <div class="modal-card">
-            <h2 style="color:var(--gold); margin-top:0;">💖 สนับสนุนผู้สร้างเว็บ</h2>
-            <p style="font-size:14px; color:#d1fae5;">หากชื่นชอบเกมไพ่ชน 4 ขา สามารถสแกน QR Code เพื่อเป็นกำลังใจในการพัฒนาเกมต่อได้ครับ</p>
+            <h2>💖 สนับสนุนผู้สร้างเว็บ</h2>
+            <p style="font-size:15px; color:#e2e8f0;">สแกน QR Code ด้านล่างเพื่อโอนเงินเป็นกำลังใจในการพัฒนาเกม</p>
             <div class="qr-box">
-                [ ใส่รูปภาพ QR Code<br>พร้อมเพย์ของคุณที่นี่ ]
+                [ ใส่รูป QR Code พร้อมเพย์ ]
             </div>
-            <p style="font-size:13px; color:var(--gold);">ชื่อบัญชี: ระบุชื่อของคุณ<br>ธนาคาร: พร้อมเพย์ / กสิกรไทย</p>
-            <button class="btn btn-outline" onclick="toggleModal('donate-modal', false)">ปิดหน้าต่าง</button>
+            <p style="font-size:16px; color:#ffd700; font-weight:700;">ชื่อบัญชี: ระบุชื่อบัญชีของคุณ<br>พร้อมเพย์ / ธนาคารกสิกรไทย</p>
+            <button class="btn btn-red" style="margin-top:15px;" onclick="toggleModal('donate-modal', false)">ปิดหน้าต่าง</button>
         </div>
     </div>
 
     <script>
+        // สำรับไพ่ 36 ใบ (A, 2-8, K)
+        const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', 'K'];
         const SUITS = [
-            { symbol: '♠', name: 'spade', color: 'black', weight: 4 },
-            { symbol: '♥', name: 'heart', color: 'red', weight: 3 },
-            { symbol: '♦', name: 'diamond', color: 'red', weight: 2 },
-            { symbol: '♣', name: 'club', color: 'black', weight: 1 }
-        ];
-        const RANKS = [
-            { label: 'A', val: 1, order: 14 },
-            { label: '2', val: 2, order: 2 },
-            { label: '3', val: 3, order: 3 },
-            { label: '4', val: 4, order: 4 },
-            { label: '5', val: 5, order: 5 },
-            { label: '6', val: 6, order: 6 },
-            { label: '7', val: 7, order: 7 },
-            { label: '8', val: 8, order: 8 },
-            { label: '9', val: 9, order: 9 },
-            { label: '10', val: 0, order: 10 },
-            { label: 'J', val: 0, order: 11 },
-            { label: 'Q', val: 0, order: 12 },
-            { label: 'K', val: 0, order: 13 }
+            { symbol: '♠', color: 'black', name: 'โพดำ' },
+            { symbol: '♥', color: 'red', name: 'โพแดง' },
+            { symbol: '♦', color: 'red', name: 'ข้าวหลามตัด' },
+            { symbol: '♣', color: 'black', name: 'ดอกจิก' }
         ];
 
-        let players = [
-            { id: 0, name: 'คุณ (ผู้เล่น 1)', score: 1000, cards: [], isHuman: true },
-            { id: 1, name: 'บอทสิงห์ (ขา 2)', score: 1000, cards: [], isHuman: false },
-            { id: 2, name: 'บอทเสือ (ขา 3)', score: 1000, cards: [], isHuman: false },
-            { id: 3, name: 'บอทมังกร (ขา 4)', score: 1000, cards: [], isHuman: false }
-        ];
+        // ลำดับความใหญ่ของ ตุ่ย (K ใหญ่สุด -> 8 -> 7 -> 6 -> 5 -> 4 -> 3 -> 2 -> A เล็กสุด)
+        const TUY_POWER = {
+            'K': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2, 'A': 1
+        };
 
-        let gameMode = 'all'; // 'all' = ชนรอบวง, 'dealer' = ขา 2 (top) เป็นเจ้ามือ
-        let betAmount = 100;
-        let phase = 'idle'; // 'idle', 'arranging', 'revealed'
+        // แต้มของไพ่แต่ละใบ (A=1, 2-8=ตามหน้าไพ่, K=0)
+        const CARD_POINTS = {
+            'A': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, 'K': 0
+        };
+
+        let players = [];
+        let dealerIndex = 2; // ตำแหน่งเจ้ามือ (0 = ล่าง/คุณ, 1 = ซ้าย, 2 = บน, 3 = ขวา)
+        let betPerHand = 100;
+        let isRevealed = false;
         let selectedCardIdx = null;
 
         function toggleModal(id, show) {
             document.getElementById(id).style.display = show ? 'flex' : 'none';
         }
 
+        function startGame() {
+            const humanName = document.getElementById('player-name-input').value.trim() || 'ผู้เล่น 1 (คุณ)';
+            const role = document.getElementById('role-select').value;
+            betPerHand = parseInt(document.getElementById('bet-select').value, 10);
+
+            dealerIndex = (role === 'dealer') ? 0 : 2;
+
+            players = [
+                { id: 0, name: humanName, isHuman: true, score: 2000, cards: [], resultHtml: '', roundDelta: 0 },
+                { id: 1, name: 'ขาซ้าย (บอท)', isHuman: false, score: 2000, cards: [], resultHtml: '', roundDelta: 0 },
+                { id: 2, name: role === 'dealer' ? 'ขาบน (บอท)' : 'เจ้ามือ (บอท)', isHuman: false, score: 2000, cards: [], resultHtml: '', roundDelta: 0 },
+                { id: 3, name: 'ขาขวา (บอท)', isHuman: false, score: 2000, cards: [], resultHtml: '', roundDelta: 0 }
+            ];
+
+            document.getElementById('lobby-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            document.getElementById('back-lobby-btn').style.display = 'inline-block';
+
+            startNewRound();
+        }
+
         function backToLobby() {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('back-lobby-btn').style.display = 'none';
             document.getElementById('lobby-screen').style.display = 'flex';
         }
 
-        function startGame() {
-            const customName = document.getElementById('input-name').value.trim();
-            if (customName) players[0].name = customName;
-            gameMode = document.getElementById('select-mode').value;
-            betAmount = parseInt(document.getElementById('select-bet').value);
-
-            players.forEach(p => {
-                p.score = 1000;
-                document.getElementById(`name-${p.id}`).innerText = p.name;
-                document.getElementById(`score-${p.id}`).innerText = p.score;
-                document.getElementById(`dealer-${p.id}`).style.display = (gameMode === 'dealer' && p.id === 2) ? 'inline-block' : 'none';
-            });
-
-            document.getElementById('lobby-screen').style.display = 'none';
-            dealRound();
-        }
-
         function createDeck() {
-            let deck = [];
-            for (let s of SUITS) {
-                for (let r of RANKS) {
-                    deck.push({ suit: s, rank: r });
+            const deck = [];
+            for (const s of SUITS) {
+                for (const r of RANKS) {
+                    deck.push({ rank: r, suit: s });
                 }
             }
+            // สับไพ่
             for (let i = deck.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -575,211 +706,268 @@
         }
 
         // ประเมินความแรงของไพ่ 1 กอง (2 ใบ)
-        function evaluatePile(c1, c2) {
-            const isPair = c1.rank.label === c2.rank.label;
-            const isFlush = c1.suit.name === c2.suit.name;
-            const points = (c1.rank.val + c2.rank.val) % 10;
-            const highOrder = Math.max(c1.rank.order, c2.rank.order);
-            const highSuit = Math.max(c1.suit.weight, c2.suit.weight);
-
-            if (isPair) {
+        function evaluateHand(c1, c2) {
+            if (c1.rank === c2.rank) {
                 return {
-                    type: 'pair',
-                    power: 2000 + c1.rank.order * 10 + highSuit,
-                    multiplier: 2,
-                    label: `คู่ ${c1.rank.label} (x2)`
+                    isTuy: true,
+                    power: 100 + TUY_POWER[c1.rank],
+                    label: `ตุ่ย ${c1.rank}`
+                };
+            } else {
+                const pts = (CARD_POINTS[c1.rank] + CARD_POINTS[c2.rank]) % 10;
+                return {
+                    isTuy: false,
+                    power: pts,
+                    label: `${pts} แต้ม`
                 };
             }
-            return {
-                type: 'points',
-                power: points * 100 + (isFlush ? 50 : 0) + highOrder + highSuit * 0.1,
-                multiplier: isFlush ? 2 : 1,
-                label: `${points} แต้ม${isFlush ? ' สองเด้ง (x2)' : ''}`
-            };
         }
 
-        // บอทจัดไพ่ให้ได้ผลรวมดีที่สุดจาก 3 วิธีที่เป็นไปได้
-        function findBestArrangement(cards) {
-            const combos = [
-                [0, 1, 2, 3],
-                [0, 2, 1, 3],
-                [0, 3, 1, 2]
-            ];
-            let bestCombo = combos[0];
-            let bestScore = -1;
+        // เปรียบเทียบกองไพ่ 2 กอง (a เทียบกับ b): คืนค่า 1 (a ชนะ), -1 (a แพ้), 0 (เสมอ)
+        function compareSingleHand(evalA, evalB) {
+            if (evalA.power > evalB.power) return 1;
+            if (evalA.power < evalB.power) return -1;
+            return 0;
+        }
 
-            for (let c of combos) {
-                const p1 = evaluatePile(cards[c[0]], cards[c[1]]);
-                const p2 = evaluatePile(cards[c[2]], cards[c[3]]);
-                const total = p1.power + p2.power;
-                if (total > bestScore) {
-                    bestScore = total;
-                    bestCombo = c;
+        // บอทจัดไพ่ 4 ใบให้ได้ 2 กองที่ดีและสมดุลที่สุด
+        function bestSortCards(cards) {
+            // วิธีจัด 4 ใบเป็น 2 คู่ มีทั้งหมด 3 รูปแบบที่เป็นไปได้:
+            // แบบ 1: [0,1] กับ [2,3]
+            // แบบ 2: [0,2] กับ [1,3]
+            // แบบ 3: [0,3] กับ [1,2]
+            const combos = [
+                [cards[0], cards[1], cards[2], cards[3]],
+                [cards[0], cards[2], cards[1], cards[3]],
+                [cards[0], cards[3], cards[1], cards[2]]
+            ];
+
+            let bestCombo = combos[0];
+            let bestScore = -9999;
+
+            for (const combo of combos) {
+                const h1 = evaluateHand(combo[0], combo[1]);
+                const h2 = evaluateHand(combo[2], combo[3]);
+                // ให้ความสำคัญกับความสมดุล 2 กอง และโบนัสถ้าได้ตุ่ย
+                const minP = Math.min(h1.power, h2.power);
+                const maxP = Math.max(h1.power, h2.power);
+                const totalScore = (minP * 1.4) + maxP;
+                if (totalScore > bestScore) {
+                    bestScore = totalScore;
+                    bestCombo = combo;
                 }
             }
-            return [cards[bestCombo[0]], cards[bestCombo[1]], cards[bestCombo[2]], cards[bestCombo[3]]];
+            return bestCombo;
         }
 
-        function dealRound() {
+        function startNewRound() {
             const deck = createDeck();
+            isRevealed = false;
             selectedCardIdx = null;
-            phase = 'arranging';
 
             players.forEach(p => {
-                let hand = deck.splice(0, 4);
+                p.cards = deck.splice(0, 4);
+                p.resultHtml = '';
+                p.roundDelta = 0;
                 if (!p.isHuman) {
-                    hand = findBestArrangement(hand);
+                    p.cards = bestSortCards(p.cards);
                 }
-                p.cards = hand;
-                document.getElementById(`delta-${p.id}`).innerHTML = '';
-                document.getElementById(`seat-${['bottom','left','top','right'][p.id]}`).classList.remove('winner');
             });
 
-            document.getElementById('status-banner').innerText = 'จัดไพ่ 2 กองของคุณ (คลิกไพ่ 2 ใบเพื่อสลับตำแหน่ง) แล้วกด "เปิดไพ่ชน!"';
             document.getElementById('btn-auto-sort').style.display = 'inline-block';
             document.getElementById('btn-showdown').style.display = 'inline-block';
             document.getElementById('btn-next-round').style.display = 'none';
+            document.getElementById('round-summary-box').style.display = 'none';
+
+            if (dealerIndex === 0) {
+                document.getElementById('hub-status').innerText = 'คุณเป็นเจ้ามือ! จัดไพ่ 2 กองเตรียมชนทั้ง 3 ขา';
+                document.getElementById('hub-sub').innerText = 'คลิกไพ่ 2 ใบเพื่อสลับตำแหน่ง แล้วกดปุ่มเปิดไพ่ชนลูกขา';
+            } else {
+                document.getElementById('hub-status').innerText = 'จัดไพ่ 4 ใบเป็น 2 กอง (กองหน้า - กองหลัง)';
+                document.getElementById('hub-sub').innerText = 'คลิกไพ่ 2 ใบเพื่อสลับตำแหน่ง แล้วกดปุ่มเปิดไพ่ชนเจ้ามือ';
+            }
 
             renderTable();
         }
 
-        function autoSortPlayer() {
-            if (phase !== 'arranging') return;
-            players[0].cards = findBestArrangement(players[0].cards);
-            selectedCardIdx = null;
-            renderTable();
-        }
-
-        function onCardClick(idx) {
-            if (phase !== 'arranging') return;
+        function selectHumanCard(idx) {
+            if (isRevealed) return;
             if (selectedCardIdx === null) {
                 selectedCardIdx = idx;
             } else if (selectedCardIdx === idx) {
                 selectedCardIdx = null;
             } else {
-                const temp = players[0].cards[selectedCardIdx];
-                players[0].cards[selectedCardIdx] = players[0].cards[idx];
-                players[0].cards[idx] = temp;
+                // สลับไพ่ 2 ใบ
+                const human = players[0];
+                const temp = human.cards[selectedCardIdx];
+                human.cards[selectedCardIdx] = human.cards[idx];
+                human.cards[idx] = temp;
                 selectedCardIdx = null;
             }
             renderTable();
         }
 
-        function renderCardHTML(card, isHidden, isHuman, idx) {
-            if (isHidden) {
-                return `<div class="card small back"></div>`;
-            }
-            const selClass = (isHuman && selectedCardIdx === idx) ? 'selected' : '';
-            const sizeClass = isHuman ? '' : 'small';
-            const clickAttr = isHuman ? `onclick="onCardClick(${idx})"` : '';
-            return `
-                <div class="card ${card.suit.color} ${sizeClass} ${selClass}" ${clickAttr}>
-                    <div class="card-top">${card.rank.label}<br>${card.suit.symbol}</div>
-                    <div class="card-center">${card.suit.symbol}</div>
-                </div>
-            `;
+        function autoSortHuman() {
+            if (isRevealed) return;
+            players[0].cards = bestSortCards(players[0].cards);
+            selectedCardIdx = null;
+            renderTable();
         }
 
-        function renderTable() {
-            players.forEach(p => {
-                const hideCards = !p.isHuman && phase !== 'revealed';
-                const p1El = document.getElementById(`p${p.id}-pile1`);
-                const p2El = document.getElementById(`p${p.id}-pile2`);
-                const r1El = document.getElementById(`p${p.id}-rank1`);
-                const r2El = document.getElementById(`p${p.id}-rank2`);
-
-                p1El.innerHTML = renderCardHTML(p.cards[0], hideCards, p.isHuman, 0) +
-                                 renderCardHTML(p.cards[1], hideCards, p.isHuman, 1);
-                p2El.innerHTML = renderCardHTML(p.cards[2], hideCards, p.isHuman, 2) +
-                                 renderCardHTML(p.cards[3], hideCards, p.isHuman, 3);
-
-                if (!hideCards) {
-                    const eval1 = evaluatePile(p.cards[0], p.cards[1]);
-                    const eval2 = evaluatePile(p.cards[2], p.cards[3]);
-                    r1El.innerText = eval1.label;
-                    r2El.innerText = eval2.label;
-                } else {
-                    r1El.innerText = 'รอเปิดไพ่';
-                    r2El.innerText = 'รอเปิดไพ่';
-                }
-            });
-        }
-
-        // เทียบผลชนระหว่างผู้เล่น A กับ B
-        function compareHands(pA, pB) {
-            const a1 = evaluatePile(pA.cards[0], pA.cards[1]);
-            const a2 = evaluatePile(pA.cards[2], pA.cards[3]);
-            const b1 = evaluatePile(pB.cards[0], pB.cards[1]);
-            const b2 = evaluatePile(pB.cards[2], pB.cards[3]);
-
-            let netA = 0;
-            // ชนกอง 1
-            if (a1.power > b1.power) netA += betAmount * a1.multiplier;
-            else if (a1.power < b1.power) netA -= betAmount * b1.multiplier;
-
-            // ชนกอง 2
-            if (a2.power > b2.power) netA += betAmount * a2.multiplier;
-            else if (a2.power < b2.power) netA -= betAmount * b2.multiplier;
-
-            return netA;
-        }
-
+        // เปิดไพ่ชนกับเจ้ามือเท่านั้น!
         function showdown() {
-            if (phase !== 'arranging') return;
-            phase = 'revealed';
+            if (isRevealed) return;
+            isRevealed = true;
             selectedCardIdx = null;
 
-            let roundNet = [0, 0, 0, 0];
+            const dealer = players[dealerIndex];
+            const dealerH1 = evaluateHand(dealer.cards[0], dealer.cards[1]);
+            const dealerH2 = evaluateHand(dealer.cards[2], dealer.cards[3]);
 
-            if (gameMode === 'all') {
-                // ชนรอบวงพบกันหมด 4 ขา
-                for (let i = 0; i < 4; i++) {
-                    for (let j = i + 1; j < 4; j++) {
-                        const diff = compareHands(players[i], players[j]);
-                        roundNet[i] += diff;
-                        roundNet[j] -= diff;
-                    }
-                }
-            } else {
-                // โหมดชนเจ้ามือ (ขา 2 = index 2 เป็นเจ้ามือ)
-                const dealerIdx = 2;
-                for (let i = 0; i < 4; i++) {
-                    if (i === dealerIdx) continue;
-                    const diff = compareHands(players[i], players[dealerIdx]);
-                    roundNet[i] += diff;
-                    roundNet[dealerIdx] -= diff;
-                }
-            }
+            let dealerTotalDelta = 0;
+            let summaryLines = [];
 
-            const seatMap = ['bottom', 'left', 'top', 'right'];
             players.forEach((p, idx) => {
-                p.score += roundNet[idx];
-                document.getElementById(`score-${idx}`).innerText = p.score;
-                const deltaEl = document.getElementById(`delta-${idx}`);
-                if (roundNet[idx] > 0) {
-                    deltaEl.innerHTML = `<span class="round-delta delta-win">+${roundNet[idx]}</span>`;
-                    document.getElementById(`seat-${seatMap[idx]}`).classList.add('winner');
-                } else if (roundNet[idx] < 0) {
-                    deltaEl.innerHTML = `<span class="round-delta delta-lose">${roundNet[idx]}</span>`;
+                if (idx === dealerIndex) return; // ข้ามเจ้ามือ
+
+                const pH1 = evaluateHand(p.cards[0], p.cards[1]);
+                const pH2 = evaluateHand(p.cards[2], p.cards[3]);
+
+                // เทียบกองหน้า (H1) และกองหลัง (H2) ของลูกขากับเจ้ามือ
+                const res1 = compareSingleHand(pH1, dealerH1); // +1 ลูกขาชนะ, -1 ลูกขาแพ้, 0 เสมอกองนั้น
+                const res2 = compareSingleHand(pH2, dealerH2);
+
+                const netHands = res1 + res2; // +2 ชนะ 2 กอง, +1 ชนะ 1 เสมอ 1, 0 เสมอ (เจ๊า), -1 แพ้ 1 เสมอ 1, -2 แพ้ 2 กอง
+                const delta = netHands * betPerHand;
+
+                p.score += delta;
+                p.roundDelta = delta;
+                dealerTotalDelta -= delta;
+
+                let statusText = '';
+                let cssClass = '';
+
+                if (netHands > 0) {
+                    statusText = `ชนะเจ้ามือ (+${delta} คะแนน) | หน้า:${res1>0?'ชนะ':(res1<0?'แพ้':'เสมอ')} หลัง:${res2>0?'ชนะ':(res2<0?'แพ้':'เสมอ')}`;
+                    cssClass = 'res-win';
+                } else if (netHands < 0) {
+                    statusText = `แพ้เจ้ามือ (${delta} คะแนน) | หน้า:${res1>0?'ชนะ':(res1<0?'แพ้':'เสมอ')} หลัง:${res2>0?'ชนะ':(res2<0?'แพ้':'เสมอ')}`;
+                    cssClass = 'res-lose';
                 } else {
-                    deltaEl.innerHTML = `<span class="round-delta delta-draw">เจ๊า 0</span>`;
+                    statusText = `เสมอ / เจ๊า (0 คะแนน) | หน้า:${res1>0?'ชนะ':(res1<0?'แพ้':'เสมอ')} หลัง:${res2>0?'ชนะ':(res2<0?'แพ้':'เสมอ')}`;
+                    cssClass = 'res-draw';
                 }
+
+                p.resultHtml = `<div class="result-banner ${cssClass}" style="display:block;">${statusText}</div>`;
+
+                const shortOutcome = netHands > 0 ? `<span style="color:#4ade80;">ชนะ (+${delta})</span>`
+                                   : netHands < 0 ? `<span style="color:#fb7185;">แพ้ (${delta})</span>`
+                                   : `<span style="color:#fde047;">เสมอ / เจ๊า (0)</span>`;
+                summaryLines.push(`<div class="summary-line"><span>${p.name} ชน เจ้ามือ</span><strong>${shortOutcome}</strong></div>`);
             });
 
-            const myResult = roundNet[0];
-            if (myResult > 0) {
-                document.getElementById('status-banner').innerText = `🎉 ยินดีด้วย! รอบนี้คุณชนะได้ +${myResult} คะแนน`;
-            } else if (myResult < 0) {
-                document.getElementById('status-banner').innerText = `😅 รอบนี้คุณเสียไป ${myResult} คะแนน ลองใหม่รอบหน้า!`;
+            // สรุปผลของเจ้ามือ
+            dealer.score += dealerTotalDelta;
+            dealer.roundDelta = dealerTotalDelta;
+            if (dealerTotalDelta > 0) {
+                dealer.resultHtml = `<div class="result-banner res-win" style="display:block;">สรุปเจ้ามือรอบนี้: ได้กำไร +${dealerTotalDelta} คะแนน</div>`;
+            } else if (dealerTotalDelta < 0) {
+                dealer.resultHtml = `<div class="result-banner res-lose" style="display:block;">สรุปเจ้ามือรอบนี้: เสียสุทธิ ${dealerTotalDelta} คะแนน</div>`;
             } else {
-                document.getElementById('status-banner').innerText = `🤝 รอบนี้ผลรวมเสมอกัน (เจ๊า)`;
+                dealer.resultHtml = `<div class="result-banner res-draw" style="display:block;">สรุปเจ้ามือรอบนี้: เสมอตัว (0 คะแนน)</div>`;
             }
 
             document.getElementById('btn-auto-sort').style.display = 'none';
             document.getElementById('btn-showdown').style.display = 'none';
             document.getElementById('btn-next-round').style.display = 'inline-block';
 
+            document.getElementById('hub-status').innerText = 'เปิดไพ่ชนเจ้ามือเรียบร้อย!';
+            document.getElementById('hub-sub').innerText = 'ตรวจสอบผลแพ้-ชนะ-เสมอของทั้ง 3 ขาเทียบกับเจ้ามือ';
+
+            const summaryBox = document.getElementById('round-summary-box');
+            summaryBox.innerHTML = `<h4>📊 สรุปผลการชนกับเจ้ามือ</h4>` + summaryLines.join('');
+            summaryBox.style.display = 'block';
+
             renderTable();
+        }
+
+        function renderCardHtml(card, isFaceUp, isHumanCard, cardIndex) {
+            if (!isFaceUp) {
+                return `<div class="card back"></div>`;
+            }
+            const isSelected = isHumanCard && !isRevealed && selectedCardIdx === cardIndex;
+            const selectableClass = (isHumanCard && !isRevealed) ? 'selectable' : '';
+            const selectedClass = isSelected ? 'selected' : '';
+            const clickAttr = (isHumanCard && !isRevealed) ? `onclick="selectHumanCard(${cardIndex})"` : '';
+
+            return `
+                <div class="card ${card.suit.color} ${selectableClass} ${selectedClass}" ${clickAttr}>
+                    <div class="card-corner-top">
+                        <span class="card-rank">${card.rank}</span>
+                        <span class="card-suit-small">${card.suit.symbol}</span>
+                    </div>
+                    <div class="card-center-suit">${card.suit.symbol}</div>
+                    <div class="card-corner-bottom">
+                        <span class="card-rank">${card.rank}</span>
+                        <span class="card-suit-small">${card.suit.symbol}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTable() {
+            players.forEach((p, idx) => {
+                const seatEl = document.getElementById(`seat-${idx}`);
+                const isDealer = (idx === dealerIndex);
+                const showCards = p.isHuman || isRevealed;
+
+                if (isDealer) {
+                    seatEl.classList.add('dealer-seat');
+                } else {
+                    seatEl.classList.remove('dealer-seat');
+                }
+
+                const h1 = evaluateHand(p.cards[0], p.cards[1]);
+                const h2 = evaluateHand(p.cards[2], p.cards[3]);
+
+                const badgeHtml = isDealer
+                    ? `<span class="badge-dealer">👑 เจ้ามือ</span>`
+                    : `<span class="badge-player">ลูกขา (ชนเจ้ามือ)</span>`;
+
+                const h1RankHtml = showCards
+                    ? `<div class="hand-rank-badge ${h1.isTuy ? 'rank-tuy' : ''}">${h1.label}</div>`
+                    : `<div class="hand-rank-badge">รอเปิดไพ่</div>`;
+
+                const h2RankHtml = showCards
+                    ? `<div class="hand-rank-badge ${h2.isTuy ? 'rank-tuy' : ''}">${h2.label}</div>`
+                    : `<div class="hand-rank-badge">รอเปิดไพ่</div>`;
+
+                seatEl.innerHTML = `
+                    <div class="player-header">
+                        <div class="player-name">${p.name} ${badgeHtml}</div>
+                        <div class="player-score">💰 ${p.score.toLocaleString()}</div>
+                    </div>
+                    <div class="hands-container">
+                        <div class="hand-group">
+                            <div class="hand-label">กองหน้า (2 ใบ)</div>
+                            <div class="cards-row">
+                                ${renderCardHtml(p.cards[0], showCards, p.isHuman, 0)}
+                                ${renderCardHtml(p.cards[1], showCards, p.isHuman, 1)}
+                            </div>
+                            ${h1RankHtml}
+                        </div>
+                        <div class="hand-group">
+                            <div class="hand-label">กองหลัง (2 ใบ)</div>
+                            <div class="cards-row">
+                                ${renderCardHtml(p.cards[2], showCards, p.isHuman, 2)}
+                                ${renderCardHtml(p.cards[3], showCards, p.isHuman, 3)}
+                            </div>
+                            ${h2RankHtml}
+                        </div>
+                    </div>
+                    ${p.resultHtml}
+                `;
+            });
         }
     </script>
 </body>

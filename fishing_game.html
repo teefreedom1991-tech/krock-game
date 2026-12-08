@@ -2,411 +2,528 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<title>Deep Sea Party Realistic</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Deep Sea Fishing Online - เกมยิงปลาออนไลน์</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-  body { margin: 0; background: #020c1b; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; overflow: hidden; color: white; user-select: none; }
-  #cabinet { position: relative; border: 14px solid #1565c0; border-radius: 26px; box-shadow: 0 0 50px rgba(0, 195, 255, 0.5); background: #001d3d; }
-  canvas { display: block; border-radius: 12px; cursor: crosshair; }
-  .hud { position: absolute; bottom: 16px; left: 20px; right: 20px; display: flex; justify-content: space-between; pointer-events: none; }
-  .panel { background: linear-gradient(180deg, #ffea00, #ff9100); border: 3px solid #fff; border-radius: 14px; padding: 6px 20px; text-align: center; box-shadow: 0 6px 15px rgba(0,0,0,0.6); min-width: 145px; }
-  .panel-title { font-size: 13px; font-weight: bold; color: #5c1900; }
-  .panel-value { font-size: 28px; font-weight: 900; color: #fff; text-shadow: 2px 2px 0 #7b2cbf, -1px -1px 0 #000; }
-  #comboBadge { position: absolute; top: 75px; right: 25px; background: linear-gradient(45deg, #ff0055, #ff9900); border: 3px solid #fff; border-radius: 50px; padding: 6px 20px; font-size: 20px; font-weight: 900; transform: scale(0); transition: transform 0.2s; pointer-events: none; }
-  #overlay { position: absolute; inset: 0; background: rgba(2, 16, 36, 0.85); display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 12px; text-align: center; padding: 20px; }
-  h1 { font-size: 50px; margin: 0 0 10px; color: #ffd700; text-shadow: 0 4px 0 #b5179e, 0 0 20px #ffaa00; }
-  p { font-size: 18px; color: #caf0f8; max-width: 520px; line-height: 1.6; }
-  button { margin-top: 20px; padding: 15px 45px; font-size: 24px; font-weight: bold; color: #fff; background: linear-gradient(180deg, #00e676, #00a152); border: 3px solid #fff; border-radius: 50px; cursor: pointer; box-shadow: 0 6px 0 #00600f; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #041527; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100dvh; overflow: hidden; }
+
+  #lobby-screen {
+    background: linear-gradient(160deg, #072540, #0d3b66); padding: 24px 20px; border-radius: 20px;
+    border: 2px solid #00d2ff; box-shadow: 0 15px 40px rgba(0,0,0,0.8); width: 92vw; max-width: 440px; text-align: center;
+  }
+  #lobby-screen h1 { margin: 0 0 6px; font-size: 26px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  #lobby-screen p { margin: 0 0 16px; font-size: 13px; color: #a8dadc; }
+  input[type="text"], input[type="number"], select {
+    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #3a7ca5;
+    background: #041527; color: white; font-size: 16px; margin-bottom: 12px; text-align: center;
+  }
+  .btn { width: 100%; padding: 13px; margin-bottom: 10px; font-size: 16px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; transition: 0.2s; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-gold { background: linear-gradient(45deg, #f39c12, #f1c40f); color: #12181b; }
+  .btn-blue { background: linear-gradient(45deg, #0077b6, #00b4d8); color: white; }
+
+  #waiting-room { display: none; margin-top: 12px; background: rgba(0,0,0,0.35); padding: 12px; border-radius: 12px; }
+  .seat-item { padding: 7px 10px; background: rgba(255,255,255,0.08); margin-bottom: 5px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .btn-kick { background: #e74c3c; color: white; border: none; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 11px; }
+
+  .donate-box { margin-top: 14px; padding: 10px; background: rgba(255,215,0,0.1); border: 1px dashed #ffd700; border-radius: 12px; font-size: 12px; }
+  .btn-copy-pp { background: #ffd700; color: #041527; border: none; padding: 4px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-left: 6px; }
+
+  #game-screen { display: none; position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: radial-gradient(circle at 50% 20%, #006994 0%, #00334e 70%, #001a29 100%); }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+  .hud-top {
+    position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none; z-index: 10; flex-wrap: wrap; gap: 6px;
+  }
+  .hud-group { display: flex; gap: 6px; pointer-events: auto; align-items: center; }
+  .pill { background: rgba(0,0,0,0.65); padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; font-weight: bold; }
+  .btn-mini { padding: 6px 10px; font-size: 12px; border-radius: 16px; border: none; font-weight: bold; cursor: pointer; }
+  .mic-off { background: #e74c3c; color: white; }
+  .mic-on { background: #2ecc71; color: #12181b; }
+
+  .corner-hud { position: absolute; background: rgba(0,0,0,0.65); padding: 6px 12px; border-radius: 12px; border: 1px solid #00d2ff; font-size: 12px; pointer-events: none; z-index: 5; }
+  #hud-0 { bottom: 10px; left: 10px; border-color: #ffd700; }
+  #hud-1 { bottom: 10px; right: 10px; }
+  #hud-2 { top: 48px; right: 10px; }
+  #hud-3 { top: 48px; left: 10px; }
+
+  .gun-controls { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: rgba(0,0,0,0.7); padding: 6px 14px; border-radius: 25px; border: 1px solid #ffd700; z-index: 10; }
+  .gun-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: #f39c12; color: #12181b; font-weight: bold; font-size: 18px; cursor: pointer; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; z-index: 100; padding: 15px; }
+  .modal-box { background: #0d3b66; padding: 20px; border-radius: 16px; width: 100%; max-width: 350px; text-align: center; border: 2px solid #ffd700; }
 </style>
 </head>
 <body>
 
-<div id="cabinet">
-  <canvas id="gameCanvas" width="920" height="620"></canvas>
-  <div id="comboBadge">COMBO x1</div>
-  <div class="hud">
-    <div class="panel"><div class="panel-title">KILOGRAM (น้ำหนักรวม)</div><div class="panel-value" id="scoreDisplay">0.0 kg</div></div>
-    <div class="panel" style="background: linear-gradient(180deg, #4cc9f0, #4361ee);"><div class="panel-title" style="color: #03045e;">สถานะคันเบ็ด</div><div class="panel-value" id="statusDisplay" style="font-size: 20px; line-height: 34px;">พร้อมหย่อนเบ็ด</div></div>
-    <div class="panel"><div class="panel-title">TIME (เวลา)</div><div class="panel-value" id="timeDisplay">60</div></div>
+<div id="lobby-screen">
+  <h1>🐟 Deep Sea Fishing Online</h1>
+  <p>ยิงปลาออนไลน์ 4 มุมโต๊ะ • กราฟิกปลา 3D • ไมค์คุยสด • แข่งทำคะแนน</p>
+  <input type="text" id="player-name" placeholder="ใส่ชื่อเล่นของคุณ..." value="Hunter">
+  <button id="btn-join-online" class="btn btn-gold" onclick="joinAutoOnline()">🌐 เข้าห้องยิงปลาออนไลน์ทันที</button>
+  <button class="btn btn-blue" onclick="startSoloMode()">🤖 เล่นคนเดียวแข่งกับบอท 3 มุม</button>
+
+  <div id="waiting-room">
+    <div id="room-status" style="color:#ffd700; font-weight:bold; font-size:13px; margin-bottom:8px;">กำลังค้นหาห้อง...</div>
+    <div id="seat-list"></div>
+    <div id="host-controls" style="display:none; margin-top:10px;">
+      <button class="btn" style="background:#e67e22; color:white; padding:9px; font-size:14px;" onclick="addBot()">+ เพิ่มบอทเข้ามุมว่าง</button>
+      <button class="btn btn-gold" onclick="hostStartGame()">🚀 เริ่มยิงปลาเลย!</button>
+    </div>
   </div>
-  <div id="overlay">
-    <h1>DEEP SEA PARTY</h1>
-    <p>ล่าสัตว์ทะเลหายาก: <b>ฉลามขาว ปลาโลมา ปลากระเบนราหู และปลาหมึกยักษ์</b><br>1. ขยับเมาส์เล็งตำแหน่ง และ <b>คลิกซ้าย</b> เพื่อหย่อนเบ็ด<br>2. เมื่อปลากินเบ็ด ให้ <b>คลิกรัวๆ (หรือกด Spacebar)</b> เพื่อดึงปลาและรับ <b>โบนัส!</b></p>
-    <button id="startBtn">หยอดเหรียญเริ่มเกม (START)</button>
+
+  <div class="donate-box">
+    <div style="color:#ffd700; font-weight:bold; margin-bottom:4px;">☕ สนับสนุน/บริจาค ให้คนสร้างเว็บได้ที่พร้อมเพย์</div>
+    <div><span id="pp-num" style="font-size:14px; font-weight:bold;">0613788745</span><button class="btn-copy-pp" onclick="copyPP()">📋 คัดลอกเบอร์</button></div>
   </div>
 </div>
 
+<div id="game-screen">
+  <div class="hud-top">
+    <div class="hud-group">
+      <div class="pill" style="color:#ffd700;">🏆 ยิงปลาออนไลน์ 4 มุมโต๊ะ</div>
+    </div>
+    <div class="hud-group">
+      <button id="btn-mic" class="btn-mini mic-off" onclick="toggleMic()">🎙️ เปิดไมค์</button>
+      <button id="btn-mute" class="btn-mini" style="background:#7f8c8d; color:white;" onclick="toggleMute()">🔊 เสียง: เปิด</button>
+      <button id="btn-admin" class="btn-mini" style="background:#9b59b6; color:white; display:none;" onclick="openAdminModal()">⚙️ แอดมิน</button>
+      <button class="btn-mini" style="background:#34495e; color:white;" onclick="location.reload()">ออก</button>
+    </div>
+  </div>
+
+  <div class="corner-hud" id="hud-0"></div>
+  <div class="corner-hud" id="hud-1"></div>
+  <div class="corner-hud" id="hud-2"></div>
+  <div class="corner-hud" id="hud-3"></div>
+
+  <div class="gun-controls">
+    <button class="gun-btn" onclick="changeBet(-10)">-</button>
+    <div style="font-size:13px; font-weight:bold; color:#ffd700; min-width:85px; text-align:center;">ปืน: <span id="bet-display">10</span> เครดิต</div>
+    <button class="gun-btn" onclick="changeBet(10)">+</button>
+  </div>
+
+  <canvas id="seaCanvas"></canvas>
+</div>
+
+<div id="admin-modal" class="modal-bg">
+  <div class="modal-box">
+    <h3 style="margin-top:0; color:#ffd700;">⚙️ แอดมิน: เติมเครดิตผู้เล่น</h3>
+    <select id="admin-seat-select"></select>
+    <input type="number" id="admin-credit-amt" value="1000" placeholder="จำนวนเครดิต">
+    <button class="btn btn-gold" onclick="adminAddCredit()">✅ ยืนยันเติมเครดิต</button>
+    <button class="btn" style="background:#7f8c8d; color:white;" onclick="document.getElementById('admin-modal').style.display='none'">ปิด</button>
+  </div>
+</div>
+
+<div id="remote-audios" style="display:none;"></div>
+
 <script>
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+const ROOM_ID = 'deepsea-fishing-thai-room-01';
+let peer = null, isHost = false, mySeat = 0, connections = [];
+let localStream = null, micOn = false, audioMuted = false;
+let myBet = 10, gameRunning = false;
 
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-function playSound(type) {
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-  osc.connect(gain); gain.connect(audioCtx.destination);
-  const now = audioCtx.currentTime;
-  if (type === 'drop') {
-    osc.type = 'sine'; osc.frequency.setValueAtTime(500, now); osc.frequency.exponentialRampToValueAtTime(150, now + 0.25);
-    gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-    osc.start(now); osc.stop(now + 0.25);
-  } else if (type === 'bite') {
-    osc.type = 'triangle'; osc.frequency.setValueAtTime(300, now); osc.frequency.setValueAtTime(480, now + 0.08);
-    gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-    osc.start(now); osc.stop(now + 0.2);
-  } else if (type === 'reel') {
-    osc.type = 'square'; osc.frequency.setValueAtTime(600 + Math.random() * 200, now);
-    gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
-    osc.start(now); osc.stop(now + 0.05);
-  } else if (type === 'bonus') {
-    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = 'triangle'; o.connect(g); g.connect(audioCtx.destination);
-      o.frequency.setValueAtTime(freq, now + idx * 0.07);
-      g.gain.setValueAtTime(0.16, now + idx * 0.07); g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.07 + 0.35);
-      o.start(now + idx * 0.07); o.stop(now + idx * 0.07 + 0.35);
-    });
-  }
-}
-
-let gameState = 'MENU', score = 0, timeLeft = 60, combo = 0, timerInterval = null, screenShake = 0;
-
-const SPECIES = [
-  { id: 'clown', name: 'ปลาการ์ตูน', weight: 1.5, bonus: 1.0, speed: 2.3, radius: 22, pullResist: 0.45, rare: false },
-  { id: 'octopus', name: 'ปลาหมึกยักษ์', weight: 8.0, bonus: 5.0, speed: 2.0, radius: 34, pullResist: 1.2, rare: true },
-  { id: 'ray', name: 'ปลากระเบนราหู', weight: 12.0, bonus: 8.0, speed: 1.8, radius: 42, pullResist: 1.45, rare: true },
-  { id: 'dolphin', name: 'ปลาโลมา', weight: 18.0, bonus: 12.0, speed: 3.1, radius: 48, pullResist: 1.75, rare: true },
-  { id: 'shark', name: 'ฉลามขาว', weight: 30.0, bonus: 22.0, speed: 2.7, radius: 62, pullResist: 2.25, rare: true }
+let seats = [
+  { name: 'มุมล่างซ้าย', isBot: false, peerId: null, credit: 1000, angle: -Math.PI/4 },
+  { name: 'ว่าง', isBot: false, peerId: null, credit: 1000, angle: -Math.PI*3/4 },
+  { name: 'ว่าง', isBot: false, peerId: null, credit: 1000, angle: Math.PI*3/4 },
+  { name: 'ว่าง', isBot: false, peerId: null, credit: 1000, angle: Math.PI/4 }
 ];
 
-let fishes = [], bubbles = [], particles = [], bonusPopups = [], seaweeds = [], corals = [];
-const rod = { x: 460, y: 45, hookY: 75, state: 'IDLE', caughtFish: null };
+const FISH_TYPES = [
+  { name: 'ปลาการ์ตูน', hp: 15, reward: 20, radius: 18, speed: 2.2, color1: '#ff6b35', color2: '#ffffff', tail: '#ff9f1c' },
+  { name: 'ปลาปักเป้าทอง', hp: 35, reward: 50, radius: 24, speed: 1.6, color1: '#ffd166', color2: '#f77f00', tail: '#fcbf49' },
+  { name: 'ปลากระเบนฟ้า', hp: 70, reward: 120, radius: 34, speed: 1.4, color1: '#00b4d8', color2: '#90e0ef', tail: '#0077b6' },
+  { name: 'ฉลามขาวนักล่า', hp: 150, reward: 300, radius: 48, speed: 1.8, color1: '#4a5759', color2: '#dedbd2', tail: '#2b2d42' },
+  { name: 'มังกรทองจักรพรรดิ (BOSS)', hp: 350, reward: 800, radius: 65, speed: 1.1, color1: '#ffd700', color2: '#d90429', tail: '#ffb703' }
+];
 
-for (let i = 0; i < 18; i++) seaweeds.push({ x: 30 + i * 52, height: 55 + Math.random() * 55, phase: Math.random() * 6, color: i % 2 === 0 ? '#1b4332' : '#2d6a4f' });
-const coralColors = ['#e63946', '#f4a261', '#9b5de5', '#f15bb5', '#ff9f1c'];
-for (let i = 0; i < 14; i++) corals.push({ x: 40 + i * 65 + Math.random() * 20, size: 18 + Math.random() * 18, color: coralColors[i % coralColors.length] });
-for (let i = 0; i < 40; i++) bubbles.push({ x: Math.random() * 920, y: Math.random() * 620, r: Math.random() * 4 + 2, speed: Math.random() * 1.1 + 0.4 });
+let fishes = [], bullets = [], particles = [], floatingTexts = [], bubbles = [];
+const canvas = document.getElementById('seaCanvas');
+const ctx = canvas.getContext('2d');
 
-function spawnFish() {
-  const rand = Math.random();
-  let type = rand < 0.30 ? SPECIES[0] : rand < 0.52 ? SPECIES[1] : rand < 0.72 ? SPECIES[2] : rand < 0.88 ? SPECIES[3] : SPECIES[4];
-  const fromLeft = Math.random() < 0.5;
-  fishes.push({ ...type, x: fromLeft ? -100 : 1020, y: 130 + Math.random() * 380, dir: fromLeft ? 1 : -1, wiggle: Math.random() * 6 });
+function copyPP() {
+  navigator.clipboard.writeText(document.getElementById('pp-num').innerText);
+  alert('คัดลอกเบอร์พร้อมเพย์แล้ว!');
 }
 
-function createBonusEffect(x, y, fish, comboCount) {
-  playSound('bonus');
-  screenShake = fish.rare ? 12 : 5;
-  const comboBonus = comboCount > 1 ? (comboCount - 1) * 2.5 : 0;
-  score += fish.weight + fish.bonus + comboBonus;
+function joinAutoOnline() {
+  const btn = document.getElementById('btn-join-online');
+  btn.disabled = true; btn.innerText = '⏳ กำลังเชื่อมต่อห้อง...';
+  const myName = document.getElementById('player-name').value.trim() || 'Hunter';
+  document.getElementById('waiting-room').style.display = 'block';
 
-  const colors = ['#ffd700', '#ff007f', '#00f5d4', '#ffffff', '#ff9e00'];
-  const count = fish.rare ? 45 : 22;
-  for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count, speed = 2 + Math.random() * 5;
-    particles.push({ x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1.5, size: 4 + Math.random() * 5, color: colors[i % colors.length], alpha: 1 });
-  }
+  peer = new Peer(ROOM_ID);
+  peer.on('open', (id) => {
+    isHost = true; mySeat = 0;
+    seats[0] = { name: myName, isBot: false, peerId: id, credit: 1000, angle: -Math.PI/4 };
+    document.getElementById('room-status').innerText = '🟢 คุณเป็นหัวห้อง (รอเพื่อนหรือเพิ่มบอท)';
+    document.getElementById('host-controls').style.display = 'block';
+    document.getElementById('btn-admin').style.display = 'inline-block';
+    renderLobby();
+  });
 
-  bonusPopups.push({
-    x: Math.max(160, Math.min(760, x)), y: y + 20, vy: -2.2, scale: 0.2,
-    title: fish.rare ? 'SUPER BONUS! ' + fish.name : 'BONUS! ' + fish.name,
-    detail: '+' + fish.weight + ' kg | โบนัส +' + (fish.bonus + comboBonus).toFixed(1) + ' kg',
-    alpha: 1.3, isRare: fish.rare, isFail: false
+  peer.on('connection', (conn) => {
+    if (!isHost) return;
+    conn.on('data', (data) => {
+      if (data.type === 'JOIN') {
+        if (seats.some(s => s.peerId === data.peerId)) return;
+        const empty = seats.findIndex(s => s.name === 'ว่าง');
+        if (empty !== -1) {
+          let finalName = data.name;
+          if (seats.some(s => s.name === finalName)) finalName += ` (${empty+1})`;
+          seats[empty] = { name: finalName, isBot: false, peerId: data.peerId, credit: 1000, angle: 0 };
+          connections.push(conn);
+          conn.send({ type: 'SEAT', seat: empty });
+          broadcast({ type: 'SYNC_SEATS', seats, started: gameRunning });
+          renderLobby();
+        }
+      } else if (data.type === 'SHOOT') {
+        spawnBullet(data.seat, data.angle, data.bet, false);
+        broadcast(data, conn.peer);
+      }
+    });
+  });
+
+  peer.on('call', (call) => {
+    call.answer(localStream || undefined);
+    call.on('stream', (rem) => playAudio(call.peer, rem));
+  });
+
+  peer.on('error', (err) => {
+    if (err.type === 'unavailable-id') { peer.destroy(); connectGuest(myName); }
+    else { btn.disabled = false; btn.innerText = '🌐 เข้าห้องยิงปลาออนไลน์ทันที'; }
   });
 }
 
-function startGame() {
-  document.getElementById('overlay').style.display = 'none';
-  score = 0; timeLeft = 60; combo = 0; fishes = []; particles = []; bonusPopups = [];
-  rod.state = 'IDLE'; rod.hookY = 75; rod.caughtFish = null; gameState = 'PLAYING';
-  updateHUD(); updateComboUI();
-  for (let i = 0; i < 14; i++) spawnFish();
-  clearInterval(timerInterval);
-  timerInterval = setInterval(() => { timeLeft--; updateHUD(); if (timeLeft <= 0) endGame(); }, 1000);
+function connectGuest(myName) {
+  isHost = false; peer = new Peer();
+  peer.on('open', (id) => {
+    const conn = peer.connect(ROOM_ID);
+    connections = [conn];
+    conn.on('open', () => conn.send({ type: 'JOIN', name: myName, peerId: id }));
+    conn.on('data', (data) => {
+      if (data.type === 'SEAT') {
+        mySeat = data.seat;
+        document.getElementById('room-status').innerText = `🟢 เข้าห้องสำเร็จ! คุณอยู่มุมที่ ${mySeat+1}`;
+      } else if (data.type === 'SYNC_SEATS') {
+        seats = data.seats;
+        if (data.started && !gameRunning) enterArena();
+        else renderLobby();
+      } else if (data.type === 'START') {
+        seats = data.seats; enterArena();
+      } else if (data.type === 'SHOOT') {
+        spawnBullet(data.seat, data.angle, data.bet, false);
+      } else if (data.type === 'SYNC_WORLD') {
+        fishes = data.fishes; seats = data.seats;
+      } else if (data.type === 'KILL_FX') {
+        createExplosion(data.x, data.y, data.reward, data.color);
+      }
+    });
+  });
+  peer.on('call', (call) => {
+    call.answer(localStream || undefined);
+    call.on('stream', (rem) => playAudio(call.peer, rem));
+  });
 }
 
-function endGame() {
-  gameState = 'GAMEOVER'; clearInterval(timerInterval);
-  const overlay = document.getElementById('overlay');
-  overlay.innerHTML = '<h1>หมดเวลา! (TIME UP)</h1><p style="font-size:28px; color:#ffd700;">น้ำหนักปลารวมทั้งหมด: <b>' + score.toFixed(1) + ' kg</b></p><button id="restartBtn">เล่นอีกครั้ง (PLAY AGAIN)</button>';
-  overlay.style.display = 'flex';
-  document.getElementById('restartBtn').addEventListener('click', startGame);
+function startSoloMode() {
+  const myName = document.getElementById('player-name').value.trim() || 'Hunter';
+  isHost = true; mySeat = 0;
+  seats = [
+    { name: myName, isBot: false, peerId: 'local', credit: 1000, angle: -Math.PI/4 },
+    { name: '🤖 Bot 2', isBot: true, peerId: null, credit: 1000, angle: -Math.PI*3/4 },
+    { name: '🤖 Bot 3', isBot: true, peerId: null, credit: 1000, angle: Math.PI*3/4 },
+    { name: '🤖 Bot 4', isBot: true, peerId: null, credit: 1000, angle: Math.PI/4 }
+  ];
+  document.getElementById('btn-admin').style.display = 'inline-block';
+  hostStartGame();
 }
 
-function updateComboUI() {
-  const badge = document.getElementById('comboBadge');
-  if (combo > 1) {
-    badge.innerText = 'COMBO x' + combo + ' (+' + ((combo - 1) * 2.5).toFixed(1) + ' kg)';
-    badge.style.transform = 'scale(1.1)';
-    setTimeout(() => { badge.style.transform = 'scale(1)'; }, 150);
-  } else badge.style.transform = 'scale(0)';
-}
-
-function updateHUD() {
-  document.getElementById('scoreDisplay').innerText = score.toFixed(1) + ' kg';
-  document.getElementById('timeDisplay').innerText = timeLeft;
-  const s = document.getElementById('statusDisplay');
-  const map = { IDLE: ['พร้อมหย่อนเบ็ด', '#fff'], DROPPING: ['กำลังหย่อนสาย...', '#caf0f8'], CAUGHT: ['คลิกรัวๆ ดึงปลา!', '#ffea00'], REELING_EMPTY: ['ดึงเบ็ดกลับ', '#ffd166'] };
-  s.innerText = map[rod.state][0]; s.style.color = map[rod.state][1];
-}
-
-document.getElementById('startBtn').addEventListener('click', startGame);
-
-canvas.addEventListener('mousemove', (e) => {
-  if (gameState === 'PLAYING' && rod.state === 'IDLE') {
-    const rect = canvas.getBoundingClientRect();
-    rod.x = Math.max(60, Math.min(860, e.clientX - rect.left));
+function addBot() {
+  const idx = seats.findIndex(s => s.name === 'ว่าง');
+  if (idx !== -1) {
+    seats[idx] = { name: `🤖 Bot ${idx+1}`, isBot: true, peerId: null, credit: 1000, angle: 0 };
+    renderLobby(); broadcast({ type: 'SYNC_SEATS', seats, started: false });
   }
+}
+
+function kickSeat(idx) {
+  seats[idx] = { name: 'ว่าง', isBot: false, peerId: null, credit: 1000, angle: 0 };
+  renderLobby(); broadcast({ type: 'SYNC_SEATS', seats, started: false });
+}
+
+function renderLobby() {
+  document.getElementById('seat-list').innerHTML = seats.map((s, i) => `
+    <div class="seat-item">
+      <span>มุมที่ ${i+1}: <b>${s.name}</b></span>
+      ${(isHost && i > 0 && s.name !== 'ว่าง') ? `<button class="btn-kick" onclick="kickSeat(${i})">❌ เตะออก</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function broadcast(msg, skipPeerId = null) {
+  connections.forEach(c => { if (c.open && c.peer !== skipPeerId) c.send(msg); });
+}
+
+async function toggleMic() {
+  const btn = document.getElementById('btn-mic');
+  if (!micOn) {
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micOn = true; btn.className = 'btn-mini mic-on'; btn.innerText = '🎙️ กำลังพูด';
+      seats.forEach(s => {
+        if (s.peerId && s.peerId !== peer.id && s.peerId !== 'local') {
+          const call = peer.call(s.peerId, localStream);
+          call.on('stream', (rem) => playAudio(s.peerId, rem));
+        }
+      });
+    } catch (e) { alert('กรุณากดอนุญาตไมโครโฟนบนเบราว์เซอร์'); }
+  } else {
+    localStream.getAudioTracks().forEach(t => t.enabled = !t.enabled);
+    const active = localStream.getAudioTracks()[0].enabled;
+    btn.className = active ? 'btn-mini mic-on' : 'btn-mini mic-off';
+    btn.innerText = active ? '🎙️ กำลังพูด' : '🎙️ ปิดไมค์';
+  }
+}
+
+function toggleMute() {
+  audioMuted = !audioMuted;
+  document.querySelectorAll('#remote-audios audio').forEach(a => a.muted = audioMuted);
+  document.getElementById('btn-mute').innerText = audioMuted ? '🔇 เสียง: ปิด' : '🔊 เสียง: เปิด';
+}
+
+function playAudio(id, stream) {
+  let a = document.getElementById(`aud-${id}`);
+  if (!a) { a = document.createElement('audio'); a.id = `aud-${id}`; a.autoplay = true; document.getElementById('remote-audios').appendChild(a); }
+  a.srcObject = stream; a.muted = audioMuted;
+}
+
+function openAdminModal() {
+  const pass = prompt('🔒 กรุณาใส่รหัสผ่านแอดมิน:');
+  if (pass !== '9999') { if (pass !== null) alert('❌ รหัสผ่านไม่ถูกต้อง!'); return; }
+  document.getElementById('admin-seat-select').innerHTML = seats.map((s, i) => `<option value="${i}">มุมที่ ${i+1}: ${s.name} (${s.credit})</option>`).join('');
+  document.getElementById('admin-modal').style.display = 'flex';
+}
+
+function adminAddCredit() {
+  const idx = parseInt(document.getElementById('admin-seat-select').value);
+  seats[idx].credit += parseInt(document.getElementById('admin-credit-amt').value) || 0;
+  document.getElementById('admin-modal').style.display = 'none';
+  if (isHost) broadcast({ type: 'SYNC_WORLD', fishes, seats });
+}
+
+function hostStartGame() {
+  for (let i = 0; i < 4; i++) if (seats[i].name === 'ว่าง') seats[i] = { name: `🤖 Bot ${i+1}`, isBot: true, peerId: null, credit: 1000, angle: 0 };
+  broadcast({ type: 'START', seats });
+  enterArena();
+}
+
+function enterArena() {
+  gameRunning = true;
+  document.getElementById('lobby-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  for (let i = 0; i < 25; i++) bubbles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*4+1, s: Math.random()*1+0.5 });
+  if (isHost) {
+    for (let i = 0; i < 14; i++) spawnFish();
+    setInterval(() => { if (fishes.length < 16) spawnFish(); }, 1800);
+    setInterval(botShootLoop, 900);
+    setInterval(() => broadcast({ type: 'SYNC_WORLD', fishes, seats }), 120);
+  }
+  requestAnimationFrame(gameLoop);
+}
+
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+
+function getGunPos(seatIdx) {
+  const w = canvas.width, h = canvas.height;
+  if (seatIdx === 0) return { x: 70, y: h - 55 };
+  if (seatIdx === 1) return { x: w - 70, y: h - 55 };
+  if (seatIdx === 2) return { x: w - 70, y: 85 };
+  return { x: 70, y: 85 };
+}
+
+function changeBet(delta) {
+  myBet = Math.max(10, Math.min(100, myBet + delta));
+  document.getElementById('bet-display').innerText = myBet;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (!gameRunning) return;
+  const pos = getGunPos(mySeat);
+  const angle = Math.atan2(e.clientY - pos.y, e.clientX - pos.x);
+  if (seats[mySeat].credit < myBet) return;
+  spawnBullet(mySeat, angle, myBet, true);
+  if (isHost) broadcast({ type: 'SHOOT', seat: mySeat, angle, bet: myBet });
+  else if (connections[0]) connections[0].send({ type: 'SHOOT', seat: mySeat, angle, bet: myBet });
 });
 
-function handleAction() {
-  if (gameState !== 'PLAYING') return;
-  if (rod.state === 'IDLE') { rod.state = 'DROPPING'; playSound('drop'); updateHUD(); }
-  else if (rod.state === 'CAUGHT') {
-    rod.hookY -= 28; playSound('reel');
-    if (rod.hookY <= 75) {
-      combo++; updateComboUI();
-      createBonusEffect(rod.x, 110, rod.caughtFish, combo);
-      rod.caughtFish = null; rod.hookY = 75; rod.state = 'IDLE'; updateHUD();
+function spawnBullet(seatIdx, angle, bet, deductLocal) {
+  if (seats[seatIdx].credit < bet) return;
+  if (isHost || deductLocal) seats[seatIdx].credit -= bet;
+  seats[seatIdx].angle = angle;
+  const pos = getGunPos(seatIdx);
+  bullets.push({ x: pos.x + Math.cos(angle)*35, y: pos.y + Math.sin(angle)*35, vx: Math.cos(angle)*11, vy: Math.sin(angle)*11, seat: seatIdx, bet, angle });
+}
+
+function botShootLoop() {
+  if (!isHost || fishes.length === 0) return;
+  seats.forEach((s, idx) => {
+    if (s.isBot && s.credit >= 10) {
+      const target = fishes[Math.floor(Math.random() * fishes.length)];
+      const pos = getGunPos(idx);
+      const angle = Math.atan2(target.y - pos.y, target.x - pos.x);
+      spawnBullet(idx, angle, 10, false);
+      broadcast({ type: 'SHOOT', seat: idx, angle, bet: 10 });
     }
+  });
+}
+
+function spawnFish() {
+  const roll = Math.random();
+  let typeIdx = roll < 0.4 ? 0 : roll < 0.7 ? 1 : roll < 0.88 ? 2 : roll < 0.96 ? 3 : 4;
+  const t = FISH_TYPES[typeIdx];
+  const fromLeft = Math.random() < 0.5;
+  fishes.push({
+    id: Math.random(), typeIdx, x: fromLeft ? -80 : canvas.width + 80,
+    y: 110 + Math.random() * (canvas.height - 220),
+    vx: (fromLeft ? 1 : -1) * t.speed, vy: (Math.random() - 0.5) * 0.6,
+    hp: t.hp, maxHp: t.hp, swimPhase: Math.random() * Math.PI * 2
+  });
+}
+
+function createExplosion(x, y, reward, color) {
+  for (let i = 0; i < 22; i++) {
+    const a = Math.random() * Math.PI * 2, spd = Math.random() * 5 + 2;
+    particles.push({ x, y, vx: Math.cos(a)*spd, vy: Math.sin(a)*spd, life: 40, color: i%2===0 ? '#ffd700' : color });
+  }
+  floatingTexts.push({ x, y, text: `+${reward}`, life: 55 });
+}
+
+function drawFish(f) {
+  const t = FISH_TYPES[f.typeIdx];
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  if (f.vx < 0) ctx.scale(-1, 1);
+
+  const wag = Math.sin(f.swimPhase) * 0.25;
+  ctx.fillStyle = t.tail;
+  ctx.beginPath();
+  ctx.moveTo(-t.radius * 0.8, 0);
+  ctx.lineTo(-t.radius * 1.6, -t.radius * 0.65 + wag * 15);
+  ctx.lineTo(-t.radius * 1.3, 0);
+  ctx.lineTo(-t.radius * 1.6, t.radius * 0.65 + wag * 15);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = t.color2;
+  ctx.beginPath();
+  ctx.moveTo(-t.radius * 0.2, -t.radius * 0.55);
+  ctx.quadraticCurveTo(0, -t.radius * 1.1, t.radius * 0.4, -t.radius * 0.45);
+  ctx.fill();
+
+  const grad = ctx.createRadialGradient(t.radius*0.2, -t.radius*0.2, 2, 0, 0, t.radius*1.2);
+  grad.addColorStop(0, t.color2);
+  grad.addColorStop(1, t.color1);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, t.radius * 1.15, t.radius * 0.65, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.stroke();
+
+  if (f.typeIdx === 0 || f.typeIdx === 4) {
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillRect(-t.radius*0.15, -t.radius*0.58, t.radius*0.22, t.radius*1.16);
+  }
+
+  ctx.fillStyle = 'white';
+  ctx.beginPath(); ctx.arc(t.radius * 0.65, -t.radius * 0.18, t.radius * 0.18, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#111';
+  ctx.beginPath(); ctx.arc(t.radius * 0.7, -t.radius * 0.18, t.radius * 0.09, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  if (f.hp < f.maxHp) {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(f.x - 22, f.y - t.radius - 12, 44, 5);
+    ctx.fillStyle = '#2ecc71'; ctx.fillRect(f.x - 22, f.y - t.radius - 12, 44 * (f.hp / f.maxHp), 5);
   }
 }
 
-canvas.addEventListener('mousedown', handleAction);
-window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); handleAction(); } });
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-function update() {
-  if (screenShake > 0) screenShake *= 0.85;
-  bubbles.forEach(b => { b.y -= b.speed; if (b.y < 60) b.y = 620; });
-  seaweeds.forEach(s => { s.phase += 0.04; });
-  if (gameState !== 'PLAYING') return;
-  if (fishes.length < 15 && Math.random() < 0.045) spawnFish();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  bubbles.forEach(b => {
+    b.y -= b.s; if (b.y < 0) b.y = canvas.height;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+  });
 
   for (let i = fishes.length - 1; i >= 0; i--) {
-    let f = fishes[i]; f.x += f.speed * f.dir; f.wiggle += 0.16;
-    if (rod.state === 'DROPPING' && Math.hypot(f.x - rod.x, f.y - rod.hookY) < f.radius + 10) {
-      rod.state = 'CAUGHT'; rod.caughtFish = f; fishes.splice(i, 1); playSound('bite'); updateHUD(); continue;
-    }
-    if (f.x < -140 || f.x > 1060) fishes.splice(i, 1);
+    const f = fishes[i];
+    f.x += f.vx; f.y += f.vy; f.swimPhase += 0.15;
+    if (f.y < 100 || f.y > canvas.height - 100) f.vy *= -1;
+    if (f.x < -140 || f.x > canvas.width + 140) { fishes.splice(i, 1); continue; }
+    drawFish(f);
   }
 
-  if (rod.state === 'DROPPING') {
-    rod.hookY += 6.5;
-    if (rod.hookY >= 550) { combo = 0; updateComboUI(); rod.state = 'REELING_EMPTY'; updateHUD(); }
-  } else if (rod.state === 'REELING_EMPTY') {
-    rod.hookY -= 9;
-    if (rod.hookY <= 75) { rod.hookY = 75; rod.state = 'IDLE'; updateHUD(); }
-  } else if (rod.state === 'CAUGHT' && rod.caughtFish) {
-    rod.hookY += rod.caughtFish.pullResist; rod.caughtFish.wiggle += 0.45;
-    if (rod.hookY > 560) {
-      combo = 0; updateComboUI();
-      bonusPopups.push({ x: rod.x, y: rod.hookY - 30, vy: -1.5, scale: 1, title: 'ปลาหลุดไปแล้ว!', detail: 'คอมโบรีเซ็ต', alpha: 1, isRare: false, isFail: true });
-      rod.caughtFish = null; rod.hookY = 75; rod.state = 'IDLE'; updateHUD();
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.x += b.vx; b.y += b.vy;
+    if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) { bullets.splice(i, 1); continue; }
+
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.angle);
+    ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.ellipse(0, 0, 10, 5, 0, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    for (let j = fishes.length - 1; j >= 0; j--) {
+      const f = fishes[j], t = FISH_TYPES[f.typeIdx];
+      if (Math.hypot(b.x - f.x, b.y - f.y) < t.radius) {
+        bullets.splice(i, 1);
+        if (isHost) {
+          f.hp -= b.bet;
+          if (f.hp <= 0) {
+            const winAmt = t.reward * (b.bet / 10);
+            seats[b.seat].credit += winAmt;
+            createExplosion(f.x, f.y, winAmt, t.color1);
+            broadcast({ type: 'KILL_FX', x: f.x, y: f.y, reward: winAmt, color: t.color1 });
+            fishes.splice(j, 1);
+          }
+        }
+        break;
+      }
     }
   }
+
+  seats.forEach((s, idx) => {
+    const pos = getGunPos(idx);
+    ctx.save(); ctx.translate(pos.x, pos.y);
+    ctx.fillStyle = idx === mySeat ? '#ffd700' : '#00d2ff';
+    ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI*2); ctx.fill();
+    ctx.rotate(s.angle);
+    ctx.fillStyle = '#e74c3c'; ctx.fillRect(0, -8, 38, 16);
+    ctx.restore();
+
+    document.getElementById(`hud-${idx}`).innerHTML = `<b>${s.name}</b><br><span style="color:#ffd700;">💰 ${Math.floor(s.credit)}</span>`;
+  });
 
   for (let i = particles.length - 1; i >= 0; i--) {
-    let p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.alpha -= 0.02;
-    if (p.alpha <= 0) particles.splice(i, 1);
+    const p = particles[i]; p.x += p.vx; p.y += p.vy; p.life--;
+    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2); ctx.fill();
+    if (p.life <= 0) particles.splice(i, 1);
   }
-  for (let i = bonusPopups.length - 1; i >= 0; i--) {
-    let bp = bonusPopups[i]; bp.y += bp.vy; bp.vy *= 0.94; bp.scale += (1 - bp.scale) * 0.2; bp.alpha -= 0.014;
-    if (bp.alpha <= 0) bonusPopups.splice(i, 1);
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i]; ft.y -= 1.2; ft.life--;
+    ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = '#ffd700'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+    ctx.strokeText(ft.text, ft.x - 20, ft.y); ctx.fillText(ft.text, ft.x - 20, ft.y);
+    if (ft.life <= 0) floatingTexts.splice(i, 1);
   }
+
+  requestAnimationFrame(gameLoop);
 }
-
-function drawRealisticCreature(f, x, y, isHooked) {
-  ctx.save();
-  ctx.translate(x, y);
-  if (isHooked) ctx.rotate(-Math.PI / 2 + Math.sin(f.wiggle) * 0.22);
-  else { ctx.scale(f.dir, 1); ctx.rotate(Math.sin(f.wiggle) * 0.05); }
-
-  const r = f.radius;
-  const wag = Math.sin(f.wiggle) * (r * 0.25);
-
-  if (f.id === 'clown') {
-    ctx.fillStyle = 'rgba(255, 110, 0, 0.85)';
-    ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.5); ctx.quadraticCurveTo(0, -r * 0.95, r * 0.3, -r * 0.45); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.quadraticCurveTo(-r * 1.45, -r * 0.6 + wag, -r * 1.35, 0); ctx.quadraticCurveTo(-r * 1.45, r * 0.6 + wag, -r * 0.85, 0); ctx.fill();
-    const g = ctx.createLinearGradient(0, -r * 0.6, 0, r * 0.6);
-    g.addColorStop(0, '#ff9e00'); g.addColorStop(0.5, '#ff5400'); g.addColorStop(1, '#9d0208');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.58, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(-r * 0.35, 0, r * 0.14, r * 0.52, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(r * 0.25, 0, r * 0.16, r * 0.55, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 158, 0, 0.9)';
-    ctx.beginPath(); ctx.ellipse(-r * 0.05, r * 0.15, r * 0.28, r * 0.15, 0.4 + Math.sin(f.wiggle) * 0.3, 0, Math.PI * 2); ctx.fill();
-  } 
-  else if (f.id === 'octopus') {
-    for (let t = -2.5; t <= 2.5; t += 1) {
-      const wave = Math.sin(f.wiggle + t) * (r * 0.25);
-      ctx.strokeStyle = t % 2 === 0 ? '#9d0208' : '#d00000';
-      ctx.lineWidth = 6 - Math.abs(t) * 0.5; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(-r * 0.2, t * 4);
-      ctx.bezierCurveTo(-r * 0.7, t * 8 + wave, -r * 1.1, t * 5 - wave, -r * 1.65, t * 8 + wave);
-      ctx.stroke();
-      ctx.fillStyle = '#ffb3c1';
-      ctx.beginPath(); ctx.arc(-r * 0.75, t * 7 + wave * 0.6, 2.2, 0, Math.PI * 2); ctx.arc(-r * 1.15, t * 6 - wave * 0.5, 1.8, 0, Math.PI * 2); ctx.fill();
-    }
-    const g = ctx.createRadialGradient(r * 0.25, -r * 0.25, 4, 0, 0, r);
-    g.addColorStop(0, '#ff758f'); g.addColorStop(0.55, '#c9184a'); g.addColorStop(1, '#590d22');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(r * 0.35, -r * 0.45);
-    ctx.bezierCurveTo(-r * 0.5, -r * 0.95, -r * 1.1, -r * 0.4, -r * 0.85, 0);
-    ctx.bezierCurveTo(-r * 1.1, r * 0.4, -r * 0.5, r * 0.95, r * 0.35, r * 0.45);
-    ctx.quadraticCurveTo(r * 0.75, 0, r * 0.35, -r * 0.45);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-    ctx.beginPath(); ctx.ellipse(-r * 0.25, -r * 0.35, r * 0.32, r * 0.14, -0.2, 0, Math.PI * 2); ctx.fill();
-  } 
-  else if (f.id === 'ray') {
-    ctx.strokeStyle = '#1d3557'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-r * 0.7, 0); ctx.quadraticCurveTo(-r * 1.3, wag * 0.5, -r * 1.8, -wag * 0.4); ctx.stroke();
-    const flap = Math.sin(f.wiggle) * (r * 0.35);
-    const g = ctx.createLinearGradient(0, -r, 0, r);
-    g.addColorStop(0, '#1d3557'); g.addColorStop(0.5, '#457b9d'); g.addColorStop(1, '#a8dadc');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(r * 0.95, 0);
-    ctx.quadraticCurveTo(r * 0.2, -r * 1.15 + flap, -r * 0.65, -r * 0.35);
-    ctx.lineTo(-r * 0.85, 0);
-    ctx.lineTo(-r * 0.65, r * 0.35);
-    ctx.quadraticCurveTo(r * 0.2, r * 1.15 - flap, r * 0.95, 0);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(241, 250, 238, 0.35)';
-    ctx.beginPath(); ctx.arc(0, -r * 0.25, 4, 0, Math.PI * 2); ctx.arc(-r * 0.25, -r * 0.15, 3, 0, Math.PI * 2); ctx.arc(r * 0.15, r * 0.2, 3.5, 0, Math.PI * 2); ctx.fill();
-  } 
-  else if (f.id === 'dolphin') {
-    ctx.fillStyle = '#023e8a';
-    ctx.beginPath(); ctx.moveTo(0, -r * 0.38); ctx.quadraticCurveTo(-r * 0.2, -r * 0.92, -r * 0.42, -r * 0.35); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-r * 0.95, 0); ctx.lineTo(-r * 1.48, -r * 0.42 + wag); ctx.lineTo(-r * 1.32, 0); ctx.lineTo(-r * 1.48, r * 0.42 + wag); ctx.fill();
-    const g = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.45);
-    g.addColorStop(0, '#0077b6'); g.addColorStop(0.55, '#00b4d8'); g.addColorStop(0.75, '#caf0f8'); g.addColorStop(1, '#ffffff');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(r * 1.35, r * 0.12);
-    ctx.quadraticCurveTo(r * 0.95, -r * 0.05, r * 0.75, -r * 0.32);
-    ctx.quadraticCurveTo(r * 0.1, -r * 0.65, -r * 1.0, 0);
-    ctx.quadraticCurveTo(0, r * 0.52, r * 0.82, r * 0.24);
-    ctx.quadraticCurveTo(r * 1.1, r * 0.25, r * 1.35, r * 0.12);
-    ctx.fill();
-    ctx.fillStyle = '#0077b6';
-    ctx.beginPath(); ctx.moveTo(r * 0.25, r * 0.15); ctx.quadraticCurveTo(r * 0.05, r * 0.68, -r * 0.15, r * 0.22); ctx.fill();
-  } 
-  else if (f.id === 'shark') {
-    ctx.fillStyle = '#2b2d42';
-    ctx.beginPath(); ctx.moveTo(r * 0.05, -r * 0.38); ctx.quadraticCurveTo(-r * 0.15, -r * 1.08, -r * 0.42, -r * 0.35); ctx.fill();
-    ctx.fillStyle = '#3d405b';
-    ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-r * 1.55, -r * 0.72 + wag); ctx.lineTo(-r * 1.25, 0); ctx.lineTo(-r * 1.42, r * 0.48 + wag); ctx.fill();
-    const g = ctx.createLinearGradient(0, -r * 0.48, 0, r * 0.45);
-    g.addColorStop(0, '#2b2d42'); g.addColorStop(0.55, '#6c757d'); g.addColorStop(0.62, '#edf2f4'); g.addColorStop(1, '#ffffff');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(r * 1.28, r * 0.05);
-    ctx.quadraticCurveTo(r * 0.5, -r * 0.58, -r * 0.95, -r * 0.08);
-    ctx.lineTo(-r * 0.95, r * 0.12);
-    ctx.quadraticCurveTo(r * 0.3, r * 0.55, r * 1.05, r * 0.22);
-    ctx.fill();
-    ctx.fillStyle = '#800f2f';
-    ctx.beginPath(); ctx.moveTo(r * 0.98, r * 0.16); ctx.quadraticCurveTo(r * 0.72, r * 0.32, r * 0.52, r * 0.18); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    for (let tx = 0.56; tx <= 0.92; tx += 0.09) {
-      ctx.beginPath(); ctx.moveTo(r * tx, r * 0.17); ctx.lineTo(r * (tx + 0.04), r * 0.24); ctx.lineTo(r * (tx + 0.08), r * 0.17); ctx.fill();
-    }
-    ctx.strokeStyle = '#1d1e2c'; ctx.lineWidth = 2;
-    for (let gill = 0; gill < 5; gill++) {
-      ctx.beginPath(); ctx.moveTo(r * 0.35 - gill * 5.5, -r * 0.08); ctx.lineTo(r * 0.35 - gill * 5.5, r * 0.14); ctx.stroke();
-    }
-    ctx.fillStyle = '#3d405b';
-    ctx.beginPath(); ctx.moveTo(r * 0.25, r * 0.18); ctx.lineTo(-r * 0.15, r * 0.75); ctx.lineTo(-r * 0.22, r * 0.22); ctx.fill();
-  }
-
-  const eyeX = f.id === 'shark' ? r * 0.78 : f.id === 'dolphin' ? r * 0.65 : f.id === 'octopus' ? r * 0.35 : r * 0.52;
-  const eyeY = -r * 0.12;
-  ctx.fillStyle = f.id === 'shark' ? '#111111' : '#ffffff';
-  ctx.beginPath(); ctx.arc(eyeX, eyeY, r * 0.13, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#000000';
-  ctx.beginPath(); ctx.arc(eyeX + r * 0.03, eyeY, r * 0.07, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath(); ctx.arc(eyeX + r * 0.04, eyeY - r * 0.03, r * 0.03, 0, Math.PI * 2); ctx.fill();
-
-  ctx.restore();
-}
-
-function draw() {
-  ctx.save();
-  if (screenShake > 0.5) ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
-
-  const seaGrad = ctx.createLinearGradient(0, 0, 0, 620);
-  seaGrad.addColorStop(0, '#00b4d8'); seaGrad.addColorStop(0.15, '#0077b6'); seaGrad.addColorStop(0.55, '#023e8a'); seaGrad.addColorStop(1, '#03045e');
-  ctx.fillStyle = seaGrad; ctx.fillRect(0, 0, 920, 620);
-
-  for (let i = 0; i < 5; i++) {
-    const rayGrad = ctx.createLinearGradient(150 + i * 170, 50, 80 + i * 190, 500);
-    rayGrad.addColorStop(0, 'rgba(255, 255, 255, 0.15)'); rayGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = rayGrad;
-    ctx.beginPath(); ctx.moveTo(120 + i * 170, 55); ctx.lineTo(210 + i * 170, 55); ctx.lineTo(310 + i * 185, 550); ctx.lineTo(40 + i * 185, 550); ctx.fill();
-  }
-
-  const topGrad = ctx.createLinearGradient(0, 0, 0, 60);
-  topGrad.addColorStop(0, '#caf0f8'); topGrad.addColorStop(1, '#48cae4');
-  ctx.fillStyle = topGrad; ctx.fillRect(0, 0, 920, 58);
-
-  bubbles.forEach(b => {
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  });
-
-  seaweeds.forEach(s => {
-    ctx.strokeStyle = s.color; ctx.lineWidth = 8; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(s.x, 595); ctx.quadraticCurveTo(s.x + Math.sin(s.phase) * 18, 595 - s.height * 0.5, s.x + Math.cos(s.phase) * 14, 595 - s.height); ctx.stroke();
-  });
-  corals.forEach(c => { ctx.fillStyle = c.color; ctx.beginPath(); ctx.arc(c.x, 588, c.size, Math.PI, 0); ctx.fill(); });
-  const sandGrad = ctx.createLinearGradient(0, 580, 0, 620);
-  sandGrad.addColorStop(0, '#3a0ca3'); sandGrad.addColorStop(1, '#10002b');
-  ctx.fillStyle = sandGrad; ctx.fillRect(0, 585, 920, 35);
-
-  fishes.forEach(f => drawRealisticCreature(f, f.x, f.y, false));
-
-  ctx.fillStyle = '#ffbe0b'; ctx.beginPath(); ctx.arc(rod.x, rod.y, 18, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5; ctx.stroke();
-  ctx.strokeStyle = rod.state === 'CAUGHT' ? '#ff0055' : '#fff'; ctx.lineWidth = rod.state === 'CAUGHT' ? 3.5 : 2.5;
-  ctx.beginPath(); ctx.moveTo(rod.x, rod.y); ctx.lineTo(rod.x, rod.hookY); ctx.stroke();
-  ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 3.5;
-  ctx.beginPath(); ctx.arc(rod.x - 6, rod.hookY, 7, 0, Math.PI, false); ctx.stroke();
-
-  if (rod.caughtFish) {
-    const f = rod.caughtFish;
-    drawRealisticCreature(f, rod.x, rod.hookY + f.radius * 0.85, true);
-    const pulse = 1 + Math.sin(Date.now() * 0.02) * 0.1;
-    ctx.save(); ctx.translate(rod.x, rod.hookY - 25); ctx.scale(pulse, pulse);
-    ctx.fillStyle = '#ff0055'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
-    ctx.strokeText('คลิกรัวๆ เพื่อดึง!', 0, 0); ctx.fillText('คลิกรัวๆ เพื่อดึง!', 0, 0);
-    ctx.restore();
-  }
-
-  particles.forEach(p => {
-    ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha); ctx.fillStyle = p.color;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  });
-
-  bonusPopups.forEach(bp => {
-    ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0, bp.alpha)); ctx.translate(bp.x, bp.y); ctx.scale(bp.scale, bp.scale);
-    ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#000';
-    ctx.font = bp.isRare ? 'bold 28px sans-serif' : 'bold 24px sans-serif';
-    ctx.fillStyle = bp.isFail ? '#ff4d6d' : (bp.isRare ? '#ffea00' : '#00f5d4');
-    ctx.strokeText(bp.title, 0, 0); ctx.fillText(bp.title, 0, 0);
-    ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#fff';
-    ctx.strokeText(bp.detail, 0, 28); ctx.fillText(bp.detail, 0, 28);
-    ctx.restore();
-  });
-
-  ctx.restore();
-}
-
-function loop() { update(); draw(); requestAnimationFrame(loop); }
-loop();
 </script>
 </body>
 </html>

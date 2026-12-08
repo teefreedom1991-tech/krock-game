@@ -574,7 +574,7 @@
                     จัดไพ่ 2 กอง (หน้าเล็ก / หลังใหญ่)
                 </div>
                 <div id="center-controls">
-                    <button class="ctrl-btn btn-ready" id="deal-next-btn" style="display:none;" onclick="hostDealNewRound()">🃏 แจกไพ่รอบถัดไป</button>
+                    <button class="ctrl-btn btn-ready" id="deal-next-btn" onclick="hostDealNewRound()">🃏 แจกไพ่ทุกขา</button>
                 </div>
             </div>
 
@@ -815,15 +815,11 @@
       gameState.players[emptyIdx].isBot = false;
       gameState.players[emptyIdx].ready = false;
     }
-    connections.push(conn);
-    conn.send({ type: 'joined_ok', seatIndex: emptyIdx, state: gameState });
-    if (gameState.players.length >= 2 && (!gameState.players[0].cards || gameState.players[0].cards.length === 0)) {
-      hostDealNewRound();
-    } else {
-      broadcastState();
-      renderTable();
-    }
-        } else if (data.type === 'submit_hand') {
+       connections.push(conn);
+conn.send({ type: 'joined_ok', seatIndex: emptyIdx, state: gameState });
+broadcastState();
+renderTable();
+ } else if (data.type === 'submit_hand') {
             const p = gameState.players[data.seatIndex];
             if (p) {
                 p.cards = data.cards;
@@ -1238,11 +1234,25 @@
     resultType: ''
   });
 
-  if (typeof hostDealNewRound === 'function') hostDealNewRound();
+
   if (typeof broadcastState === 'function') broadcastState();
   if (typeof renderTable === 'function') renderTable();
   if (typeof openAdminModal === 'function') openAdminModal();
 }
+ขอบคุณ
+const _origRenderTable = renderTable;
+renderTable = function() {
+  _origRenderTable();
+  const dealBtn = document.getElementById('deal-next-btn');
+  if (dealBtn) {
+    const isWaitingToDeal = !gameState.players[0].cards || gameState.players[0].cards.length === 0;
+    if (isHost && isWaitingToDeal) {
+      dealBtn.style.display = 'inline-block';
+    } else if (!isHost) {
+      dealBtn.style.display = 'none';
+    }
+  }
+};
 </script>
   <a href="index.html" style="position: fixed; bottom: 55px; right: 12px; z-index: 9999; background: rgba(0, 0, 0, 0.75); color: #ffffff; padding: 6px 12px; border-radius: 16px; text-decoration: none; font-size: 12px; font-weight: bold; border: 1px solid rgba(255, 255, 255, 0.3); font-family: sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,0.4);">
   ⬅️ หน้าหลัก

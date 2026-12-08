@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมยิงปลา 4 ผู้เล่น - เวอร์ชันอัปเกรด</title>
+    <title>เกมยิงปลา 4 ผู้เล่น - กราฟิกอัปเกรด</title>
     <style>
+        * { box-sizing: border-box; }
         body {
             margin: 0;
             overflow: hidden;
@@ -14,67 +15,71 @@
         }
         canvas {
             display: block;
-            background: radial-gradient(circle at center, #004e89 0%, #001a33 100%);
+            background: radial-gradient(circle at 50% 20%, #0077b6 0%, #023e8a 45%, #03045e 100%);
         }
         #ui-bar {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
+            top: 12px;
+            left: 16px;
+            right: 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            pointer-events: none;
             gap: 10px;
-            flex-wrap: wrap;
+            pointer-events: none;
+            z-index: 10;
         }
         .player-card {
-            background: rgba(0, 0, 0, 0.65);
+            background: rgba(2, 24, 43, 0.78);
             border: 2px solid #00b4d8;
-            border-radius: 10px;
-            padding: 8px 15px;
+            border-radius: 12px;
+            padding: 8px 14px;
             color: white;
-            min-width: 130px;
-            backdrop-filter: blur(5px);
+            min-width: 145px;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
         }
         .player-card.active {
             border-color: #ffd166;
-            box-shadow: 0 0 15px rgba(255, 209, 102, 0.5);
+            box-shadow: 0 0 18px rgba(255, 209, 102, 0.55);
         }
         #donate-btn {
             pointer-events: auto;
             background: linear-gradient(45deg, #ff9f1c, #ffbf69);
-            border: none;
-            padding: 10px 20px;
-            border-radius: 25px;
+            border: 2px solid #fff3b0;
+            padding: 10px 22px;
+            border-radius: 30px;
             color: #001220;
             font-weight: bold;
-            font-size: 16px;
+            font-size: 15px;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(255, 159, 28, 0.4);
-            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(255, 159, 28, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
         }
         #donate-btn:hover {
-            transform: scale(1.05);
+            transform: scale(1.06);
+            box-shadow: 0 6px 20px rgba(255, 191, 105, 0.75);
         }
         #donate-modal {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.82);
             justify-content: center;
             align-items: center;
             z-index: 100;
+            backdrop-filter: blur(4px);
         }
         .modal-content {
-            background: #023047;
+            background: linear-gradient(180deg, #023047 0%, #001d2d 100%);
             border: 2px solid #8ecae6;
-            padding: 30px;
-            border-radius: 15px;
+            padding: 28px;
+            border-radius: 18px;
             text-align: center;
             color: white;
-            max-width: 350px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 360px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
         }
         .qr-placeholder {
             width: 200px;
@@ -86,19 +91,43 @@
             justify-content: center;
             color: #333;
             font-weight: bold;
-            border-radius: 10px;
-            padding: 10px;
-            box-sizing: border-box;
+            border-radius: 12px;
+            border: 4px solid #ffb703;
         }
         .close-btn {
             background: #ef476f;
             color: white;
             border: none;
-            padding: 10px 25px;
+            padding: 9px 24px;
             border-radius: 8px;
             cursor: pointer;
-            margin-top: 10px;
             font-weight: bold;
+            margin-top: 10px;
+        }
+        #weapon-controls {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        .weapon-btn {
+            background: rgba(2, 24, 43, 0.85);
+            color: #90e0ef;
+            border: 2px solid #0077b6;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .weapon-btn.selected {
+            background: #ffd166;
+            color: #001220;
+            border-color: #fff;
+            box-shadow: 0 0 12px #ffd166;
         }
     </style>
 </head>
@@ -106,33 +135,38 @@
 
     <div id="ui-bar">
         <div class="player-card active">
-            <div>ผู้เล่น 1 (คุณ)</div>
-            <div style="color: #ffd166; font-size: 18px; font-weight: bold;">คะแนน: <span id="score-p1">1000</span></div>
+            <div style="font-size: 13px; color: #ade8f4;">ผู้เล่น 1 (คุณ)</div>
+            <div style="color: #ffd166; font-size: 18px; font-weight: bold;">คะแนน: <span id="score-p1">1500</span></div>
         </div>
         <div class="player-card">
-            <div>ผู้เล่น 2 (ออนไลน์)</div>
-            <div style="color: #90e0ef;">รอเข้าร่วม...</div>
+            <div style="font-size: 13px;">ผู้เล่น 2 (ออนไลน์)</div>
+            <div style="color: #90e0ef; font-size: 14px;">รอเข้าร่วม...</div>
         </div>
         <button id="donate-btn" onclick="toggleDonate(true)">☕ สนับสนุนผู้สร้างเว็บ</button>
         <div class="player-card">
-            <div>ผู้เล่น 3 (ออนไลน์)</div>
-            <div style="color: #90e0ef;">รอเข้าร่วม...</div>
+            <div style="font-size: 13px;">ผู้เล่น 3 (ออนไลน์)</div>
+            <div style="color: #90e0ef; font-size: 14px;">รอเข้าร่วม...</div>
         </div>
         <div class="player-card">
-            <div>ผู้เล่น 4 (ออนไลน์)</div>
-            <div style="color: #90e0ef;">รอเข้าร่วม...</div>
+            <div style="font-size: 13px;">ผู้เล่น 4 (ออนไลน์)</div>
+            <div style="color: #90e0ef; font-size: 14px;">รอเข้าร่วม...</div>
         </div>
+    </div>
+
+    <div id="weapon-controls">
+        <button class="weapon-btn selected" onclick="setPower(1, this)">ปืนระดับ 1 (10 แต้ม)</button>
+        <button class="weapon-btn" onclick="setPower(2, this)">ปืนคู่ระดับ 2 (25 แต้ม)</button>
+        <button class="weapon-btn" onclick="setPower(3, this)">ปืนพลาสมา 3 (50 แต้ม)</button>
     </div>
 
     <div id="donate-modal">
         <div class="modal-content">
-            <h2>💖 สนับสนุนผู้พัฒนา</h2>
-            <p>สแกน QR Code ด้านล่างเพื่อโอนเงินเป็นกำลังใจในการพัฒนาเกม</p>
+            <h2 style="margin-top:0; color:#ffd166;">💖 สนับสนุนผู้พัฒนา</h2>
+            <p style="font-size:14px; color:#e0fbfc;">สแกน QR Code ด้านล่างเพื่อโอนเงินเป็นกำลังใจในการพัฒนาเกม</p>
             <div class="qr-placeholder">
-                <!-- 0613788745 เช่น <img src="qr.png" width="180"> -->
-                [ ใ0613788745 ]
+                [ 0613788745 ]
             </div>
-            <p style="font-size: 14px; color: #ffb703;">ชื่อบัญชี: ชื่อของคุณ<br>ธนาคาร: กรุงไทย / พร้อมเพย์</p>
+            <p style="font-size: 14px; color: #ffb703; line-height: 1.5;">ชื่อบัญชี: ชื่อของคุณ<br>ธนาคาร: กรุงเทพ / พร้อมเพย์</p>
             <button class="close-btn" onclick="toggleDonate(false)">ปิดหน้าต่าง</button>
         </div>
     </div>
@@ -142,7 +176,7 @@
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        
+
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -150,185 +184,435 @@
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
 
-        let score = 1000;
+        let score = 1500;
+        let gunPower = 1;
         const scoreEl = document.getElementById('score-p1');
+
+        function setPower(lvl, btn) {
+            gunPower = lvl;
+            document.querySelectorAll('.weapon-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
 
         function getTurrets() {
             return [
-                { x: canvas.width * 0.25, y: canvas.height - 30, angle: -Math.PI / 2, color: '#ffd166' },
-                { x: canvas.width * 0.75, y: canvas.height - 30, angle: -Math.PI / 2, color: '#06d6a0' },
-                { x: canvas.width * 0.25, y: 30, angle: Math.PI / 2, color: '#118ab2' },
-                { x: canvas.width * 0.75, y: 30, angle: Math.PI / 2, color: '#ef476f' }
+                { x: canvas.width * 0.25, y: canvas.height - 25, angle: -Math.PI / 2, color: '#ffd166', baseColor: '#b5838d' },
+                { x: canvas.width * 0.75, y: canvas.height - 25, angle: -Math.PI / 2, color: '#06d6a0', baseColor: '#1b4332' },
+                { x: canvas.width * 0.25, y: 85, angle: Math.PI / 2, color: '#4cc9f0', baseColor: '#1d3557' },
+                { x: canvas.width * 0.75, y: 85, angle: Math.PI / 2, color: '#ef476f', baseColor: '#590d22' }
             ];
         }
-
         let turrets = getTurrets();
+        window.addEventListener('resize', () => { turrets = getTurrets(); });
+
+        // ฟองอากาศและแสงใต้น้ำ
+        const bubbles = Array.from({ length: 35 }, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 5 + 2,
+            speed: Math.random() * 1.2 + 0.4,
+            wobble: Math.random() * Math.PI * 2
+        }));
+
+        // สาหร่ายทะเลด้านล่าง
+        const seaweeds = Array.from({ length: 18 }, (_, i) => ({
+            x: (window.innerWidth / 17) * i + (Math.random() * 30 - 15),
+            height: Math.random() * 90 + 60,
+            phase: Math.random() * Math.PI * 2,
+            color: i % 2 === 0 ? '#1b4332' : '#2d6a4f'
+        }));
+
         let bullets = [];
         let fishes = [];
         let particles = [];
         let floatingTexts = [];
-        let bubbles = [];
-
-        // ฟองอากาศตกแต่งพื้นหลัง
-        for (let i = 0; i < 30; i++) {
-            bubbles.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                r: Math.random() * 4 + 1,
-                speed: Math.random() * 1 + 0.3
-            });
-        }
+        let shockwaves = [];
 
         class Bullet {
-            constructor(x, y, angle, color) {
+            constructor(x, y, angle, color, power) {
                 this.x = x;
                 this.y = y;
-                this.speed = 13;
+                this.power = power;
+                this.speed = 14 + power * 2;
                 this.vx = Math.cos(angle) * this.speed;
                 this.vy = Math.sin(angle) * this.speed;
-                this.color = color;
-                this.radius = 6;
+                this.color = power === 3 ? '#ff006e' : (power === 2 ? '#00f5d4' : color);
+                this.radius = 5 + power * 2;
+                this.trail = [];
             }
             update() {
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > 6) this.trail.shift();
                 this.x += this.vx;
                 this.y += this.vy;
             }
             draw() {
                 ctx.save();
+                // หางแสงกระสุน
+                for (let i = 0; i < this.trail.length; i++) {
+                    const t = this.trail[i];
+                    ctx.beginPath();
+                    ctx.arc(t.x, t.y, this.radius * (i / this.trail.length), 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = (i / this.trail.length) * 0.45;
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.shadowBlur = 15;
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowBlur = 18;
                 ctx.shadowColor = this.color;
                 ctx.fill();
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 3;
+                ctx.stroke();
                 ctx.restore();
             }
         }
+
+        // ประเภทปลาสวยงามหลากหลายสายพันธุ์
+        const FISH_TYPES = [
+            { name: 'clownfish', r: 22, hp: 2, pts: 30, speed: 2.4, c1: '#ff6b00', c2: '#ffffff', stripe: true },
+            { name: 'angelfish', r: 30, hp: 4, pts: 60, speed: 1.9, c1: '#ffd166', c2: '#118ab2', tall: true },
+            { name: 'neon', r: 18, hp: 1, pts: 20, speed: 3.2, c1: '#00f5d4', c2: '#7209b7', glow: true },
+            { name: 'goldfish', r: 36, hp: 6, pts: 100, speed: 1.6, c1: '#ffbe0b', c2: '#fb5607', fancyTail: true },
+            { name: 'puffer', r: 34, hp: 8, pts: 140, speed: 1.4, c1: '#8ac926', c2: '#ffca3a', round: true }
+        ];
 
         class Fish {
             constructor(isBoss = false) {
                 this.isBoss = isBoss;
                 this.fromLeft = Math.random() < 0.5;
-                this.radius = isBoss ? 85 : Math.random() * 20 + 18;
-                this.x = this.fromLeft ? -this.radius : canvas.width + this.radius;
-                this.y = Math.random() * (canvas.height - 200) + 100;
-                this.speed = isBoss ? 1.2 : Math.random() * 2 + 1.5;
-                if (!this.fromLeft) this.speed = -this.speed;
+                this.swimPhase = Math.random() * Math.PI * 2;
+                this.hitFlash = 0;
 
-                this.hp = isBoss ? 40 : Math.floor(this.radius / 10);
+                if (isBoss) {
+                    this.type = { name: 'shark', r: 95, hp: 50, pts: 800, speed: 1.35, c1: '#4a5568', c2: '#e2e8f0' };
+                } else {
+                    this.type = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
+                }
+
+                this.radius = this.type.r;
+                this.x = this.fromLeft ? -this.radius * 1.6 : canvas.width + this.radius * 1.6;
+                this.baseY = Math.random() * (canvas.height - 260) + 140;
+                this.y = this.baseY;
+                this.speed = this.fromLeft ? this.type.speed : -this.type.speed;
+                this.hp = this.type.hp;
                 this.maxHp = this.hp;
-                this.points = isBoss ? 500 : this.hp * 20;
-                this.color = isBoss ? '#4a5568' : `hsl(${Math.random() * 360}, 80%, 60%)`;
-                this.tailAngle = 0;
+                this.points = this.type.pts;
             }
+
             update() {
                 this.x += this.speed;
-                this.tailAngle += 0.15;
+                this.swimPhase += this.isBoss ? 0.08 : 0.14;
+                this.y = this.baseY + Math.sin(this.swimPhase * 0.5) * (this.isBoss ? 12 : 18);
+                if (this.hitFlash > 0) this.hitFlash--;
             }
+
             draw() {
                 ctx.save();
                 ctx.translate(this.x, this.y);
                 if (!this.fromLeft) ctx.scale(-1, 1);
 
-                const tailWag = Math.sin(this.tailAngle) * (this.isBoss ? 15 : 8);
-                ctx.beginPath();
-                ctx.moveTo(-this.radius * 0.7, 0);
-                ctx.lineTo(-this.radius * 1.4, -this.radius * 0.5 + tailWag);
-                ctx.lineTo(-this.radius * 1.4, this.radius * 0.5 + tailWag);
-                ctx.closePath();
-                ctx.fillStyle = this.color;
-                ctx.fill();
+                const r = this.radius;
+                const wag = Math.sin(this.swimPhase) * (this.isBoss ? 18 : 10);
 
-                ctx.beginPath();
-                ctx.ellipse(0, 0, this.radius, this.radius * 0.55, 0, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.fill();
-
-                if (this.isBoss) {
-                    ctx.beginPath();
-                    ctx.moveTo(-10, -this.radius * 0.5);
-                    ctx.lineTo(15, -this.radius * 0.9);
-                    ctx.lineTo(25, -this.radius * 0.45);
-                    ctx.fillStyle = '#2d3748';
-                    ctx.fill();
+                if (this.hitFlash > 0) {
+                    ctx.filter = 'brightness(1.8)';
                 }
 
-                ctx.beginPath();
-                ctx.arc(this.radius * 0.5, -this.radius * 0.15, this.isBoss ? 8 : 4, 0, Math.PI * 2);
-                ctx.fillStyle = 'white';
-                ctx.fill();
-                ctx.beginPath();
-                ctx.arc(this.radius * 0.55, -this.radius * 0.15, this.isBoss ? 4 : 2, 0, Math.PI * 2);
-                ctx.fillStyle = 'black';
-                ctx.fill();
+                if (this.isBoss) {
+                    this.drawShark(r, wag);
+                } else {
+                    this.drawPrettyFish(r, wag);
+                }
 
                 ctx.restore();
 
+                // หลอดเลือดบอสฉลาม
                 if (this.isBoss) {
-                    const barWidth = 140;
-                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-                    ctx.fillRect(this.x - barWidth / 2, this.y - this.radius - 20, barWidth, 12);
-                    ctx.fillStyle = '#ef476f';
-                    ctx.fillRect(this.x - barWidth / 2, this.y - this.radius - 20, barWidth * (this.hp / this.maxHp), 12);
+                    const barW = 180;
+                    const barH = 14;
+                    const bx = this.x - barW / 2;
+                    const by = this.y - r - 28;
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.beginPath();
+                    ctx.roundRect(bx - 2, by - 2, barW + 4, barH + 4, 8);
+                    ctx.fill();
+
+                    const grad = ctx.createLinearGradient(bx, by, bx + barW, by);
+                    grad.addColorStop(0, '#ff0054');
+                    grad.addColorStop(1, '#ffbd00');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, barW * (this.hp / this.maxHp), barH, 6);
+                    ctx.fill();
+
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`🦈 บอสฉลามยักษ์ (${this.hp}/${this.maxHp})`, this.x, by - 6);
+                    ctx.restore();
                 }
+            }
+
+            drawShark(r, wag) {
+                // หางฉลามโค้งทรงพลัง
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.75, 0);
+                ctx.quadraticCurveTo(-r * 1.2, -r * 0.3, -r * 1.55, -r * 0.75 + wag);
+                ctx.quadraticCurveTo(-r * 1.25, 0, -r * 1.45, r * 0.55 + wag);
+                ctx.quadraticCurveTo(-r * 1.1, r * 0.2, -r * 0.75, r * 0.15);
+                ctx.fillStyle = '#334155';
+                ctx.fill();
+
+                // ครีบหลังอันใหญ่
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.1, -r * 0.42);
+                ctx.quadraticCurveTo(r * 0.05, -r * 1.05, r * 0.32, -r * 0.42);
+                ctx.fillStyle = '#1e293b';
+                ctx.fill();
+
+                // ลำตัวฉลามไล่สีบนเข้ม-ท้องขาว
+                const bodyGrad = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5);
+                bodyGrad.addColorStop(0, '#1e293b');
+                bodyGrad.addColorStop(0.55, '#64748b');
+                bodyGrad.addColorStop(0.65, '#f1f5f9');
+                bodyGrad.addColorStop(1, '#cbd5e1');
+
+                ctx.beginPath();
+                ctx.moveTo(r * 1.05, r * 0.05);
+                ctx.quadraticCurveTo(r * 0.5, -r * 0.55, -r * 0.85, -r * 0.15);
+                ctx.lineTo(-r * 0.85, r * 0.22);
+                ctx.quadraticCurveTo(r * 0.3, r * 0.55, r * 1.05, r * 0.05);
+                ctx.fillStyle = bodyGrad;
+                ctx.fill();
+
+                // ปากและฟันแหลม
+                ctx.beginPath();
+                ctx.moveTo(r * 0.45, r * 0.18);
+                ctx.quadraticCurveTo(r * 0.75, r * 0.32, r * 0.92, r * 0.12);
+                ctx.fillStyle = '#7f1d1d';
+                ctx.fill();
+
+                // ซี่เหงือก 3 ขีด
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                for (let g = 0; g < 3; g++) {
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.22 - g * 10, -r * 0.1);
+                    ctx.lineTo(r * 0.18 - g * 10, r * 0.15);
+                    ctx.stroke();
+                }
+
+                // ครีบข้างลำตัว
+                ctx.beginPath();
+                ctx.moveTo(r * 0.15, r * 0.2);
+                ctx.quadraticCurveTo(-r * 0.05, r * 0.78, -r * 0.28, r * 0.65);
+                ctx.lineTo(-r * 0.05, r * 0.22);
+                ctx.fillStyle = '#334155';
+                ctx.fill();
+
+                // ตาดุดัน
+                ctx.beginPath();
+                ctx.arc(r * 0.65, -r * 0.1, 7, 0, Math.PI * 2);
+                ctx.fillStyle = '#fef08a';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(r * 0.67, -r * 0.1, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#000';
+                ctx.fill();
+            }
+
+            drawPrettyFish(r, wag) {
+                const t = this.type;
+                const heightScale = t.tall ? 0.85 : (t.round ? 0.85 : 0.58);
+
+                if (t.glow) {
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = t.c1;
+                }
+
+                // 1. หางปลาพริ้วไหวแบบโค้งมน
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.75, 0);
+                if (t.fancyTail) {
+                    ctx.bezierCurveTo(-r * 1.2, -r * 0.8 + wag, -r * 1.6, -r * 0.4 + wag, -r * 1.35, wag * 0.5);
+                    ctx.bezierCurveTo(-r * 1.6, r * 0.4 + wag, -r * 1.2, r * 0.8 + wag, -r * 0.75, 0);
+                } else {
+                    ctx.quadraticCurveTo(-r * 1.25, -r * 0.65 + wag, -r * 1.4, -r * 0.35 + wag);
+                    ctx.quadraticCurveTo(-r * 1.2, 0, -r * 1.4, r * 0.35 + wag);
+                    ctx.quadraticCurveTo(-r * 1.25, r * 0.65 + wag, -r * 0.75, 0);
+                }
+                ctx.fillStyle = t.c2;
+                ctx.fill();
+
+                // 2. ครีบหลังและครีบท้อง
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.2, -r * heightScale * 0.85);
+                ctx.quadraticCurveTo(r * 0.05, -r * heightScale * 1.45, r * 0.3, -r * heightScale * 0.75);
+                ctx.fillStyle = t.c2;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.1, r * heightScale * 0.85);
+                ctx.quadraticCurveTo(r * 0.05, r * heightScale * 1.3, r * 0.25, r * heightScale * 0.75);
+                ctx.fillStyle = t.c2;
+                ctx.fill();
+
+                // 3. ลำตัวปลาไล่เฉดสี 3 มิติ
+                const bodyGrad = ctx.createRadialGradient(r * 0.2, -r * 0.2, r * 0.1, 0, 0, r * 1.1);
+                bodyGrad.addColorStop(0, '#ffffff');
+                bodyGrad.addColorStop(0.25, t.c1);
+                bodyGrad.addColorStop(1, t.c2);
+
+                ctx.beginPath();
+                ctx.moveTo(r, 0);
+                ctx.bezierCurveTo(r * 0.6, -r * heightScale * 1.2, -r * 0.5, -r * heightScale * 1.1, -r * 0.85, 0);
+                ctx.bezierCurveTo(-r * 0.5, r * heightScale * 1.1, r * 0.6, r * heightScale * 1.2, r, 0);
+                ctx.fillStyle = bodyGrad;
+                ctx.fill();
+
+                // ลวดลายบนตัวปลา (เช่น ปลาการ์ตูน)
+                if (t.stripe) {
+                    ctx.save();
+                    ctx.clip();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                    ctx.fillRect(r * 0.18, -r, r * 0.2, r * 2);
+                    ctx.fillRect(-r * 0.35, -r, r * 0.18, r * 2);
+                    ctx.restore();
+                }
+
+                // 4. ครีบข้างลำตัวขยับเบาๆ
+                ctx.beginPath();
+                ctx.ellipse(r * 0.05, r * 0.15, r * 0.22, r * 0.12, Math.sin(this.swimPhase) * 0.3 - 0.4, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.fill();
+
+                // 5. ดวงตากลมโตมีประกายแสง
+                const eyeX = r * 0.52;
+                const eyeY = -r * 0.14;
+                const eyeR = Math.max(4.5, r * 0.16);
+                ctx.beginPath();
+                ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(eyeX + eyeR * 0.2, eyeY, eyeR * 0.55, 0, Math.PI * 2);
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(eyeX + eyeR * 0.35, eyeY - eyeR * 0.25, eyeR * 0.22, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
             }
         }
 
         class Particle {
-            constructor(x, y, color) {
+            constructor(x, y, color, isCoin = false) {
                 this.x = x;
                 this.y = y;
+                this.isCoin = isCoin;
                 const angle = Math.random() * Math.PI * 2;
-                const speed = Math.random() * 6 + 2;
+                const speed = Math.random() * 7 + 2;
                 this.vx = Math.cos(angle) * speed;
-                this.vy = Math.sin(angle) * speed;
+                this.vy = Math.sin(angle) * speed - (isCoin ? 2 : 0);
                 this.alpha = 1;
                 this.color = color;
-                this.size = Math.random() * 5 + 2;
+                this.size = isCoin ? 7 : Math.random() * 5 + 2.5;
             }
             update() {
                 this.x += this.vx;
                 this.y += this.vy;
-                this.alpha -= 0.025;
+                if (this.isCoin) this.vy += 0.25;
+                this.alpha -= 0.022;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                if (this.isCoin) {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffd166';
+                    ctx.fill();
+                    ctx.strokeStyle = '#f77f00';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = this.color;
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        class Shockwave {
+            constructor(x, y, color, maxR) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.r = 10;
+                this.maxR = maxR;
+                this.alpha = 0.9;
+            }
+            update() {
+                this.r += (this.maxR - this.r) * 0.15;
+                this.alpha -= 0.04;
             }
             draw() {
                 ctx.save();
                 ctx.globalAlpha = Math.max(0, this.alpha);
                 ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.fill();
+                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 4;
+                ctx.stroke();
                 ctx.restore();
             }
         }
 
         class FloatingText {
-            constructor(x, y, text) {
+            constructor(x, y, text, isBoss = false) {
                 this.x = x;
                 this.y = y;
                 this.text = text;
+                this.isBoss = isBoss;
                 this.alpha = 1;
             }
             update() {
-                this.y -= 1.5;
-                this.alpha -= 0.02;
+                this.y -= 1.6;
+                this.alpha -= 0.018;
             }
             draw() {
                 ctx.save();
                 ctx.globalAlpha = Math.max(0, this.alpha);
-                ctx.font = 'bold 22px Arial';
-                ctx.fillStyle = '#ffd166';
-                ctx.strokeStyle = 'black';
-                ctx.lineWidth = 3;
+                ctx.font = this.isBoss ? 'bold 34px sans-serif' : 'bold 22px sans-serif';
+                ctx.fillStyle = this.isBoss ? '#ffbe0b' : '#ffd166';
+                ctx.strokeStyle = '#03045e';
+                ctx.lineWidth = 4;
+                ctx.textAlign = 'center';
                 ctx.strokeText(this.text, this.x, this.y);
                 ctx.fillText(this.text, this.x, this.y);
                 ctx.restore();
             }
         }
 
-        function createExplosion(x, y, color, count = 25) {
+        function createExplosion(x, y, color, count = 25, isBig = false) {
+            shockwaves.push(new Shockwave(x, y, color, isBig ? 140 : 65));
             for (let i = 0; i < count; i++) {
-                particles.push(new Particle(x, y, color));
+                particles.push(new Particle(x, y, color, false));
+            }
+            const coins = isBig ? 18 : 5;
+            for (let i = 0; i < coins; i++) {
+                particles.push(new Particle(x, y, '#ffd166', true));
             }
         }
 
@@ -337,57 +621,142 @@
             p1.angle = Math.atan2(e.clientY - p1.y, e.clientX - p1.x);
         });
 
-        canvas.addEventListener('mousedown', (e) => {
-            if (e.button !== 0) return;
-            const p1 = turrets[0];
-            p1.angle = Math.atan2(e.clientY - p1.y, e.clientX - p1.x);
-            if (score >= 10) {
-                score -= 10;
+        canvas.addEventListener('mousedown', () => {
+            const cost = gunPower === 3 ? 50 : (gunPower === 2 ? 25 : 10);
+            if (score >= cost) {
+                score -= cost;
                 scoreEl.innerText = score;
-                bullets.push(new Bullet(p1.x, p1.y, p1.angle, p1.color));
+                const p1 = turrets[0];
+                if (gunPower === 2) {
+                    const perpX = Math.cos(p1.angle + Math.PI / 2) * 10;
+                    const perpY = Math.sin(p1.angle + Math.PI / 2) * 10;
+                    bullets.push(new Bullet(p1.x + perpX, p1.y + perpY, p1.angle, p1.color, gunPower));
+                    bullets.push(new Bullet(p1.x - perpX, p1.y - perpY, p1.angle, p1.color, gunPower));
+                } else {
+                    bullets.push(new Bullet(p1.x, p1.y, p1.angle, p1.color, gunPower));
+                }
             }
         });
 
-        setInterval(() => {
-            if (fishes.length < 15) {
-                fishes.push(new Fish(false));
-            }
-        }, 1200);
+        // สร้างฝูงปลาเริ่มต้น
+        for (let i = 0; i < 10; i++) {
+            const f = new Fish(false);
+            f.x = Math.random() * canvas.width;
+            fishes.push(f);
+        }
 
         setInterval(() => {
-            if (!fishes.some(f => f.isBoss)) {
-                fishes.push(new Fish(true));
-            }
-        }, 25000);
+            if (fishes.length < 16) fishes.push(new Fish(false));
+        }, 1100);
+
+        setInterval(() => {
+            if (!fishes.some(f => f.isBoss)) fishes.push(new Fish(true));
+        }, 22000);
 
         function toggleDonate(show) {
             document.getElementById('donate-modal').style.display = show ? 'flex' : 'none';
         }
 
-        function gameLoop() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // วาดฟองอากาศพื้นหลัง
+        function drawEnvironment() {
+            // ลำแสงส่องจากผิวน้ำ
             ctx.save();
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+            const rayGrad = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.8);
+            rayGrad.addColorStop(0, 'rgba(144, 224, 239, 0.14)');
+            rayGrad.addColorStop(1, 'rgba(144, 224, 239, 0)');
+            ctx.fillStyle = rayGrad;
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.moveTo(canvas.width * (0.15 + i * 0.18), 0);
+                ctx.lineTo(canvas.width * (0.25 + i * 0.18), 0);
+                ctx.lineTo(canvas.width * (0.38 + i * 0.18), canvas.height * 0.85);
+                ctx.lineTo(canvas.width * (0.05 + i * 0.18), canvas.height * 0.85);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // วาดสาหร่ายพริ้วไหวด้านล่าง
+            const time = Date.now() * 0.002;
+            seaweeds.forEach(s => {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(s.x, canvas.height);
+                const sway = Math.sin(time + s.phase) * 20;
+                ctx.quadraticCurveTo(s.x + sway, canvas.height - s.height * 0.5, s.x + sway * 1.4, canvas.height - s.height);
+                ctx.lineWidth = 10;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = s.color;
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // วาดฟองอากาศลอยขึ้น
             bubbles.forEach(b => {
                 b.y -= b.speed;
+                b.wobble += 0.04;
                 if (b.y < -10) {
                     b.y = canvas.height + 10;
                     b.x = Math.random() * canvas.width;
                 }
+                ctx.save();
                 ctx.beginPath();
-                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.arc(b.x + Math.sin(b.wobble) * 5, b.y, b.r, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(202, 240, 248, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
             });
-            ctx.restore();
+        }
+
+        function drawTurrets() {
+            turrets.forEach((t, idx) => {
+                ctx.save();
+                ctx.translate(t.x, t.y);
+
+                // ฐานปืนใหญ่แบบมีมิติ
+                ctx.beginPath();
+                ctx.arc(0, 0, 32, 0, Math.PI * 2);
+                ctx.fillStyle = t.baseColor;
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = t.color;
+                ctx.stroke();
+
+                // ลำกล้องปืนหมุนตามเมาส์
+                ctx.rotate(t.angle);
+                const barrelGrad = ctx.createLinearGradient(0, -12, 0, 12);
+                barrelGrad.addColorStop(0, '#ffffff');
+                barrelGrad.addColorStop(0.5, t.color);
+                barrelGrad.addColorStop(1, '#333333');
+
+                ctx.fillStyle = barrelGrad;
+                ctx.beginPath();
+                ctx.roundRect(0, -11, 52, 22, 6);
+                ctx.fill();
+
+                // ปลายกระบอกปืน
+                ctx.fillStyle = '#001220';
+                ctx.fillRect(46, -13, 8, 26);
+
+                // แกนกลางปืน
+                ctx.beginPath();
+                ctx.arc(0, 0, 16, 0, Math.PI * 2);
+                ctx.fillStyle = t.color;
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawEnvironment();
 
             for (let i = bullets.length - 1; i >= 0; i--) {
                 const b = bullets[i];
                 b.update();
                 b.draw();
 
-                if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) {
+                if (b.x < -50 || b.x > canvas.width + 50 || b.y < -50 || b.y > canvas.height + 50) {
                     bullets.splice(i, 1);
                     continue;
                 }
@@ -395,16 +764,19 @@
                 for (let j = fishes.length - 1; j >= 0; j--) {
                     const f = fishes[j];
                     const dist = Math.hypot(b.x - f.x, b.y - f.y);
-                    if (dist < f.radius + b.radius) {
-                        f.hp--;
-                        createExplosion(b.x, b.y, '#ffffff', 6);
+                    if (dist < f.radius * 0.9 + b.radius) {
+                        f.hp -= b.power;
+                        f.hitFlash = 4;
+                        for (let k = 0; k < 7; k++) {
+                            particles.push(new Particle(b.x, b.y, '#ffffff', false));
+                        }
                         bullets.splice(i, 1);
 
                         if (f.hp <= 0) {
                             score += f.points;
                             scoreEl.innerText = score;
-                            createExplosion(f.x, f.y, f.isBoss ? '#ffd166' : f.color, f.isBoss ? 80 : 30);
-                            floatingTexts.push(new FloatingText(f.x, f.y, `+${f.points}`));
+                            createExplosion(f.x, f.y, f.isBoss ? '#ffbe0b' : f.type.c1, f.isBoss ? 75 : 28, f.isBoss);
+                            floatingTexts.push(new FloatingText(f.x, f.y, `+${f.points}`, f.isBoss));
                             fishes.splice(j, 1);
                         }
                         break;
@@ -416,44 +788,29 @@
                 const f = fishes[i];
                 f.update();
                 f.draw();
-                if (f.x < -200 || f.x > canvas.width + 200) {
+                if (f.x < -250 || f.x > canvas.width + 250) {
                     fishes.splice(i, 1);
                 }
             }
 
-            // อัปเดตตำแหน่งปืนตามขนาดจอปัจจุบัน
-            const currentTurrets = getTurrets();
-            turrets[0].x = currentTurrets[0].x;
-            turrets[0].y = currentTurrets[0].y;
-            for (let k = 1; k < 4; k++) {
-                turrets[k].x = currentTurrets[k].x;
-                turrets[k].y = currentTurrets[k].y;
+            drawTurrets();
+
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                shockwaves[i].update();
+                shockwaves[i].draw();
+                if (shockwaves[i].alpha <= 0) shockwaves.splice(i, 1);
             }
 
-            turrets.forEach((t) => {
-                ctx.save();
-                ctx.translate(t.x, t.y);
-                ctx.rotate(t.angle);
-                ctx.fillStyle = t.color;
-                ctx.fillRect(0, -10, 45, 20);
-                ctx.beginPath();
-                ctx.arc(0, 0, 22, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            });
-
-            for (let idx = particles.length - 1; idx >= 0; idx--) {
-                const p = particles[idx];
-                p.update();
-                p.draw();
-                if (p.alpha <= 0) particles.splice(idx, 1);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].alpha <= 0) particles.splice(i, 1);
             }
 
-            for (let idx = floatingTexts.length - 1; idx >= 0; idx--) {
-                const ft = floatingTexts[idx];
-                ft.update();
-                ft.draw();
-                if (ft.alpha <= 0) floatingTexts.splice(idx, 1);
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                floatingTexts[i].update();
+                floatingTexts[i].draw();
+                if (floatingTexts[i].alpha <= 0) floatingTexts.splice(i, 1);
             }
 
             requestAnimationFrame(gameLoop);

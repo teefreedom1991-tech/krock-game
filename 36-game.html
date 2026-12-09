@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมทายสัตว์มะก่องถี่ (เล่นกับเพื่อน)</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background: #f4f6f9; padding: 20px; max-width: 600px; margin: auto; color: #333; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        h2, h3 { margin-top: 0; text-align: center; }
+        .row { display: flex; gap: 10px; margin-bottom: 10px; }
+        input, select, button { padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
+        input, select { flex: 1; }
+        button { background: #2b7de9; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #1b66c9; }
+        .btn-draw { background: #e67e22; width: 100%; font-size: 18px; padding: 12px; }
+        .btn-draw:hover { background: #d35400; }
+        .result-box { text-align: center; font-size: 22px; font-weight: bold; color: #d35400; padding: 15px; background: #fff8e7; border-radius: 8px; margin-top: 10px; }
+        .player-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .badge { background: #eee; padding: 2px 8px; border-radius: 12px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>🎲 เกมทายสัตว์มะก่องถี่ (36 ตัว)</h2>
+        <div class="row">
+            <input type="text" id="playerName" placeholder="ชื่อเพื่อน (เช่น ต้น, เมย์)">
+            <select id="animalSelect"></select>
+        </div>
+        <button style="width:100%" onclick="addPick()">+ ลงชื่อทายสัตว์</button>
+    </div>
+
+    <div class="card">
+        <h3>รายชื่อคนทายรอบนี้</h3>
+        <div id="pickList">ยังไม่มีคนลงชื่อ</div>
+        <hr style="border:0; border-top:1px solid #eee; margin: 15px 0;">
+        <button class="btn-draw" onclick="drawWinner()">🎯 สุ่มเปิดป้ายสัตว์ประจำรอบ!</button>
+        <div id="resultBox" class="result-box" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+        <h3>🏆 ตารางคะแนนสะสม</h3>
+        <div id="scoreBoard">ยังไม่มีคะแนน</div>
+    </div>
+
+    <script>
+        const animals = [
+            { id: 1, name: "ลิง", pair: 18 }, { id: 2, name: "กระต่าย", pair: 5 },
+            { id: 3, name: "ปลาเงิน", pair: 35 }, { id: 4, name: "ก่าแก่", pair: 16 },
+            { id: 5, name: "แหวน", pair: 2 }, { id: 6, name: "ไก่", pair: 28 },
+            { id: 7, name: "แม่ขาว", pair: 32 }, { id: 8, name: "เห็น", pair: 20 },
+            { id: 9, name: "หมา", pair: 14 }, { id: 10, name: "กาปุ้ง", pair: 25 },
+            { id: 11, name: "เต่า", pair: 27 }, { id: 12, name: "เป็ด", pair: 33 },
+            { id: 13, name: "ม้า", pair: 26 }, { id: 14, name: "หนู", pair: 9 },
+            { id: 15, name: "หอย", pair: 31 }, { id: 16, name: "นกแดง", pair: 4 },
+            { id: 17, name: "แมว", pair: 19 }, { id: 18, name: "ปลาดำ", pair: 1 },
+            { id: 19, name: "สิงโต", pair: 17 }, { id: 20, name: "ช้าง", pair: 8 },
+            { id: 21, name: "ปู", pair: 36 }, { id: 22, name: "แพะ", pair: 23 },
+            { id: 23, name: "กาดำ", pair: 22 }, { id: 24, name: "เสือ", pair: 29 },
+            { id: 25, name: "วัว", pair: 10 }, { id: 26, name: "นกยูง", pair: 13 },
+            { id: 27, name: "ผีเสื้อ", pair: 11 }, { id: 28, name: "ปลาไหล", pair: 6 },
+            { id: 29, name: "นกยาง", pair: 24 }, { id: 30, name: "กบ", pair: 34 },
+            { id: 31, name: "ผึ้ง", pair: 15 }, { id: 32, name: "กวาง", pair: 7 },
+            { id: 33, name: "งู", pair: 12 }, { id: 34, name: "หมู", pair: 30 },
+            { id: 35, name: "ไส้เดือน", pair: 3 }, { id: 36, name: "นาก", pair: 21 }
+        ];
+
+        let currentPicks = [];
+        let scores = {};
+
+        // เติมตัวเลือกสัตว์ลงใน Dropdown
+        const select = document.getElementById('animalSelect');
+        animals.forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a.id;
+            opt.textContent = ${a.id}. ${a.name};
+            select.appendChild(opt);
+        });
+
+        function addPick() {
+            const name = document.getElementById('playerName').value.trim();
+            const animalId = parseInt(select.value);
+            if (!name) return alert("กรุณาใส่ชื่อเพื่อนก่อนครับ");
+
+            const animal = animals.find(a => a.id === animalId);
+            currentPicks.push({ name, animal });
+            document.getElementById('playerName').value = '';
+            renderPicks();
+        }
+
+        function renderPicks() {
+            const container = document.getElementById('pickList');
+            if (currentPicks.length === 0) {
+                container.innerHTML = "ยังไม่มีคนลงชื่อ";
+                return;
+            }
+            container.innerHTML = currentPicks.map(p => `
+                <div class="player-item">
+                    <span>👤 <strong>${p.name}</strong></span>
+                    <span class="badge">ทาย: ${p.animal.id}. ${p.animal.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function drawWinner() {
+            if (currentPicks.length === 0) return alert("ต้องมีคนลงชื่อทายก่อนสุ่มครับ!");
+            
+            const win = animals[Math.floor(Math.random() * animals.length)];
+            const pairAnimal = animals.find(a => a.id === win.pair);
+            
+            const resBox = document.getElementById('resultBox');
+            resBox.style.display = 'block';
+            resBox.innerHTML =🎉 ออกตัวที่ ${win.id}. ${win.name}<br><small style="font-size:14px; color:#666;">(ตัวคู่คือ ${pairAnimal.id}. ${pairAnimal.name})</small>`;
+
+            // คำนวณคะแนน: ทายตรงตัวได้ 3 แต้ม, ทายโดนตัวคู่ได้ 1 แต้ม
+            currentPicks.forEach(p => {
+                if (!scores[p.name]) scores[p.name] = 0;
+                if (p.animal.id === win.id) scores[p.name] += 3;
+                else if (p.animal.id === win.pair) scores[p.name] += 1;
+            });
+
+            currentPicks = [];
+            renderPicks();
+            renderScores();
+        }
+
+        function renderScores() {
+            const board = document.getElementById('scoreBoard');
+            const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            board.innerHTML = sorted.map(([name, pts]) => `
+                <div class="player-item">
+                    <span>${name}</span>
+                    <strong>${pts} คะแนน</strong>
+                </div>
+            `).join('');
+        }
+    </script>
+
+</body>
+</html>

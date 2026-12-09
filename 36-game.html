@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>เกมทายสัตว์มะก่องถี่ (เล่นกับเพื่อน)</title>
     <style>
-        body { font-family: 'Sarabun', sans-serif; background: #f4f6f9; padding: 20px; max-width: 600px; margin: auto; color: #333; }
+        body { font-family: sans-serif; background: #f4f6f9; padding: 20px; max-width: 600px; margin: auto; color: #333; }
         .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
         h2, h3 { margin-top: 0; text-align: center; }
         .row { display: flex; gap: 10px; margin-bottom: 10px; }
@@ -26,7 +26,44 @@
         <h2>🎲 เกมทายสัตว์มะก่องถี่ (36 ตัว)</h2>
         <div class="row">
             <input type="text" id="playerName" placeholder="ชื่อเพื่อน (เช่น ต้น, เมย์)">
-            <select id="animalSelect"></select>
+            <select id="animalSelect">
+                <option value="1">1. ลิง</option>
+                <option value="2">2. กระต่าย</option>
+                <option value="3">3. ปลาเงิน</option>
+                <option value="4">4. ก่าแก่</option>
+                <option value="5">5. แหวน</option>
+                <option value="6">6. ไก่</option>
+                <option value="7">7. แม่ขาว</option>
+                <option value="8">8. เห็น</option>
+                <option value="9">9. หมา</option>
+                <option value="10">10. กาปุ้ง</option>
+                <option value="11">11. เต่า</option>
+                <option value="12">12. เป็ด</option>
+                <option value="13">13. ม้า</option>
+                <option value="14">14. หนู</option>
+                <option value="15">15. หอย</option>
+                <option value="16">16. นกแดง</option>
+                <option value="17">17. แมว</option>
+                <option value="18">18. ปลาดำ</option>
+                <option value="19">19. สิงโต</option>
+                <option value="20">20. ช้าง</option>
+                <option value="21">21. ปู</option>
+                <option value="22">22. แพะ</option>
+                <option value="23">23. กาดำ</option>
+                <option value="24">24. เสือ</option>
+                <option value="25">25. วัว</option>
+                <option value="26">26. นกยูง</option>
+                <option value="27">27. ผีเสื้อ</option>
+                <option value="28">28. ปลาไหล</option>
+                <option value="29">29. นกยาง</option>
+                <option value="30">30. กบ</option>
+                <option value="31">31. ผึ้ง</option>
+                <option value="32">32. กวาง</option>
+                <option value="33">33. งู</option>
+                <option value="34">34. หมู</option>
+                <option value="35">35. ไส้เดือน</option>
+                <option value="36">36. นาก</option>
+            </select>
         </div>
         <button style="width:100%" onclick="addPick()">+ ลงชื่อทายสัตว์</button>
     </div>
@@ -69,18 +106,9 @@
         let currentPicks = [];
         let scores = {};
 
-        // เติมตัวเลือกสัตว์ลงใน Dropdown
-        const select = document.getElementById('animalSelect');
-        animals.forEach(a => {
-            const opt = document.createElement('option');
-            opt.value = a.id;
-            opt.textContent = ${a.id}. ${a.name};
-            select.appendChild(opt);
-        });
-
         function addPick() {
             const name = document.getElementById('playerName').value.trim();
-            const animalId = parseInt(select.value);
+            const animalId = parseInt(document.getElementById('animalSelect').value);
             if (!name) return alert("กรุณาใส่ชื่อเพื่อนก่อนครับ");
 
             const animal = animals.find(a => a.id === animalId);
@@ -113,7 +141,6 @@
             resBox.style.display = 'block';
             resBox.innerHTML =🎉 ออกตัวที่ ${win.id}. ${win.name}<br><small style="font-size:14px; color:#666;">(ตัวคู่คือ ${pairAnimal.id}. ${pairAnimal.name})</small>`;
 
-            // คำนวณคะแนน: ทายตรงตัวได้ 3 แต้ม, ทายโดนตัวคู่ได้ 1 แต้ม
             currentPicks.forEach(p => {
                 if (!scores[p.name]) scores[p.name] = 0;
                 if (p.animal.id === win.id) scores[p.name] += 3;

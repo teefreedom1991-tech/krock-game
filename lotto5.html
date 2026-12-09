@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>มะก่องถี่ - เกมหวยสัตว์ 36 ตัว</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-dark: #120b0d;
+    --bg-panel: #1f1316;
+    --bg-card: #2a191d;
+    --gold: #f5c542;
+    --gold-light: #ffe082;
+    --gold-dark: #b8860b;
+    --red: #d92b3a;
+    --red-dark: #8c1620;
+    --green: #2ecc71;
+    --text-main: #fff8f0;
+    --text-muted: #c9b2b5;
+    --border-gold: rgba(245, 197, 66, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Prompt', sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    background-image: radial-gradient(circle at top, #2e1218 0%, #120b0d 75%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(180deg, #3b0d14 0%, #1f1316 100%);
+    border-bottom: 2px solid var(--gold-dark);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 0 12px rgba(245, 197, 66, 0.4);
+  }
+
+  .brand h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+
+  .brand p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border-gold);
+    padding: 6px 14px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+
+  .stat-pill span.val {
+    font-weight: 700;
+    color: var(--gold);
+    font-size: 1.05rem;
+  }
+
+  .btn-topup {
+    background: linear-gradient(135deg, #27ae60, #1e8449);
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .btn-topup:hover {
+    transform: scale(1.05);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1260px;
+    margin: 20px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr 390px;
+    gap: 20px;
+  }
+
+  @media (max-width: 980px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Panels */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-gold);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .panel-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--gold-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .search-box {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border-gold);
+    color: var(--text-main);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    width: 190px;
+    outline: none;
+  }
+
+  .search-box:focus {
+    border-color: var(--gold);
+  }
+
+  /* 36 Animals Grid */
+  .animals-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .animals-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .animals-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+  }
+
+  .animal-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 10px 6px 8px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s ease;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .animal-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    background: #362025;
+  }
+
+  .animal-card.selected {
+    border: 2px solid var(--gold);
+    background: linear-gradient(180deg, rgba(245, 197, 66, 0.25) 0%, rgba(217, 43, 58, 0.25) 100%);
+    box-shadow: 0 0 14px rgba(245, 197, 66, 0.35);
+  }
+
+  .animal-card.pair-hover {
+    border: 2px dashed #5dade2;
+    background: rgba(52, 152, 219, 0.15);
+  }
+
+  .animal-card.winner-glow {
+    border: 2px solid var(--green);
+    background: rgba(46, 204, 113, 0.25);
+    box-shadow: 0 0 18px rgba(46, 204, 113, 0.6);
+    animation: pulseWin 1s infinite alternate;
+  }
+
+  @keyframes pulseWin {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+  }
+
+  .card-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+    margin-bottom: 2px;
+  }
+
+  .num-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(0,0,0,0.55);
+    color: var(--gold);
+    padding: 1px 6px;
+    border-radius: 6px;
+  }
+
+  .pair-badge {
+    font-size: 0.65rem;
+    color: #85c1e9;
+    background: rgba(52, 152, 219, 0.18);
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid rgba(52, 152, 219, 0.35);
+  }
+
+  .animal-emoji {
+    font-size: 1.9rem;
+    line-height: 1.2;
+    margin: 2px 0;
+  }
+
+  .animal-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .animal-bet-tag {
+    margin-top: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: var(--red);
+    color: #fff;
+    padding: 1px 7px;
+    border-radius: 999px;
+    min-height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .animal-bet-tag.empty {
+    background: transparent;
+    color: transparent;
+  }
+
+  /* Right Sidebar Controls */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Bet Type Selector */
+  .bet-type-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(0,0,0,0.45);
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border-gold);
+  }
+
+  .bet-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 8px 4px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .bet-tab.active {
+    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(217, 43, 58, 0.5);
+  }
+
+  .bet-tab small {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--gold-light);
+  }
+
+  .mode-hint {
+    background: rgba(245, 197, 66, 0.1);
+    border-left: 3px solid var(--gold);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: var(--gold-light);
+    margin-top: 10px;
+    line-height: 1.45;
+  }
+
+  /* Amount Controls */
+  .amount-section {
+    margin-top: 12px;
+  }
+
+  .amount-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .chip-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .chip-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    color: var(--gold);
+    padding: 6px 2px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .chip-btn:hover, .chip-btn.active {
+    background: var(--gold);
+    color: #1a0f12;
+  }
+
+  .amount-input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .amount-input {
+    flex: 1;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--border-gold);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .btn-add-bet {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #1a0f12;
+    border: none;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-add-bet:hover {
+    filter: brightness(1.1);
+  }
+
+  /* Selected Preview Box */
+  .selection-box {
+    background: rgba(0,0,0,0.35);
+    border: 1px dashed var(--border-gold);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 10px;
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .selected-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sel-pill {
+    background: rgba(245, 197, 66, 0.2);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .sel-pill button {
+    background: none;
+    border: none;
+    color: #ff7675;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  /* Bet Slip List */
+  .slip-list {
+    max-height: 230px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+    padding-right: 4px;
+  }
+
+  .slip-list::-webkit-scrollbar {
+    width: 5px;
+  }
+  .slip-list::-webkit-scrollbar-thumb {
+    background: var(--gold-dark);
+    border-radius: 4px;
+  }
+
+  .slip-item {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+  }
+
+  .slip-item-info strong {
+    color: var(--gold-light);
+    display: block;
+    font-size: 0.88rem;
+  }
+
+  .slip-item-info span {
+    color: var(--text-muted);
+    font-size: 0.76rem;
+  }
+
+  .slip-item-right {
+    text-align: right;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .slip-amt {
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .slip-win {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--green);
+  }
+
+  .btn-del-item {
+    background: rgba(217, 43, 58, 0.25);
+    border: 1px solid rgba(217, 43, 58, 0.5);
+    color: #ff8a93;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+
+  .slip-summary {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    margin-top: 10px;
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+
+  .btn-draw {
+    width: 100%;
+    margin-top: 12px;
+    background: linear-gradient(135deg, #e74c3c, #961622);
+    color: #fff;
+    border: 2px solid var(--gold);
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.45);
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-draw:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(245, 197, 66, 0.5);
+  }
+
+  .btn-draw:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-clear-all {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .btn-clear-all:hover {
+    color: #fff;
+    border-color: #fff;
+  }
+
+  /* History Strip */
+  .history-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .hist-badge {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 10px;
+    padding: 6px 10px;
+    min-width: 82px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .hist-badge .round-lbl {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  .hist-badge .hist-ani {
+    font-size: 1.2rem;
+    margin: 2px 0;
+  }
+
+  .hist-badge .hist-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  /* Draw Animation & Result Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 16px;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-box {
+    background: linear-gradient(180deg, #2b151a 0%, #170c0f 100%);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    max-width: 440px;
+    width: 100%;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(245, 197, 66, 0.35);
+    animation: popIn 0.25s ease;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.88); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .slot-window {
+    background: #0d0708;
+    border: 2px solid var(--gold-dark);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 16px 0;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.9);
+  }
+
+  .slot-emoji {
+    font-size: 4.2rem;
+    line-height: 1.1;
+  }
+
+  .slot-name {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-top: 6px;
+  }
+
+  .slot-num {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .result-breakdown {
+    background: rgba(0,0,0,0.4);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 14px 0;
+    text-align: left;
+    font-size: 0.85rem;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  .win-banner {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-top: 6px;
+  }
+
+  .lose-banner {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #ff7675;
+    margin-top: 6px;
+  }
+
+  .btn-close-modal {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #1a0f12;
+    border: none;
+    padding: 10px 28px;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  /* Rules Box */
+  .rules-card {
+    margin-top: 16px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .rules-card strong {
+    color: var(--gold-light);
+  }
+
+  .pair-table-toggle {
+    background: rgba(52, 152, 219, 0.18);
+    border: 1px solid rgba(52, 152, 219, 0.45);
+    color: #85c1e9;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .pair-reference-grid {
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  @media (max-width: 600px) {
+    .pair-reference-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .pair-reference-grid.open {
+    display: grid;
+  }
+
+  .pair-ref-item {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.76rem;
+    color: var(--text-main);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #33191e;
+    border: 1px solid var(--gold);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    transition: transform 0.25s ease;
+    z-index: 1000;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🏮</div>
+    <div>
+      <h1>มะก่องถี่ (หวยสัตว์ 36 ตัว)</h1>
+      <p>ตำราตัวคู่ 18 คู่มาตรฐาน • เล่นง่าย ลุ้นสนุก</p>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">
+      <span>งวดที่:</span>
+      <span class="val" id="roundDisplay">1</span>
+    </div>
+    <div class="stat-pill">
+      <span>เครดิตคงเหลือ:</span>
+      <span class="val" id="balanceDisplay">1,000</span>
+      <span>บาท</span>
+      <button class="btn-topup" onclick="topUp()">+ เติมเงิน</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Left Column: 36 Animals Board -->
+  <div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🐾 กระดานสัตว์ 36 ตัว (คลิกเลือกเพื่อแทง)</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="pair-table-toggle" onclick="togglePairRef()">📖 ดูตารางตัวคู่ (18 คู่)</button>
+          <input type="text" id="searchInput" class="search-box" placeholder="🔍 ค้นหาชื่อ หรือ เลข..." oninput="renderGrid()">
+        </div>
+      </div>
+
+      <div id="pairRefGrid" class="pair-reference-grid"></div>
+
+      <div class="animals-grid" id="animalsGrid"></div>
+
+      <div class="rules-card">
+        <strong>📜 กติกาการจ่ายรางวัลมะก่องถี่:</strong><br>
+        • <strong>แทงตัวเดียว (เต็ง):</strong> เลือก 1 ตัว อัตราจ่าย <strong>1 ต่อ 30</strong> (แทง 10 ได้ 300)<br>
+        • <strong>แทงเป็นคู่ (ตัวคู่ตามตำรา 18 คู่):</strong> คลิก 1 ตัว ระบบดึงตัวคู่ให้อัตโนมัติทันที! ระบบจะ<strong>หารเงินเดิมพันออกเป็น 2 ตัว</strong> (ตัวละครึ่งหนึ่ง) หากตัวใดตัวหนึ่งในคู่ออกรางวัล รับเงินรางวัล <strong>30 เท่าของยอดหารครึ่ง</strong> (หรือเท่ากับ 15 เท่าของยอดแทงรวม)<br>
+        • <strong>แทงหลายตัว (ชุด):</strong> เลือกได้ตั้งแต่ 2 ถึง 10 ตัว ระบบจะ<strong>หารเงินเดิมพันเฉลี่ยให้ทุกตัวเท่าๆ กัน</strong> หากตัวใดตัวหนึ่งในชุดออกรางวัล รับเงินรางวัล <strong>30 เท่าของยอดที่หารได้ต่อตัว</strong>
+      </div>
+    </div>
+
+    <!-- Recent Results History -->
+    <div class="panel" style="margin-top: 16px;">
+      <div class="panel-header" style="margin-bottom: 10px;">
+        <div class="panel-title">📜 สถิติผลรางวัลย้อนหลัง</div>
+        <span style="font-size: 0.78rem; color: var(--text-muted);" id="historyCount">ยังไม่มีประวัติการออกรางวัล</span>
+      </div>
+      <div class="history-strip" id="historyStrip">
+        <div style="color: var(--text-muted); font-size: 0.82rem; padding: 6px;">เริ่มวางเดิมพันแล้วกด "หมุนออกรางวัล" เพื่อดูสถิติ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Betting Controls & Slip -->
+  <div class="sidebar">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🎯 เลือกรูปแบบการแทง</div>
+      </div>
+
+      <div class="bet-type-tabs">
+        <button class="bet-tab active" id="tab-single" onclick="setBetMode('single')">
+          ตัวเดียว
+          <small>จ่าย 1:30</small>
+        </button>
+        <button class="bet-tab" id="tab-pair" onclick="setBetMode('pair')">
+          ซื้อเป็นคู่
+          <small>คลิก 1 ได้ 2 อัตโนมัติ</small>
+        </button>
+        <button class="bet-tab" id="tab-multi" onclick="setBetMode('multi')">
+          ซื้อหลายตัว
+          <small>หารเฉลี่ย • จ่าย 1:30</small>
+        </button>
+      </div>
+
+      <div class="mode-hint" id="modeHint">
+        💡 <strong>โหมดตัวเดียว:</strong> คลิกเลือกสัตว์ที่ต้องการ 1 ตัวบนกระดาน อัตราจ่ายเต็ม 1 ต่อ 30
+      </div>
+
+      <!-- Selected Preview -->
+      <div class="selection-box">
+        <div id="selectionPlaceholder" style="color: var(--text-muted); font-size: 0.8rem; text-align: center;">
+          ยังไม่ได้เลือกสัตว์บนกระดาน
+        </div>
+        <div class="selected-pills" id="selectedPills"></div>
+      </div>
+
+      <!-- Bet Amount -->
+      <div class="amount-section">
+        <div class="amount-label">
+          <span>จำนวนเงินเดิมพันรวม (บาท)</span>
+          <span id="perAnimalCalc" style="color: var(--gold-light); font-size: 0.78rem;"></span>
+        </div>
+        <div class="chip-grid">
+          <button class="chip-btn" onclick="setAmount(10)">10</button>
+          <button class="chip-btn active" onclick="setAmount(20)">20</button>
+          <button class="chip-btn" onclick="setAmount(50)">50</button>
+          <button class="chip-btn" onclick="setAmount(100)">100</button>
+          <button class="chip-btn" onclick="setAmount(500)">500</button>
+        </div>
+        <div class="amount-input-row">
+          <input type="number" id="betAmountInput" class="amount-input" value="20" min="1" oninput="updatePerAnimalHint()">
+          <button class="btn-add-bet" onclick="addToSlip()">+ เพิ่มลงโพย</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bet Slip -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🧾 โพยเดิมพันงวดที่ <span id="slipRound">1</span></div>
+        <button class="btn-clear-all" onclick="clearSlip()">ล้างโพย</button>
+      </div>
+
+      <div class="slip-list" id="slipList">
+        <div style="text-align:center; color: var(--text-muted); font-size: 0.82rem; padding: 20px 0;">
+          ยังไม่มีรายการแทงในงวดนี้
+        </div>
+      </div>
+
+      <div class="slip-summary">
+        <span>ยอดแทงรวมทั้งหมด:</span>
+        <strong style="color: var(--gold); font-size: 1.1rem;"><span id="totalBetDisplay">0</span> บาท</strong>
+      </div>
+
+      <button class="btn-draw" id="btnDraw" onclick="startDraw()">🎲 หมุนออกรางวัล</button>
+    </div>
+  </div>
+</div>
+
+<!-- Draw Modal -->
+<div class="modal-overlay" id="drawModal">
+  <div class="modal-box">
+    <h2 style="color: var(--gold); font-size: 1.3rem;" id="modalTitle">🎲 กำลังเสี่ยงทายออกรางวัล...</h2>
+    <div class="slot-window">
+      <div class="slot-emoji" id="slotEmoji">🏮</div>
+      <div class="slot-name" id="slotName">กำลังสุ่ม...</div>
+      <div class="slot-num" id="slotNum">หมายเลข --</div>
+    </div>
+    <div id="resultSummaryArea" style="display:none;">
+      <div id="winLoseBanner"></div>
+      <div class="result-breakdown" id="resultBreakdown"></div>
+      <button class="btn-close-modal" onclick="closeModal()">เล่นงวดถัดไป</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ข้อมูลสัตว์ 36 ตัว เรียงตามหมายเลข 1-36 ตามภาพตำรามะก่องถี่
+  const ANIMALS = [
+    { id: 1,  name: "ลิง",       emoji: "🐒" },
+    { id: 2,  name: "กระต่าย",   emoji: "🐇" },
+    { id: 3,  name: "ปลาเงิน",   emoji: "🐟" },
+    { id: 4,  name: "ก่าแก่",    emoji: "🦎" },
+    { id: 5,  name: "แหวน",      emoji: "💍" },
+    { id: 6,  name: "ไก่",       emoji: "🐓" },
+    { id: 7,  name: "แม่ขาว",    emoji: "👩🏻‍🦳" },
+    { id: 8,  name: "เห็น",      emoji: "🦔" },
+    { id: 9,  name: "หมา",       emoji: "🐕" },
+    { id: 10, name: "กาบุ้ง",    emoji: "🕷️" },
+    { id: 11, name: "เต่า",      emoji: "🐢" },
+    { id: 12, name: "เป็ด",      emoji: "🦆" },
+    { id: 13, name: "ม้า",       emoji: "🐎" },
+    { id: 14, name: "หนู",       emoji: "🐀" },
+    { id: 15, name: "หอย",       emoji: "🐚" },
+    { id: 16, name: "นกแดง",     emoji: "🦜" },
+    { id: 17, name: "แมว",       emoji: "🐈" },
+    { id: 18, name: "ปลาดำ",     emoji: "🐋" },
+    { id: 19, name: "สิงโต",     emoji: "🦁" },
+    { id: 20, name: "ช้าง",      emoji: "🐘" },
+    { id: 21, name: "ปู",        emoji: "🦀" },
+    { id: 22, name: "แพะ",       emoji: "🐐" },
+    { id: 23, name: "กาดำ",      emoji: "🐦‍⬛" },
+    { id: 24, name: "เสือ",      emoji: "🐅" },
+    { id: 25, name: "วัว",       emoji: "🐂" },
+    { id: 26, name: "นกยูง",     emoji: "🦚" },
+    { id: 27, name: "ผีเสื้อ",   emoji: "🦋" },
+    { id: 28, name: "ปลาไหล",    emoji: "🐍" },
+    { id: 29, name: "นกยาง",     emoji: "🦢" },
+    { id: 30, name: "กบ",        emoji: "🐸" },
+    { id: 31, name: "ผึ้ง",      emoji: "🐝" },
+    { id: 32, name: "กวาง",      emoji: "🦌" },
+    { id: 33, name: "งู",        emoji: "🐍" },
+    { id: 34, name: "หมู",       emoji: "🐖" },
+    { id: 35, name: "ไส้เดือน",  emoji: "🪱" },
+    { id: 36, name: "นาก",       emoji: "🦦" }
+  ];
+
+  // ตารางตัวคู่ 18 คู่ ตามรูปภาพตำรามะก่องถี่
+  const PAIRS_LIST = [
+    [1, 18],  // ลิง - ปลาดำ
+    [2, 5],   // กระต่าย - แหวน
+    [3, 35],  // ปลาเงิน - ไส้เดือน
+    [4, 16],  // ก่าแก่ - นกแดง
+    [6, 28],  // ไก่ - ปลาไหล
+    [7, 32],  // แม่ขาว - กวาง
+    [8, 20],  // เห็น - ช้าง
+    [9, 14],  // หมา - หนู
+    [10, 25], // กาบุ้ง - วัว
+    [11, 27], // เต่า - ผีเสื้อ
+    [12, 33], // เป็ด - งู
+    [13, 26], // ม้า - นกยูง
+    [15, 31], // หอย - ผึ้ง
+    [17, 19], // แมว - สิงโต
+    [21, 36], // ปู - นาก
+    [22, 23], // แพะ - กาดำ
+    [24, 29], // เสือ - นกยาง
+    [30, 34]  // กบ - หมู
+  ];
+
+  // สร้าง Map ค้นหาตัวคู่แบบรวดเร็ว (สองทาง)
+  const PAIR_MAP = {};
+  PAIRS_LIST.forEach(([a, b]) => {
+    PAIR_MAP[a] = b;
+    PAIR_MAP[b] = a;
+  });
+
+  // State
+  let balance = 1000;
+  let round = 1;
+  let betMode = 'single'; // 'single' | 'pair' | 'multi'
+  let selectedIds = [];
+  let betSlip = []; // { id, mode, animalIds: [], totalAmount, perAnimalAmount }
+  let history = [];
+  let lastWinnerId = null;
+  let hoveredPairId = null;
+
+  // Initialize
+  function init() {
+    renderPairReference();
+    renderGrid();
+    updateUI();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function topUp() {
+    balance += 1000;
+    updateUI();
+    showToast("💰 เติมเครดิต +1,000 บาท เรียบร้อยแล้ว!");
+  }
+
+  function togglePairRef() {
+    const el = document.getElementById('pairRefGrid');
+    el.classList.toggle('open');
+  }
+
+  function renderPairReference() {
+    const container = document.getElementById('pairRefGrid');
+    container.innerHTML = PAIRS_LIST.map(([idA, idB]) => {
+      const a = ANIMALS.find(x => x.id === idA);
+      const b = ANIMALS.find(x => x.id === idB);
+      return `<div class="pair-ref-item">
+        <span>${a.id}.${a.name}</span>
+        <span style="color:var(--gold);">⇄</span>
+        <span>${b.id}.${b.name}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function setBetMode(mode) {
+    betMode = mode;
+    selectedIds = [];
+    hoveredPairId = null;
+
+    document.querySelectorAll('.bet-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${mode}`).classList.add('active');
+
+    const hintEl = document.getElementById('modeHint');
+    if (mode === 'single') {
+      hintEl.innerHTML = `💡 <strong>โหมดตัวเดียว:</strong> คลิกเลือกสัตว์ที่ต้องการ 1 ตัวบนกระดาน อัตราจ่ายเต็ม <strong>1 ต่อ 30</strong>`;
+    } else if (mode === 'pair') {
+      hintEl.innerHTML = `💡 <strong>โหมดซื้อเป็นคู่:</strong> คลิกเลือกสัตว์แค่ <strong>1 ตัว</strong> ระบบจะดึง <strong>ตัวคู่ตามตำรา</strong> เข้ามาให้อัตโนมัติทันที (หารเงินครึ่งหนึ่งต่อตัว • จ่าย 1 ต่อ 30)`;
+    } else {
+      hintEl.innerHTML = `💡 <strong>โหมดซื้อหลายตัว:</strong> คลิกเลือกสัตว์ได้ตั้งแต่ <strong>2 - 10 ตัว</strong> ระบบจะหารเงินเดิมพันให้เท่ากันทุกตัว (จ่าย 1 ต่อ 30 ของยอดหารต่อตัว)`;
+    }
+
+    renderGrid();
+    renderSelectionBox();
+  }
+
+  function handleAnimalClick(id) {
+    lastWinnerId = null;
+
+    if (betMode === 'single') {
+      if (selectedIds.includes(id)) {
+        selectedIds = [];
+      } else {
+        selectedIds = [id];
+      }
+    } else if (betMode === 'pair') {
+      const partnerId = PAIR_MAP[id];
+      // ถ้าคลิกคู่เดิมที่เลือกอยู่แล้ว ให้ยกเลิก
+      if (selectedIds.includes(id) && selectedIds.includes(partnerId)) {
+        selectedIds = [];
+      } else {
+        selectedIds = [id, partnerId];
+        const a1 = ANIMALS.find(a => a.id === id);
+        const a2 = ANIMALS.find(a => a.id === partnerId);
+        showToast(`🔗 จับคู่อัตโนมัติ: ${a1.id}.${a1.name} คู่กับ ${a2.id}.${a2.name}`);
+      }
+    } else if (betMode === 'multi') {
+      if (selectedIds.includes(id)) {
+        selectedIds = selectedIds.filter(x => x !== id);
+      } else {
+        if (selectedIds.length >= 10) {
+          showToast("⚠️ เลือกได้สูงสุด 10 ตัวต่อชุดครับ");
+          return;
+        }
+        selectedIds.push(id);
+      }
+    }
+
+    renderGrid();
+    renderSelectionBox();
+  }
+
+  function handleAnimalHover(id, isEnter) {
+    if (betMode !== 'pair') {
+      hoveredPairId = null;
+      return;
+    }
+    if (isEnter) {
+      hoveredPairId = PAIR_MAP[id];
+    } else {
+      hoveredPairId = null;
+    }
+    // อัปเดตคลาสไฮไลต์คู่แบบไม่รีเรนเดอร์ทั้งกริดเพื่อความลื่น
+    document.querySelectorAll('.animal-card').forEach(card => {
+      const cid = Number(card.dataset.id);
+      if (hoveredPairId && cid === hoveredPairId && !selectedIds.includes(cid)) {
+        card.classList.add('pair-hover');
+      } else {
+        card.classList.remove('pair-hover');
+      }
+    });
+  }
+
+  function removeSelectedId(id) {
+    if (betMode === 'pair') {
+      selectedIds = [];
+    } else {
+      selectedIds = selectedIds.filter(x => x !== id);
+    }
+    renderGrid();
+    renderSelectionBox();
+  }
+
+  function renderSelectionBox() {
+    const placeholder = document.getElementById('selectionPlaceholder');
+    const pillsContainer = document.getElementById('selectedPills');
+
+    if (selectedIds.length === 0) {
+      placeholder.style.display = 'block';
+      pillsContainer.innerHTML = '';
+    } else {
+      placeholder.style.display = 'none';
+      pillsContainer.innerHTML = selectedIds.map(id => {
+        const ani = ANIMALS.find(a => a.id === id);
+        return `<span class="sel-pill">${ani.emoji} ${ani.id}. ${ani.name} <button onclick="removeSelectedId(${id})">×</button></span>`;
+      }).join('');
+    }
+    updatePerAnimalHint();
+  }
+
+  function setAmount(val) {
+    document.getElementById('betAmountInput').value = val;
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.textContent) === val);
+    });
+    updatePerAnimalHint();
+  }
+
+  function updatePerAnimalHint() {
+    const hint = document.getElementById('perAnimalCalc');
+    const amt = parseFloat(document.getElementById('betAmountInput').value) || 0;
+    const count = selectedIds.length;
+
+    if (count > 0 && amt > 0) {
+      const perAni = amt / count;
+      const winAmt = perAni * 30;
+      if (count === 1) {
+        hint.textContent = `ถูกได้ ${winAmt.toLocaleString()} บ.`;
+      } else {
+        hint.textContent = `หารตัวละ ${perAni.toLocaleString(undefined, {maximumFractionDigits:2})} บ. (ถูกได้ ${winAmt.toLocaleString(undefined, {maximumFractionDigits:2})} บ.)`;
+      }
+    } else {
+      hint.textContent = '';
+    }
+  }
+
+  function addToSlip() {
+    const amt = parseFloat(document.getElementById('betAmountInput').value);
+    if (!amt || amt <= 0) {
+      showToast("⚠️ กรุณาระบุจำนวนเงินเดิมพันให้ถูกต้อง");
+      return;
+    }
+
+    if (betMode === 'single' && selectedIds.length !== 1) {
+      showToast("⚠️ กรุณาเลือกสัตว์ 1 ตัวก่อนเพิ่มลงโพย");
+      return;
+    }
+    if (betMode === 'pair' && selectedIds.length !== 2) {
+      showToast("⚠️ กรุณาคลิกเลือกสัตว์ 1 ตัว (ระบบจะจับคู่ให้ครบ 2 ตัวอัตโนมัติ)");
+      return;
+    }
+    if (betMode === 'multi' && selectedIds.length < 2) {
+      showToast("⚠️ โหมดหลายตัว กรุณาเลือกอย่างน้อย 2 ตัวขึ้นไป");
+      return;
+    }
+
+    const currentTotalSlip = betSlip.reduce((sum, item) => sum + item.totalAmount, 0);
+    if (currentTotalSlip + amt > balance) {
+      showToast("❌ เครดิตไม่เพียงพอ กรุณากดเติมเงินหรือลดยอดแทง");
+      return;
+    }
+
+    const perAnimal = amt / selectedIds.length;
+    betSlip.push({
+      id: Date.now() + Math.random(),
+      mode: betMode,
+      animalIds: [...selectedIds],
+      totalAmount: amt,
+      perAnimalAmount: perAnimal
+    });
+
+    selectedIds = [];
+    renderGrid();
+    renderSelectionBox();
+    renderSlip();
+    showToast("✅ เพิ่มรายการลงในโพยแล้ว");
+  }
+
+  function removeSlipItem(itemId) {
+    betSlip = betSlip.filter(x => x.id !== itemId);
+    renderGrid();
+    renderSlip();
+  }
+
+  function clearSlip() {
+    betSlip = [];
+    renderGrid();
+    renderSlip();
+  }
+
+  function renderSlip() {
+    const listEl = document.getElementById('slipList');
+    const totalEl = document.getElementById('totalBetDisplay');
+
+    if (betSlip.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; color: var(--text-muted); font-size: 0.82rem; padding: 20px 0;">ยังไม่มีรายการแทงในงวดนี้</div>`;
+      totalEl.textContent = "0";
+      return;
+    }
+
+    let grandTotal = 0;
+    listEl.innerHTML = betSlip.map(item => {
+      grandTotal += item.totalAmount;
+      const modeLabel = item.mode === 'single' ? 'ตัวเดียว' : (item.mode === 'pair' ? 'แทงคู่' : `ชุด ${item.animalIds.length} ตัว`);
+      const names = item.animalIds.map(id => {
+        const a = ANIMALS.find(x => x.id === id);
+        return `${a.id}.${a.name}`;
+      }).join(', ');
+      const potentialWin = item.perAnimalAmount * 30;
+
+      return `<div class="slip-item">
+        <div class="slip-item-info">
+          <strong>[${modeLabel}] ${names}</strong>
+          <span>เฉลี่ยตัวละ ${item.perAnimalAmount.toLocaleString(undefined, {maximumFractionDigits:2})} บ.</span>
+        </div>
+        <div class="slip-item-right">
+          <div>
+            <div class="slip-amt">${item.totalAmount.toLocaleString()} บ.</div>
+            <span class="slip-win">ถูกได้ ${potentialWin.toLocaleString(undefined, {maximumFractionDigits:2})}</span>
+          </div>
+          <button class="btn-del-item" onclick="removeSlipItem(${item.id})">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    totalEl.textContent = grandTotal.toLocaleString();
+  }
+
+  function getAnimalTotalBetInSlip(animalId) {
+    let sum = 0;
+    betSlip.forEach(item => {
+      if (item.animalIds.includes(animalId)) {
+        sum += item.perAnimalAmount;
+      }
+    });
+    return sum;
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('animalsGrid');
+    const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+    const filtered = ANIMALS.filter(a =>
+      a.name.toLowerCase().includes(keyword) || String(a.id) === keyword
+    );
+
+    grid.innerHTML = filtered.map(a => {
+      const isSelected = selectedIds.includes(a.id);
+      const isWinner = lastWinnerId === a.id;
+      const partnerId = PAIR_MAP[a.id];
+      const betInSlip = getAnimalTotalBetInSlip(a.id);
+
+      let classes = 'animal-card';
+      if (isSelected) classes += ' selected';
+      if (isWinner) classes += ' winner-glow';
+
+      return `<div class="${classes}" data-id="${a.id}"
+                   onclick="handleAnimalClick(${a.id})"
+                   onmouseenter="handleAnimalHover(${a.id}, true)"
+                   onmouseleave="handleAnimalHover(${a.id}, false)">
+        <div class="card-top">
+          <span class="num-badge">${a.id}</span>
+          <span class="pair-badge" title="คู่กับหมายเลข ${partnerId}">คู่ ${partnerId}</span>
+        </div>
+        <div class="animal-emoji">${a.emoji}</div>
+        <div class="animal-name">${a.name}</div>
+        <div class="animal-bet-tag ${betInSlip > 0 ? '' : 'empty'}">
+          ${betInSlip > 0 ? betInSlip.toLocaleString(undefined, {maximumFractionDigits:1}) + ' บ.' : '-'}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function startDraw() {
+    const totalBet = betSlip.reduce((sum, item) => sum + item.totalAmount, 0);
+    if (totalBet > balance) {
+      showToast("❌ เครดิตไม่เพียงพอสำหรับโพยนี้");
+      return;
+    }
+
+    // หักเงินเดิมพัน (ถ้ามีแทง)
+    balance -= totalBet;
+    updateUI();
+
+    const modal = document.getElementById('drawModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const slotEmoji = document.getElementById('slotEmoji');
+    const slotName = document.getElementById('slotName');
+    const slotNum = document.getElementById('slotNum');
+    const resultArea = document.getElementById('resultSummaryArea');
+
+    modalTitle.textContent = `🎲 กำลังหมุนออกรางวัลงวดที่ ${round}...`;
+    resultArea.style.display = 'none';
+    modal.classList.add('show');
+
+    // สุ่มผู้ชนะ 1 ใน 36 ตัว
+    const winner = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+
+    let ticks = 0;
+    const maxTicks = 22;
+    const interval = setInterval(() => {
+      const randAni = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+      slotEmoji.textContent = randAni.emoji;
+      slotName.textContent = randAni.name;
+      slotNum.textContent = `หมายเลข ${randAni.id}`;
+      ticks++;
+
+      if (ticks >= maxTicks) {
+        clearInterval(interval);
+        finalizeDraw(winner, totalBet);
+      }
+    }, 75);
+  }
+
+  function finalizeDraw(winner, totalBet) {
+    const modalTitle = document.getElementById('modalTitle');
+    const slotEmoji = document.getElementById('slotEmoji');
+    const slotName = document.getElementById('slotName');
+    const slotNum = document.getElementById('slotNum');
+    const resultArea = document.getElementById('resultSummaryArea');
+    const banner = document.getElementById('winLoseBanner');
+    const breakdown = document.getElementById('resultBreakdown');
+
+    const partner = ANIMALS.find(a => a.id === PAIR_MAP[winner.id]);
+
+    modalTitle.textContent = `🎉 ผลรางวัลงวดที่ ${round} ออกแล้ว!`;
+    slotEmoji.textContent = winner.emoji;
+    slotName.textContent = winner.name;
+    slotNum.textContent = `หมายเลข ${winner.id} (ตัวคู่คือ ${partner.id}. ${partner.name})`;
+
+    let totalWin = 0;
+    let lines = [];
+
+    if (betSlip.length === 0) {
+      lines.push(`<div style="color:var(--text-muted); text-align:center;">งวดนี้คุณไม่ได้วางเดิมพัน</div>`);
+    } else {
+      betSlip.forEach(item => {
+        const isHit = item.animalIds.includes(winner.id);
+        const modeLabel = item.mode === 'single' ? 'ตัวเดียว' : (item.mode === 'pair' ? 'แทงคู่' : `ชุด ${item.animalIds.length} ตัว`);
+        const names = item.animalIds.map(id => ANIMALS.find(x => x.id === id).name).join(', ');
+
+        if (isHit) {
+          const winPrize = item.perAnimalAmount * 30;
+          totalWin += winPrize;
+          lines.push(`<div style="color:#2ecc71; margin-bottom:4px;">✅ <strong>[${modeLabel}] ${names}</strong> — ถูกรางวัล! รับ <strong>+${winPrize.toLocaleString(undefined, {maximumFractionDigits:2})} บ.</strong></div>`);
+        } else {
+          lines.push(`<div style="color:#c9b2b5; margin-bottom:4px;">❌ [${modeLabel}] ${names} — ไม่ถูก (${item.totalAmount.toLocaleString()} บ.)</div>`);
+        }
+      });
+    }
+
+    if (totalWin > 0) {
+      balance += totalWin;
+      banner.innerHTML = `<div class="win-banner">🎊 ยินดีด้วย! คุณชนะรางวัลรวม ${totalWin.toLocaleString(undefined, {maximumFractionDigits:2})} บาท</div>`;
+    } else if (totalBet > 0) {
+      banner.innerHTML = `<div class="lose-banner">เสียใจด้วย งวดนี้ยังไม่ถูกรางวัล</div>`;
+    } else {
+      banner.innerHTML = ``;
+    }
+
+    breakdown.innerHTML = lines.join('');
+    resultArea.style.display = 'block';
+
+    // บันทึกประวัติ
+    history.unshift({ round, winner });
+    lastWinnerId = winner.id;
+    round++;
+    betSlip = [];
+    selectedIds = [];
+
+    updateUI();
+    renderGrid();
+    renderSlip();
+    renderHistory();
+  }
+
+  function closeModal() {
+    document.getElementById('drawModal').classList.remove('show');
+  }
+
+  function renderHistory() {
+    const strip = document.getElementById('historyStrip');
+    const countEl = document.getElementById('historyCount');
+    countEl.textContent = `ออกรางวัลไปแล้ว ${history.length} งวด`;
+
+    strip.innerHTML = history.map(h => `
+      <div class="hist-badge">
+        <div class="round-lbl">งวดที่ ${h.round}</div>
+        <div class="hist-ani">${h.winner.emoji}</div>
+        <div class="hist-name">${h.winner.id}. ${h.winner.name}</div>
+      </div>
+    `).join('');
+  }
+
+  function updateUI() {
+    document.getElementById('balanceDisplay').textContent = balance.toLocaleString(undefined, {maximumFractionDigits: 2});
+    document.getElementById('roundDisplay').textContent = round;
+    document.getElementById('slipRound').textContent = round;
+  }
+
+  init();
+</script>
+</body>
+</html>

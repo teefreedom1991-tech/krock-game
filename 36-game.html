@@ -23,7 +23,7 @@
 <body>
 
     <div class="card">
-        <h2>🎲 เกมทายสัตว์มะก่องถี่ (36 ตัว)</h2>
+        <h2>เกมทายสัตว์มะก่องถี่ (36 ตัว)</h2>
         <div class="row">
             <input type="text" id="playerName" placeholder="ชื่อเพื่อน (เช่น ต้น, เมย์)">
             <select id="animalSelect">
@@ -72,17 +72,17 @@
         <h3>รายชื่อคนทายรอบนี้</h3>
         <div id="pickList">ยังไม่มีคนลงชื่อ</div>
         <hr style="border:0; border-top:1px solid #eee; margin: 15px 0;">
-        <button class="btn-draw" onclick="drawWinner()">🎯 สุ่มเปิดป้ายสัตว์ประจำรอบ!</button>
+        <button class="btn-draw" onclick="drawWinner()">สุ่มเปิดป้ายสัตว์ประจำรอบ!</button>
         <div id="resultBox" class="result-box" style="display:none;"></div>
     </div>
 
     <div class="card">
-        <h3>🏆 ตารางคะแนนสะสม</h3>
+        <h3>ตารางคะแนนสะสม</h3>
         <div id="scoreBoard">ยังไม่มีคะแนน</div>
     </div>
 
     <script>
-        const animals = [
+        var animals = [
             { id: 1, name: "ลิง", pair: 18 }, { id: 2, name: "กระต่าย", pair: 5 },
             { id: 3, name: "ปลาเงิน", pair: 35 }, { id: 4, name: "ก่าแก่", pair: 16 },
             { id: 5, name: "แหวน", pair: 2 }, { id: 6, name: "ไก่", pair: 28 },
@@ -103,49 +103,73 @@
             { id: 35, name: "ไส้เดือน", pair: 3 }, { id: 36, name: "นาก", pair: 21 }
         ];
 
-        let currentPicks = [];
-        let scores = {};
+        var currentPicks = [];
+        var scores = {};
+
+        function findAnimal(id) {
+            for (var i = 0; i < animals.length; i++) {
+                if (animals[i].id === id) return animals[i];
+            }
+            return null;
+        }
 
         function addPick() {
-            const name = document.getElementById('playerName').value.trim();
-            const animalId = parseInt(document.getElementById('animalSelect').value);
-            if (!name) return alert("กรุณาใส่ชื่อเพื่อนก่อนครับ");
+            var nameInput = document.getElementById("playerName");
+            var selectInput = document.getElementById("animalSelect");
+            var name = nameInput.value.trim();
+            var animalId = parseInt(selectInput.value, 10);
 
-            const animal = animals.find(a => a.id === animalId);
-            currentPicks.push({ name, animal });
-            document.getElementById('playerName').value = '';
+            if (!name) {
+                alert("กรุณาใส่ชื่อเพื่อนก่อนครับ");
+                return;
+            }
+
+            var animal = findAnimal(animalId);
+            currentPicks.push({ name: name, animal: animal });
+            nameInput.value = "";
             renderPicks();
         }
 
         function renderPicks() {
-            const container = document.getElementById('pickList');
+            var container = document.getElementById("pickList");
             if (currentPicks.length === 0) {
                 container.innerHTML = "ยังไม่มีคนลงชื่อ";
                 return;
             }
-            container.innerHTML = currentPicks.map(p => `
-                <div class="player-item">
-                    <span>👤 <strong>${p.name}</strong></span>
-                    <span class="badge">ทาย: ${p.animal.id}. ${p.animal.name}</span>
-                </div>
-            `).join('');
+            var html = "";
+            for (var i = 0; i < currentPicks.length; i++) {
+                var p = currentPicks[i];
+                html += '<div class="player-item">' +
+                        '<span><strong>' + p.name + '</strong></span>' +
+                        '<span class="badge">ทาย: ' + p.animal.id + '. ' + p.animal.name + '</span>' +
+                        '</div>';
+            }
+            container.innerHTML = html;
         }
 
         function drawWinner() {
-            if (currentPicks.length === 0) return alert("ต้องมีคนลงชื่อทายก่อนสุ่มครับ!");
-            
-            const win = animals[Math.floor(Math.random() * animals.length)];
-            const pairAnimal = animals.find(a => a.id === win.pair);
-            
-            const resBox = document.getElementById('resultBox');
-            resBox.style.display = 'block';
-            resBox.innerHTML =🎉 ออกตัวที่ ${win.id}. ${win.name}<br><small style="font-size:14px; color:#666;">(ตัวคู่คือ ${pairAnimal.id}. ${pairAnimal.name})</small>`;
+            if (currentPicks.length === 0) {
+                alert("ต้องมีคนลงชื่อทายก่อนสุ่มครับ!");
+                return;
+            }
 
-            currentPicks.forEach(p => {
+            var randomIndex = Math.floor(Math.random() * animals.length);
+            var win = animals[randomIndex];
+            var pairAnimal = findAnimal(win.pair);
+
+            var resBox = document.getElementById("resultBox");
+            resBox.style.display = "block";
+            resBox.innerHTML = "ออกตัวที่ " + win.id + ". " + win.name + "<br><small style='font-size:14px; color:#666;'>(ตัวคู่คือ " + pairAnimal.id + ". " + pairAnimal.name + ")</small>";
+
+            for (var i = 0; i < currentPicks.length; i++) {
+                var p = currentPicks[i];
                 if (!scores[p.name]) scores[p.name] = 0;
-                if (p.animal.id === win.id) scores[p.name] += 3;
-                else if (p.animal.id === win.pair) scores[p.name] += 1;
-            });
+                if (p.animal.id === win.id) {
+                    scores[p.name] += 3;
+                } else if (p.animal.id === win.pair) {
+                    scores[p.name] += 1;
+                }
+            }
 
             currentPicks = [];
             renderPicks();
@@ -153,14 +177,23 @@
         }
 
         function renderScores() {
-            const board = document.getElementById('scoreBoard');
-            const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-            board.innerHTML = sorted.map(([name, pts]) => `
-                <div class="player-item">
-                    <span>${name}</span>
-                    <strong>${pts} คะแนน</strong>
-                </div>
-            `).join('');
+            var board = document.getElementById("scoreBoard");
+            var list = [];
+            for (var name in scores) {
+                if (scores.hasOwnProperty(name)) {
+                    list.push({ name: name, pts: scores[name] });
+                }
+            }
+            list.sort(function(a, b) { return b.pts - a.pts; });
+
+            var html = "";
+            for (var i = 0; i < list.length; i++) {
+                html += '<div class="player-item">' +
+                        '<span>' + list[i].name + '</span>' +
+                        '<strong>' + list[i].pts + ' คะแนน</strong>' +
+                        '</div>';
+            }
+            board.innerHTML = html;
         }
     </script>
 

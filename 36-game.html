@@ -3,50 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมทายสัตว์มะก่องถี่ (โหมดทายพ่วงตัวคู่)</title>
+    <title>มหากองถี่ - เกมทายสัตว์ 36 ตัว</title>
     <style>
-        body { font-family: sans-serif; background: #f4f6f9; padding: 20px; max-width: 600px; margin: auto; color: #333; }
-        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
-        h2, h3 { margin-top: 0; text-align: center; }
+        body { font-family: sans-serif; background: linear-gradient(135deg, #2c0b0e 0%, #5c161b 50%, #2c0b0e 100%); min-height: 100vh; padding: 20px; max-width: 600px; margin: auto; color: #333; box-sizing: border-box; }
+        .login-banner { background: linear-gradient(180deg, #fffdf7 0%, #fff3d6 100%); border: 3px solid #d4af37; border-radius: 20px; padding: 30px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-top: 30px; }
+        .animal-parade { font-size: 28px; letter-spacing: 6px; margin: 10px 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2)); }
+        .main-title { font-size: 38px; font-weight: bold; color: #8b0000; margin: 5px 0; text-shadow: 1px 1px 0px #f1c40f; }
+        .sub-title { font-size: 16px; color: #7f5539; margin-bottom: 20px; font-weight: bold; }
+        .login-input { width: 100%; padding: 12px 15px; font-size: 16px; border-radius: 12px; border: 2px solid #e0c097; margin-bottom: 12px; box-sizing: border-box; background: #fff; text-align: center; }
+        .login-input:focus { outline: none; border-color: #d4af37; }
+        .btn-enter { width: 100%; padding: 14px; font-size: 18px; font-weight: bold; color: #fff; background: linear-gradient(90deg, #b8292f 0%, #e74c3c 50%, #b8292f 100%); border: 2px solid #f1c40f; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 15px rgba(184, 41, 47, 0.4); transition: transform 0.1s; }
+        .btn-enter:active { transform: scale(0.98); }
+        .card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); margin-bottom: 15px; }
+        .admin-card { background: #fffdf5; border: 2px solid #f39c12; }
+        h2, h3 { margin-top: 0; text-align: center; color: #8b0000; }
         .row { display: flex; gap: 10px; margin-bottom: 10px; }
         input, select, button { padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
         input, select { flex: 1; }
         button { background: #2b7de9; color: white; border: none; cursor: pointer; font-weight: bold; }
-        button:hover { background: #1b66c9; }
         .btn-purple { background: #8e44ad; }
-        .btn-purple:hover { background: #732d91; }
         .btn-green { background: #27ae60; }
-        .btn-red { background: #e74c3c; padding: 5px 10px; font-size: 14px; }
-        .btn-draw { background: #e67e22; width: 100%; font-size: 18px; padding: 12px; }
-        .result-box { text-align: center; font-size: 22px; font-weight: bold; color: #d35400; padding: 15px; background: #fff8e7; border-radius: 8px; margin-top: 10px; }
-        .player-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
-        .badge { background: #eee; padding: 2px 8px; border-radius: 12px; font-size: 14px; }
-        .user-bar { display: flex; justify-content: space-between; align-items: center; background: #eef5ff; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; }
+        .btn-red { background: #e74c3c; padding: 6px 12px; font-size: 14px; }
+        .btn-del { background: #ff4d4f; padding: 4px 10px; font-size: 13px; border-radius: 6px; margin-left: 8px; }
+        .btn-draw { background: linear-gradient(90deg, #d35400, #f39c12); width: 100%; font-size: 18px; padding: 12px; }
+        .result-box { text-align: center; font-size: 22px; font-weight: bold; color: #d35400; padding: 15px; background: #fff8e7; border-radius: 8px; margin-top: 10px; border: 1px dashed #f39c12; }
+        .player-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .badge { background: #eee; padding: 4px 10px; border-radius: 12px; font-size: 14px; }
+        .badge-pair { background: #f3e5f5; color: #6a1b9a; padding: 4px 10px; border-radius: 12px; font-size: 14px; font-weight: bold; }
+        .user-bar { display: flex; justify-content: space-between; align-items: center; background: #fff3d6; border: 2px solid #d4af37; padding: 10px 15px; border-radius: 12px; margin-bottom: 15px; }
         .pair-info { text-align: center; background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; color: #555; font-size: 15px; }
     </style>
 </head>
 <body>
 
-    <div class="card" id="authCard">
-        <h2>เข้าสู่ระบบเกมทายสัตว์</h2>
-        <div class="row">
-            <input type="text" id="authUser" placeholder="ตั้งชื่อไอดี (เช่น ton01)">
-            <input type="password" id="authPass" placeholder="รหัสผ่าน">
-        </div>
-        <div class="row">
-            <button style="flex:1" onclick="loginUser()">เข้าสู่ระบบ</button>
-            <button class="btn-green" style="flex:1" onclick="registerUser()">สมัครไอดีใหม่</button>
-        </div>
+    <div class="login-banner" id="authCard">
+        <div class="animal-parade">🐎 🐒 🐅 🐘 🦚</div>
+        <div class="main-title">มหากองถี่</div>
+        <div class="sub-title">✨ ทางเข้าสู่เกมทายปริศนานามสัตว์ 36 ตัว ✨</div>
+        <input type="text" id="authUser" class="login-input" placeholder="กรอกชื่อไอดีผู้เล่น">
+        <input type="password" id="authPass" class="login-input" placeholder="กรอกรหัสผ่าน">
+        <button class="btn-enter" onclick="loginUser()">🚪 เข้าสู่ระบบมหากองถี่</button>
+        <div class="animal-parade" style="margin-top:18px;">🐟 🐢 🦋 🐍 🐇</div>
+        <p style="font-size:12px; color:#8d6e63; margin-bottom:0;">ติดต่อแอดมินเพื่อเปิดรายชื่อเข้าเล่น (แอดมิน: admin / 1234)</p>
     </div>
 
     <div id="gameSection" style="display:none;">
         <div class="user-bar">
-            <span>ผู้เล่นปัจจุบัน: <strong id="currentUserDisplay"></strong></span>
+            <span>👤 ผู้เล่น: <strong id="currentUserDisplay"></strong></span>
             <button class="btn-red" onclick="logoutUser()">ออกจากระบบ</button>
         </div>
 
+        <div class="card admin-card" id="adminPanel" style="display:none;">
+            <h3>⚙️ ระบบหลังบ้านแอดมิน (เปิดไอดีให้เพื่อน)</h3>
+            <div class="row">
+                <input type="text" id="newUser" placeholder="ตั้งชื่อไอดีให้เพื่อน">
+                <input type="text" id="newPass" placeholder="ตั้งรหัสผ่าน">
+            </div>
+            <button class="btn-green" style="width:100%; margin-bottom:12px;" onclick="adminCreateUser()">+ สร้างไอดีผู้เล่นใหม่</button>
+            <div style="font-weight:bold; margin-bottom:5px; font-size:14px;">รายชื่อไอดีในระบบ:</div>
+            <div id="adminUserList"></div>
+        </div>
+
         <div class="card">
-            <h2>เลือกทายสัตว์มะก่องถี่ (36 ตัว)</h2>
+            <h2>🎲 เลือกทายสัตว์มหากองถี่</h2>
             <div class="row">
                 <select id="animalSelect" onchange="updatePairInfo()"></select>
             </div>
@@ -58,15 +77,15 @@
         </div>
 
         <div class="card">
-            <h3>รายการทายรอบนี้</h3>
+            <h3>📋 รายการทายรอบนี้</h3>
             <div id="pickList">ยังไม่มีคนลงชื่อ</div>
             <hr style="border:0; border-top:1px solid #eee; margin: 15px 0;">
-            <button class="btn-draw" onclick="drawWinner()">สุ่มเปิดป้ายสัตว์ประจำรอบ!</button>
+            <button class="btn-draw" onclick="drawWinner()">🎯 สุ่มเปิดป้ายสัตว์ประจำรอบ!</button>
             <div id="resultBox" class="result-box" style="display:none;"></div>
         </div>
 
         <div class="card">
-            <h3>ตารางคะแนนสะสมทั้งหมด</h3>
+            <h3>🏆 ตารางคะแนนสะสม</h3>
             <div id="scoreBoard">ยังไม่มีคะแนน</div>
         </div>
     </div>
@@ -87,13 +106,16 @@
             sel.add(opt);
         }
 
-        var users = JSON.parse(localStorage.getItem("gameUsers")) || {};
+        var users = JSON.parse(localStorage.getItem("gameUsersV2"));
+        if (!users || !users["admin"]) {
+            users = { "admin": { password: "1234", score: 0, isAdmin: true } };
+            localStorage.setItem("gameUsersV2", JSON.stringify(users));
+        }
+
         var currentUser = null;
         var currentPicks = [];
 
-        function saveUsers() {
-            localStorage.setItem("gameUsers", JSON.stringify(users));
-        }
+        function saveUsers() { localStorage.setItem("gameUsersV2", JSON.stringify(users)); }
 
         function findAnimal(id) {
             for (var i = 0; i < animals.length; i++) {
@@ -109,27 +131,16 @@
             document.getElementById("pairInfo").innerText = "ตัวคู่ตามตารางคือ: " + paired.id + ". " + paired.name;
         }
 
-        function registerUser() {
-            var u = document.getElementById("authUser").value.trim();
-            var p = document.getElementById("authPass").value.trim();
-            if (!u || !p) { alert("กรุณากรอกชื่อไอดีและรหัสผ่านให้ครบครับ"); return; }
-            if (users[u]) { alert("ชื่อไอดีนี้มีคนใช้แล้ว กรุณาตั้งชื่ออื่นครับ"); return; }
-            users[u] = { password: p, score: 0 };
-            saveUsers();
-            alert("สมัครไอดีสำเร็จ! กดปุ่ม เข้าสู่ระบบ ได้เลยครับ");
-        }
-
         function loginUser() {
             var u = document.getElementById("authUser").value.trim();
             var p = document.getElementById("authPass").value.trim();
-            if (!users[u] || users[u].password !== p) {
-                alert("ชื่อไอดีหรือรหัสผ่านไม่ถูกต้อง");
-                return;
-            }
+            if (!users[u] || users[u].password !== p) { alert("ชื่อไอดีหรือรหัสผ่านไม่ถูกต้องครับ"); return; }
             currentUser = u;
             document.getElementById("authCard").style.display = "none";
             document.getElementById("gameSection").style.display = "block";
-            document.getElementById("currentUserDisplay").innerText = currentUser;
+            document.getElementById("currentUserDisplay").innerText = currentUser + (users[u].isAdmin ? " (แอดมิน)" : "");
+            document.getElementById("adminPanel").style.display = users[u].isAdmin ? "block" : "none";
+            if (users[u].isAdmin) renderAdminUsers();
             updatePairInfo();
             renderScores();
         }
@@ -141,16 +152,51 @@
             document.getElementById("authPass").value = "";
         }
 
-        function addPick(includePair) {
+        function adminCreateUser() {
+            var nu = document.getElementById("newUser").value.trim();
+            var np = document.getElementById("newPass").value.trim();
+            if (!nu || !np) { alert("กรุณากรอกไอดีและรหัสผ่านให้ครบครับ"); return; }
+            if (users[nu]) { alert("ไอดีนี้มีในระบบแล้วครับ"); return; }
+            users[nu] = { password: np, score: 0, isAdmin: false };
+            saveUsers();
+            document.getElementById("newUser").value = "";
+            document.getElementById("newPass").value = "";
+            renderAdminUsers();
+            renderScores();
+            alert("เปิดไอดี '" + nu + "' เรียบร้อยแล้วครับ");
+        }
+
+        function adminDeleteUser(targetUser) {
+            if (targetUser === "admin") return;
+            delete users[targetUser];
+            saveUsers();
+            renderAdminUsers();
+            renderScores();
+        }
+
+        function renderAdminUsers() {
+            var container = document.getElementById("adminUserList");
+            var html = "";
+            for (var name in users) {
+                if (users.hasOwnProperty(name)) {
+                    var delBtn = (name !== "admin") ? "<button class='btn-del' onclick='adminDeleteUser(\"" + name + "\")'>ลบไอดี</button>" : "";
+                    html += "<div class='player-item'><span>ไอดี: <strong>" + name + "</strong> (รหัส: " + users[name].password + ")</span><div>" + delBtn + "</div></div>";
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        function addPick(isPair) {
             if (!currentUser) return;
             var animalId = parseInt(document.getElementById("animalSelect").value, 10);
             var mainAnimal = findAnimal(animalId);
-            currentPicks.push({ name: currentUser, animal: mainAnimal });
+            var pairAnimal = isPair ? findAnimal(mainAnimal.pair) : null;
+            currentPicks.push({ name: currentUser, isPair: isPair, main: mainAnimal, pair: pairAnimal });
+            renderPicks();
+        }
 
-            if (includePair) {
-                var pairAnimal = findAnimal(mainAnimal.pair);
-                currentPicks.push({ name: currentUser, animal: pairAnimal });
-            }
+        function removePick(index) {
+            currentPicks.splice(index, 1);
             renderPicks();
         }
 
@@ -163,23 +209,31 @@
             var html = "";
             for (var i = 0; i < currentPicks.length; i++) {
                 var p = currentPicks[i];
-                html += "<div class='player-item'><span><strong>" + p.name + "</strong></span><span class='badge'>ทาย: " + p.animal.id + ". " + p.animal.name + "</span></div>";
+                var label = p.isPair
+                    ? "<span class='badge-pair'>ทายคู่: " + p.main.id + ". " + p.main.name + " & " + p.pair.id + ". " + p.pair.name + "</span>"
+                    : "<span class='badge'>ทาย: " + p.main.id + ". " + p.main.name + "</span>";
+                html += "<div class='player-item'><span><strong>" + p.name + "</strong></span><div>" + label + "<button class='btn-del' onclick='removePick(" + i + ")'>ลบ</button></div></div>";
             }
             container.innerHTML = html;
         }
 
         function drawWinner() {
-            if (currentPicks.length === 0) { alert("ต้องมีคนลงชื่อทายก่อนสุ่มครับ!"); return; }
+            if (currentPicks.length === 0) {
+                alert("ต้องมีคนลงชื่อทายก่อนสุ่มครับ!");
+                return;
+            }
             var win = animals[Math.floor(Math.random() * animals.length)];
             var pairAnimal = findAnimal(win.pair);
             var resBox = document.getElementById("resultBox");
             resBox.style.display = "block";
-            resBox.innerHTML = "ออกตัวที่ " + win.id + ". " + win.name + "<br><small style='font-size:14px; color:#666;'>(ตัวคู่คือ " + pairAnimal.id + ". " + pairAnimal.name + ")</small>";
+            resBox.innerHTML = "🎉 ออกตัวที่ " + win.id + ". " + win.name + "<br><small style='font-size:14px; color:#666;'>(ตัวคู่คือ " + pairAnimal.id + ". " + pairAnimal.name + ")</small>";
 
             for (var i = 0; i < currentPicks.length; i++) {
                 var p = currentPicks[i];
-                if (users[p.name] && p.animal.id === win.id) {
-                    users[p.name].score += 5;
+                if (users[p.name]) {
+                    var hitMain = (p.main.id === win.id);
+                    var hitPair = (p.isPair && p.pair.id === win.id);
+                    if (hitMain || hitPair) users[p.name].score += 5;
                 }
             }
             saveUsers();
@@ -192,14 +246,16 @@
             var board = document.getElementById("scoreBoard");
             var list = [];
             for (var name in users) {
-                if (users.hasOwnProperty(name)) list.push({ name: name, pts: users[name].score });
+                if (users.hasOwnProperty(name) && !users[name].isAdmin) {
+                    list.push({ name: name, pts: users[name].score });
+                }
             }
             list.sort(function(a, b) { return b.pts - a.pts; });
             var html = "";
             for (var i = 0; i < list.length; i++) {
                 html += "<div class='player-item'><span>" + list[i].name + "</span><strong>" + list[i].pts + " คะแนน</strong></div>";
             }
-            board.innerHTML = html || "ยังไม่มีคะแนน";
+            board.innerHTML = html || "ยังไม่มีรายชื่อผู้เล่น";
         }
     </script>
 </body>

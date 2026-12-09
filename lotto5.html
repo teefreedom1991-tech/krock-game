@@ -2,803 +2,626 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ระบบแทงหวยออนไลน์ & จัดการหลังบ้าน (Pro UI)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-ROCK LOTTO - ระบบรับแทงออนไลน์</title>
   <style>
     :root {
-      --bg-outer: #e2e8f0;
-      --app-bg: #1e293b;
-      --app-card: #0f172a;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-dark: #0b1120;
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --blue: #2563eb;
-      --blue-hover: #1d4ed8;
-      --purple: #7c3aed;
-      --green: #16a34a;
-      --green-hover: #15803d;
-      --red: #dc2626;
-      --yellow: #eab308;
-      --gold: #f59e0b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --purple: #8b5cf6;
+      --purple-hover: #7c3aed;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg-outer); color: var(--text); min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 12px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 14px; }
 
-    /* Mobile App Frame */
-    .phone-frame {
-      width: 100%;
-      max-width: 440px;
-      background: var(--app-bg);
-      border-radius: 20px;
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.35);
-      overflow: hidden;
-      border: 3px solid #334155;
-      margin: 0 auto;
+    .topbar {
+      width: 100%; max-width: 1100px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .brand span { background: var(--primary); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; }
+
+    .btn {
+      cursor: pointer; border: none; border-radius: 8px; font-weight: 700; transition: 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .btn-admin { background: #334155; color: #e2e8f0; }
+    .btn-admin:hover { background: #475569; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-purple:hover { background: var(--purple-hover); }
+
+    /* Mobile App Card */
+    .mobile-shell {
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.45);
     }
 
-    /* Admin Wide Frame */
-    .admin-frame {
-      width: 100%;
-      max-width: 1180px;
-      background: #0f172a;
-      border-radius: 16px;
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.35);
-      padding: 20px;
-      border: 1px solid #334155;
+    .shell-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
     }
+    .shell-title { font-size: 1rem; font-weight: 700; color: #93c5fd; }
 
-    .hidden { display: none !important; }
-
-    /* Header Bar */
-    .app-header {
-      background: #0f172a;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-    }
-    .app-title { font-size: 1rem; font-weight: 700; color: #93c5fd; display: flex; align-items: center; gap: 6px; }
-    .btn-pill-red { background: #ef4444; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .btn-pill-dark { background: #334155; color: #e2e8f0; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-
-    .app-body { padding: 14px; }
-
-    /* Credit Bar */
     .credit-banner {
-      background: #f8fafc;
-      color: #0f172a;
-      border-radius: 10px;
-      padding: 10px 14px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 1rem;
-      margin-bottom: 12px;
-      box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: #f8fafc; color: #0f172a; border-radius: 10px; padding: 10px 14px;
+      text-align: center; font-weight: 800; font-size: 1.05rem; margin-bottom: 14px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
     }
-    .credit-amount { color: #15803d; font-size: 1.15rem; }
+    .credit-banner span { color: #16a34a; }
 
-    /* Login / Register Screen */
-    .auth-box { padding: 24px 18px; }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; background: #0f172a; padding: 5px; border-radius: 10px; }
-    .auth-tab { background: transparent; color: var(--muted); border: none; padding: 9px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .auth-tab.active { background: var(--blue); color: #fff; }
+    /* Auth Tabs */
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; background: var(--card-dark); padding: 5px; border-radius: 10px; }
+    .auth-tab { padding: 8px; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 700; border: none; cursor: pointer; }
+    .auth-tab.active { background: var(--primary); color: #fff; }
 
-    .input-group { margin-bottom: 12px; }
-    .input-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
     .input-control {
-      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: #0f172a; color: #fff; font-size: 0.95rem; outline: none;
+      width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card-dark); color: #fff; font-size: 0.95rem; outline: none;
     }
-    .input-control:focus { border-color: var(--blue); }
+    .input-control:focus { border-color: var(--primary); }
 
-    /* Type Toggles */
-    .toggle-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .toggle-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .toggle-btn {
-      padding: 11px 8px; border-radius: 10px; border: 2px solid #334155;
-      background: #0f172a; color: #cbd5e1; font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: 0.15s;
+    /* Toggle Digit & Type */
+    .toggle-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .toggle-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .opt-btn {
+      padding: 10px; border-radius: 9px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      background: #f8fafc; color: #1e293b; border: 2px solid transparent; transition: 0.12s;
     }
-    .toggle-btn.active-blue { background: #2563eb; border-color: #60a5fa; color: #fff; }
-    .toggle-btn.active-gold { background: #1e293b; border-color: #eab308; color: #fde047; }
-    .toggle-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .opt-btn.active { background: var(--primary); color: #fff; border-color: #93c5fd; }
+    .opt-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    /* Number Display Box */
-    .number-display {
-      background: #f8fafc;
-      color: #0f172a;
-      border-radius: 10px;
-      height: 54px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 1.85rem;
-      font-weight: 800;
-      letter-spacing: 10px;
-      margin-bottom: 10px;
-      position: relative;
-    }
-    .blocked-alert {
-      position: absolute; right: 10px; font-size: 0.72rem; letter-spacing: 0;
-      background: #dc2626; color: #fff; padding: 3px 7px; border-radius: 6px;
+    /* Number Display */
+    .num-display {
+      background: #f8fafc; color: #0f172a; border-radius: 10px; height: 52px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.65rem; font-weight: 800; letter-spacing: 8px; margin-bottom: 12px;
     }
 
     /* Numpad */
-    .numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
-    .num-key {
-      background: #f8fafc; color: #0f172a; border: none; border-radius: 9px;
-      padding: 13px 0; font-size: 1.25rem; font-weight: 700; cursor: pointer;
-      box-shadow: 0 2px 0 #94a3b8;
+    .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pad-btn {
+      background: #f8fafc; color: #0f172a; border: none; border-radius: 9px; padding: 12px 0;
+      font-size: 1.15rem; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 #cbd5e1;
     }
-    .num-key:active { transform: translateY(2px); box-shadow: none; }
-    .num-key.key-back { background: #eab308; color: #0f172a; box-shadow: 0 2px 0 #a16207; font-size: 1.05rem; }
-    .num-key.key-clear { background: #ef4444; color: #fff; box-shadow: 0 2px 0 #991b1b; font-size: 1rem; }
+    .pad-btn:active { transform: translateY(2px); box-shadow: none; }
+    .pad-back { background: #f59e0b; color: #fff; box-shadow: 0 2px 0 #b45309; }
+    .pad-clear { background: #ef4444; color: #fff; box-shadow: 0 2px 0 #b91c1c; }
 
-    /* Amount Box */
-    .amount-panel {
-      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 10px;
+    /* Quick Price Box */
+    .price-box {
+      background: #f8fafc; color: #0f172a; border-radius: 10px; padding: 10px; margin-bottom: 10px;
     }
-    .amount-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
-    .amount-header span { font-size: 0.82rem; color: #cbd5e1; font-weight: 600; }
-    .amount-input {
-      width: 130px; padding: 6px 10px; border-radius: 7px; border: 1px solid #475569;
-      background: #1e293b; color: #fde047; font-weight: 700; font-size: 1rem; text-align: right;
+    .price-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.82rem; font-weight: 700; }
+    .price-input {
+      width: 110px; padding: 4px 8px; border: 1px solid #94a3b8; border-radius: 6px;
+      text-align: right; font-weight: 800; font-size: 0.95rem; color: #0f172a;
     }
     .quick-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .chip-btn {
-      background: #f1f5f9; color: #0f172a; border: none; border-radius: 7px; padding: 7px 0;
-      font-weight: 700; font-size: 0.85rem; cursor: pointer;
+      background: #e2e8f0; color: #0f172a; border: none; border-radius: 6px; padding: 6px 0;
+      font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
-    .chip-btn:active { background: #cbd5e1; }
+    .chip-btn:hover { background: #cbd5e1; }
 
-    /* Action Buttons */
-    .action-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .btn-add { background: #2563eb; color: #fff; border: none; border-radius: 9px; padding: 11px; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
-    .btn-rev { background: #7c3aed; color: #fff; border: none; border-radius: 9px; padding: 11px; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
-
-    /* Cart Box */
-    .cart-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
-    .cart-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.85rem; }
-    .cart-list { max-height: 140px; overflow-y: auto; margin-bottom: 8px; border-top: 1px solid #1e293b; }
+    /* Cart Section */
+    .cart-box {
+      background: var(--card-dark); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 10px;
+    }
+    .cart-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; margin-bottom: 8px; }
+    .cart-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
     .cart-item {
-      display: flex; justify-content: space-between; align-items: center; padding: 6px 4px;
-      border-bottom: 1px solid #1e293b; font-size: 0.84rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 6px 10px; border-radius: 7px; font-size: 0.85rem;
     }
-    .btn-confirm-buy {
-      width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 9px;
-      padding: 12px; font-size: 0.98rem; font-weight: 700; cursor: pointer;
-    }
-    .btn-confirm-buy:hover { background: #15803d; }
+    .badge-blocked { background: #991b1b; color: #fecaca; font-size: 0.7rem; padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
 
-    /* Customer Menu / History */
-    .home-menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .menu-card {
-      background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 16px 10px;
-      text-align: center; cursor: pointer; transition: 0.15s;
-    }
-    .menu-card:hover { border-color: #60a5fa; }
-    .menu-icon { font-size: 1.6rem; margin-bottom: 6px; }
-    .menu-label { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+    .hidden { display: none !important; }
 
-    /* Status Badges */
-    .badge-pending { background: #78350f; color: #fde68a; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; }
-    .badge-approved { background: #065f46; color: #6ee7b7; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; }
-    .badge-banned { background: #7f1d1d; color: #fecaca; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; }
-
-    /* Admin Tables & Cards */
-    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-    @media (max-width: 900px) { .admin-grid { grid-template-columns: 1fr; } }
-    .admin-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
-    .admin-card h3 { font-size: 1rem; color: #93c5fd; margin-bottom: 12px; border-left: 4px solid #3b82f6; padding-left: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #334155; }
-    th { color: #94a3b8; font-size: 0.78rem; }
-    .btn-xs { padding: 4px 8px; border-radius: 6px; border: none; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+    /* Admin Panel */
+    .admin-container { width: 100%; max-width: 1100px; }
+    .admin-grid { display: grid; grid-template-columns: 350px 1fr; gap: 16px; }
+    @media (max-width: 860px) { .admin-grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .card h3 { font-size: 1rem; margin-bottom: 12px; border-left: 4px solid var(--primary); padding-left: 8px; }
     .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-    @media (max-width: 700px) { .stats-4 { grid-template-columns: repeat(2, 1fr); } }
-    .stat-tile { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; text-align: center; }
-    .stat-tile .lbl { font-size: 0.76rem; color: #94a3b8; }
-    .stat-tile .val { font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
+    @media (max-width: 650px) { .stats-4 { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-card .lbl { font-size: 0.78rem; color: var(--muted); }
+    .stat-card .val { font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex;
-      justify-content: center; align-items: center; padding: 16px; z-index: 999;
-    }
-    .modal-box {
-      background: #1e293b; border: 1px solid #475569; border-radius: 14px; padding: 20px;
-      width: 100%; max-width: 400px; color: #fff;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); background: var(--card-dark); }
+    .win-row { background: rgba(34, 197, 94, 0.16); }
+    .status-pending { background: #78350f; color: #fcd34d; padding: 2px 7px; border-radius: 5px; font-size: 0.75rem; }
+    .status-active { background: #065f46; color: #6ee7b7; padding: 2px 7px; border-radius: 5px; font-size: 0.75rem; }
   </style>
 </head>
 <body>
 
-  <!-- ================= 1. หน้าเข้าสู่ระบบ / สมัครสมาชิก (Mobile Frame) ================= -->
-  <div id="viewAuth" class="phone-frame">
-    <div class="app-header">
-      <div class="app-title">🎰 ระบบแทงหวยออนไลน์</div>
-      <button class="btn-pill-dark" onclick="openAdminLogin()">🔒 แอดมิน</button>
-    </div>
-    <div class="auth-box">
-      <div class="auth-tabs">
-        <button id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
-        <button id="tabRegister" class="auth-tab" onclick="switchAuthTab('register')">สมัครสมาชิกใหม่</button>
-      </div>
-
-      <!-- Form Login -->
-      <form id="formLogin" onsubmit="handleLogin(event)">
-        <div class="input-group">
-          <label>ชื่อผู้ใช้ (Username)</label>
-          <input type="text" id="loginUser" class="input-control" placeholder="กรอกชื่อผู้ใช้" required />
-        </div>
-        <div class="input-group">
-          <label>รหัสผ่าน (Password)</label>
-          <input type="password" id="loginPass" class="input-control" placeholder="กรอกรหัสผ่าน" required />
-        </div>
-        <button type="submit" class="btn-confirm-buy" style="background: #2563eb; margin-top: 6px;">เข้าสู่ระบบ</button>
-        <p style="font-size: 0.76rem; color: #94a3b8; text-align: center; margin-top: 12px;">
-          * สมัครสมาชิกใหม่แล้ว แจ้งชื่อผู้ใช้ให้แอดมินอนุมัติและเติมเครดิตได้ทันที
-        </p>
-      </form>
-
-      <!-- Form Register -->
-      <form id="formRegister" class="hidden" onsubmit="handleRegister(event)">
-        <div class="input-group">
-          <label>ตั้งชื่อผู้ใช้ (Username / ชื่อเล่น)</label>
-          <input type="text" id="regUser" class="input-control" placeholder="เช่น somchai" required />
-        </div>
-        <div class="input-group">
-          <label>ตั้งรหัสผ่าน (Password)</label>
-          <input type="password" id="regPass" class="input-control" placeholder="ตั้งรหัสผ่าน 4 ตัวขึ้นไป" required />
-        </div>
-        <div class="input-group">
-          <label>เบอร์โทร / ไอดีไลน์ (สำหรับติดต่อรับรางวัล)</label>
-          <input type="text" id="regContact" class="input-control" placeholder="เช่น 081-234-5678" required />
-        </div>
-        <button type="submit" class="btn-confirm-buy" style="margin-top: 6px;">ยืนยันสมัครสมาชิกทันที</button>
-      </form>
+  <!-- Top Navigation -->
+  <div class="topbar">
+    <div class="brand">K-ROCK LOTTO <span>ONLINE</span></div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <button type="button" id="btnCustomerView" class="btn btn-sm btn-primary hidden" onclick="showCustomerView()">หน้าแทงลูกค้า</button>
+      <button type="button" id="btnAdminView" class="btn btn-sm btn-admin" onclick="openAdminLogin()">แอดมิน</button>
+      <button type="button" id="btnLogout" class="btn btn-sm btn-danger hidden" onclick="logoutUser()">ออกจากระบบ</button>
     </div>
   </div>
 
-  <!-- ================= 2. หน้าหลักลูกค้า (Customer Home) ================= -->
-  <div id="viewCustomerHome" class="phone-frame hidden">
-    <div class="app-header">
-      <div class="app-title">👤 <span id="homeUsername">-</span></div>
-      <button class="btn-pill-red" onclick="logoutCustomer()">ออกจากระบบ</button>
+  <!-- 1. AUTH SCREEN (LOGIN / REGISTER) -->
+  <div id="authScreen" class="mobile-shell">
+    <div class="shell-header">
+      <div class="shell-title">เข้าสู่ระบบ / สมัครสมาชิก</div>
     </div>
-    <div class="app-body">
-      <div class="credit-banner">
-        <span>เครดิตคงเหลือ:</span>
-        <span class="credit-amount" id="homeCredit">฿0</span>
-      </div>
 
-      <div id="pendingNotice" class="hidden" style="background: #78350f; border: 1px solid #f59e0b; color: #fef3c7; padding: 12px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 12px;">
-        ⏳ <strong>บัญชีของคุณอยู่ระหว่างรออนุมัติ / เติมเครดิต</strong><br>
-        กรุณาติดต่อแอดมินเพื่อเปิดใช้งานและเติมเครดิตก่อนเริ่มแทง
-      </div>
+    <div class="auth-tabs">
+      <button type="button" id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+      <button type="button" id="tabReg" class="auth-tab" onclick="switchAuthTab('reg')">สมัครสมาชิกใหม่</button>
+    </div>
 
-      <div id="marketClosedNotice" class="hidden" style="background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca; padding: 12px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 12px; text-align: center;">
-        🚫 <strong>ขณะนี้ระบบปิดรับแทงชั่วคราว</strong>
+    <!-- Login Form -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>ชื่อผู้ใช้ (Username)</label>
+        <input type="text" id="loginUser" class="input-control" autocomplete="username" placeholder="กรอกชื่อผู้ใช้" required />
       </div>
+      <div class="form-group">
+        <label>รหัสผ่าน (Password)</label>
+        <input type="password" id="loginPass" class="input-control" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">เข้าสู่ระบบ</button>
+      <p style="font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 10px;">
+        บัญชีทดลองเล่น: ชื่อผู้ใช้ <strong>demo</strong> / รหัสผ่าน <strong>123</strong>
+      </p>
+    </form>
 
-      <div class="home-menu-grid">
-        <div class="menu-card" onclick="goToBetting()">
-          <div class="menu-icon">🎯</div>
-          <div class="menu-label">แทงเลข 2 ตัว / 3 ตัว</div>
-          <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">บน • ล่าง • โต๊ด</div>
-        </div>
-        <div class="menu-card" onclick="showCustomerRates()">
-          <div class="menu-icon">💰</div>
-          <div class="menu-label">อัตราจ่าย & เลขอั้น</div>
-          <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">เช็กเรทจ่ายล่าสุด</div>
-        </div>
+    <!-- Register Form -->
+    <form id="regForm" class="hidden" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label>ตั้งชื่อผู้ใช้ (Username)</label>
+        <input type="text" id="regUser" class="input-control" autocomplete="username" placeholder="เช่น somchai99" required />
       </div>
+      <div class="form-group">
+        <label>ตั้งรหัสผ่าน (Password)</label>
+        <input type="password" id="regPass" class="input-control" autocomplete="new-password" placeholder="ตั้งรหัสผ่าน 4 ตัวขึ้นไป" required />
+      </div>
+      <div class="form-group">
+        <label>เบอร์โทร / ไอดีไลน์ (สำหรับแจ้งเติมเครดิต)</label>
+        <input type="text" id="regContact" class="input-control" placeholder="เช่น 081-234-5678" required />
+      </div>
+      <button type="submit" class="btn btn-success" style="width: 100%; padding: 11px;">ยืนยันสมัครสมาชิกทันที</button>
+    </form>
+  </div>
 
-      <div class="cart-box">
-        <div class="cart-top">
-          <strong>📜 ประวัติการส่งโพยของฉัน</strong>
-          <span style="font-size: 0.75rem; color: #94a3b8;" id="mySlipCount">0 รายการ</span>
-        </div>
-        <div id="myHistoryList" style="max-height: 260px; overflow-y: auto;">
-          <p style="text-align: center; color: #64748b; font-size: 0.82rem; padding: 16px;">ยังไม่มีประวัติการแทง</p>
-        </div>
+  <!-- 2. CUSTOMER BETTING SCREEN -->
+  <div id="betScreen" class="mobile-shell hidden">
+    <div class="shell-header">
+      <div class="shell-title">เลือกตัวเลข 2 ตัว / 3 ตัว</div>
+      <span id="userBadge" style="font-size: 0.8rem; color: #cbd5e1; font-weight: 700;"></span>
+    </div>
+
+    <div id="pendingAlert" class="hidden" style="background: #78350f; color: #fef3c7; padding: 10px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 12px; text-align: center;">
+      บัญชีของคุณอยู่ระหว่าง <strong>รออนุมัติ / รอเติมเครดิต</strong> จากแอดมิน
+    </div>
+
+    <div id="marketClosedAlert" class="hidden" style="background: #7f1d1d; color: #fecaca; padding: 10px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 12px; text-align: center;">
+      <strong>ปิดรับโพยชั่วคราว</strong> (งวดนี้ปิดรับแทงแล้ว)
+    </div>
+
+    <div class="credit-banner">
+      เครดิตคงเหลือ: <span id="userCreditDisplay">0</span> ฿
+    </div>
+
+    <!-- Digit Selector -->
+    <div class="toggle-grid-2">
+      <button type="button" id="btnDigit2" class="opt-btn active" onclick="setDigits(2)">เลข 2 ตัว</button>
+      <button type="button" id="btnDigit3" class="opt-btn" onclick="setDigits(3)">เลข 3 ตัว</button>
+    </div>
+
+    <!-- Subtype Selector -->
+    <div class="toggle-grid-3">
+      <button type="button" id="btnSubTop" class="opt-btn active" onclick="setSubType('TOP')">บน</button>
+      <button type="button" id="btnSubDown" class="opt-btn" onclick="setSubType('DOWN')">ล่าง</button>
+      <button type="button" id="btnSubTod" class="opt-btn" disabled onclick="setSubType('TOD')">โต๊ด</button>
+    </div>
+
+    <!-- Number Display -->
+    <div id="numDisplay" class="num-display">- -</div>
+
+    <!-- Numpad -->
+    <div class="numpad">
+      <button type="button" class="pad-btn" onclick="pressNum('1')">1</button>
+      <button type="button" class="pad-btn" onclick="pressNum('2')">2</button>
+      <button type="button" class="pad-btn" onclick="pressNum('3')">3</button>
+      <button type="button" class="pad-btn" onclick="pressNum('4')">4</button>
+      <button type="button" class="pad-btn" onclick="pressNum('5')">5</button>
+      <button type="button" class="pad-btn" onclick="pressNum('6')">6</button>
+      <button type="button" class="pad-btn" onclick="pressNum('7')">7</button>
+      <button type="button" class="pad-btn" onclick="pressNum('8')">8</button>
+      <button type="button" class="pad-btn" onclick="pressNum('9')">9</button>
+      <button type="button" class="pad-btn pad-back" onclick="backspaceNum()">ลบ</button>
+      <button type="button" class="pad-btn" onclick="pressNum('0')">0</button>
+      <button type="button" class="pad-btn pad-clear" onclick="clearNum()">ล้าง</button>
+    </div>
+
+    <!-- Price Box -->
+    <div class="price-box">
+      <div class="price-box-header">
+        <span>ใส่ราคาตัวละ (บาท)</span>
+        <input type="number" id="betPrice" class="price-input" value="20" min="1" />
       </div>
+      <div class="quick-chips">
+        <button type="button" class="chip-btn" onclick="setQuickPrice(20)">20 ฿</button>
+        <button type="button" class="chip-btn" onclick="setQuickPrice(50)">50 ฿</button>
+        <button type="button" class="chip-btn" onclick="setQuickPrice(100)">100 ฿</button>
+        <button type="button" class="chip-btn" onclick="setQuickPrice(500)">500 ฿</button>
+      </div>
+    </div>
+
+    <!-- Add & Reverse Buttons -->
+    <div class="toggle-grid-2">
+      <button type="button" class="btn btn-primary" style="padding: 11px;" onclick="addToCart(false)">+ เพิ่มรายการ</button>
+      <button type="button" class="btn btn-purple" style="padding: 11px;" onclick="addToCart(true)">+ กลับเลข</button>
+    </div>
+
+    <!-- Cart -->
+    <div class="cart-box">
+      <div class="cart-header">
+        <span>รายการที่เลือก (<strong id="cartCount">0</strong>)</span>
+        <button type="button" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:0.8rem;" onclick="clearCart()">ล้างทั้งหมด</button>
+      </div>
+      <div id="cartList" class="cart-list">
+        <div style="text-align:center; color:var(--muted); font-size:0.8rem; padding:10px;">ยังไม่มีรายการในตะกร้า</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.95rem; margin-bottom:8px; padding-top:6px; border-top:1px solid var(--border);">
+        <span>ยอดรวมทั้งหมด:</span>
+        <span style="color:#fbbf24;"><span id="cartTotal">0</span> ฿</span>
+      </div>
+      <button type="button" class="btn btn-success" style="width:100%; padding:12px; font-size:0.95rem;" onclick="confirmPurchase()">ยืนยันซื้อ (หักเครดิตทันที)</button>
     </div>
   </div>
 
-  <!-- ================= 3. หน้าแทงเลขแบบแอปมือถือ (ตรงตามต้นแบบในรูป) ================= -->
-  <div id="viewBetting" class="phone-frame hidden">
-    <div class="app-header">
-      <div class="app-title">🔢 เลือกแทงเลข 2 ตัว / 3 ตัว</div>
-      <button class="btn-pill-red" onclick="backToCustomerHome()">กลับหน้าหลัก</button>
-    </div>
-    <div class="app-body">
-      <!-- เครดิตคงเหลือ -->
-      <div class="credit-banner">
-        <span>เครดิตคงเหลือ:</span>
-        <span class="credit-amount" id="betCredit">฿0</span>
-      </div>
-
-      <!-- ปุ่มเลือก เลข 2 ตัว / เลข 3 ตัว -->
-      <div class="toggle-row-2">
-        <button type="button" id="btnDigit2" class="toggle-btn active-blue" onclick="setDigitMode(2)">เลข 2 ตัว</button>
-        <button type="button" id="btnDigit3" class="toggle-btn" onclick="setDigitMode(3)">เลข 3 ตัว</button>
-      </div>
-
-      <!-- ปุ่มเลือก บน / ล่าง / โต๊ด -->
-      <div class="toggle-row-3">
-        <button type="button" id="btnPosTop" class="toggle-btn active-blue" onclick="setPosMode('TOP')">บน</button>
-        <button type="button" id="btnPosDown" class="toggle-btn active-gold" onclick="setPosMode('DOWN')">ล่าง</button>
-        <button type="button" id="btnPosTod" class="toggle-btn" onclick="setPosMode('TOD')" disabled>โต๊ด</button>
-      </div>
-
-      <!-- ช่องแสดงตัวเลขที่กด -->
-      <div class="number-display">
-        <span id="displayDigits">- -</span>
-        <span id="blockedTag" class="blocked-alert hidden">อั้นจ่ายครึ่ง</span>
-      </div>
-
-      <!-- แผงปุ่มกดตัวเลข 0-9 -->
-      <div class="numpad-grid">
-        <button type="button" class="num-key" onclick="pressDigit('1')">1</button>
-        <button type="button" class="num-key" onclick="pressDigit('2')">2</button>
-        <button type="button" class="num-key" onclick="pressDigit('3')">3</button>
-        <button type="button" class="num-key" onclick="pressDigit('4')">4</button>
-        <button type="button" class="num-key" onclick="pressDigit('5')">5</button>
-        <button type="button" class="num-key" onclick="pressDigit('6')">6</button>
-        <button type="button" class="num-key" onclick="pressDigit('7')">7</button>
-        <button type="button" class="num-key" onclick="pressDigit('8')">8</button>
-        <button type="button" class="num-key" onclick="pressDigit('9')">9</button>
-        <button type="button" class="num-key key-back" onclick="backspaceDigit()">⌫ ลบ</button>
-        <button type="button" class="num-key" onclick="pressDigit('0')">0</button>
-        <button type="button" class="num-key key-clear" onclick="clearDigits()">ล้าง</button>
-      </div>
-
-      <!-- ใส่ราคาตัวละ (฿) -->
-      <div class="amount-panel">
-        <div class="amount-header">
-          <span>ใส่ราคาตัวละ (฿)</span>
-          <input type="number" id="betPriceInput" class="amount-input" value="20" min="1" />
-        </div>
-        <div class="quick-chips">
-          <button type="button" class="chip-btn" onclick="setQuickPrice(20)">20</button>
-          <button type="button" class="chip-btn" onclick="setQuickPrice(50)">50</button>
-          <button type="button" class="chip-btn" onclick="setQuickPrice(100)">100</button>
-          <button type="button" class="chip-btn" onclick="setQuickPrice(500)">500</button>
-        </div>
-      </div>
-
-      <!-- ปุ่ม + เพิ่มรายการ / + กลับเลข -->
-      <div class="action-row">
-        <button type="button" class="btn-add" onclick="addToCart(false)">+ เพิ่มรายการ</button>
-        <button type="button" class="btn-rev" onclick="addToCart(true)">+ กลับเลข</button>
-      </div>
-
-      <!-- รายการที่เลือก -->
-      <div class="cart-box">
-        <div class="cart-top">
-          <span>รายการที่เลือก (<strong id="cartCount">0</strong>)</span>
-          <button type="button" style="background:none; border:none; color:#f87171; font-size:0.78rem; cursor:pointer;" onclick="clearCart()">ล้างทั้งหมด</button>
-        </div>
-        <div style="font-size: 0.85rem; color: #fde047; margin-bottom: 6px;">
-          ยอดรวมทั้งหมด: <strong id="cartTotal">฿0</strong>
-        </div>
-        <div class="cart-list" id="cartList">
-          <div style="text-align:center; color:#64748b; font-size:0.78rem; padding:10px;">ยังไม่มีรายการในตะกร้า</div>
-        </div>
-        <button type="button" class="btn-confirm-buy" onclick="submitCart()">✅ ยืนยันซื้อ (หักเครดิตทันที)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= 4. หน้าจัดการหลังบ้านแอดมิน (Admin Dashboard) ================= -->
-  <div id="viewAdmin" class="admin-frame hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid #334155; margin-bottom:16px;">
-      <div>
-        <h2 style="font-size:1.25rem; color:#fff;">🛡️ ระบบจัดการหลังบ้านแอดมิน (Admin Control)</h2>
-        <span style="font-size:0.8rem; color:#94a3b8;">อนุมัติสมาชิก • เติมเครดิต • ตั้งค่าเรทจ่าย • ตรวจผลรางวัล</span>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="btnToggleMarket" class="btn-pill-dark" style="background:#15803d;" onclick="toggleMarketStatus()">🟢 สถานะ: เปิดรับแทง</button>
-        <button class="btn-pill-dark" onclick="changeAdminPin()">🔑 เปลี่ยนรหัสแอดมิน</button>
-        <button class="btn-pill-red" onclick="exitAdmin()">ออกจากแอดมิน</button>
-      </div>
-    </div>
-
-    <!-- สถิติภาพรวม -->
+  <!-- 3. ADMIN SCREEN -->
+  <div id="adminScreen" class="admin-container hidden">
     <div class="stats-4">
-      <div class="stat-tile">
-        <div class="lbl">ยอดรับแทงรวม</div>
-        <div class="val" style="color:#60a5fa;" id="admTotalIn">฿0</div>
+      <div class="stat-card">
+        <div class="lbl">ยอดแทงรวมทั้งหมด</div>
+        <div class="val" id="admTotalIn">0 ฿</div>
       </div>
-      <div class="stat-tile">
+      <div class="stat-card">
         <div class="lbl">ยอดจ่ายรางวัล</div>
-        <div class="val" style="color:#f87171;" id="admTotalOut">฿0</div>
+        <div class="val" style="color:var(--danger);" id="admTotalOut">0 ฿</div>
       </div>
-      <div class="stat-tile">
+      <div class="stat-card">
         <div class="lbl">กำไร / ขาดทุนสุทธิ</div>
-        <div class="val" style="color:#4ade80;" id="admNet">฿0</div>
+        <div class="val" style="color:var(--success);" id="admNet">0 ฿</div>
       </div>
-      <div class="stat-tile">
-        <div class="lbl">สมาชิกทั้งหมด (รออนุมัติ)</div>
-        <div class="val" style="color:#facc15;" id="admUserCount">0 (0)</div>
+      <div class="stat-card">
+        <div class="lbl">จำนวนสมาชิก</div>
+        <div class="val" style="color:var(--warning);" id="admUserCount">0</div>
       </div>
     </div>
 
     <div class="admin-grid">
-      <!-- จัดการสมาชิก & เติมเครดิต -->
-      <div class="admin-card">
-        <h3>1. จัดการสมาชิก & เติม/หักเครดิตลูกค้า</h3>
-        <div style="max-height: 290px; overflow-y: auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>ชื่อผู้ใช้ / ติดต่อ</th>
-                <th>สถานะ</th>
-                <th>เครดิต</th>
-                <th>จัดการ</th>
-              </tr>
-            </thead>
-            <tbody id="admUserTable"></tbody>
-          </table>
+      <!-- Left Settings -->
+      <div>
+        <div class="card">
+          <h3>สถานะรับโพย & เรทจ่าย</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding:8px; background:var(--card-dark); border-radius:8px;">
+            <span style="font-size:0.88rem; font-weight:700;">สถานะเปิดรับแทง:</span>
+            <button type="button" id="btnToggleMarket" class="btn btn-sm btn-success" onclick="toggleMarket()">เปิดรับปกติ</button>
+          </div>
+          <div class="toggle-grid-2">
+            <div class="form-group">
+              <label>2 ตัวบน (บาทละ)</label>
+              <input type="number" id="admRate2Top" class="input-control" value="70" onchange="saveAdminSettings()" />
+            </div>
+            <div class="form-group">
+              <label>2 ตัวล่าง (บาทละ)</label>
+              <input type="number" id="admRate2Down" class="input-control" value="70" onchange="saveAdminSettings()" />
+            </div>
+          </div>
+          <div class="toggle-grid-2">
+            <div class="form-group">
+              <label>3 ตัวบน (บาทละ)</label>
+              <input type="number" id="admRate3Top" class="input-control" value="500" onchange="saveAdminSettings()" />
+            </div>
+            <div class="form-group">
+              <label>3 ตัวโต๊ด (บาทละ)</label>
+              <input type="number" id="admRate3Tod" class="input-control" value="100" onchange="saveAdminSettings()" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>เลขอั้นจ่ายครึ่ง (คั่นด้วยลูกน้ำ)</label>
+            <input type="text" id="admBlocked" class="input-control" placeholder="เช่น 28, 82, 456" onchange="saveAdminSettings()" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>ตรวจผลรางวัลประจำงวด</h3>
+          <div class="toggle-grid-2">
+            <div class="form-group">
+              <label>ผล 3 ตัวบน</label>
+              <input type="text" id="admWin3Top" class="input-control" maxlength="3" placeholder="เช่น 456" oninput="renderAdmin()" />
+            </div>
+            <div class="form-group">
+              <label>ผล 2 ตัวล่าง</label>
+              <input type="text" id="admWin2Down" class="input-control" maxlength="2" placeholder="เช่น 89" oninput="renderAdmin()" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-danger" style="width:100%;" onclick="clearBetsOnly()">ล้างโพยเริ่มงวดใหม่ (เก็บยอดเครดิตลูกค้าไว้)</button>
         </div>
       </div>
 
-      <!-- ตั้งค่าเรทจ่าย & ตรวจผลรางวัล -->
-      <div class="admin-card">
-        <h3>2. ตั้งค่าเรทจ่าย & ตรวจผลรางวัล</h3>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-          <div>
-            <label style="font-size:0.76rem; color:#94a3b8;">2 ตัวบน (บาทละ)</label>
-            <input type="number" id="admRate2Top" class="input-control" style="padding:7px;" onchange="saveAdminSettings()" />
-          </div>
-          <div>
-            <label style="font-size:0.76rem; color:#94a3b8;">2 ตัวล่าง (บาทละ)</label>
-            <input type="number" id="admRate2Down" class="input-control" style="padding:7px;" onchange="saveAdminSettings()" />
-          </div>
-          <div>
-            <label style="font-size:0.76rem; color:#94a3b8;">3 ตัวบน (บาทละ)</label>
-            <input type="number" id="admRate3Top" class="input-control" style="padding:7px;" onchange="saveAdminSettings()" />
-          </div>
-          <div>
-            <label style="font-size:0.76rem; color:#94a3b8;">3 ตัวโต๊ด (บาทละ)</label>
-            <input type="number" id="admRate3Tod" class="input-control" style="padding:7px;" onchange="saveAdminSettings()" />
+      <!-- Right Tables -->
+      <div>
+        <div class="card">
+          <h3>จัดการสมาชิก (อนุมัติ & เติมเครดิต)</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ชื่อผู้ใช้</th>
+                  <th>ติดต่อ</th>
+                  <th>สถานะ</th>
+                  <th>เครดิต</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="admUserTable"></tbody>
+            </table>
           </div>
         </div>
-        <div style="margin-bottom:10px;">
-          <label style="font-size:0.76rem; color:#94a3b8;">เลขอั้นจ่ายครึ่ง (คั่นด้วยลูกน้ำ เช่น 28, 82, 456)</label>
-          <input type="text" id="admBlocked" class="input-control" style="padding:7px;" onchange="saveAdminSettings()" />
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#0f172a; padding:10px; border-radius:8px;">
-          <div>
-            <label style="font-size:0.76rem; color:#fde047;">ผลออก 3 ตัวบน</label>
-            <input type="text" id="admWin3Top" maxlength="3" class="input-control" style="padding:7px;" placeholder="เช่น 456" oninput="renderAdmin()" />
-          </div>
-          <div>
-            <label style="font-size:0.76rem; color:#fde047;">ผลออก 2 ตัวล่าง</label>
-            <input type="text" id="admWin2Down" maxlength="2" class="input-control" style="padding:7px;" placeholder="เช่น 89" oninput="renderAdmin()" />
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- รายการโพยทั้งหมด -->
-    <div class="admin-card" style="margin-top:16px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h3 style="margin-bottom:0;">3. รายการโพยทั้งหมดของลูกค้า</h3>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-xs" style="background:#15803d; color:#fff; padding:6px 10px;" onclick="exportAdminCSV()">ส่งออก Excel (CSV)</button>
-          <button class="btn-xs" style="background:#991b1b; color:#fff; padding:6px 10px;" onclick="clearAllSlips()">ล้างโพยเริ่มงวดใหม่</button>
+        <div class="card">
+          <h3>รายการโพยลูกค้าทั้งหมด</h3>
+          <div style="overflow-x:auto; max-height:360px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ลูกค้า</th>
+                  <th>ประเภท</th>
+                  <th>เลข</th>
+                  <th>ยอดแทง</th>
+                  <th>ผลรางวัล</th>
+                </tr>
+              </thead>
+              <tbody id="admBetTable"></tbody>
+            </table>
+          </div>
         </div>
       </div>
-      <div style="max-height: 320px; overflow-y: auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>รหัสบิล</th>
-              <th>ลูกค้า</th>
-              <th>ประเภท</th>
-              <th>เลข</th>
-              <th>ยอดแทง</th>
-              <th>ผลรางวัล</th>
-              <th>ลบ</th>
-            </tr>
-          </thead>
-          <tbody id="admSlipTable"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal สำหรับข้อความแจ้งเตือน / เรทจ่าย -->
-  <div id="infoModal" class="modal-backdrop hidden" onclick="closeModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <h3 id="modalTitle" style="margin-bottom:10px; color:#93c5fd;">แจ้งเตือน</h3>
-      <div id="modalBody" style="font-size:0.9rem; line-height:1.6; color:#e2e8f0; margin-bottom:16px;"></div>
-      <button class="btn-confirm-buy" style="background:#2563eb; padding:9px;" onclick="closeModal()">ตกลง</button>
     </div>
   </div>
 
   <script>
-    // ================= STATE & STORAGE =================
-    const DB_KEY = "lotto_pro_mobile_db_v1";
+    const KEY_USERS = "krock_lotto_users_v2";
+    const KEY_BETS = "krock_lotto_bets_v2";
+    const KEY_CFG = "krock_lotto_cfg_v2";
+    const ADMIN_PIN = "1234";
 
-    const defaultDB = {
-      adminPin: "1234",
+    let users = JSON.parse(localStorage.getItem(KEY_USERS)) || [
+      { username: "demo", password: "123", contact: "บัญชีทดสอบ", approved: true, credit: 1000 }
+    ];
+    let bets = JSON.parse(localStorage.getItem(KEY_BETS)) || [];
+    let cfg = JSON.parse(localStorage.getItem(KEY_CFG)) || {
       marketOpen: true,
-      rates: { top2: 70, down2: 70, top3: 500, tod3: 100 },
-      blocked: "28, 82, 456",
-      users: [
-        { username: "demo", password: "123", contact: "บัญชีทดสอบ", approved: true, credit: 1000 }
-      ],
-      slips: []
+      rate2Top: 70,
+      rate2Down: 70,
+      rate3Top: 500,
+      rate3Tod: 100,
+      blocked: ""
     };
 
-    let db = JSON.parse(localStorage.getItem(DB_KEY)) || defaultDB;
-    function saveDB() {
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
-    }
-
     let currentUser = null;
-    let digitMode = 2; // 2 or 3
-    let posMode = "DOWN"; // TOP, DOWN, TOD
-    let typedDigits = "";
+    let selectedDigits = 2;
+    let selectedSubType = "TOP";
+    let currentInputNum = "";
     let cart = [];
 
-    // ================= AUTHENTICATION =================
+    function saveAllData() {
+      localStorage.setItem(KEY_USERS, JSON.stringify(users));
+      localStorage.setItem(KEY_BETS, JSON.stringify(bets));
+      localStorage.setItem(KEY_CFG, JSON.stringify(cfg));
+    }
+
     function switchAuthTab(tab) {
       document.getElementById("tabLogin").classList.toggle("active", tab === "login");
-      document.getElementById("tabRegister").classList.toggle("active", tab === "register");
-      document.getElementById("formLogin").classList.toggle("hidden", tab !== "login");
-      document.getElementById("formRegister").classList.toggle("hidden", tab !== "register");
+      document.getElementById("tabReg").classList.toggle("active", tab === "reg");
+      document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+      document.getElementById("regForm").classList.toggle("hidden", tab !== "reg");
     }
 
     function handleRegister(e) {
       e.preventDefault();
-      const username = document.getElementById("regUser").value.trim().toLowerCase();
+      const username = document.getElementById("regUser").value.trim();
       const password = document.getElementById("regPass").value.trim();
       const contact = document.getElementById("regContact").value.trim();
 
-      if (db.users.some(u => u.username === username)) {
-        showModal("ชื่อผู้ใช้ซ้ำ", "ชื่อผู้ใช้นี้มีในระบบแล้ว กรุณาใช้ชื่ออื่นครับ");
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        alert("ชื่อผู้ใช้นี้มีคนใช้แล้ว กรุณาตั้งชื่อใหม่");
         return;
       }
 
-      db.users.push({
-        username,
-        password,
-        contact,
-        approved: false,
-        credit: 0
-      });
-      saveDB();
-
-      currentUser = username;
-      document.getElementById("formRegister").reset();
-      openCustomerHome();
-      showModal("สมัครสมาชิกสำเร็จ!", `ยินดีต้อนรับคุณ <strong>${username}</strong><br>กรุณาแจ้งแอดมินเพื่ออนุมัติบัญชีและเติมเครดิตก่อนเริ่มแทงครับ`);
+      const newUser = { username, password, contact, approved: false, credit: 0 };
+      users.push(newUser);
+      saveAllData();
+      alert("สมัครสมาชิกสำเร็จ! กรุณาแจ้งแอดมินเพื่ออนุมัติและเติมเครดิต");
+      currentUser = newUser;
+      enterCustomerScreen();
     }
 
     function handleLogin(e) {
       e.preventDefault();
-      const username = document.getElementById("loginUser").value.trim().toLowerCase();
+      const username = document.getElementById("loginUser").value.trim();
       const password = document.getElementById("loginPass").value.trim();
 
-      const found = db.users.find(u => u.username === username && u.password === password);
+      const found = users.find(u => u.username === username && u.password === password);
       if (!found) {
-        showModal("เข้าสู่ระบบไม่สำเร็จ", "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (หรือสามารถกดแท็บ 'สมัครสมาชิกใหม่' ได้ทันที)");
+        alert("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
         return;
       }
-
-      currentUser = found.username;
-      document.getElementById("formLogin").reset();
-      openCustomerHome();
+      currentUser = found;
+      enterCustomerScreen();
     }
 
-    function logoutCustomer() {
-      currentUser = null;
-      cart = [];
-      hideAllViews();
-      document.getElementById("viewAuth").classList.remove("hidden");
+    function enterCustomerScreen() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("adminScreen").classList.add("hidden");
+      document.getElementById("betScreen").classList.remove("hidden");
+      document.getElementById("btnLogout").classList.remove("hidden");
+      document.getElementById("btnCustomerView").classList.add("hidden");
+      refreshCustomerUI();
     }
 
-    function hideAllViews() {
-      ["viewAuth", "viewCustomerHome", "viewBetting", "viewAdmin"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-      });
-    }
-
-    // ================= CUSTOMER HOME =================
-    function openCustomerHome() {
-      const userObj = db.users.find(u => u.username === currentUser);
-      if (!userObj) return logoutCustomer();
-
-      hideAllViews();
-      document.getElementById("viewCustomerHome").classList.remove("hidden");
-      document.getElementById("homeUsername").textContent = userObj.username;
-      document.getElementById("homeCredit").textContent = "฿" + userObj.credit.toLocaleString();
-
-      document.getElementById("pendingNotice").classList.toggle("hidden", userObj.approved);
-      document.getElementById("marketClosedNotice").classList.toggle("hidden", db.marketOpen);
-
-      const mySlips = db.slips.filter(s => s.username === currentUser);
-      document.getElementById("mySlipCount").textContent = mySlips.length + " รายการ";
-
-      const listEl = document.getElementById("myHistoryList");
-      if (mySlips.length === 0) {
-        listEl.innerHTML = `<p style="text-align:center; color:#64748b; font-size:0.82rem; padding:16px;">ยังไม่มีประวัติการแทง</p>`;
-      } else {
-        listEl.innerHTML = mySlips.map(s => `
-          <div class="cart-item">
-            <div>
-              <strong style="color:#93c5fd;">${formatType(s.type)}</strong> : <strong style="font-size:0.95rem;">${s.number}</strong>
-              <div style="font-size:0.7rem; color:#64748b;">บิล #${s.code} • ${s.time}</div>
-            </div>
-            <div style="text-align:right;">
-              <strong style="color:#fde047;">฿${s.amount.toLocaleString()}</strong>
-            </div>
-          </div>
-        `).join("");
-      }
-    }
-
-    function showCustomerRates() {
-      const html = `
-        <div style="background:#0f172a; padding:12px; border-radius:8px; margin-bottom:10px;">
-          <div>• 2 ตัวบน : <strong>บาทละ ${db.rates.top2}</strong></div>
-          <div>• 2 ตัวล่าง : <strong>บาทละ ${db.rates.down2}</strong></div>
-          <div>• 3 ตัวบน : <strong>บาทละ ${db.rates.top3}</strong></div>
-          <div>• 3 ตัวโต๊ด : <strong>บาทละ ${db.rates.tod3}</strong></div>
-        </div>
-        <div style="color:#fca5a5;">
-          <strong>⚠️ เลขอั้น (จ่ายครึ่ง):</strong> ${db.blocked || "ไม่มี"}
-        </div>
-      `;
-      showModal("อัตราการจ่าย & เลขอั้น", html);
-    }
-
-    // ================= BETTING NUMPAD UI =================
-    function goToBetting() {
-      const userObj = db.users.find(u => u.username === currentUser);
-      if (!userObj.approved) {
-        showModal("บัญชีรออนุมัติ", "บัญชีของคุณยังไม่ได้รับการอนุมัติจากแอดมิน กรุณาแจ้งแอดมินเพื่อเปิดใช้งานครับ");
-        return;
-      }
-      if (!db.marketOpen) {
-        showModal("ปิดรับแทง", "ขณะนี้ระบบปิดรับแทงชั่วคราวครับ");
-        return;
-      }
-
-      hideAllViews();
-      document.getElementById("viewBetting").classList.remove("hidden");
-      document.getElementById("betCredit").textContent = "฿" + userObj.credit.toLocaleString();
-      typedDigits = "";
-      updateDisplay();
+    function refreshCustomerUI() {
+      if (!currentUser) return;
+      currentUser = users.find(u => u.username === currentUser.username) || currentUser;
+      document.getElementById("userBadge").textContent = "ผู้ใช้: " + currentUser.username;
+      document.getElementById("userCreditDisplay").textContent = currentUser.credit.toLocaleString();
+      document.getElementById("pendingAlert").classList.toggle("hidden", currentUser.approved);
+      document.getElementById("marketClosedAlert").classList.toggle("hidden", cfg.marketOpen);
+      updateNumDisplay();
       renderCart();
     }
 
-    function backToCustomerHome() {
-      openCustomerHome();
+    function logoutUser() {
+      currentUser = null;
+      cart = [];
+      document.getElementById("betScreen").classList.add("hidden");
+      document.getElementById("adminScreen").classList.add("hidden");
+      document.getElementById("btnLogout").classList.add("hidden");
+      document.getElementById("btnCustomerView").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
     }
 
-    function setDigitMode(mode) {
-      digitMode = mode;
-      typedDigits = "";
-      document.getElementById("btnDigit2").classList.toggle("active-blue", mode === 2);
-      document.getElementById("btnDigit3").classList.toggle("active-blue", mode === 3);
+    function setDigits(d) {
+      selectedDigits = d;
+      currentInputNum = "";
+      document.getElementById("btnDigit2").classList.toggle("active", d === 2);
+      document.getElementById("btnDigit3").classList.toggle("active", d === 3);
 
-      const btnDown = document.getElementById("btnPosDown");
-      const btnTod = document.getElementById("btnPosTod");
+      const btnDown = document.getElementById("btnSubDown");
+      const btnTod = document.getElementById("btnSubTod");
 
-      if (mode === 2) {
+      if (d === 2) {
         btnDown.disabled = false;
         btnTod.disabled = true;
-        if (posMode === "TOD") setPosMode("TOP");
+        if (selectedSubType === "TOD") setSubType("TOP");
       } else {
         btnDown.disabled = true;
         btnTod.disabled = false;
-        if (posMode === "DOWN") setPosMode("TOP");
+        if (selectedSubType === "DOWN") setSubType("TOP");
       }
-      updateDisplay();
+      updateNumDisplay();
     }
 
-    function setPosMode(pos) {
-      posMode = pos;
-      document.getElementById("btnPosTop").className = "toggle-btn" + (pos === "TOP" ? " active-blue" : "");
-      document.getElementById("btnPosDown").className = "toggle-btn" + (pos === "DOWN" ? " active-gold" : "");
-      document.getElementById("btnPosTod").className = "toggle-btn" + (pos === "TOD" ? " active-gold" : "");
+    function setSubType(sub) {
+      selectedSubType = sub;
+      document.getElementById("btnSubTop").classList.toggle("active", sub === "TOP");
+      document.getElementById("btnSubDown").classList.toggle("active", sub === "DOWN");
+      document.getElementById("btnSubTod").classList.toggle("active", sub === "TOD");
     }
 
-    function getBlockedArray() {
-      return (db.blocked || "").split(",").map(x => x.trim()).filter(Boolean);
-    }
-
-    function updateDisplay() {
-      const slots = [];
-      for (let i = 0; i < digitMode; i++) {
-        slots.push(typedDigits[i] !== undefined ? typedDigits[i] : "-");
-      }
-      document.getElementById("displayDigits").textContent = slots.join(" ");
-
-      const isBlocked = typedDigits.length === digitMode && getBlockedArray().includes(typedDigits);
-      document.getElementById("blockedTag").classList.toggle("hidden", !isBlocked);
-    }
-
-    function pressDigit(d) {
-      if (typedDigits.length < digitMode) {
-        typedDigits += d;
-        updateDisplay();
+    function pressNum(n) {
+      if (currentInputNum.length < selectedDigits) {
+        currentInputNum += n;
+        updateNumDisplay();
       }
     }
 
-    function backspaceDigit() {
-      typedDigits = typedDigits.slice(0, -1);
-      updateDisplay();
+    function backspaceNum() {
+      currentInputNum = currentInputNum.slice(0, -1);
+      updateNumDisplay();
     }
 
-    function clearDigits() {
-      typedDigits = "";
-      updateDisplay();
+    function clearNum() {
+      currentInputNum = "";
+      updateNumDisplay();
+    }
+
+    function updateNumDisplay() {
+      const box = document.getElementById("numDisplay");
+      let chars = [];
+      for (let i = 0; i < selectedDigits; i++) {
+        chars.push(currentInputNum[i] !== undefined ? currentInputNum[i] : "-");
+      }
+      box.textContent = chars.join(" ");
     }
 
     function setQuickPrice(val) {
-      document.getElementById("betPriceInput").value = val;
+      document.getElementById("betPrice").value = val;
     }
 
     function getPermutations(str) {
       if (str.length <= 1) return [str];
-      const result = new Set();
+      let res = new Set();
       for (let i = 0; i < str.length; i++) {
-        const char = str[i];
+        const ch = str[i];
         const rest = str.slice(0, i) + str.slice(i + 1);
-        for (const perm of getPermutations(rest)) {
-          result.add(char + perm);
+        for (const p of getPermutations(rest)) {
+          res.add(ch + p);
         }
       }
-      return Array.from(result);
+      return Array.from(res);
     }
 
-    function getCurrentBetType() {
-      if (digitMode === 2) return posMode === "TOP" ? "2TOP" : "2DOWN";
-      return posMode === "TOP" ? "3TOP" : "3TOD";
+    function getBlockedArray() {
+      return cfg.blocked.split(",").map(s => s.trim()).filter(Boolean);
     }
 
-    function addToCart(includeReverse) {
-      if (typedDigits.length !== digitMode) {
-        showModal("ตัวเลขไม่ครบ", `กรุณากดตัวเลขให้ครบ ${digitMode} หลักก่อนเพิ่มรายการครับ`);
+    function addToCart(withReverse) {
+      if (currentInputNum.length !== selectedDigits) {
+        alert("กรุณากดตัวเลขให้ครบ " + selectedDigits + " หลัก");
         return;
       }
-      const price = Number(document.getElementById("betPriceInput").value);
+      const price = Number(document.getElementById("betPrice").value);
       if (!price || price <= 0) {
-        showModal("ระบุจำนวนเงิน", "กรุณาระบุราคาตัวละให้ถูกต้องครับ");
+        alert("กรุณาใส่จำนวนเงินให้ถูกต้อง");
         return;
       }
 
-      const type = getCurrentBetType();
-      const numbersToAdd = includeReverse ? getPermutations(typedDigits) : [typedDigits];
-      const blockedList = getBlockedArray();
+      const typeCode = selectedDigits + selectedSubType;
+      const numsToAdd = withReverse ? getPermutations(currentInputNum) : [currentInputNum];
+      const blockedArr = getBlockedArray();
 
-      numbersToAdd.forEach(num => {
+      numsToAdd.forEach(num => {
         cart.push({
           id: Date.now() + Math.random(),
-          type,
+          type: typeCode,
           number: num,
           amount: price,
-          isBlocked: blockedList.includes(num)
+          isBlocked: blockedArr.includes(num)
         });
       });
 
-      typedDigits = "";
-      updateDisplay();
+      currentInputNum = "";
+      updateNumDisplay();
       renderCart();
     }
 
     function removeCartItem(id) {
-      cart = cart.filter(c => c.id !== id);
+      cart = cart.filter(item => item.id !== id);
       renderCart();
     }
 
@@ -807,60 +630,62 @@
       renderCart();
     }
 
-    function renderCart() {
-      const total = cart.reduce((sum, item) => sum + item.amount, 0);
-      document.getElementById("cartCount").textContent = cart.length;
-      document.getElementById("cartTotal").textContent = "฿" + total.toLocaleString();
-
-      const listEl = document.getElementById("cartList");
-      if (cart.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.78rem; padding:10px;">ยังไม่มีรายการในตะกร้า</div>`;
-        return;
-      }
-
-      listEl.innerHTML = cart.map(item => `
-        <div class="cart-item">
-          <div>
-            <span style="color:#93c5fd;">${formatType(item.type)}</span> :
-            <strong>${item.number}</strong>
-            ${item.isBlocked ? '<span style="background:#dc2626; color:#fff; font-size:0.65rem; padding:1px 4px; border-radius:4px; margin-left:4px;">อั้น</span>' : ''}
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="color:#fde047;">฿${item.amount.toLocaleString()}</span>
-            <button style="background:none; border:none; color:#f87171; cursor:pointer; font-weight:bold;" onclick="removeCartItem(${item.id})">✕</button>
-          </div>
-        </div>
-      `).join("");
+    function typeLabel(code) {
+      const map = { "2TOP": "2 ตัวบน", "2DOWN": "2 ตัวล่าง", "3TOP": "3 ตัวบน", "3TOD": "3 ตัวโต๊ด" };
+      return map[code] || code;
     }
 
-    function submitCart() {
+    function renderCart() {
+      const listEl = document.getElementById("cartList");
+      document.getElementById("cartCount").textContent = cart.length;
+      const total = cart.reduce((sum, item) => sum + item.amount, 0);
+      document.getElementById("cartTotal").textContent = total.toLocaleString();
+
       if (cart.length === 0) {
-        showModal("ตะกร้าว่างเปล่า", "กรุณากดเลือกเลขและเพิ่มรายการก่อนกดยืนยันครับ");
-        return;
-      }
-      if (!db.marketOpen) {
-        showModal("ปิดรับแทง", "ขออภัย ขณะนี้ระบบปิดรับแทงแล้วครับ");
+        listEl.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:0.8rem; padding:10px;">ยังไม่มีรายการในตะกร้า</div>';
         return;
       }
 
-      const userObj = db.users.find(u => u.username === currentUser);
+      listEl.innerHTML = cart.map(item => {
+        const blk = item.isBlocked ? '<span class="badge-blocked">อั้นครึ่ง</span>' : '';
+        return '<div class="cart-item">' +
+          '<div><strong>' + item.number + '</strong> (' + typeLabel(item.type) + ')' + blk + '</div>' +
+          '<div><strong>' + item.amount.toLocaleString() + ' ฿</strong> ' +
+          '<button type="button" style="background:none;border:none;color:#ef4444;cursor:pointer;margin-left:6px;font-weight:800;" onclick="removeCartItem(' + item.id + ')">x</button></div>' +
+          '</div>';
+      }).join("");
+    }
+
+    function confirmPurchase() {
+      if (!currentUser) return;
+      if (!cfg.marketOpen) {
+        alert("ขออภัย ขณะนี้ปิดรับโพยแล้ว");
+        return;
+      }
+      if (!currentUser.approved) {
+        alert("บัญชีของคุณยังไม่ได้รับการอนุมัติจากแอดมิน");
+        return;
+      }
+      if (cart.length === 0) {
+        alert("กรุณาเพิ่มรายการตัวเลขก่อนยืนยันซื้อ");
+        return;
+      }
+
       const totalCost = cart.reduce((sum, item) => sum + item.amount, 0);
-
-      if (userObj.credit < totalCost) {
-        showModal("เครดิตไม่เพียงพอ", `ยอดรวม <strong>฿${totalCost.toLocaleString()}</strong> เกินเครดิตคงเหลือของคุณ (<strong>฿${userObj.credit.toLocaleString()}</strong>)<br>กรุณาติดต่อแอดมินเพื่อเติมเครดิตครับ`);
+      if (currentUser.credit < totalCost) {
+        alert("เครดิตคงเหลือไม่พอ (ต้องการ " + totalCost.toLocaleString() + " บาท)");
         return;
       }
 
-      // Deduct credit & save slips
-      userObj.credit -= totalCost;
-      const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
-      const slipCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+      currentUser.credit -= totalCost;
+      const userIdx = users.findIndex(u => u.username === currentUser.username);
+      if (userIdx !== -1) users[userIdx].credit = currentUser.credit;
 
+      const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
       cart.forEach(item => {
-        db.slips.unshift({
+        bets.unshift({
           id: Date.now() + Math.random(),
-          code: slipCode,
-          username: currentUser,
+          username: currentUser.username,
           type: item.type,
           number: item.number,
           amount: item.amount,
@@ -868,223 +693,179 @@
         });
       });
 
-      saveDB();
-      const countSaved = cart.length;
       cart = [];
-      document.getElementById("betCredit").textContent = "฿" + userObj.credit.toLocaleString();
-      renderCart();
-
-      showModal("✅ ส่งโพยสำเร็จ!", `บันทึกรายการทั้งหมด <strong>${countSaved} รายการ</strong><br>หักเครดิต: <strong>฿${totalCost.toLocaleString()}</strong><br>รหัสอ้างอิงบิล: <strong>#${slipCode}</strong>`);
+      saveAllData();
+      refreshCustomerUI();
+      alert("ส่งโพยสำเร็จ! หักเครดิตเรียบร้อยแล้ว");
     }
 
-    function formatType(t) {
-      return { "2TOP": "2ตัวบน", "2DOWN": "2ตัวล่าง", "3TOP": "3ตัวบน", "3TOD": "3ตัวโต๊ด" }[t] || t;
-    }
-
-    // ================= ADMIN PANEL =================
+    /* ADMIN FUNCTIONS */
     function openAdminLogin() {
-      const pin = prompt("กรุณากรอกรหัสผ่านแอดมิน (รหัสเริ่มต้น: 1234):");
+      const pin = prompt("กรอกรหัสผ่านแอดมิน (ค่าเริ่มต้น: 1234)");
       if (pin === null) return;
-      if (pin === db.adminPin) {
-        hideAllViews();
-        document.getElementById("viewAdmin").classList.remove("hidden");
-        loadAdminInputs();
-        renderAdmin();
-      } else {
-        alert("รหัสผ่านแอดมินไม่ถูกต้อง!");
+      if (pin !== ADMIN_PIN) {
+        alert("รหัสผ่านแอดมินไม่ถูกต้อง");
+        return;
       }
-    }
-
-    function exitAdmin() {
-      hideAllViews();
-      document.getElementById("viewAuth").classList.remove("hidden");
-    }
-
-    function changeAdminPin() {
-      const newPin = prompt("ตั้งรหัสผ่านแอดมินใหม่ (4-8 หลัก):", db.adminPin);
-      if (newPin && newPin.trim().length >= 4) {
-        db.adminPin = newPin.trim();
-        saveDB();
-        alert("เปลี่ยนรหัสผ่านแอดมินเรียบร้อยแล้ว!");
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("betScreen").classList.add("hidden");
+      document.getElementById("adminScreen").classList.remove("hidden");
+      if (currentUser) {
+        document.getElementById("btnCustomerView").classList.remove("hidden");
       }
-    }
-
-    function toggleMarketStatus() {
-      db.marketOpen = !db.marketOpen;
-      saveDB();
+      loadAdminSettingsUI();
       renderAdmin();
     }
 
-    function loadAdminInputs() {
-      document.getElementById("admRate2Top").value = db.rates.top2;
-      document.getElementById("admRate2Down").value = db.rates.down2;
-      document.getElementById("admRate3Top").value = db.rates.top3;
-      document.getElementById("admRate3Tod").value = db.rates.tod3;
-      document.getElementById("admBlocked").value = db.blocked;
+    function showCustomerView() {
+      if (currentUser) {
+        enterCustomerScreen();
+      } else {
+        logoutUser();
+      }
+    }
+
+    function loadAdminSettingsUI() {
+      document.getElementById("admRate2Top").value = cfg.rate2Top;
+      document.getElementById("admRate2Down").value = cfg.rate2Down;
+      document.getElementById("admRate3Top").value = cfg.rate3Top;
+      document.getElementById("admRate3Tod").value = cfg.rate3Tod;
+      document.getElementById("admBlocked").value = cfg.blocked;
+      const btn = document.getElementById("btnToggleMarket");
+      btn.textContent = cfg.marketOpen ? "เปิดรับปกติ" : "ปิดรับโพยอยู่";
+      btn.className = "btn btn-sm " + (cfg.marketOpen ? "btn-success" : "btn-danger");
     }
 
     function saveAdminSettings() {
-      db.rates.top2 = Number(document.getElementById("admRate2Top").value) || 0;
-      db.rates.down2 = Number(document.getElementById("admRate2Down").value) || 0;
-      db.rates.top3 = Number(document.getElementById("admRate3Top").value) || 0;
-      db.rates.tod3 = Number(document.getElementById("admRate3Tod").value) || 0;
-      db.blocked = document.getElementById("admBlocked").value.trim();
-      saveDB();
+      cfg.rate2Top = Number(document.getElementById("admRate2Top").value) || 0;
+      cfg.rate2Down = Number(document.getElementById("admRate2Down").value) || 0;
+      cfg.rate3Top = Number(document.getElementById("admRate3Top").value) || 0;
+      cfg.rate3Tod = Number(document.getElementById("admRate3Tod").value) || 0;
+      cfg.blocked = document.getElementById("admBlocked").value.trim();
+      saveAllData();
       renderAdmin();
     }
 
+    function toggleMarket() {
+      cfg.marketOpen = !cfg.marketOpen;
+      saveAllData();
+      loadAdminSettingsUI();
+    }
+
     function approveUser(username) {
-      const u = db.users.find(x => x.username === username);
+      const u = users.find(x => x.username === username);
       if (u) {
         u.approved = !u.approved;
-        saveDB();
+        saveAllData();
         renderAdmin();
       }
     }
 
-    function adjustUserCredit(username) {
-      const u = db.users.find(x => x.username === username);
+    function adjustCredit(username) {
+      const u = users.find(x => x.username === username);
       if (!u) return;
-      const val = prompt(`จัดการเครดิตของ "${username}" (ปัจจุบัน ฿${u.credit})
-ใส่ตัวเลขบวกเพื่อเติม (เช่น 500) หรือใส่เครื่องหมายลบเพื่อหักออก (เช่น -200):`, "500");
-      if (val === null) return;
-      const num = Number(val);
-      if (isNaN(num)) return alert("กรุณากรอกเป็นตัวเลขเท่านั้น");
+      const valStr = prompt("ใส่จำนวนเงินที่ต้องการเติมให้ " + username + " (ใส่เครื่องหมาย - นำหน้าหากต้องการหักเครดิต):", "500");
+      if (valStr === null) return;
+      const num = Number(valStr);
+      if (isNaN(num)) {
+        alert("กรุณากรอกเฉพาะตัวเลข");
+        return;
+      }
       u.credit = Math.max(0, u.credit + num);
-      if (num > 0) u.approved = true; // Auto approve when topping up
-      saveDB();
+      if (num > 0) u.approved = true;
+      saveAllData();
       renderAdmin();
     }
 
-    function sortDigits(s) {
-      return s.split("").sort().join("");
-    }
-
-    function checkSlipPayout(slip, win3Top, win2Top, win2Down, blockedList) {
-      const isBlocked = blockedList.includes(slip.number);
-      const mult = isBlocked ? 0.5 : 1;
-      if (slip.type === "2TOP" && win2Top.length === 2 && slip.number === win2Top) {
-        return slip.amount * db.rates.top2 * mult;
-      }
-      if (slip.type === "2DOWN" && win2Down.length === 2 && slip.number === win2Down) {
-        return slip.amount * db.rates.down2 * mult;
-      }
-      if (slip.type === "3TOP" && win3Top.length === 3 && slip.number === win3Top) {
-        return slip.amount * db.rates.top3 * mult;
-      }
-      if (slip.type === "3TOD" && win3Top.length === 3 && slip.number !== win3Top && sortDigits(slip.number) === sortDigits(win3Top)) {
-        return slip.amount * db.rates.tod3 * mult;
-      }
-      return 0;
-    }
-
-    function deleteSlip(id) {
-      db.slips = db.slips.filter(s => s.id !== id);
-      saveDB();
-      renderAdmin();
-    }
-
-    function clearAllSlips() {
+    function clearBetsOnly() {
       if (confirm("ยืนยันล้างรายการโพยทั้งหมดเพื่อเริ่มงวดใหม่หรือไม่?")) {
-        db.slips = [];
-        saveDB();
+        bets = [];
+        saveAllData();
         document.getElementById("admWin3Top").value = "";
         document.getElementById("admWin2Down").value = "";
         renderAdmin();
       }
     }
 
-    function renderAdmin() {
-      const marketBtn = document.getElementById("btnToggleMarket");
-      marketBtn.textContent = db.marketOpen ? "🟢 สถานะ: เปิดรับแทง" : "🔴 สถานะ: ปิดรับแทง";
-      marketBtn.style.background = db.marketOpen ? "#15803d" : "#b91c1c";
+    function sortChars(s) {
+      return s.split("").sort().join("");
+    }
 
+    function evalBetPayout(b, win3Top, win2Top, win2Down, blockedArr) {
+      const mult = blockedArr.includes(b.number) ? 0.5 : 1;
+      if (b.type === "2TOP" && win2Top.length === 2 && b.number === win2Top) {
+        return b.amount * cfg.rate2Top * mult;
+      }
+      if (b.type === "2DOWN" && win2Down.length === 2 && b.number === win2Down) {
+        return b.amount * cfg.rate2Down * mult;
+      }
+      if (b.type === "3TOP" && win3Top.length === 3 && b.number === win3Top) {
+        return b.amount * cfg.rate3Top * mult;
+      }
+      if (b.type === "3TOD" && win3Top.length === 3 && b.number !== win3Top && sortChars(b.number) === sortChars(win3Top)) {
+        return b.amount * cfg.rate3Tod * mult;
+      }
+      return 0;
+    }
+
+    function renderAdmin() {
       const win3Top = document.getElementById("admWin3Top").value.trim();
       const win2Top = win3Top.length === 3 ? win3Top.slice(1) : "";
       const win2Down = document.getElementById("admWin2Down").value.trim();
-      const blockedList = getBlockedArray();
+      const blockedArr = getBlockedArray();
 
       let totalIn = 0;
       let totalOut = 0;
-      db.slips.forEach(s => {
-        totalIn += s.amount;
-        totalOut += checkSlipPayout(s, win3Top, win2Top, win2Down, blockedList);
+
+      bets.forEach(b => {
+        totalIn += b.amount;
+        totalOut += evalBetPayout(b, win3Top, win2Top, win2Down, blockedArr);
       });
 
       const net = totalIn - totalOut;
-      document.getElementById("admTotalIn").textContent = "฿" + totalIn.toLocaleString();
-      document.getElementById("admTotalOut").textContent = "฿" + totalOut.toLocaleString();
-      const netEl = document.getElementById("admNet");
-      netEl.textContent = (net >= 0 ? "+" : "") + "฿" + net.toLocaleString();
-      netEl.style.color = net >= 0 ? "#4ade80" : "#f87171";
-
-      const pendingCount = db.users.filter(u => !u.approved).length;
-      document.getElementById("admUserCount").textContent = `${db.users.length} (${pendingCount})`;
+      document.getElementById("admTotalIn").textContent = totalIn.toLocaleString() + " ฿";
+      document.getElementById("admTotalOut").textContent = totalOut.toLocaleString() + " ฿";
+      document.getElementById("admNet").textContent = (net >= 0 ? "+" : "") + net.toLocaleString() + " ฿";
+      document.getElementById("admUserCount").textContent = users.length;
 
       // Render Users
-      document.getElementById("admUserTable").innerHTML = db.users.map(u => `
-        <tr>
-          <td><strong>${u.username}</strong><div style="font-size:0.72rem; color:#94a3b8;">${u.contact}</div></td>
-          <td>${u.approved ? '<span class="badge-approved">อนุมัติแล้ว</span>' : '<span class="badge-pending">รออนุมัติ</span>'}</td>
-          <td><strong style="color:#fde047;">฿${u.credit.toLocaleString()}</strong></td>
-          <td>
-            <button class="btn-xs" style="background:#2563eb; color:#fff;" onclick="adjustUserCredit('${u.username}')">+/- เครดิต</button>
-            <button class="btn-xs" style="background:#334155; color:#fff;" onclick="approveUser('${u.username}')">${u.approved ? 'ระงับ' : 'อนุมัติ'}</button>
-          </td>
-        </tr>
-      `).join("");
+      const uBody = document.getElementById("admUserTable");
+      uBody.innerHTML = users.map(u => {
+        const stBadge = u.approved
+          ? '<span class="status-active">อนุมัติแล้ว</span>'
+          : '<span class="status-pending">รออนุมัติ</span>';
+        return '<tr>' +
+          '<td><strong>' + u.username + '</strong></td>' +
+          '<td>' + u.contact + '</td>' +
+          '<td>' + stBadge + '</td>' +
+          '<td><strong>' + u.credit.toLocaleString() + ' ฿</strong></td>' +
+          '<td style="display:flex; gap:5px;">' +
+            '<button type="button" class="btn btn-sm btn-primary" onclick="adjustCredit('' + u.username + '')">+/- เครดิต</button>' +
+            '<button type="button" class="btn btn-sm btn-admin" onclick="approveUser('' + u.username + '')">' + (u.approved ? 'ระงับ' : 'อนุมัติ') + '</button>' +
+          '</td>' +
+          '</tr>';
+      }).join("");
 
-      // Render Slips
-      const slipTbody = document.getElementById("admSlipTable");
-      if (db.slips.length === 0) {
-        slipTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:16px;">ยังไม่มีรายการโพย</td></tr>`;
-      } else {
-        slipTbody.innerHTML = db.slips.map(s => {
-          const payout = checkSlipPayout(s, win3Top, win2Top, win2Down, blockedList);
-          return `
-            <tr style="${payout > 0 ? 'background:rgba(34,197,94,0.15);' : ''}">
-              <td style="font-size:0.75rem; color:#94a3b8;">#${s.code}</td>
-              <td><strong>${s.username}</strong></td>
-              <td>${formatType(s.type)}</td>
-              <td><strong>${s.number}</strong></td>
-              <td>฿${s.amount.toLocaleString()}</td>
-              <td>${payout > 0 ? `<strong style="color:#4ade80;">+฿${payout.toLocaleString()}</strong>` : '-'}</td>
-              <td><button class="btn-xs" style="background:#991b1b; color:#fff;" onclick="deleteSlip(${s.id})">ลบ</button></td>
-            </tr>
-          `;
-        }).join("");
+      // Render Bets
+      const bBody = document.getElementById("admBetTable");
+      if (bets.length === 0) {
+        bBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีรายการโพย</td></tr>';
+        return;
       }
-    }
 
-    function exportAdminCSV() {
-      if (db.slips.length === 0) return alert("ไม่มีข้อมูลโพย");
-      const win3Top = document.getElementById("admWin3Top").value.trim();
-      const win2Top = win3Top.length === 3 ? win3Top.slice(1) : "";
-      const win2Down = document.getElementById("admWin2Down").value.trim();
-      const blockedList = getBlockedArray();
-
-      let csv = "﻿รหัสบิล,ลูกค้า,ประเภท,เลข,ยอดแทง(บาท),เงินรางวัล(บาท),เวลา
-";
-      db.slips.forEach(s => {
-        const payout = checkSlipPayout(s, win3Top, win2Top, win2Down, blockedList);
-        csv += `"#${s.code}","${s.username}","${formatType(s.type)}","'${s.number}",${s.amount},${payout},"${s.time}"
-`;
-      });
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `รายงานโพยหวย_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-    }
-
-    // ================= MODAL =================
-    function showModal(title, html) {
-      document.getElementById("modalTitle").innerHTML = title;
-      document.getElementById("modalBody").innerHTML = html;
-      document.getElementById("infoModal").classList.remove("hidden");
-    }
-    function closeModal() {
-      document.getElementById("infoModal").classList.add("hidden");
+      bBody.innerHTML = bets.map(b => {
+        const payout = evalBetPayout(b, win3Top, win2Top, win2Down, blockedArr);
+        const winHtml = payout > 0
+          ? '<strong style="color:var(--success);">ถูก +' + payout.toLocaleString() + ' ฿</strong>'
+          : '<span style="color:var(--muted);">-</span>';
+        return '<tr class="' + (payout > 0 ? 'win-row' : '') + '">' +
+          '<td><strong>' + b.username + '</strong><br><span style="font-size:0.72rem;color:var(--muted);">' + b.time + '</span></td>' +
+          '<td>' + typeLabel(b.type) + '</td>' +
+          '<td><strong>' + b.number + '</strong></td>' +
+          '<td>' + b.amount.toLocaleString() + ' ฿</td>' +
+          '<td>' + winHtml + '</td>' +
+          '</tr>';
+      }).join("");
     }
   </script>
 </body>

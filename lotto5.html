@@ -1,516 +1,446 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบจัดการโพย 2 ตัวล่าง / 3 ตัวบน (36-game-v7)</title>
-<style>
-  :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --success: #10b981;
-    --danger: #ef4444;
-    --warning: #f59e0b;
-  }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body {
-    margin: 0;
-    padding: 16px;
-    background-color: var(--bg);
-    color: var(--text);
-  }
-  .container {
-    max-width: 1100px;
-    margin: 0 auto;
-  }
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 20px;
-    gap: 12px;
-  }
-  h1 { margin: 0; font-size: 1.4rem; color: #38bdf8; }
-  .badge {
-    background: #1e3a8a;
-    color: #93c5fd;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    gap: 20px;
-  }
-  @media (max-width: 820px) {
-    .grid { grid-template-columns: 1fr; }
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px;
-    margin-bottom: 20px;
-  }
-  .card h2 {
-    margin-top: 0;
-    font-size: 1.1rem;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-    color: #e2e8f0;
-  }
-  .form-row {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
-  .form-group {
-    flex: 1;
-    min-width: 100px;
-  }
-  label {
-    display: block;
-    font-size: 0.82rem;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-  input, select, textarea {
-    width: 100%;
-    padding: 9px 11px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: #0f172a;
-    color: var(--text);
-    font-size: 0.95rem;
-  }
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--primary);
-  }
-  button {
-    padding: 10px 16px;
-    border-radius: 8px;
-    border: none;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 0.92rem;
-    transition: background 0.15s;
-  }
-  .btn-primary { background: var(--primary); color: white; width: 100%; }
-  .btn-primary:hover { background: var(--primary-hover); }
-  .btn-success { background: var(--success); color: #064e3b; }
-  .btn-danger { background: var(--danger); color: white; padding: 6px 10px; font-size: 0.8rem; }
-  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); }
-  .btn-outline:hover { color: white; border-color: #64748b; }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  .stat-box {
-    background: #0f172a;
-    padding: 12px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    text-align: center;
-  }
-  .stat-label { font-size: 0.78rem; color: var(--muted); }
-  .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
-  .text-green { color: var(--success); }
-  .text-red { color: var(--danger); }
-  .text-yellow { color: var(--warning); }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
-  }
-  th, td {
-    padding: 10px 8px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-  }
-  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
-  .tag-2d { background: #065f46; color: #6ee7b7; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; }
-  .tag-3d { background: #1e40af; color: #93c5fd; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; }
-  .tag-tod { background: #78350f; color: #fcd34d; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; }
-  .tag-blocked { background: #7f1d1d; color: #fca5a5; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 4px; }
-  .win-row { background: rgba(239, 68, 68, 0.16); }
-  .scroll-box { max-height: 360px; overflow-y: auto; }
-  .helper-text { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบบันทึกและคำนวณยอดหวย (2 ตัวบน-ล่าง / 3 ตัวบน-โต๊ด)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    header h1 { font-size: 1.35rem; color: #fff; }
+    .badge { background: #1e3a8a; color: #93c5fd; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 14px; color: #e2e8f0; border-left: 4px solid var(--primary); padding-left: 10px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .form-group { margin-bottom: 12px; }
+    .form-row .form-group { margin-bottom: 0; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 0.95rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    button {
+      cursor: pointer; border: none; border-radius: 8px; padding: 10px 14px; font-size: 0.92rem;
+      font-weight: 600; transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-danger { background: #991b1b; color: #fecaca; padding: 5px 9px; font-size: 0.78rem; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; padding: 7px 12px; }
+    .btn-outline:hover { border-color: #64748b; color: #fff; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 700px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    .text-green { color: var(--success); }
+    .text-red { color: var(--danger); }
+    .text-yellow { color: var(--warning); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; background: #0f172a; position: sticky; top: 0; }
+
+    .tag-2top { background: #065f46; color: #6ee7b7; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; }
+    .tag-2down { background: #0f766e; color: #99f6e4; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; }
+    .tag-3top { background: #1e40af; color: #93c5fd; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; }
+    .tag-3tod { background: #78350f; color: #fcd34d; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; }
+    .tag-blocked { background: #7f1d1d; color: #fecaca; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; margin-left: 4px; }
+
+    .win-row { background: rgba(34, 197, 94, 0.14); }
+    .scroll-box { max-height: 440px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    .helper-text { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div>
-      <h1>ระบบบันทึกและคำนวณยอด 2 ตัวล่าง / 3 ตัวบน</h1>
-      <span style="font-size:0.82rem; color:var(--muted);">ไฟล์: 36-game-v7.html | บันทึกข้อมูลอัตโนมัติในเบราว์เซอร์ (LocalStorage)</span>
-    </div>
-    <span class="badge">Offline Standalone v7</span>
-  </header>
-
-  <div class="grid">
-    <!-- Left Column: Settings & Entry -->
-    <div>
-      <div class="card">
-        <h2>1. ตั้งค่าเรทจ่าย &amp; เลขอั้น</h2>
-        <div class="form-row">
-          <div class="form-group">
-            <label>จ่าย 2 ตัวล่าง (บาทละ)</label>
-            <input type="number" id="rate2Down" value="90" onchange="saveSettings()">
-          </div>
-          <div class="form-group">
-            <label>จ่าย 3 ตัวบน (บาทละ)</label>
-            <input type="number" id="rate3Top" value="800" onchange="saveSettings()">
-          </div>
-          <div class="form-group">
-            <label>จ่าย 3 ตัวโต๊ด (บาทละ)</label>
-            <input type="number" id="rate3Tod" value="120" onchange="saveSettings()">
-          </div>
-        </div>
-        <div class="form-group">
-          <label>เลขอั้นจ่ายครึ่ง (คั่นด้วยลูกน้ำ เช่น 89, 98, 456)</label>
-          <input type="text" id="blockedNumbers" placeholder="เช่น 28, 82, 789" onchange="saveSettings()">
-        </div>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ระบบบันทึกและคำนวณยอด 2 ตัวบน-ล่าง / 3 ตัวบน-โต๊ด</h1>
+        <span style="font-size: 0.82rem; color: var(--muted);">บันทึกข้อมูลอัตโนมัติในเบราว์เซอร์ (localStorage)</span>
       </div>
+      <span class="badge">Offline Standalone</span>
+    </header>
 
-      <div class="card">
-        <h2>2. คีย์รายการรับแทง</h2>
-        <form id="betForm" onsubmit="addBet(event)">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>1. ตั้งค่าเรทจ่าย & เลขอั้น</h2>
           <div class="form-row">
             <div class="form-group">
-              <label>ชื่อผู้ส่ง / ลูกค้า</label>
-              <input type="text" id="customerName" placeholder="เช่น พี่สมชาย" required>
+              <label>จ่าย 2 ตัวบน (บาทละ)</label>
+              <input type="number" id="rate2Top" value="70" onchange="saveSettings()" />
             </div>
             <div class="form-group">
-              <label>ประเภท</label>
-              <select id="betType" onchange="adjustNumberLength()">
-                <option value="2DOWN">2 ตัวล่าง</option>
-                <option value="3TOP">3 ตัวบน</option>
-                <option value="3TOD">3 ตัวโต๊ด</option>
-              </select>
+              <label>จ่าย 2 ตัวล่าง (บาทละ)</label>
+              <input type="number" id="rate2Down" value="70" onchange="saveSettings()" />
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label>ตัวเลข (2 หรือ 3 หลัก)</label>
-              <input type="text" id="betNumber" maxlength="3" pattern="[0-9]{2,3}" placeholder="เช่น 45 หรือ 123" required>
+              <label>จ่าย 3 ตัวบน (บาทละ)</label>
+              <input type="number" id="rate3Top" value="500" onchange="saveSettings()" />
             </div>
             <div class="form-group">
-              <label>ยอดเงิน (บาท)</label>
-              <input type="number" id="betAmount" min="1" placeholder="เช่น 100" required>
+              <label>จ่าย 3 ตัวโต๊ด (บาทละ)</label>
+              <input type="number" id="rate3Tod" value="100" onchange="saveSettings()" />
             </div>
           </div>
-          <div class="form-row" style="align-items:center; margin-bottom:14px;">
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#e2e8f0;">
-              <input type="checkbox" id="autoPermute" style="width:auto;"> กลับเลขอัตโนมัติ (2 ตัวกลับ / 3 ตัว 6 กลับ)
-            </label>
-          </div>
-          <button type="submit" class="btn-primary">+ บันทึกรายการ</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>3. ตรวจผลรางวัล &amp; สรุปยอดได้-เสีย</h2>
-        <div class="form-row">
-          <div class="form-group">
-            <label>ผลออก 3 ตัวบน</label>
-            <input type="text" id="res3Top" maxlength="3" placeholder="เช่น 589" oninput="renderAll()">
-          </div>
-          <div class="form-group">
-            <label>ผลออก 2 ตัวล่าง</label>
-            <input type="text" id="res2Down" maxlength="2" placeholder="เช่น 42" oninput="renderAll()">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>เลขอั้นจ่ายครึ่ง (คั่นด้วยลูกน้ำ เช่น 28, 82, 456)</label>
+            <input type="text" id="blockedNumbers" placeholder="เช่น 28, 82, 789" onchange="saveSettings()" />
           </div>
         </div>
-        <div class="helper-text">กรอกผลรางวัลเพื่อไฮไลต์รายการที่ถูกรางวัลและคำนวณกำไร/ขาดทุนสุทธิทันที</div>
-      </div>
-    </div>
 
-    <!-- Right Column: Dashboard & Lists -->
-    <div>
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h2 style="margin:0; border:none; padding:0;">สรุปภาพรวมงวดนี้</h2>
-          <div style="display:flex; gap:8px;">
-            <button class="btn-outline" onclick="exportCSV()">ส่งออก CSV</button>
-            <button class="btn-danger" onclick="clearAllData()">ล้างข้อมูลทั้งหมด</button>
-          </div>
+        <div class="card">
+          <h2>2. คีย์รายการรับแทง</h2>
+          <form id="betForm" onsubmit="addBet(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label>ชื่อผู้ซื้อ / ลูกค้า</label>
+                <input type="text" id="customerName" placeholder="เช่น พี่สมชาย" required />
+              </div>
+              <div class="form-group">
+                <label>ประเภท</label>
+                <select id="betType" onchange="adjustNumberLength()">
+                  <option value="2TOP">2 ตัวบน</option>
+                  <option value="2DOWN">2 ตัวล่าง</option>
+                  <option value="3TOP">3 ตัวบน</option>
+                  <option value="3TOD">3 ตัวโต๊ด</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ตัวเลขที่แทง</label>
+                <input type="text" id="betNumber" maxlength="2" pattern="\d{2,3}" placeholder="00-99" required />
+              </div>
+              <div class="form-group">
+                <label>จำนวนเงิน (บาท)</label>
+                <input type="number" id="betAmount" min="1" placeholder="เช่น 50" required />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">+ บันทึกรายการแทง</button>
+          </form>
         </div>
-        <div class="stats">
+
+        <div class="card">
+          <h2>3. ตรวจผลรางวัลประจำงวด</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ผล 3 ตัวบน (3 หลัก)</label>
+              <input type="text" id="win3Top" maxlength="3" placeholder="เช่น 456" oninput="renderAll()" />
+            </div>
+            <div class="form-group">
+              <label>ผล 2 ตัวล่าง (2 หลัก)</label>
+              <input type="text" id="win2Down" maxlength="2" placeholder="เช่น 89" oninput="renderAll()" />
+            </div>
+          </div>
+          <p class="helper-text">* ระบบจะดึง 2 ตัวท้ายของ "ผล 3 ตัวบน" มาตรวจรางวัล 2 ตัวบนให้อัตโนมัติ</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="stats-grid">
           <div class="stat-box">
-            <div class="stat-label">ยอดรับรวมทั้งหมด</div>
-            <div class="stat-val text-green" id="totalIn">0 ฿</div>
+            <div class="stat-label">ยอดรับแทงรวม</div>
+            <div class="stat-val" id="totalIn">0 ฿</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">ยอดจ่ายถูกรางวัล</div>
+            <div class="stat-label">ยอดจ่ายรางวัล</div>
             <div class="stat-val text-red" id="totalOut">0 ฿</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">กำไร / ขาดทุนสุทธิ</div>
-            <div class="stat-val text-yellow" id="netProfit">0 ฿</div>
+            <div class="stat-val text-green" id="netProfit">0 ฿</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">จำนวนรายการ</div>
+            <div class="stat-val text-yellow" id="totalCount">0</div>
           </div>
         </div>
 
-        <h2>สรุปยอดรวมแยกตามเลข (เรียงจากยอดสูงไปต่ำ)</h2>
-        <div class="scroll-box" style="max-height: 200px; margin-bottom: 18px;">
-          <table>
-            <thead>
-              <tr>
-                <th>เลข</th>
-                <th>ประเภท</th>
-                <th>ยอดรับรวม</th>
-                <th>ยอดต้องจ่ายหากออก</th>
-                <th>สถานะ</th>
-              </tr>
-            </thead>
-            <tbody id="summaryTableBody"></tbody>
-          </table>
-        </div>
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="margin-bottom: 0;">รายการโพยทั้งหมด</h2>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <input type="text" id="searchBox" placeholder="ค้นหาชื่อลูกค้า หรือ เลข..." style="width: 190px; padding: 6px 10px; font-size: 0.85rem;" oninput="renderAll()" />
+              <button type="button" class="btn-success" style="padding: 6px 12px; font-size: 0.82rem;" onclick="exportCSV()">ส่งออก Excel (CSV)</button>
+              <button type="button" class="btn-outline" onclick="clearAllBets()">ล้างงวดใหม่</button>
+            </div>
+          </div>
 
-        <h2>รายการโพยทั้งหมด (<span id="entryCount">0</span> รายการ)</h2>
-        <div class="scroll-box">
-          <table>
-            <thead>
-              <tr>
-                <th>ลูกค้า</th>
-                <th>เลข</th>
-                <th>ประเภท</th>
-                <th>ยอดแทง</th>
-                <th>เรทจ่าย</th>
-                <th>ลบ</th>
-              </tr>
-            </thead>
-            <tbody id="betTableBody"></tbody>
-          </table>
+          <div class="scroll-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>ลูกค้า</th>
+                  <th>ประเภท</th>
+                  <th>เลข</th>
+                  <th>ยอดซื้อ</th>
+                  <th>สถานะ / เงินรางวัล</th>
+                  <th>ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="betTableBody">
+                <tr>
+                  <td colspan="6" style="text-align: center; color: var(--muted); padding: 24px;">ยังไม่มีรายการบันทึก</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-<script>
-  let bets = JSON.parse(localStorage.getItem('lotto_v7_bets') || '[]');
-  let settings = JSON.parse(localStorage.getItem('lotto_v7_settings') || '{"rate2Down":90,"rate3Top":800,"rate3Tod":120,"blocked":""}');
+  <script>
+    const STORAGE_KEY_BETS = "lotto_standalone_bets_v1";
+    const STORAGE_KEY_SETTINGS = "lotto_standalone_settings_v1";
 
-  document.getElementById('rate2Down').value = settings.rate2Down;
-  document.getElementById('rate3Top').value = settings.rate3Top;
-  document.getElementById('rate3Tod').value = settings.rate3Tod;
-  document.getElementById('blockedNumbers').value = settings.blocked;
+    let bets = JSON.parse(localStorage.getItem(STORAGE_KEY_BETS)) || [];
 
-  function saveSettings() {
-    settings = {
-      rate2Down: Number(document.getElementById('rate2Down').value) || 0,
-      rate3Top: Number(document.getElementById('rate3Top').value) || 0,
-      rate3Tod: Number(document.getElementById('rate3Tod').value) || 0,
-      blocked: document.getElementById('blockedNumbers').value.trim()
-    };
-    localStorage.setItem('lotto_v7_settings', JSON.stringify(settings));
-    renderAll();
-  }
-
-  function getBlockedList() {
-    return settings.blocked.split(',').map(s => s.trim()).filter(Boolean);
-  }
-
-  function adjustNumberLength() {
-    const type = document.getElementById('betType').value;
-    const numInput = document.getElementById('betNumber');
-    if (type === '2DOWN') {
-      numInput.maxLength = 2;
-      numInput.placeholder = 'เช่น 45';
-    } else {
-      numInput.maxLength = 3;
-      numInput.placeholder = 'เช่น 123';
-    }
-  }
-
-  function getPermutations(str) {
-    if (str.length <= 1) return [str];
-    const results = new Set();
-    for (let i = 0; i < str.length; i++) {
-      const char = str[i];
-      const remaining = str.slice(0, i) + str.slice(i + 1);
-      for (const perm of getPermutations(remaining)) {
-        results.add(char + perm);
+    function loadSettings() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS));
+      if (saved) {
+        document.getElementById("rate2Top").value = saved.rate2Top ?? 70;
+        document.getElementById("rate2Down").value = saved.rate2Down ?? 70;
+        document.getElementById("rate3Top").value = saved.rate3Top ?? 500;
+        document.getElementById("rate3Tod").value = saved.rate3Tod ?? 100;
+        document.getElementById("blockedNumbers").value = saved.blockedNumbers ?? "";
       }
     }
-    return Array.from(results);
-  }
 
-  function addBet(e) {
-    e.preventDefault();
-    const customer = document.getElementById('customerName').value.trim();
-    const type = document.getElementById('betType').value;
-    const num = document.getElementById('betNumber').value.trim();
-    const amount = Number(document.getElementById('betAmount').value);
-    const permute = document.getElementById('autoPermute').checked;
-
-    if (type === '2DOWN' && num.length !== 2) {
-      alert('กรุณากรอกเลข 2 หลักสำหรับ 2 ตัวล่าง');
-      return;
-    }
-    if ((type === '3TOP' || type === '3TOD') && num.length !== 3) {
-      alert('กรุณากรอกเลข 3 หลักสำหรับ 3 ตัวบน/โต๊ด');
-      return;
-    }
-
-    const numbersToAdd = permute ? getPermutations(num) : [num];
-    numbersToAdd.forEach(n => {
-      bets.unshift({
-        id: Date.now() + Math.random(),
-        customer,
-        type,
-        number: n,
-        amount
-      });
-    });
-
-    localStorage.setItem('lotto_v7_bets', JSON.stringify(bets));
-    document.getElementById('betNumber').value = '';
-    document.getElementById('betNumber').focus();
-    renderAll();
-  }
-
-  function deleteBet(id) {
-    bets = bets.filter(b => b.id !== id);
-    localStorage.setItem('lotto_v7_bets', JSON.stringify(bets));
-    renderAll();
-  }
-
-  function clearAllData() {
-    if (confirm('ยืนยันการล้างรายการโพยทั้งหมดในงวดนี้?')) {
-      bets = [];
-      localStorage.removeItem('lotto_v7_bets');
+    function saveSettings() {
+      const settings = {
+        rate2Top: Number(document.getElementById("rate2Top").value) || 0,
+        rate2Down: Number(document.getElementById("rate2Down").value) || 0,
+        rate3Top: Number(document.getElementById("rate3Top").value) || 0,
+        rate3Tod: Number(document.getElementById("rate3Tod").value) || 0,
+        blockedNumbers: document.getElementById("blockedNumbers").value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
       renderAll();
     }
-  }
 
-  function getEffectiveRate(bet, blockedList) {
-    let baseRate = 0;
-    if (bet.type === '2DOWN') baseRate = settings.rate2Down;
-    else if (bet.type === '3TOP') baseRate = settings.rate3Top;
-    else if (bet.type === '3TOD') baseRate = settings.rate3Tod;
-    const isBlocked = blockedList.includes(bet.number);
-    return { rate: isBlocked ? baseRate / 2 : baseRate, isBlocked };
-  }
-
-  function isWinningBet(bet, res3Top, res2Down) {
-    if (bet.type === '2DOWN' && res2Down.length === 2) {
-      return bet.number === res2Down;
-    }
-    if (bet.type === '3TOP' && res3Top.length === 3) {
-      return bet.number === res3Top;
-    }
-    if (bet.type === '3TOD' && res3Top.length === 3) {
-      const sortedBet = bet.number.split('').sort().join('');
-      const sortedRes = res3Top.split('').sort().join('');
-      return sortedBet === sortedRes;
-    }
-    return false;
-  }
-
-  function renderTypeTag(type) {
-    if (type === '2DOWN') return '<span class="tag-2d">2 ตัวล่าง</span>';
-    if (type === '3TOP') return '<span class="tag-3d">3 ตัวบน</span>';
-    return '<span class="tag-tod">3 ตัวโต๊ด</span>';
-  }
-
-  function renderAll() {
-    const blockedList = getBlockedList();
-    const res3Top = document.getElementById('res3Top').value.trim();
-    const res2Down = document.getElementById('res2Down').value.trim();
-
-    let totalIn = 0;
-    let totalOut = 0;
-    const summaryMap = {};
-
-    const betTbody = document.getElementById('betTableBody');
-    betTbody.innerHTML = '';
-
-    bets.forEach(bet => {
-      totalIn += bet.amount;
-      const { rate, isBlocked } = getEffectiveRate(bet, blockedList);
-      const win = isWinningBet(bet, res3Top, res2Down);
-      const payout = bet.amount * rate;
-      if (win) totalOut += payout;
-
-      const key = bet.type + '_' + bet.number;
-      if (!summaryMap[key]) {
-        summaryMap[key] = { type: bet.type, number: bet.number, totalBet: 0, potentialPayout: 0, isBlocked, win };
+    function adjustNumberLength() {
+      const type = document.getElementById("betType").value;
+      const numInput = document.getElementById("betNumber");
+      if (type === "2TOP" || type === "2DOWN") {
+        numInput.maxLength = 2;
+        numInput.placeholder = "00-99";
+      } else {
+        numInput.maxLength = 3;
+        numInput.placeholder = "000-999";
       }
-      summaryMap[key].totalBet += bet.amount;
-      summaryMap[key].potentialPayout += payout;
+      numInput.value = "";
+      numInput.focus();
+    }
 
-      const tr = document.createElement('tr');
-      if (win) tr.className = 'win-row';
-      tr.innerHTML = `
-        <td>${bet.customer}</td>
-        <td><strong>${bet.number}</strong>${isBlocked ? '<span class="tag-blocked">อั้น</span>' : ''}</td>
-        <td>${renderTypeTag(bet.type)}</td>
-        <td>${bet.amount.toLocaleString()} ฿</td>
-        <td>x${rate} ${win ? '<strong class="text-red">(ถูก ' + payout.toLocaleString() + ' ฿)</strong>' : ''}</td>
-        <td><button class="btn-danger" onclick="deleteBet(${bet.id})">ลบ</button></td>
-      `;
-      betTbody.appendChild(tr);
-    });
+    function getBlockedList() {
+      const raw = document.getElementById("blockedNumbers").value;
+      return raw.split(",").map(s => s.trim()).filter(s => s.length > 0);
+    }
 
-    const summaryTbody = document.getElementById('summaryTableBody');
-    summaryTbody.innerHTML = '';
-    Object.values(summaryMap)
-      .sort((a, b) => b.totalBet - a.totalBet)
-      .forEach(item => {
-        const tr = document.createElement('tr');
-        if (item.win) tr.className = 'win-row';
-        tr.innerHTML = `
-          <td><strong>${item.number}</strong>${item.isBlocked ? '<span class="tag-blocked">อั้น</span>' : ''}</td>
-          <td>${renderTypeTag(item.type)}</td>
-          <td>${item.totalBet.toLocaleString()} ฿</td>
-          <td>${item.potentialPayout.toLocaleString()} ฿</td>
-          <td>${item.win ? '<span class="text-red">ถูกรางวัล</span>' : '-'}</td>
-        `;
-        summaryTbody.appendChild(tr);
+    function addBet(e) {
+      e.preventDefault();
+      const customerName = document.getElementById("customerName").value.trim();
+      const betType = document.getElementById("betType").value;
+      const betNumber = document.getElementById("betNumber").value.trim();
+      const betAmount = Number(document.getElementById("betAmount").value);
+
+      const expectedLen = (betType === "2TOP" || betType === "2DOWN") ? 2 : 3;
+      if (!/^\d+$/.test(betNumber) || betNumber.length !== expectedLen) {
+        alert(`กรุณากรอกตัวเลขให้ครบ ${expectedLen} หลัก`);
+        return;
+      }
+
+      bets.unshift({
+        id: Date.now(),
+        customerName,
+        betType,
+        betNumber,
+        betAmount
       });
 
-    const net = totalIn - totalOut;
-    document.getElementById('entryCount').textContent = bets.length;
-    document.getElementById('totalIn').textContent = totalIn.toLocaleString() + ' ฿';
-    document.getElementById('totalOut').textContent = totalOut.toLocaleString() + ' ฿';
-    const netEl = document.getElementById('netProfit');
-    netEl.textContent = (net >= 0 ? '+' : '') + net.toLocaleString() + ' ฿';
-    netEl.className = 'stat-val ' + (net >= 0 ? 'text-green' : 'text-red');
-  }
+      localStorage.setItem(STORAGE_KEY_BETS, JSON.stringify(bets));
+      document.getElementById("betNumber").value = "";
+      document.getElementById("betAmount").value = "";
+      document.getElementById("betNumber").focus();
+      renderAll();
+    }
 
-  function exportCSV() {
-    if (!bets.length) return alert('ไม่มีข้อมูลสำหรับส่งออก');
-    const blockedList = getBlockedList();
-    let csv = '﻿ลูกค้า,ประเภท,เลข,ยอดแทง,เรทจ่าย,สถานะอั้น
-';
-    bets.forEach(b => {
-      const { rate, isBlocked } = getEffectiveRate(b, blockedList);
-      csv += `"${b.customer}",${b.type},"${b.number}",${b.amount},${rate},${isBlocked ? 'อั้นจ่ายครึ่ง' : 'ปกติ'}
-`;
-    });
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'summary-36-game-v7.csv';
-    link.click();
-  }
+    function deleteBet(id) {
+      bets = bets.filter(b => b.id !== id);
+      localStorage.setItem(STORAGE_KEY_BETS, JSON.stringify(bets));
+      renderAll();
+    }
 
-  renderAll();
-</script>
+    function clearAllBets() {
+      if (confirm("ยืนยันการลบรายการแทงทั้งหมดเพื่อเริ่มงวดใหม่หรือไม่?")) {
+        bets = [];
+        localStorage.setItem(STORAGE_KEY_BETS, JSON.stringify(bets));
+        document.getElementById("win3Top").value = "";
+        document.getElementById("win2Down").value = "";
+        renderAll();
+      }
+    }
+
+    function sortDigits(str) {
+      return str.split("").sort().join("");
+    }
+
+    function calculateWin(bet, rates, blockedList, win3Top, win2Top, win2Down) {
+      const isBlocked = blockedList.includes(bet.betNumber);
+      const multiplier = isBlocked ? 0.5 : 1;
+      let isWin = false;
+      let payout = 0;
+
+      if (bet.betType === "2TOP" && win2Top.length === 2 && bet.betNumber === win2Top) {
+        isWin = true;
+        payout = bet.betAmount * rates.rate2Top * multiplier;
+      } else if (bet.betType === "2DOWN" && win2Down.length === 2 && bet.betNumber === win2Down) {
+        isWin = true;
+        payout = bet.betAmount * rates.rate2Down * multiplier;
+      } else if (bet.betType === "3TOP" && win3Top.length === 3 && bet.betNumber === win3Top) {
+        isWin = true;
+        payout = bet.betAmount * rates.rate3Top * multiplier;
+      } else if (bet.betType === "3TOD" && win3Top.length === 3 && bet.betNumber !== win3Top && sortDigits(bet.betNumber) === sortDigits(win3Top)) {
+        isWin = true;
+        payout = bet.betAmount * rates.rate3Tod * multiplier;
+      }
+
+      return { isWin, payout, isBlocked };
+    }
+
+    function getTypeBadge(type) {
+      if (type === "2TOP") return `<span class="tag-2top">2 ตัวบน</span>`;
+      if (type === "2DOWN") return `<span class="tag-2down">2 ตัวล่าง</span>`;
+      if (type === "3TOP") return `<span class="tag-3top">3 ตัวบน</span>`;
+      return `<span class="tag-3tod">3 ตัวโต๊ด</span>`;
+    }
+
+    function renderAll() {
+      const rates = {
+        rate2Top: Number(document.getElementById("rate2Top").value) || 0,
+        rate2Down: Number(document.getElementById("rate2Down").value) || 0,
+        rate3Top: Number(document.getElementById("rate3Top").value) || 0,
+        rate3Tod: Number(document.getElementById("rate3Tod").value) || 0
+      };
+      const blockedList = getBlockedList();
+      const win3Top = document.getElementById("win3Top").value.trim();
+      const win2Top = win3Top.length === 3 ? win3Top.slice(1) : "";
+      const win2Down = document.getElementById("win2Down").value.trim();
+      const keyword = document.getElementById("searchBox").value.trim().toLowerCase();
+
+      let totalIn = 0;
+      let totalOut = 0;
+
+      bets.forEach(b => {
+        totalIn += b.betAmount;
+        const res = calculateWin(b, rates, blockedList, win3Top, win2Top, win2Down);
+        totalOut += res.payout;
+      });
+
+      const net = totalIn - totalOut;
+      document.getElementById("totalIn").textContent = totalIn.toLocaleString() + " ฿";
+      document.getElementById("totalOut").textContent = totalOut.toLocaleString() + " ฿";
+      const netEl = document.getElementById("netProfit");
+      netEl.textContent = (net >= 0 ? "+" : "") + net.toLocaleString() + " ฿";
+      netEl.className = "stat-val " + (net >= 0 ? "text-green" : "text-red");
+      document.getElementById("totalCount").textContent = bets.length.toLocaleString();
+
+      const filtered = bets.filter(b =>
+        b.customerName.toLowerCase().includes(keyword) || b.betNumber.includes(keyword)
+      );
+
+      const tbody = document.getElementById("betTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--muted); padding: 24px;">ไม่พบรายการที่ค้นหา</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(b => {
+        const res = calculateWin(b, rates, blockedList, win3Top, win2Top, win2Down);
+        const blockedTag = res.isBlocked ? `<span class="tag-blocked">อั้น 1/2</span>` : "";
+        const statusHtml = res.isWin
+          ? `<strong class="text-green">ถูกรางวัล +${res.payout.toLocaleString()} ฿</strong>`
+          : `<span style="color: var(--muted);">-</span>`;
+
+        return `
+          <tr class="${res.isWin ? "win-row" : ""}">
+            <td><strong>${b.customerName}</strong></td>
+            <td>${getTypeBadge(b.betType)}</td>
+            <td><strong style="font-size: 1rem;">${b.betNumber}</strong>${blockedTag}</td>
+            <td>${b.betAmount.toLocaleString()} ฿</td>
+            <td>${statusHtml}</td>
+            <td><button class="btn-danger" onclick="deleteBet(${b.id})">ลบ</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportCSV() {
+      if (bets.length === 0) return alert("ไม่มีข้อมูลสำหรับส่งออก");
+      const rates = {
+        rate2Top: Number(document.getElementById("rate2Top").value) || 0,
+        rate2Down: Number(document.getElementById("rate2Down").value) || 0,
+        rate3Top: Number(document.getElementById("rate3Top").value) || 0,
+        rate3Tod: Number(document.getElementById("rate3Tod").value) || 0
+      };
+      const blockedList = getBlockedList();
+      const win3Top = document.getElementById("win3Top").value.trim();
+      const win2Top = win3Top.length === 3 ? win3Top.slice(1) : "";
+      const win2Down = document.getElementById("win2Down").value.trim();
+
+      let csv = "\uFEFFชื่อลูกค้า,ประเภท,เลขที่แทง,ยอดซื้อ(บาท),สถานะอั้น,เงินรางวัล(บาท)\n";
+      bets.forEach(b => {
+        const res = calculateWin(b, rates, blockedList, win3Top, win2Top, win2Down);
+        const typeName = { "2TOP": "2ตัวบน", "2DOWN": "2ตัวล่าง", "3TOP": "3ตัวบน", "3TOD": "3ตัวโต๊ด" }[b.betType];
+        csv += `"${b.customerName}","${typeName}","'${b.betNumber}",${b.betAmount},"${res.isBlocked ? "จ่ายครึ่ง" : "ปกติ"}",${res.payout}\n`;
+      });
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `สรุปยอดหวย_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    loadSettings();
+    renderAll();
+  </script>
 </body>
 </html>

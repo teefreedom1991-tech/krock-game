@@ -3,1164 +3,1029 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>มะก่องถี่ - เกมทายสัตว์ 36 ตัว (ระบบแอดมิน & ตั้งเวลาเปิด-ปิด)</title>
+<title>มะก่องถี่ 36 ตัว - เกมทายสัตว์พื้นบ้านล้านนา</title>
 <style>
-  * { box-sizing: border-box; }
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
   body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #2c0b0e 0%, #5c161b 50%, #2c0b0e 100%);
-    min-height: 100vh;
     margin: 0;
     padding: 15px;
-    color: #222;
+    background: radial-gradient(circle at center, #7f1d1d 0%, #3b0707 100%);
+    color: #2d1e12;
+    min-height: 100vh;
   }
   .container {
-    max-width: 960px;
+    max-width: 980px;
     margin: 0 auto;
+    background: #fdf6e3;
+    border-radius: 16px;
+    border: 4px solid #d97706;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    padding: 20px;
   }
-  .login-banner {
-    background: linear-gradient(180deg, #fffdf7 0%, #fff3d6 100%);
-    border: 3px solid #d4af37;
-    border-radius: 20px;
-    padding: 25px 20px;
+  .header {
     text-align: center;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-    margin-bottom: 18px;
+    border-bottom: 2px dashed #d97706;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
   }
-  .animal-parade {
-    font-size: 26px;
-    letter-spacing: 5px;
-    margin: 6px 0;
-    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+  .header h1 {
+    margin: 5px 0;
+    color: #7c2d12;
+    font-size: 28px;
   }
-  .main-title {
-    font-size: 36px;
-    font-weight: bold;
-    color: #8b0000;
-    margin: 4px 0;
-    text-shadow: 1px 1px 0px #f1c40f;
+  .header p {
+    margin: 0;
+    color: #92400e;
+    font-weight: 600;
   }
-  .sub-title {
-    font-size: 15px;
-    color: #7f5539;
-    margin-bottom: 18px;
-    font-weight: bold;
+  .status-badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
   }
-  .login-box {
-    max-width: 440px;
-    margin: 0 auto;
-  }
-  .login-input {
-    width: 100%;
-    padding: 12px 15px;
-    font-size: 16px;
+  .status-open { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .status-closed { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  .card {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
     border-radius: 12px;
-    border: 2px solid #d4af37;
-    margin-bottom: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+  }
+  .login-box { max-width: 420px; margin: 20px auto; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    margin: 6px 0 12px;
+    border: 1px solid #d97706;
+    border-radius: 8px;
+    font-size: 15px;
     background: #fff;
   }
-  .login-input:focus {
-    outline: none;
-    border-color: #8b0000;
-  }
-  .btn-enter {
-    width: 100%;
-    padding: 14px;
-    font-size: 18px;
-    font-weight: bold;
-    color: #fff;
-    background: linear-gradient(90deg, #b71c1c, #e53935);
-    border: 2px solid #f1c40f;
-    border-radius: 12px;
-    cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
-    margin-bottom: 10px;
-  }
-  .btn-enter:active, button:active {
-    transform: scale(0.98);
-  }
-  .btn-admin-login {
-    width: 100%;
-    padding: 11px;
-    font-size: 15px;
-    font-weight: bold;
-    color: #fff;
-    background: linear-gradient(90deg, #2c3e50, #4ca1af);
-    border: 2px solid #d4af37;
-    border-radius: 12px;
-    cursor: pointer;
-  }
-  .card {
-    background: #ffffff;
-    padding: 20px;
-    border-radius: 16px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
-    margin-bottom: 16px;
-    border: 2px solid #e6c875;
-  }
-  .admin-card {
-    background: #fffdf5;
-    border: 2px solid #d4af37;
-  }
-  h2, h3 {
-    margin-top: 0;
-    color: #8b0000;
-  }
-  .row {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  input, select, button {
-    padding: 10px 12px;
-    font-size: 15px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    font-family: inherit;
-  }
-  input, select {
-    flex: 1;
-    min-width: 120px;
-  }
   button {
-    background: #2b7de9;
-    color: white;
-    border: none;
     cursor: pointer;
-    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    transition: 0.2s;
   }
-  .btn-purple { background: #8e44ad; }
-  .btn-green { background: #27ae60; }
-  .btn-orange { background: #e67e22; }
-  .btn-red { background: #e74c3c; padding: 6px 12px; font-size: 14px; }
-  .btn-del { background: #ff4d4f; padding: 5px 10px; font-size: 13px; }
-  .btn-draw {
-    background: linear-gradient(90deg, #d35400, #f39c12);
-    width: 100%;
-    font-size: 19px;
-    padding: 14px;
-    border: 2px solid #fff3cd;
-    box-shadow: 0 4px 12px rgba(211, 84, 0, 0.4);
-  }
+  button:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-primary { background: #ea580c; color: #fff; width: 100%; }
+  .btn-admin { background: #0d9488; color: #fff; }
+  .btn-secondary { background: #78716c; color: #fff; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-success { background: #16a34a; color: #fff; }
+
   .top-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(0,0,0,0.45);
-    color: #fff3d6;
-    padding: 12px 16px;
-    border-radius: 12px;
-    margin-bottom: 14px;
-    border: 1px solid #d4af37;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
+    background: #fef3c7;
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #fcd34d;
   }
-  .credit-pill {
-    background: #1e8449;
+  .mode-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+  .mode-btn {
+    flex: 1;
+    padding: 12px;
+    background: #fde68a;
+    color: #78350f;
+    border: 2px solid transparent;
+  }
+  .mode-btn.active {
+    background: #ea580c;
     color: #fff;
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-weight: bold;
-    border: 1px solid #f1c40f;
+    border-color: #9a3412;
   }
-  .status-banner {
-    padding: 12px 16px;
-    border-radius: 12px;
-    font-weight: bold;
-    text-align: center;
-    margin-bottom: 14px;
-    font-size: 16px;
-  }
-  .status-open {
-    background: #e8f8f5;
-    color: #0e6251;
-    border: 2px solid #1abc9c;
-  }
-  .status-closed {
-    background: #fdedec;
-    color: #922b21;
-    border: 2px solid #e74c3c;
-  }
-  .clue-box {
-    background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
-    border: 2px dashed #d35400;
-    border-radius: 12px;
-    padding: 15px;
-    text-align: center;
-    margin-bottom: 12px;
-  }
-  .clue-text {
-    font-size: 20px;
-    font-weight: bold;
-    color: #6e2c00;
-    margin: 6px 0;
-  }
+
   .animal-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
     gap: 8px;
-    margin-top: 10px;
+    margin-bottom: 15px;
   }
   .animal-item {
-    background: #fdfaf2;
-    border: 2px solid #e0c98d;
+    background: #fff;
+    border: 2px solid #fed7aa;
     border-radius: 10px;
     padding: 8px 6px;
     text-align: center;
     cursor: pointer;
-    transition: all 0.15s;
     user-select: none;
-    position: relative;
+    transition: 0.15s;
   }
-  .animal-item:hover {
-    border-color: #b71c1c;
-    background: #fff3cd;
-  }
+  .animal-item:hover { border-color: #ea580c; background: #fff7ed; }
   .animal-item.selected {
-    background: #8b0000;
-    color: #fff;
-    border-color: #f1c40f;
-    box-shadow: 0 3px 8px rgba(139,0,0,0.4);
-  }
-  .animal-item.selected .animal-num {
-    background: #f1c40f;
-    color: #8b0000;
+    background: #ffedd5;
+    border-color: #ea580c;
+    box-shadow: 0 0 0 2px #ea580c inset;
   }
   .animal-num {
-    position: absolute;
-    top: 4px;
-    left: 6px;
     font-size: 11px;
-    font-weight: bold;
-    background: #e6c875;
-    color: #4a2c00;
+    font-weight: 700;
+    color: #9a3412;
+    background: #fef3c7;
+    border-radius: 6px;
     padding: 1px 6px;
-    border-radius: 8px;
+    display: inline-block;
   }
-  .animal-emoji {
-    font-size: 28px;
-    display: block;
-    margin-top: 8px;
-    margin-bottom: 2px;
-  }
-  .animal-name {
-    font-size: 13px;
-    font-weight: bold;
-  }
-  .bet-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 12px;
-    border-bottom: 1px solid #eee;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .user-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px;
-    border: 1px solid #e6c875;
-    border-radius: 10px;
-    margin-bottom: 8px;
-    background: #fff;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .user-row.inactive {
-    background: #f8f9fa;
-    opacity: 0.78;
-    border-color: #ccc;
-  }
-  .badge {
-    background: #f3e5ab;
-    color: #5c3a00;
-    padding: 4px 10px;
+  .animal-emoji { font-size: 26px; margin: 4px 0; }
+  .animal-name { font-size: 13px; font-weight: 700; color: #431407; }
+
+  .summary-box {
+    background: #fff7ed;
+    border: 2px solid #fb923c;
     border-radius: 12px;
-    font-size: 13px;
-    font-weight: bold;
+    padding: 15px;
   }
-  .badge-on { background: #d4efdf; color: #145a32; }
-  .badge-off { background: #fadbd8; color: #78281f; }
-  .result-box {
-    text-align: center;
-    font-size: 20px;
-    font-weight: bold;
-    color: #8b0000;
-    padding: 16px;
-    background: #fff8e7;
-    border-radius: 12px;
-    border: 2px solid #d4af37;
-    margin-top: 12px;
+  .formula-note {
+    background: #fef3c7;
+    border-left: 4px solid #d97706;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #78350f;
+    margin-bottom: 10px;
   }
-  .winner-banner {
-    background: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
-    padding: 10px;
-    border-radius: 8px;
+  table {
+    width: 100%;
+    border-collapse: collapse;
     margin-top: 10px;
-    font-size: 16px;
+    font-size: 14px;
+    background: #fff;
   }
-  .tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
+  th, td {
+    border: 1px solid #fde68a;
+    padding: 8px;
+    text-align: left;
   }
-  .tab-btn {
-    background: rgba(255,255,255,0.2);
-    color: #fff3d6;
-    border: 1px solid #d4af37;
-    flex: 1;
-    min-width: 110px;
-  }
-  .tab-btn.active {
-    background: #f1c40f;
-    color: #5c161b;
-  }
+  th { background: #fef3c7; color: #78350f; }
+  .badge-win { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 6px; font-weight: 700; }
+  .badge-lose { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 6px; font-weight: 700; }
+  .badge-wait { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 6px; font-weight: 700; }
   .hidden { display: none !important; }
-  .helper-text {
-    font-size: 13px;
-    color: #666;
-    margin: 4px 0 0 0;
-  }
+  .flex-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .flex-row > * { flex: 1; min-width: 140px; }
+  .text-green { color: #15803d; font-weight: 700; }
+  .text-red { color: #b91c1c; font-weight: 700; }
 </style>
 </head>
 <body>
+
 <div class="container">
+  <div class="header">
+    <div style="font-size: 28px;">🐒 🐷 🐘 🐕 🦚 🐍</div>
+    <h1>มะก่องถี่ 36 ตัว</h1>
+    <p id="headerRateText">เกมทายสัตว์พื้นบ้านล้านนา • อัตราจ่าย 1 ต่อ 30 (ทั้งเดี่ยวและคู่)</p>
+    <div id="shopStatusBadge" class="status-badge status-open">🟢 เปิดรับซื้อ-ขาย (เวลาเปิดทำการ 08:00 - 23:59 น.)</div>
+  </div>
 
   <!-- หน้าเข้าสู่ระบบ -->
-  <div id="loginScreen" class="login-banner">
-    <div class="animal-parade">🐉 🐅 🐘 🐎 🦚 🐍</div>
-    <div class="main-title">มะก่องถี่ 36 ตัว</div>
-    <div class="sub-title">เกมทายสัตว์พื้นบ้านล้านนา • อัตราจ่าย 1 ต่อ 30</div>
-
-    <div id="loginScheduleInfo" class="status-banner status-open" style="max-width:440px; margin: 0 auto 15px auto; font-size:14px;">
-      กำลังตรวจสอบเวลาเปิด-ปิด...
+  <div id="loginView" class="login-box">
+    <div class="card">
+      <h3 style="margin-top:0; text-align:center; color:#7c2d12;">เข้าสู่ระบบผู้เล่น</h3>
+      <input type="text" id="playerUserInput" placeholder="ชื่อยูสเซอร์ผู้เล่น (เช่น user01)">
+      <input type="password" id="playerPassInput" placeholder="รหัสผ่าน">
+      <button class="btn-primary" onclick="loginPlayer()">เข้าสู่ระบบผู้เล่น</button>
     </div>
 
-    <div class="login-box">
-      <input type="text" id="usernameInput" class="login-input" placeholder="กรอกชื่อยูสเซอร์ (Username) ของคุณ">
-      <input type="password" id="pinInput" class="login-input" placeholder="รหัสผ่าน / PIN (ถ้าแอดมินตั้งไว้)">
-      <button class="btn-enter" onclick="loginUser()">เข้าสู่ระบบผู้เล่น</button>
-      <hr style="border:0; border-top:1px solid #e6c875; margin:14px 0;">
-      <div class="row" style="margin-bottom:0;">
-        <input type="password" id="adminPassInput" class="login-input" style="margin-bottom:0;" placeholder="รหัสผ่านแอดมิน (เริ่มต้น: 1234)">
-        <button class="btn-admin-login" style="width:auto; padding:12px 18px;" onclick="loginAdmin()">เข้าหลังบ้านแอดมิน</button>
+    <div class="card" style="background:#fef3c7;">
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="password" id="adminPassInput" placeholder="รหัสผ่านแอดมิน (เริ่มต้น: 1234)" style="margin:0; flex:2;">
+        <button class="btn-admin" onclick="loginAdmin()" style="flex:1; white-space:nowrap;">เข้าหลังบ้านแอดมิน</button>
       </div>
-      <p class="helper-text">* หากยังไม่มีบัญชี กรุณาติดต่อแอดมินเพื่อเปิดยูสและเติมเครดิต</p>
+      <p style="font-size:12px; color:#78716c; text-align:center; margin:8px 0 0;">
+        * หากยังไม่มีบัญชี กรุณาติดต่อแอดมินเพื่อเปิดยูสและเติมเครดิต
+      </p>
     </div>
   </div>
 
-  <!-- หน้าหลักหลังล็อกอิน -->
-  <div id="gameScreen" class="hidden">
+  <!-- หน้าผู้เล่น -->
+  <div id="playerView" class="hidden">
     <div class="top-bar">
       <div>
-        <strong id="roleTitle">👤 ผู้เล่น: -</strong> | งวดที่ <span id="roundNum">1</span>
+        👤 ผู้เล่น: <strong id="displayPlayerName"></strong> |
+        💰 เครดิตคงเหลือ: <strong id="displayPlayerBalance" style="color:#15803d; font-size:18px;">0</strong> บาท
       </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span id="userCreditDisplay" class="credit-pill">💰 เครดิต: 0 บาท</span>
-        <span class="badge">จ่าย 1 ต่อ 30</span>
-        <button class="btn-red" onclick="logout()">ออกจากระบบ</button>
-      </div>
-    </div>
-
-    <!-- แถบแจ้งสถานะเวลาเปิด-ปิดรับแทง -->
-    <div id="marketStatusBanner" class="status-banner status-open"></div>
-
-    <!-- เมนูแท็บ -->
-    <div class="tabs">
-      <button id="tabPlayBtn" class="tab-btn active" onclick="switchTab('play')">🎲 กระดานแทง 36 ตัว</button>
-      <button id="tabAdminBtn" class="tab-btn hidden" onclick="switchTab('admin')">👑 จัดการยูส / เครดิต / เวลา</button>
-      <button id="tabHistoryBtn" class="tab-btn" onclick="switchTab('history')">📜 ประวัติออกรางวัล</button>
-    </div>
-
-    <!-- แท็บ 1: กระดานเล่นและออกรางวัล -->
-    <div id="tabPlay">
-      <!-- กล่องคำค่าวปริศนา -->
-      <div class="card admin-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h3>🏮 คำค่าวปริศนาประจำงวด</h3>
-          <div id="adminClueControls" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-purple" style="padding:6px 12px; font-size:13px;" onclick="pickRandomClue()">🎲 สุ่มปริศนาใหม่</button>
-            <button class="btn-green" style="padding:6px 12px; font-size:13px;" onclick="toggleCustomClue()">✍️ ตั้งคำใบ้เอง</button>
-          </div>
-        </div>
-        <div class="clue-box">
-          <div style="font-size:13px; color:#8b4513;">คำใบ้ประจำงวดนี้:</div>
-          <div id="clueDisplay" class="clue-text">กด "สุ่มปริศนาใหม่" เพื่อเริ่มทาย</div>
-          <div id="cluePairDisplay" style="font-size:13px; color:#a04000;"></div>
-        </div>
-        <div id="customClueBox" class="row hidden">
-          <input type="text" id="customClueInput" placeholder="พิมพ์คำค่าวหรือคำใบ้ปริศนา...">
-          <select id="customAnswerSelect"></select>
-          <button class="btn-green" onclick="setCustomClue()">บันทึก</button>
-        </div>
-      </div>
-
-      <!-- กระดานเลือกสัตว์ 36 ตัว และลงเดิมพัน -->
-      <div class="card">
-        <h3>🐾 เลือกสัตว์มงคล 36 ตัว (คลิกเลือกตัวที่ต้องการแทง)</h3>
-        <div class="row" style="background:#fdfaf2; padding:12px; border-radius:10px; border:1px solid #e6c875;">
-          <div style="min-width:160px;">
-            <span style="font-size:13px; color:#666;">ตัวที่เลือก:</span><br>
-            <strong id="selectedAnimalLabel" style="font-size:17px; color:#8b0000;">ยังไม่เลือก</strong>
-          </div>
-          <input type="number" id="betAmount" placeholder="จำนวนเครดิตที่แทง (บาท)" min="1" value="10">
-          <button id="placeBetBtn" class="btn-green" onclick="addBet()">+ ยืนยันซื้อโพย</button>
-        </div>
-
-        <div id="animalGrid" class="animal-grid"></div>
-      </div>
-
-      <!-- รายการโพยในงวดปัจจุบัน -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h3>📋 รายการโพยงวดนี้ (<span id="betCount">0</span> รายการ)</h3>
-          <span class="badge">ยอดรวมทั้งหมด: <span id="totalPool">0</span> บาท</span>
-        </div>
-        <div id="betList" style="margin-top:10px;">
-          <div style="text-align:center; color:#888; padding:15px;">ยังไม่มีรายการแทงในงวดนี้</div>
-        </div>
-
-        <!-- ส่วนออกรางวัล (แสดงเฉพาะแอดมิน) -->
-        <div id="adminDrawSection" class="hidden" style="margin-top:16px; border-top:2px dashed #e6c875; padding-top:15px;">
-          <div class="row">
-            <select id="drawModeSelect">
-              <option value="clue">ออกรางวัลตามคำค่าวปริศนาที่ตั้งไว้</option>
-              <option value="random">สุ่มออกรางวัล 1 ใน 36 ตัวทันที</option>
-              <option value="manual">แอดมินเลือกตัวออกรางวัลเอง</option>
-            </select>
-            <select id="manualWinSelect" class="hidden"></select>
-          </div>
-          <button class="btn-draw" onclick="drawResult()">🔔 ลั่นฆ้องออกรางวัล (อัตราจ่าย 1 ต่อ 30)</button>
-        </div>
-
-        <div id="resultBox" class="result-box hidden"></div>
+      <div>
+        <button class="btn-secondary" onclick="logout()">ออกจากระบบ</button>
       </div>
     </div>
 
-    <!-- แท็บ 2: หลังบ้านแอดมิน (จัดการยูส, เครดิต, เวลาเปิด-ปิด) -->
-    <div id="tabAdmin" class="hidden">
-      <!-- ตั้งค่าเวลาเปิด-ปิดรับแทง -->
-      <div class="card admin-card">
-        <h3>⏰ ตั้งเวลาเปิด-ปิด รับซื้อ-ขาย (แทงโพย)</h3>
-        <div class="row">
-          <div style="flex:1; min-width:150px;">
-            <label style="font-size:13px; font-weight:bold;">โหมดการเปิดรับแทง:</label>
-            <select id="scheduleMode" onchange="saveScheduleSettings()">
-              <option value="auto">ตั้งเวลาเปิด-ปิดอัตโนมัติตามช่วงเวลา</option>
-              <option value="manual_open">บังคับเปิดรับแทงตลอดเวลา</option>
-              <option value="manual_close">ปิดรับแทงชั่วคราว (ปิดตลาดทันที)</option>
-            </select>
-          </div>
-          <div style="flex:1; min-width:130px;">
-            <label style="font-size:13px; font-weight:bold;">เวลาเปิดรับแทง:</label>
-            <input type="time" id="openTimeInput" value="08:00" onchange="saveScheduleSettings()">
-          </div>
-          <div style="flex:1; min-width:130px;">
-            <label style="font-size:13px; font-weight:bold;">เวลาปิดรับแทง:</label>
-            <input type="time" id="closeTimeInput" value="20:00" onchange="saveScheduleSettings()">
-          </div>
-        </div>
-        <p class="helper-text">* รองรับการตั้งเวลาข้ามคืน เช่น เปิด 18:00 ปิด 02:00 ระบบจะคำนวณสถานะให้อัตโนมัติทุกวินาที</p>
+    <div class="card">
+      <div class="mode-tabs">
+        <button id="btnModeSingle" class="mode-btn active" onclick="setBetMode('single')">
+          🎯 ซื้อตัวเดี่ยว (จ่าย 1 ต่อ <span class="rateDisplay">30</span>)
+        </button>
+        <button id="btnModePair" class="mode-btn" onclick="setBetMode('pair')">
+          👯 ซื้อเป็นคู่ (หาร 2 ต่อตัว • จ่าย 1 ต่อ <span class="rateDisplay">30</span>)
+        </button>
       </div>
 
-      <!-- สร้างยูสเซอร์ใหม่ -->
-      <div class="card admin-card">
-        <h3>➕ เปิดยูสเซอร์ใหม่ & กำหนดเครดิตเริ่มต้น</h3>
-        <div class="row">
-          <input type="text" id="newUsername" placeholder="ชื่อยูสเซอร์ (เช่น somchai99)">
-          <input type="text" id="newUserPin" placeholder="รหัสผ่าน / PIN (เว้นว่างได้)">
-          <input type="number" id="newUserCredit" placeholder="เครดิตเริ่มต้น (บาท)" min="0" value="100">
-          <button class="btn-green" onclick="createUser()">+ เปิดยูสเซอร์</button>
-        </div>
+      <div id="modeInstruction" class="formula-note">
+        <strong>กติกาซื้อตัวเดี่ยว:</strong> เลือกสัตว์ได้ตั้งแต่ 1 ตัวขึ้นไป ใส่ราคาต่อตัว หากผลออกตรงตัวที่เลือก รับเงินรางวัล = <strong>ยอดซื้อตัวนั้น × 30</strong>
       </div>
 
-      <!-- รายชื่อยูสเซอร์ทั้งหมด -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h3>👥 จัดการยูสเซอร์และเครดิต (<span id="userCount">0</span> บัญชี)</h3>
-          <button class="btn-orange" style="font-size:13px; padding:6px 12px;" onclick="changeAdminPassword()">🔑 เปลี่ยนรหัสผ่านแอดมิน</button>
-        </div>
-        <div id="userListContainer" style="margin-top:12px;"></div>
-      </div>
-    </div>
+      <div class="animal-grid" id="animalGrid"></div>
 
-    <!-- แท็บ 3: ประวัติออกรางวัล -->
-    <div id="tabHistory" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3>📜 สถิติผลออกรางวัลย้อนหลัง</h3>
-          <button id="clearHistoryBtn" class="btn-del hidden" onclick="clearHistory()">ล้างประวัติ</button>
+      <div class="summary-box">
+        <div class="flex-row">
+          <div>
+            <label><strong id="betAmountLabel">จำนวนเงินเดิมพัน (บาท / ตัว):</strong></label>
+            <input type="number" id="betAmountInput" value="100" min="1" oninput="updateBetSummary()">
+          </div>
+          <div>
+            <div style="font-size:14px; color:#78350f;">รายการที่เลือก: <strong id="selectedItemsText">ยังไม่เลือก</strong></div>
+            <div style="font-size:15px; margin-top:4px;">ยอดชำระรวมทั้งหมด: <strong id="totalStakeText" style="color:#c2410c; font-size:18px;">0</strong> บาท</div>
+            <div id="payoutCalcDetail" style="font-size:14px; color:#15803d; margin-top:4px; font-weight:600;"></div>
+          </div>
         </div>
-        <div id="historyList" style="margin-top:10px;">
-          <div style="text-align:center; color:#888; padding:15px;">ยังไม่มีประวัติการออกรางวัล</div>
+        <div style="display:flex; gap:10px; margin-top:10px;">
+          <button class="btn-secondary" onclick="clearSelection()" style="flex:1;">ล้างที่เลือก</button>
+          <button class="btn-primary" onclick="placeBet()" style="flex:2;">✅ ยืนยันส่งโพยเดิมพัน</button>
         </div>
       </div>
     </div>
 
+    <div class="card">
+      <h3 style="margin-top:0; color:#7c2d12;">📜 ประวัติการแทงและผลรางวัลของฉัน</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>เวลา</th>
+              <th>ประเภท</th>
+              <th>สัตว์ที่เลือก</th>
+              <th>ยอดซื้อรวม</th>
+              <th>วิธีคิดรางวัล</th>
+              <th>ผลรางวัล</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="playerBetsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0; color:#7c2d12;">💳 ประวัติฝาก-ถอน และรับรางวัล</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>วัน-เวลา</th>
+              <th>รายการ</th>
+              <th>จำนวนเงิน</th>
+              <th>หมายเหตุ</th>
+            </tr>
+          </thead>
+          <tbody id="playerTxBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าหลังบ้านแอดมิน -->
+  <div id="adminView" class="hidden">
+    <div class="top-bar">
+      <div>🛠️ <strong>ระบบหลังบ้านแอดมิน (เจ้ามือ)</strong></div>
+      <div style="display:flex; gap:8px;">
+        <button id="toggleShopBtn" class="btn-success" onclick="toggleShopStatus()">สลับสถานะ เปิด/ปิด ร้าน</button>
+        <button class="btn-secondary" onclick="logout()">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <!-- ตั้งค่าอัตราจ่ายและรหัสผ่าน -->
+    <div class="card">
+      <h3 style="margin-top:0; color:#7c2d12;">⚙️ ตั้งค่าระบบและอัตราจ่าย</h3>
+      <div class="flex-row">
+        <div>
+          <label>อัตราจ่าย (1 ต่อ X เท่า):</label>
+          <input type="number" id="adminPayoutRate" value="30" min="1">
+        </div>
+        <div>
+          <label>เปลี่ยนรหัสผ่านแอดมิน:</label>
+          <input type="text" id="newAdminPass" placeholder="เว้นว่างหากไม่เปลี่ยน">
+        </div>
+        <div style="align-self:flex-end; margin-bottom:12px;">
+          <button class="btn-admin" onclick="saveSettings()" style="width:100%;">บันทึกการตั้งค่า</button>
+        </div>
+      </div>
+      <div class="formula-note" style="margin-bottom:0;">
+        📌 <strong>สูตรคำนวณปัจจุบัน:</strong> ซื้อเดี่ยว 100 บาท จ่าย 100 × <span class="rateDisplay">30</span> = 3,000 บาท | ซื้อคู่ 100 บาท (เฉลี่ยตัวละ 50 บาท) หากออกตรงตัวใดตัวหนึ่ง จ่าย (100 ÷ 2) × <span class="rateDisplay">30</span> = 1,500 บาท
+      </div>
+    </div>
+
+    <!-- ออกผลรางวัลและจำลองกำไร-ขาดทุน -->
+    <div class="card" style="background:#fff7ed; border-color:#fb923c;">
+      <h3 style="margin-top:0; color:#9a3412;">🏆 ออกผลรางวัล & จำลองยอดได้-เสียเจ้ามือ</h3>
+      <div class="flex-row">
+        <div>
+          <label>เลือกสัตว์ที่ออกรางวัลประจำงวด:</label>
+          <select id="drawAnimalSelect" onchange="simulateDraw()"></select>
+        </div>
+        <div style="align-self:flex-end; margin-bottom:12px;">
+          <button class="btn-danger" onclick="confirmDraw()" style="width:100%;">🎲 ยืนยันออกผลและจ่ายเงินทันที</button>
+        </div>
+      </div>
+      <div id="simulationResult" class="formula-note" style="background:#fff; margin-bottom:0;">
+        เลือกสัตว์ด้านบนเพื่อดูยอดเงินที่เจ้ามือต้องจ่ายจริงก่อนกดออกผล
+      </div>
+    </div>
+
+    <!-- สรุปยอดแทงรายตัวที่รอออกผล -->
+    <div class="card">
+      <h3 style="margin-top:0; color:#7c2d12;">📊 สรุปยอดรับแทงรายตัว (งวดปัจจุบันที่รอออกผล)</h3>
+      <p style="font-size:13px; color:#78716c; margin-top:0;">
+        * ยอดรับแทงต่อตัวคำนวณจาก: (ยอดซื้อเดี่ยวเต็มจำนวน) + (ยอดซื้อคู่ ÷ 2 ของแต่ละตัวในคู่)
+      </p>
+      <div style="overflow-x:auto; max-height:260px;">
+        <table>
+          <thead>
+            <tr>
+              <th>เบอร์</th>
+              <th>ชื่อสัตว์</th>
+              <th>ยอดซื้อเดี่ยว</th>
+              <th>ยอดจากซื้อคู่ (หาร 2 แล้ว)</th>
+              <th>รวมยอดรับความเสี่ยง</th>
+              <th>ต้องจ่ายถ้าออกตัวนี้</th>
+            </tr>
+          </thead>
+          <tbody id="riskTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- จัดการสมาชิกและเครดิต -->
+    <div class="card">
+      <h3 style="margin-top:0; color:#7c2d12;">👥 จัดการสมาชิก & เติม-ถอนเครดิต</h3>
+      <div class="flex-row">
+        <div>
+          <input type="text" id="newUserName" placeholder="ตั้งชื่อยูสใหม่">
+        </div>
+        <div>
+          <input type="text" id="newUserPass" placeholder="ตั้งรหัสผ่าน">
+        </div>
+        <div>
+          <input type="number" id="newUserCredit" placeholder="เครดิตเริ่มต้น (บาท)" value="1000">
+        </div>
+        <div style="margin-bottom:12px;">
+          <button class="btn-success" onclick="createUser()" style="width:100%;">+ สร้างบัญชีผู้เล่น</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ยูสเซอร์</th>
+              <th>รหัสผ่าน</th>
+              <th>เครดิตคงเหลือ</th>
+              <th>จัดการเครดิต (บาท)</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ประวัติโพยทั้งหมด -->
+    <div class="card">
+      <h3 style="margin-top:0; color:#7c2d12;">📋 รายการโพยทั้งหมดในระบบ</h3>
+      <div style="overflow-x:auto; max-height:280px;">
+        <table>
+          <thead>
+            <tr>
+              <th>เวลา</th>
+              <th>ผู้เล่น</th>
+              <th>ประเภท</th>
+              <th>สัตว์ที่เลือก</th>
+              <th>ยอดซื้อรวม</th>
+              <th>ผลออก</th>
+              <th>จ่ายรางวัล</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="adminBetsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ประวัติธุรกรรมทั้งหมด -->
+    <div class="card">
+      <h3 style="margin-top:0; color:#7c2d12;">💳 ประวัติฝาก-ถอน และจ่ายรางวัลทั้งหมด</h3>
+      <div style="overflow-x:auto; max-height:250px;">
+        <table>
+          <thead>
+            <tr>
+              <th>วัน-เวลา</th>
+              <th>ผู้เล่น</th>
+              <th>ประเภท</th>
+              <th>จำนวนเงิน</th>
+              <th>รายละเอียด</th>
+            </tr>
+          </thead>
+          <tbody id="adminTxBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
-const PAYOUT_RATE = 30;
-const STORAGE_KEY = 'makongthi_v3_data';
-
 const ANIMALS = [
-  { id: 1, name: "นกนางแอ่น", emoji: "🕊️", pair: "ปลาช่อน", clue: "บินว่อนเวหา สร้างรังบนผาสูง ฝนมาเป็นฝูง" },
-  { id: 2, name: "ปลาช่อน", emoji: "🐟", pair: "นกนางแอ่น", clue: "อยู่ในหนองคลองบึง เกล็ดดำลื่นไหล หัวโตหางไว" },
-  { id: 3, name: "ห่าน", emoji: "🪿", pair: "หมา", clue: "คอยาวเดินส่าย ร้องก้าบดังลั่น เฝ้าบ้านแทนคน" },
-  { id: 4, name: "หมา", emoji: "🐕", pair: "ห่าน", clue: "ซื่อสัตย์ภักดี เห่าหอนยามค่ำ วิ่งสี่ขาไว" },
-  { id: 5, name: "เสือ", emoji: "🐅", pair: "หมู", clue: "เจ้าป่าลายพาดกลอน คำรามกึกก้อง กรงเล็บแหลมคม" },
-  { id: 6, name: "หมู", emoji: "🐖", pair: "เสือ", clue: "อ้วนท้วนสมบูรณ์ จมูกแบนขุดดิน กินแล้วก็นอน" },
-  { id: 7, name: "มังกร", emoji: "🐉", pair: "ไก่", clue: "สัตว์เทพบนสวรรค์ พ่นไฟเหาะเหิน เกล็ดทองเรืองรอง" },
-  { id: 8, name: "ไก่", emoji: "🐓", pair: "มังกร", clue: "ขันปลุกยามเช้า หงอนแดงสง่า จิกกินข้าวเปลือก" },
-  { id: 9, name: "ม้า", emoji: "🐎", pair: "ช้าง", clue: "วิ่งเร็วปานลมกรด ควบขับออกศึก แผงคอปลิวไสว" },
-  { id: 10, name: "ช้าง", emoji: "🐘", pair: "ม้า", clue: "ตัวใหญ่ที่สุดในป่า มีงวงยาวใหญ่ มีงาคู่กาย" },
-  { id: 11, name: "กระต่าย", emoji: "🐇", pair: "วัว", clue: "หูยาวตากลม กระโดดตัวเบา ชมจันทร์ยามค่ำ" },
-  { id: 12, name: "วัว", emoji: "🐄", pair: "กระต่าย", clue: "เคี้ยวเอื้องกลางทุ่ง มีเขาโค้งงาม ไถนาช่วยคน" },
-  { id: 13, name: "ลิง", emoji: "🐒", pair: "กบ", clue: "ซุกซนปีนป่าย ห้อยโหนกิ่งไม้ ชอบกินกล้วยสุก" },
-  { id: 14, name: "กบ", emoji: "🐸", pair: "ลิง", clue: "ร้องอ๊บยามฝนตก กระโดดลงน้ำ ตัวเขียวตาโปน" },
-  { id: 15, name: "แพะ", emoji: "🐐", pair: "หนู", clue: "มีเคราใต้คาง ร้องแบะบนดอย ปีนผาเก่งกาจ" },
-  { id: 16, name: "หนู", emoji: "🐀", pair: "แพะ", clue: "ตัวเล็กว่องไว ชอบแอบในรู หาของกินยามดึก" },
-  { id: 17, name: "นกยูง", emoji: "🦚", pair: "เต่า", clue: "รำแพนหางสวย งามดั่งราชินี แววตาบนขน" },
-  { id: 18, name: "เต่า", emoji: "🐢", pair: "นกยูง", clue: "กระดองแข็งแกร่ง เดินช้าแต่มั่นคง อายุยืนยาว" },
-  { id: 19, name: "ผึ้ง", emoji: "🐝", pair: "แมงมุม", clue: "ตอมดอกไม้หวาน สร้างรวงสีทอง ต่อยเจ็บเหลือหลาย" },
-  { id: 20, name: "แมงมุม", emoji: "🕷️", pair: "ผึ้ง", clue: "มีแปดขายาว ชักใยดักเหยื่อ ซ่อนตัวตามมุม" },
-  { id: 21, name: "งูใหญ่", emoji: "🐍", pair: "ปู", clue: "เลื้อยยาวไร้ขา ลอกคราบเปลี่ยนสี ซ่อนตัวในพงไพร" },
-  { id: 22, name: "ปู", emoji: "🦀", pair: "งูใหญ่", clue: "เดินเฉไปข้าง มีก้ามหนีบใหญ่ อาศัยในรูนา" },
-  { id: 23, name: "นกกระเรียน", emoji: "🦩", pair: "กุ้ง", clue: "ขายาวปากแหลม ยืนนิ่งริมน้ำ บินสง่างาม" },
-  { id: 24, name: "กุ้ง", emoji: "🦐", pair: "นกกระเรียน", clue: "หลังค่อมหนวดยาว ดีดตัวในน้ำ เนื้อหวานกรอบ" },
-  { id: 25, name: "หอย", emoji: "🐚", pair: "ปลาไหล", clue: "มีเปลือกห่อหุ้ม คลานช้าติดดิน ซ่อนตัวในฝา" },
-  { id: 26, name: "ปลาไหล", emoji: "🪱", pair: "หอย", clue: "ตัวยาวลื่นปรื๊ด มุดโคลนเก่งนัก จับยากหลุดมือ" },
-  { id: 27, name: "นกพิราบ", emoji: "🐦", pair: "แมว", clue: "สื่อสารแดนไกล บินกลับรังถูก สัญลักษณ์สันติภาพ" },
-  { id: 28, name: "แมว", emoji: "🐈", pair: "นกพิราบ", clue: "ร้องเหมียวออดอ้อน หนวดยาวตาคม จับหนูเก่งนัก" },
-  { id: 29, name: "หมี", emoji: "🐻", pair: "กวาง", clue: "ตัวใหญ่ขนฟู ชอบกินน้ำผึ้ง เดินสองขาได้" },
-  { id: 30, name: "กวาง", emoji: "🦌", pair: "หมี", clue: "เขาสวยแตกกิ่ง ว่องไวปราดเปรียว อยู่ในป่าใหญ่" },
-  { id: 31, name: "ตะขาบ", emoji: "🐛", pair: "คางคก", clue: "ร้อยขามีพิษ ตัวยาวสีแดง ซ่อนใต้ขอนไม้" },
-  { id: 32, name: "คางคก", emoji: "🐸", pair: "ตะขาบ", clue: "ผิวขรุขระตะปุ่มตะป่ำ นั่งนิ่งจับแมลง ฝนตกออกเดิน" },
-  { id: 33, name: "นกอินทรี", emoji: "🦅", pair: "วัวกระทิง", clue: "เจ้าเวหาตาคม ปีกกว้างโฉบเหยื่อ บินสูงเสียดฟ้า" },
-  { id: 34, name: "วัวกระทิง", emoji: "🐃", pair: "นกอินทรี", clue: "เขากว้างดุดัน ล่ำสันแข็งแรง เจ้าแห่งไพรพง" },
-  { id: 35, name: "ผีเสื้อ", emoji: "🦋", pair: "ตัวต่อ", clue: "ปีกสวยหลากสี แปลงร่างจากหนอน บินดอมดมดอกไม้" },
-  { id: 36, name: "ตัวต่อ", emoji: "🐝", pair: "ผีเสื้อ", clue: "ทำรังบนต้นไม้ เอวคอดต่อยเจ็บ บินว่อนเฝ้ารัง" }
+  { id: 1, name: "ลิง (หงอคง)", emoji: "🐒" },
+  { id: 2, name: "หมู (ตือโป๊ยก่าย)", emoji: "🐷" },
+  { id: 3, name: "ช้าง", emoji: "🐘" },
+  { id: 4, name: "หมา", emoji: "🐕" },
+  { id: 5, name: "นกยูง", emoji: "🦚" },
+  { id: 6, name: "งูใหญ่ (พญานาค)", emoji: "🐉" },
+  { id: 7, name: "ม้า", emoji: "🐎" },
+  { id: 8, name: "แพะ", emoji: "🐐" },
+  { id: 9, name: "ไก่", emoji: "🐓" },
+  { id: 10, name: "เสือ", emoji: "🐅" },
+  { id: 11, name: "กระต่าย", emoji: "🐇" },
+  { id: 12, name: "มังกร", emoji: "🐲" },
+  { id: 13, name: "งูเล็ก", emoji: "🐍" },
+  { id: 14, name: "วัว", emoji: "🐂" },
+  { id: 15, name: "หนู", emoji: "🐀" },
+  { id: 16, name: "แมว", emoji: "🐈" },
+  { id: 17, name: "ปลา", emoji: "🐟" },
+  { id: 18, name: "เต่า", emoji: "🐢" },
+  { id: 19, name: "กบ", emoji: "🐸" },
+  { id: 20, name: "ปู", emoji: "🦀" },
+  { id: 21, name: "กุ้ง", emoji: "🦐" },
+  { id: 22, name: "หอย", emoji: "🐚" },
+  { id: 23, name: "ผึ้ง", emoji: "🐝" },
+  { id: 24, name: "ผีเสื้อ", emoji: "🦋" },
+  { id: 25, name: "นกพิราบ", emoji: "🕊️" },
+  { id: 26, name: "นกฮูก", emoji: "🦉" },
+  { id: 27, name: "นกอินทรี", emoji: "🦅" },
+  { id: 28, name: "เป็ด", emoji: "🦆" },
+  { id: 29, name: "หงส์", emoji: "🦢" },
+  { id: 30, name: "กวาง", emoji: "🦌" },
+  { id: 31, name: "หมี", emoji: "🐻" },
+  { id: 32, name: "สิงโต", emoji: "🦁" },
+  { id: 33, name: "แรด", emoji: "🦏" },
+  { id: 34, name: "จระเข้", emoji: "🐊" },
+  { id: 35, name: "ตะขาบ", emoji: "🐛" },
+  { id: 36, name: "แมงป่อง", emoji: "🦂" }
 ];
 
-// โหลดหรือสร้างข้อมูลเริ่มต้น
-let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-  adminPass: '1234',
-  users: {
-    'player1': { username: 'player1', pin: '', credit: 500, active: true },
-    'player2': { username: 'player2', pin: '', credit: 300, active: true }
-  },
-  schedule: {
-    mode: 'auto',
-    openTime: '08:00',
-    closeTime: '23:59'
-  },
-  round: 1,
-  currentSecretId: null,
-  customClueText: '',
-  bets: [],
-  history: []
-};
+const STORAGE_KEY = "makongthi_v6_data";
 
-function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) return JSON.parse(raw);
+  const initial = {
+    adminPass: "1234",
+    payoutRate: 30,
+    isOpen: true,
+    users: [
+      { username: "user01", password: "123", balance: 1000 }
+    ],
+    bets: [],
+    transactions: [
+      { time: nowStr(), username: "user01", type: "เติมเครดิต", amount: 1000, note: "เครดิตเริ่มต้นระบบ" }
+    ]
+  };
+  saveState(initial);
+  return initial;
 }
 
-let session = {
-  isLoggedIn: false,
-  isAdmin: false,
-  username: ''
-};
-let selectedAnimalId = null;
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
 
-// ตรวจสอบเวลาเปิด-ปิด
-function checkMarketStatus() {
-  const mode = appData.schedule.mode;
-  if (mode === 'manual_open') {
-    return { isOpen: true, text: '🟢 เปิดรับซื้อ-ขาย (แอดมินเปิดตลอดเวลา)' };
-  }
-  if (mode === 'manual_close') {
-    return { isOpen: false, text: '🔴 ปิดรับซื้อ-ขายชั่วคราว (แอดมินปิดตลาด)' };
-  }
+function nowStr() {
+  const d = new Date();
+  return d.toLocaleDateString('th-TH') + ' ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+}
 
-  const now = new Date();
-  const currentMins = now.getHours() * 60 + now.getMinutes();
-  const [openH, openM] = appData.schedule.openTime.split(':').map(Number);
-  const [closeH, closeM] = appData.schedule.closeTime.split(':').map(Number);
-  const openMins = openH * 60 + openM;
-  const closeMins = closeH * 60 + closeM;
+let state = loadState();
+let currentUser = null;
+let betMode = "single"; // 'single' or 'pair'
+let selectedIds = [];
 
-  let isOpen = false;
-  if (openMins <= closeMins) {
-    isOpen = currentMins >= openMins && currentMins <= closeMins;
+function updateGlobalLabels() {
+  document.querySelectorAll('.rateDisplay').forEach(el => el.textContent = state.payoutRate);
+  document.getElementById('headerRateText').textContent = `เกมทายสัตว์พื้นบ้านล้านนา • อัตราจ่าย 1 ต่อ ${state.payoutRate} (ทั้งเดี่ยวและคู่)`;
+  const badge = document.getElementById('shopStatusBadge');
+  if (state.isOpen) {
+    badge.className = "status-badge status-open";
+    badge.textContent = "🟢 เปิดรับซื้อ-ขาย (เวลาเปิดทำการ 08:00 - 23:59 น.)";
   } else {
-    // กรณีตั้งเวลาข้ามคืน เช่น 18:00 - 02:00
-    isOpen = currentMins >= openMins || currentMins <= closeMins;
-  }
-
-  const timeRangeStr = `${appData.schedule.openTime} - ${appData.schedule.closeTime} น.`;
-  if (isOpen) {
-    return { isOpen: true, text: `🟢 เปิดรับซื้อ-ขาย (เวลาเปิดทำการ ${timeRangeStr})` };
-  } else {
-    return { isOpen: false, text: `🔴 หมดเวลาซื้อ-ขายแล้ว (เปิดรับแทงเวลา ${timeRangeStr})` };
+    badge.className = "status-badge status-closed";
+    badge.textContent = "🔴 ปิดรับซื้อ-ขายชั่วคราว (รอออกผลรางวัล)";
   }
 }
 
-function updateStatusBanners() {
-  const status = checkMarketStatus();
-  const loginBanner = document.getElementById('loginScheduleInfo');
-  const gameBanner = document.getElementById('marketStatusBanner');
-  const placeBtn = document.getElementById('placeBetBtn');
-
-  loginBanner.textContent = status.text;
-  loginBanner.className = 'status-banner ' + (status.isOpen ? 'status-open' : 'status-closed');
-
-  gameBanner.textContent = status.text;
-  gameBanner.className = 'status-banner ' + (status.isOpen ? 'status-open' : 'status-closed');
-
-  if (placeBtn) {
-    if (!status.isOpen && !session.isAdmin) {
-      placeBtn.disabled = true;
-      placeBtn.style.opacity = '0.5';
-      placeBtn.textContent = 'ปิดรับแทง';
-    } else {
-      placeBtn.disabled = false;
-      placeBtn.style.opacity = '1';
-      placeBtn.textContent = '+ ยืนยันซื้อโพย';
-    }
-  }
-}
-
-// ระบบล็อกอิน
-function loginUser() {
-  const uname = document.getElementById('usernameInput').value.trim();
-  const pin = document.getElementById('pinInput').value.trim();
-
-  if (!uname) {
-    alert('กรุณากรอกชื่อยูสเซอร์');
+function loginPlayer() {
+  const u = document.getElementById('playerUserInput').value.trim();
+  const p = document.getElementById('playerPassInput').value.trim();
+  const found = state.users.find(x => x.username === u && x.password === p);
+  if (!found) {
+    alert("ชื่อยูสเซอร์หรือรหัสผ่านไม่ถูกต้อง (ทดสอบ: user01 / 123)");
     return;
   }
-  const user = appData.users[uname];
-  if (!user) {
-    alert('ไม่พบชื่อยูสเซอร์นี้ในระบบ กรุณาติดต่อแอดมินเพื่อเปิดยูส');
-    return;
-  }
-  if (!user.active) {
-    alert('บัญชีนี้ถูกแอดมินระงับการใช้งานชั่วคราว กรุณาติดต่อแอดมิน');
-    return;
-  }
-  if (user.pin && user.pin !== pin) {
-    alert('รหัสผ่าน / PIN ไม่ถูกต้อง');
-    return;
-  }
-
-  session = { isLoggedIn: true, isAdmin: false, username: uname };
-  enterGameScreen();
+  currentUser = found.username;
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('playerView').classList.remove('hidden');
+  renderPlayerView();
 }
 
 function loginAdmin() {
-  const pass = document.getElementById('adminPassInput').value.trim();
-  if (pass !== appData.adminPass) {
-    alert('รหัสผ่านแอดมินไม่ถูกต้อง (รหัสเริ่มต้นคือ 1234)');
+  const p = document.getElementById('adminPassInput').value.trim();
+  if (p !== state.adminPass) {
+    alert("รหัสผ่านแอดมินไม่ถูกต้อง (เริ่มต้น: 1234)");
     return;
   }
-  session = { isLoggedIn: true, isAdmin: true, username: 'ADMIN' };
-  enterGameScreen();
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('adminView').classList.remove('hidden');
+  renderAdminView();
 }
 
 function logout() {
-  session = { isLoggedIn: false, isAdmin: false, username: '' };
-  document.getElementById('gameScreen').classList.add('hidden');
-  document.getElementById('loginScreen').classList.remove('hidden');
-  document.getElementById('adminPassInput').value = '';
-  document.getElementById('pinInput').value = '';
+  currentUser = null;
+  selectedIds = [];
+  document.getElementById('playerView').classList.add('hidden');
+  document.getElementById('adminView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
 }
 
-function enterGameScreen() {
-  document.getElementById('loginScreen').classList.add('hidden');
-  document.getElementById('gameScreen').classList.remove('hidden');
+function setBetMode(mode) {
+  betMode = mode;
+  selectedIds = [];
+  document.getElementById('btnModeSingle').classList.toggle('active', mode === 'single');
+  document.getElementById('btnModePair').classList.toggle('active', mode === 'pair');
 
-  if (session.isAdmin) {
-    document.getElementById('roleTitle').textContent = '👑 แอดมิน (เจ้ามือ)';
-    document.getElementById('userCreditDisplay').classList.add('hidden');
-    document.getElementById('tabAdminBtn').classList.remove('hidden');
-    document.getElementById('adminClueControls').classList.remove('hidden');
-    document.getElementById('adminDrawSection').classList.remove('hidden');
-    document.getElementById('clearHistoryBtn').classList.remove('hidden');
+  const inst = document.getElementById('modeInstruction');
+  const lbl = document.getElementById('betAmountLabel');
+  if (mode === 'single') {
+    inst.innerHTML = `<strong>กติกาซื้อตัวเดี่ยว:</strong> เลือกสัตว์ได้ตั้งแต่ 1 ตัวขึ้นไป ใส่ราคาต่อตัว หากผลออกตรงตัวที่เลือก รับเงินรางวัล = <strong>ยอดซื้อตัวนั้น × ${state.payoutRate}</strong>`;
+    lbl.textContent = "จำนวนเงินเดิมพัน (บาท / ตัว):";
   } else {
-    document.getElementById('roleTitle').textContent = '👤 ยูสเซอร์: ' + session.username;
-    document.getElementById('userCreditDisplay').classList.remove('hidden');
-    document.getElementById('tabAdminBtn').classList.add('hidden');
-    document.getElementById('adminClueControls').classList.add('hidden');
-    document.getElementById('adminDrawSection').classList.add('hidden');
-    document.getElementById('clearHistoryBtn').classList.add('hidden');
+    inst.innerHTML = `<strong>กติกาซื้อเป็นคู่ (หาร 2 ต่อตัว):</strong> เลือกสัตว์ <strong>2 ตัว</strong> ใส่ยอดเงินซื้อคู่ (เช่น 100 บาท ระบบจะหาร 2 เหลือตัวละ 50 บาท) หากผลออกตรงตัวใดตัวหนึ่งในคู่ รับเงินรางวัล = <strong>(ยอดซื้อคู่ ÷ 2) × ${state.payoutRate}</strong>`;
+    lbl.textContent = "จำนวนเงินซื้อคู่รวม (บาท / คู่):";
   }
-
-  if (!appData.currentSecretId) {
-    pickRandomClue(true);
-  }
-
-  switchTab('play');
-  refreshAllUI();
-}
-
-function switchTab(tabName) {
-  document.getElementById('tabPlay').classList.add('hidden');
-  document.getElementById('tabAdmin').classList.add('hidden');
-  document.getElementById('tabHistory').classList.add('hidden');
-
-  document.getElementById('tabPlayBtn').classList.remove('active');
-  document.getElementById('tabAdminBtn').classList.remove('active');
-  document.getElementById('tabHistoryBtn').classList.remove('active');
-
-  if (tabName === 'play') {
-    document.getElementById('tabPlay').classList.remove('hidden');
-    document.getElementById('tabPlayBtn').classList.add('active');
-  } else if (tabName === 'admin' && session.isAdmin) {
-    document.getElementById('tabAdmin').classList.remove('hidden');
-    document.getElementById('tabAdminBtn').classList.add('active');
-    renderAdminPanel();
-  } else if (tabName === 'history') {
-    document.getElementById('tabHistory').classList.remove('hidden');
-    document.getElementById('tabHistoryBtn').classList.add('active');
-    renderHistory();
-  }
-}
-
-function refreshAllUI() {
-  document.getElementById('roundNum').textContent = appData.round;
-  if (!session.isAdmin && appData.users[session.username]) {
-    const user = appData.users[session.username];
-    if (!user.active) {
-      alert('บัญชีของคุณถูกปิดการใช้งานโดยแอดมิน');
-      logout();
-      return;
-    }
-    document.getElementById('userCreditDisplay').textContent = `💰 เครดิต: ${user.credit.toLocaleString()} บาท`;
-  }
-  updateClueUI();
   renderAnimalGrid();
-  renderBets();
-  renderHistory();
-  if (session.isAdmin) renderAdminPanel();
-  updateStatusBanners();
-}
-
-// ระบบกระดานและคำค่าว
-function initSelectOptions() {
-  const customSelect = document.getElementById('customAnswerSelect');
-  const manualSelect = document.getElementById('manualWinSelect');
-  ANIMALS.forEach(a => {
-    const optText = `${a.id}. ${a.emoji} ${a.name}`;
-    customSelect.add(new Option(optText, a.id));
-    manualSelect.add(new Option(optText, a.id));
-  });
-
-  document.getElementById('drawModeSelect').addEventListener('change', function() {
-    if (this.value === 'manual') {
-      manualSelect.classList.remove('hidden');
-    } else {
-      manualSelect.classList.add('hidden');
-    }
-  });
+  updateBetSummary();
 }
 
 function renderAnimalGrid() {
   const grid = document.getElementById('animalGrid');
-  grid.innerHTML = '';
-  ANIMALS.forEach(a => {
-    const div = document.createElement('div');
-    div.className = 'animal-item' + (selectedAnimalId === a.id ? ' selected' : '');
-    div.onclick = () => selectAnimal(a.id);
-    div.innerHTML = `
-      <span class="animal-num">${a.id}</span>
-      <span class="animal-emoji">${a.emoji}</span>
-      <span class="animal-name">${a.name}</span>
+  grid.innerHTML = ANIMALS.map(a => {
+    const isSel = selectedIds.includes(a.id);
+    return `
+      <div class="animal-item ${isSel ? 'selected' : ''}" onclick="toggleAnimal(${a.id})">
+        <div class="animal-num">#${a.id}</div>
+        <div class="animal-emoji">${a.emoji}</div>
+        <div class="animal-name">${a.name}</div>
+      </div>
     `;
-    grid.appendChild(div);
-  });
+  }).join('');
 }
 
-function selectAnimal(id) {
-  selectedAnimalId = id;
-  const animal = ANIMALS.find(a => a.id === id);
-  document.getElementById('selectedAnimalLabel').textContent = `${animal.id}. ${animal.emoji} ${animal.name}`;
+function toggleAnimal(id) {
+  if (betMode === 'single') {
+    if (selectedIds.includes(id)) {
+      selectedIds = selectedIds.filter(x => x !== id);
+    } else {
+      selectedIds.push(id);
+    }
+  } else {
+    if (selectedIds.includes(id)) {
+      selectedIds = selectedIds.filter(x => x !== id);
+    } else {
+      if (selectedIds.length >= 2) {
+        selectedIds.shift();
+      }
+      selectedIds.push(id);
+    }
+  }
   renderAnimalGrid();
+  updateBetSummary();
 }
 
-function pickRandomClue(silent = false) {
-  const rand = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
-  appData.currentSecretId = rand.id;
-  appData.customClueText = '';
-  saveData();
-  updateClueUI();
-  if (!silent) alert('สุ่มคำค่าวปริศนาใหม่เรียบร้อยแล้ว');
+function clearSelection() {
+  selectedIds = [];
+  renderAnimalGrid();
+  updateBetSummary();
 }
 
-function toggleCustomClue() {
-  document.getElementById('customClueBox').classList.toggle('hidden');
-}
-
-function setCustomClue() {
-  const text = document.getElementById('customClueInput').value.trim();
-  const ansId = parseInt(document.getElementById('customAnswerSelect').value);
-  if (!text) {
-    alert('กรุณาพิมพ์ข้อความคำใบ้');
-    return;
-  }
-  appData.currentSecretId = ansId;
-  appData.customClueText = text;
-  saveData();
-  updateClueUI();
-  document.getElementById('customClueBox').classList.add('hidden');
-  document.getElementById('customClueInput').value = '';
-}
-
-function updateClueUI() {
-  const animal = ANIMALS.find(a => a.id === appData.currentSecretId);
-  if (!animal) return;
-  const clueStr = appData.customClueText ? appData.customClueText : animal.clue;
-  document.getElementById('clueDisplay').textContent = `"${clueStr}"`;
-  document.getElementById('cluePairDisplay').textContent = session.isAdmin
-    ? `(เฉลยแอดมิน: ${animal.id}. ${animal.name} | ตัวคู่: ${animal.pair})`
-    : `(ทายให้ถูก 1 ใน 36 ตัว รับรางวัล 1 ต่อ ${PAYOUT_RATE})`;
-}
-
-// ระบบลงโพยและหักเครดิต
-function addBet() {
-  const status = checkMarketStatus();
-  if (!status.isOpen && !session.isAdmin) {
-    alert('ขณะนี้ปิดรับซื้อ-ขายแล้ว ไม่สามารถแทงได้');
-    return;
-  }
-
-  if (!selectedAnimalId) {
-    alert('กรุณาคลิกเลือกสัตว์ 1 ตัวจากกระดานก่อน');
-    return;
-  }
-  const amount = parseInt(document.getElementById('betAmount').value);
-  if (isNaN(amount) || amount <= 0) {
-    alert('กรุณาระบุจำนวนเครดิตที่ถูกต้อง');
-    return;
-  }
-
-  let bettorName = session.username;
-  if (!session.isAdmin) {
-    const user = appData.users[session.username];
-    if (!user || !user.active) {
-      alert('บัญชีของคุณถูกระงับการใช้งาน');
-      logout();
-      return;
-    }
-    if (user.credit < amount) {
-      alert(`เครดิตไม่เพียงพอ (คุณมีเครดิตคงเหลือ ${user.credit} บาท)`);
-      return;
-    }
-    user.credit -= amount;
-  } else {
-    bettorName = 'ADMIN (เจ้ามือทดลอง)';
-  }
-
-  const animal = ANIMALS.find(a => a.id === selectedAnimalId);
-  appData.bets.push({
-    id: Date.now() + Math.random(),
-    username: bettorName,
-    isAdminBet: session.isAdmin,
-    animalId: animal.id,
-    animalName: animal.name,
-    animalEmoji: animal.emoji,
-    amount: amount
+function updateBetSummary() {
+  const amt = parseFloat(document.getElementById('betAmountInput').value) || 0;
+  const names = selectedIds.map(id => {
+    const a = ANIMALS.find(x => x.id === id);
+    return `${a.emoji} ${a.name}`;
   });
 
-  saveData();
-  refreshAllUI();
-}
+  document.getElementById('selectedItemsText').textContent = names.length ? names.join(' , ') : 'ยังไม่เลือก';
 
-function removeBet(betId) {
-  const idx = appData.bets.findIndex(b => b.id === betId);
-  if (idx === -1) return;
-  const bet = appData.bets[idx];
-
-  // คืนเครดิตให้ยูสเซอร์เมื่อยกเลิกโพยก่อนออกรางวัล
-  if (!bet.isAdminBet && appData.users[bet.username]) {
-    appData.users[bet.username].credit += bet.amount;
+  if (betMode === 'single') {
+    const total = amt * selectedIds.length;
+    const winEach = amt * state.payoutRate;
+    document.getElementById('totalStakeText').textContent = total.toLocaleString();
+    document.getElementById('payoutCalcDetail').textContent = selectedIds.length > 0
+      ? `หากถูก 1 ตัว รับรางวัล: ${amt.toLocaleString()} × ${state.payoutRate} = ${winEach.toLocaleString()} บาท`
+      : '';
+  } else {
+    const total = selectedIds.length === 2 ? amt : 0;
+    const perAnimal = amt / 2;
+    const winAmount = perAnimal * state.payoutRate;
+    document.getElementById('totalStakeText').textContent = total.toLocaleString();
+    document.getElementById('payoutCalcDetail').textContent = selectedIds.length === 2
+      ? `หาร 2 เหลือตัวละ ${perAnimal.toLocaleString()} บาท → หากออกตัวใดตัวหนึ่ง รับรางวัล: ${perAnimal.toLocaleString()} × ${state.payoutRate} = ${winAmount.toLocaleString()} บาท`
+      : 'กรุณาเลือกสัตว์ให้ครบ 2 ตัวเพื่อจับคู่';
   }
-
-  appData.bets.splice(idx, 1);
-  saveData();
-  refreshAllUI();
 }
 
-function renderBets() {
-  const list = document.getElementById('betList');
-  const countEl = document.getElementById('betCount');
-  const poolEl = document.getElementById('totalPool');
-
-  // ผู้เล่นทั่วไปเห็นเฉพาะโพยของตัวเอง, แอดมินเห็นทั้งหมด
-  const visibleBets = session.isAdmin
-    ? appData.bets
-    : appData.bets.filter(b => b.username === session.username);
-
-  countEl.textContent = visibleBets.length;
-  const total = visibleBets.reduce((sum, b) => sum + b.amount, 0);
-  poolEl.textContent = total.toLocaleString();
-
-  if (visibleBets.length === 0) {
-    list.innerHTML = '<div style="text-align:center; color:#888; padding:15px;">ยังไม่มีรายการแทงในงวดนี้</div>';
+function placeBet() {
+  if (!state.isOpen) {
+    alert("ขณะนี้ระบบปิดรับซื้อ-ขายชั่วคราว กรุณารอเปิดรอบใหม่");
+    return;
+  }
+  const amt = parseFloat(document.getElementById('betAmountInput').value) || 0;
+  if (amt <= 0) {
+    alert("กรุณาระบุจำนวนเงินเดิมพันให้ถูกต้อง");
+    return;
+  }
+  if (betMode === 'single' && selectedIds.length === 0) {
+    alert("กรุณาเลือกสัตว์อย่างน้อย 1 ตัว");
+    return;
+  }
+  if (betMode === 'pair' && selectedIds.length !== 2) {
+    alert("การซื้อเป็นคู่ ต้องเลือกสัตว์ให้ครบ 2 ตัว");
     return;
   }
 
-  const marketOpen = checkMarketStatus().isOpen;
+  const user = state.users.find(u => u.username === currentUser);
+  const totalStake = betMode === 'single' ? amt * selectedIds.length : amt;
 
-  list.innerHTML = visibleBets.map(b => {
-    const canCancel = session.isAdmin || marketOpen;
+  if (user.balance < totalStake) {
+    alert("เครดิตไม่เพียงพอ กรุณาติดต่อแอดมินเพื่อเติมเครดิต");
+    return;
+  }
+
+  user.balance -= totalStake;
+
+  if (betMode === 'single') {
+    selectedIds.forEach(id => {
+      state.bets.unshift({
+        id: Date.now() + Math.random(),
+        time: nowStr(),
+        username: user.username,
+        mode: 'single',
+        animals: [id],
+        stake: amt,
+        effectivePerAnimal: amt,
+        rate: state.payoutRate,
+        status: 'pending',
+        drawnAnimal: null,
+        payout: 0
+      });
+    });
+  } else {
+    state.bets.unshift({
+      id: Date.now() + Math.random(),
+      time: nowStr(),
+      username: user.username,
+      mode: 'pair',
+      animals: [...selectedIds],
+      stake: amt,
+      effectivePerAnimal: amt / 2,
+      rate: state.payoutRate,
+      status: 'pending',
+      drawnAnimal: null,
+      payout: 0
+    });
+  }
+
+  state.transactions.unshift({
+    time: nowStr(),
+    username: user.username,
+    type: 'ซื้อโพย',
+    amount: -totalStake,
+    note: betMode === 'single' ? `ซื้อเดี่ยว ${selectedIds.length} ตัว` : `ซื้อคู่ (${amt} ÷ 2 = ${amt/2} บ./ตัว)`
+  });
+
+  saveState(state);
+  selectedIds = [];
+  renderPlayerView();
+  alert("ส่งโพยเดิมพันเรียบร้อยแล้ว!");
+}
+
+function renderPlayerView() {
+  updateGlobalLabels();
+  const user = state.users.find(u => u.username === currentUser);
+  document.getElementById('displayPlayerName').textContent = user.username;
+  document.getElementById('displayPlayerBalance').textContent = user.balance.toLocaleString();
+  renderAnimalGrid();
+  updateBetSummary();
+
+  const myBets = state.bets.filter(b => b.username === user.username);
+  document.getElementById('playerBetsBody').innerHTML = myBets.map(b => {
+    const aNames = b.animals.map(id => {
+      const a = ANIMALS.find(x => x.id === id);
+      return `${a.emoji}${a.name}`;
+    }).join(' + ');
+    const calcText = b.mode === 'single'
+      ? `${b.stake.toLocaleString()} × ${b.rate}`
+      : `(${b.stake.toLocaleString()} ÷ 2) = ${b.effectivePerAnimal.toLocaleString()} × ${b.rate}`;
+    const drawnObj = b.drawnAnimal ? ANIMALS.find(x => x.id === b.drawnAnimal) : null;
+    const statusBadge = b.status === 'pending'
+      ? `<span class="badge-wait">รอออกผล</span>`
+      : b.status === 'won'
+        ? `<span class="badge-win">ถูกรางวัล +${b.payout.toLocaleString()} บ.</span>`
+        : `<span class="badge-lose">ไม่ถูก</span>`;
+
     return `
-      <div class="bet-row">
-        <div>
-          <strong>👤 ${b.username}</strong> แทง 
-          <span class="badge">${b.animalId}. ${b.animalEmoji} ${b.animalName}</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <strong style="color:#b71c1c;">${b.amount.toLocaleString()} บ.</strong>
-          ${canCancel ? `<button class="btn-del" onclick="removeBet(${b.id})">ยกเลิก</button>` : ''}
-        </div>
-      </div>
+      <tr>
+        <td>${b.time}</td>
+        <td>${b.mode === 'single' ? 'ตัวเดี่ยว' : 'ซื้อคู่ (หาร 2)'}</td>
+        <td>${aNames}</td>
+        <td>${b.stake.toLocaleString()} บ.</td>
+        <td>${calcText}</td>
+        <td>${drawnObj ? `${drawnObj.emoji} ${drawnObj.name}` : '-'}</td>
+        <td>${statusBadge}</td>
+      </tr>
     `;
-  }).join('');
-}
+  }).join('') || `<tr><td colspan="7" style="text-align:center; color:#78716c;">ยังไม่มีรายการเดิมพัน</td></tr>`;
 
-// ออกรางวัลและจ่ายเครดิตอัตโนมัติ (1 ต่อ 30)
-function drawResult() {
-  if (!session.isAdmin) return;
-  const mode = document.getElementById('drawModeSelect').value;
-  let winAnimal;
-
-  if (mode === 'clue' && appData.currentSecretId) {
-    winAnimal = ANIMALS.find(a => a.id === appData.currentSecretId);
-  } else if (mode === 'manual') {
-    const manualId = parseInt(document.getElementById('manualWinSelect').value);
-    winAnimal = ANIMALS.find(a => a.id === manualId);
-  } else {
-    winAnimal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
-  }
-
-  const winners = appData.bets.filter(b => b.animalId === winAnimal.id);
-  let totalPayout = 0;
-
-  winners.forEach(w => {
-    const prize = w.amount * PAYOUT_RATE;
-    totalPayout += prize;
-    if (!w.isAdminBet && appData.users[w.username]) {
-      appData.users[w.username].credit += prize;
-    }
-  });
-
-  const totalPool = appData.bets.reduce((sum, b) => sum + b.amount, 0);
-  const netProfit = totalPool - totalPayout;
-
-  const resultBox = document.getElementById('resultBox');
-  resultBox.classList.remove('hidden');
-
-  let winnerHtml = '';
-  if (winners.length > 0) {
-    winnerHtml = `<div class="winner-banner">🎉 มีผู้ทายถูก ${winners.length} โพย (จ่าย 1 ต่อ ${PAYOUT_RATE} เข้าเครดิตอัตโนมัติ):<br>` +
-      winners.map(w => `• <strong>${w.username}</strong> แทง ${w.amount.toLocaleString()} บ. ➔ รับ <strong>${(w.amount * PAYOUT_RATE).toLocaleString()} บาท</strong>`).join('<br>') +
-      `</div>`;
-  } else {
-    winnerHtml = `<div style="font-size:15px; color:#666; margin-top:8px;">งวดนี้ไม่มีใครทายถูก เจ้ามือรับเต็ม ${totalPool.toLocaleString()} บาท</div>`;
-  }
-
-  resultBox.innerHTML = `
-    <div>🎊 ผลออกรางวัล งวดที่ ${appData.round} 🎊</div>
-    <div style="font-size:48px; margin:6px 0;">${winAnimal.emoji}</div>
-    <div style="font-size:24px; color:#b71c1c;">หมายเลข ${winAnimal.id} : ${winAnimal.name}</div>
-    <div style="font-size:14px; color:#7f5539; margin-top:4px;">ตัวคู่ตามตำรา: ${winAnimal.pair}</div>
-    ${winnerHtml}
-    <div style="font-size:13px; color:#555; margin-top:8px;">
-      ยอดรับรวม: ${totalPool.toLocaleString()} บ. | ยอดจ่ายรวม: ${totalPayout.toLocaleString()} บ. | กำไรสุทธิ: ${netProfit >= 0 ? '+' : ''}${netProfit.toLocaleString()} บ.
-    </div>
-  `;
-
-  appData.history.unshift({
-    round: appData.round,
-    animal: `${winAnimal.id}. ${winAnimal.emoji} ${winAnimal.name}`,
-    winnersCount: winners.length,
-    totalPool: totalPool,
-    totalPayout: totalPayout,
-    time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
-  });
-
-  appData.round++;
-  appData.bets = [];
-  pickRandomClue(true);
-  saveData();
-  refreshAllUI();
-}
-
-// ฟังก์ชันจัดการหลังบ้านแอดมิน
-function renderAdminPanel() {
-  document.getElementById('scheduleMode').value = appData.schedule.mode;
-  document.getElementById('openTimeInput').value = appData.schedule.openTime;
-  document.getElementById('closeTimeInput').value = appData.schedule.closeTime;
-
-  const container = document.getElementById('userListContainer');
-  const userKeys = Object.keys(appData.users);
-  document.getElementById('userCount').textContent = userKeys.length;
-
-  if (userKeys.length === 0) {
-    container.innerHTML = '<div style="text-align:center; color:#888; padding:15px;">ยังไม่มีบัญชีผู้เล่น</div>';
-    return;
-  }
-
-  container.innerHTML = userKeys.map(uname => {
-    const u = appData.users[uname];
-    return `
-      <div class="user-row ${u.active ? '' : 'inactive'}">
-        <div>
-          <strong style="font-size:16px;">👤 ${u.username}</strong>
-          <span class="badge ${u.active ? 'badge-on' : 'badge-off'}">${u.active ? 'เปิดใช้งาน' : 'ปิดยูส'}</span>
-          <div style="font-size:13px; color:#555; margin-top:4px;">
-            รหัส PIN: <strong>${u.pin || '(ไม่ได้ตั้ง)'}</strong> | 
-            เครดิตคงเหลือ: <strong style="color:#1e8449; font-size:15px;">${u.credit.toLocaleString()} บาท</strong>
-          </div>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <input type="number" id="creditAmt_${u.username}" placeholder="จำนวนเงิน" style="width:105px; min-width:90px; padding:6px 8px;">
-          <button class="btn-green" style="padding:6px 10px; font-size:13px;" onclick="adjustCredit('${u.username}', 1)">+ เติม</button>
-          <button class="btn-orange" style="padding:6px 10px; font-size:13px;" onclick="adjustCredit('${u.username}', -1)">- ถอน</button>
-          <button class="${u.active ? 'btn-red' : 'btn-purple'}" style="padding:6px 10px; font-size:13px;" onclick="toggleUserStatus('${u.username}')">
-            ${u.active ? 'ปิดยูส' : 'เปิดยูส'}
-          </button>
-          <button class="btn-del" onclick="deleteUser('${u.username}')">ลบ</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function saveScheduleSettings() {
-  appData.schedule.mode = document.getElementById('scheduleMode').value;
-  appData.schedule.openTime = document.getElementById('openTimeInput').value || '08:00';
-  appData.schedule.closeTime = document.getElementById('closeTimeInput').value || '20:00';
-  saveData();
-  updateStatusBanners();
-}
-
-function createUser() {
-  const uname = document.getElementById('newUsername').value.trim();
-  const pin = document.getElementById('newUserPin').value.trim();
-  const credit = parseInt(document.getElementById('newUserCredit').value) || 0;
-
-  if (!uname) {
-    alert('กรุณากรอกชื่อยูสเซอร์');
-    return;
-  }
-  if (uname.toUpperCase() === 'ADMIN') {
-    alert('ไม่สามารถใช้ชื่อ ADMIN ได้');
-    return;
-  }
-  if (appData.users[uname]) {
-    alert('ชื่อยูสเซอร์นี้มีอยู่ในระบบแล้ว');
-    return;
-  }
-
-  appData.users[uname] = {
-    username: uname,
-    pin: pin,
-    credit: Math.max(0, credit),
-    active: true
-  };
-
-  document.getElementById('newUsername').value = '';
-  document.getElementById('newUserPin').value = '';
-  document.getElementById('newUserCredit').value = '100';
-
-  saveData();
-  renderAdminPanel();
-  alert(`เปิดยูสเซอร์ "${uname}" เรียบร้อยแล้ว`);
-}
-
-function adjustCredit(uname, multiplier) {
-  const input = document.getElementById(`creditAmt_${uname}`);
-  const amt = parseInt(input.value);
-  if (isNaN(amt) || amt <= 0) {
-    alert('กรุณากรอกจำนวนเงินที่ถูกต้อง');
-    return;
-  }
-  const user = appData.users[uname];
-  if (!user) return;
-
-  if (multiplier < 0 && user.credit < amt) {
-    alert('เครดิตคงเหลือไม่พอสำหรับถอนออก');
-    return;
-  }
-
-  user.credit += amt * multiplier;
-  input.value = '';
-  saveData();
-  renderAdminPanel();
-}
-
-function toggleUserStatus(uname) {
-  const user = appData.users[uname];
-  if (!user) return;
-  user.active = !user.active;
-  saveData();
-  renderAdminPanel();
-}
-
-function deleteUser(uname) {
-  if (!confirm(`ต้องการลบยูสเซอร์ "${uname}" ออกจากระบบใช่หรือไม่?`)) return;
-  delete appData.users[uname];
-  saveData();
-  renderAdminPanel();
-}
-
-function changeAdminPassword() {
-  const newPass = prompt('ตั้งรหัสผ่านแอดมินใหม่:', appData.adminPass);
-  if (newPass && newPass.trim() !== '') {
-    appData.adminPass = newPass.trim();
-    saveData();
-    alert('เปลี่ยนรหัสผ่านแอดมินเรียบร้อยแล้ว');
-  }
-}
-
-function renderHistory() {
-  const list = document.getElementById('historyList');
-  if (appData.history.length === 0) {
-    list.innerHTML = '<div style="text-align:center; color:#888; padding:15px;">ยังไม่มีประวัติการออกรางวัล</div>';
-    return;
-  }
-  list.innerHTML = appData.history.map(h => `
-    <div class="bet-row">
-      <div>
-        <strong>งวดที่ ${h.round}</strong> (${h.time} น.) ➔ ออก: <span class="badge">${h.animal}</span>
-      </div>
-      <div style="font-size:13px; color:#555;">
-        ถูก ${h.winnersCount} โพย | จ่าย ${h.totalPayout.toLocaleString()} บ.
-      </div>
-    </div>
+  const myTx = state.transactions.filter(t => t.username === user.username);
+  document.getElementById('playerTxBody').innerHTML = myTx.map(t => `
+    <tr>
+      <td>${t.time}</td>
+      <td>${t.type}</td>
+      <td class="${t.amount >= 0 ? 'text-green' : 'text-red'}">${t.amount >= 0 ? '+' : ''}${t.amount.toLocaleString()} บ.</td>
+      <td>${t.note}</td>
+    </tr>
   `).join('');
 }
 
-function clearHistory() {
-  if (!confirm('ล้างประวัติการออกรางวัลทั้งหมด?')) return;
-  appData.history = [];
-  saveData();
-  renderHistory();
+function renderAdminView() {
+  updateGlobalLabels();
+  document.getElementById('adminPayoutRate').value = state.payoutRate;
+
+  const sel = document.getElementById('drawAnimalSelect');
+  const prevVal = sel.value;
+  sel.innerHTML = `<option value="">-- เลือกสัตว์ที่ออกรางวัล --</option>` +
+    ANIMALS.map(a => `<option value="${a.id}">#${a.id} ${a.emoji} ${a.name}</option>`).join('');
+  if (prevVal) sel.value = prevVal;
+
+  // คำนวณความเสี่ยงรายตัวจากโพยที่ pending
+  const pendingBets = state.bets.filter(b => b.status === 'pending');
+  document.getElementById('riskTableBody').innerHTML = ANIMALS.map(a => {
+    let singleSum = 0;
+    let pairHalfSum = 0;
+    let totalPayoutIfWin = 0;
+
+    pendingBets.forEach(b => {
+      if (b.animals.includes(a.id)) {
+        if (b.mode === 'single') {
+          singleSum += b.stake;
+          totalPayoutIfWin += b.stake * b.rate;
+        } else {
+          pairHalfSum += b.effectivePerAnimal;
+          totalPayoutIfWin += b.effectivePerAnimal * b.rate;
+        }
+      }
+    });
+
+    const totalRiskStake = singleSum + pairHalfSum;
+    return `
+      <tr>
+        <td>#${a.id}</td>
+        <td>${a.emoji} ${a.name}</td>
+        <td>${singleSum.toLocaleString()} บ.</td>
+        <td>${pairHalfSum.toLocaleString()} บ.</td>
+        <td><strong>${totalRiskStake.toLocaleString()} บ.</strong></td>
+        <td class="${totalPayoutIfWin > 0 ? 'text-red' : ''}">${totalPayoutIfWin.toLocaleString()} บ.</td>
+      </tr>
+    `;
+  }).join('');
+
+  // สมาชิก
+  document.getElementById('adminUsersBody').innerHTML = state.users.map((u, idx) => `
+    <tr>
+      <td><strong>${u.username}</strong></td>
+      <td>${u.password}</td>
+      <td class="text-green">${u.balance.toLocaleString()} บ.</td>
+      <td>
+        <div style="display:flex; gap:5px;">
+          <input type="number" id="creditAmt_${idx}" placeholder="จำนวนเงิน" style="margin:0; width:110px;">
+          <button class="btn-success" onclick="adjustCredit(${idx}, 1)" style="padding:6px 10px;">+ เติม</button>
+          <button class="btn-danger" onclick="adjustCredit(${idx}, -1)" style="padding:6px 10px;">- ถอน</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  // โพยทั้งหมด
+  document.getElementById('adminBetsBody').innerHTML = state.bets.map(b => {
+    const aNames = b.animals.map(id => {
+      const a = ANIMALS.find(x => x.id === id);
+      return `${a.emoji}${a.name}`;
+    }).join(' + ');
+    const drawnObj = b.drawnAnimal ? ANIMALS.find(x => x.id === b.drawnAnimal) : null;
+    return `
+      <tr>
+        <td>${b.time}</td>
+        <td>${b.username}</td>
+        <td>${b.mode === 'single' ? 'เดี่ยว' : `คู่ (÷2=${b.effectivePerAnimal})`}</td>
+        <td>${aNames}</td>
+        <td>${b.stake.toLocaleString()} บ.</td>
+        <td>${drawnObj ? `${drawnObj.emoji}${drawnObj.name}` : '-'}</td>
+        <td class="${b.payout > 0 ? 'text-green' : ''}">${b.payout.toLocaleString()} บ.</td>
+        <td>${b.status === 'pending' ? 'รอออกผล' : (b.status === 'won' ? 'ถูกรางวัล' : 'ไม่ถูก')}</td>
+      </tr>
+    `;
+  }).join('') || `<tr><td colspan="8" style="text-align:center;">ไม่มีรายการโพย</td></tr>`;
+
+  // ธุรกรรมทั้งหมด
+  document.getElementById('adminTxBody').innerHTML = state.transactions.map(t => `
+    <tr>
+      <td>${t.time}</td>
+      <td>${t.username}</td>
+      <td>${t.type}</td>
+      <td class="${t.amount >= 0 ? 'text-green' : 'text-red'}">${t.amount >= 0 ? '+' : ''}${t.amount.toLocaleString()} บ.</td>
+      <td>${t.note}</td>
+    </tr>
+  `).join('');
+
+  simulateDraw();
 }
 
-// เริ่มต้นทำงาน
-initSelectOptions();
-updateStatusBanners();
-setInterval(updateStatusBanners, 1000);
+function toggleShopStatus() {
+  state.isOpen = !state.isOpen;
+  saveState(state);
+  renderAdminView();
+}
+
+function saveSettings() {
+  const newRate = parseFloat(document.getElementById('adminPayoutRate').value);
+  const newPass = document.getElementById('newAdminPass').value.trim();
+  if (newRate && newRate > 0) {
+    state.payoutRate = newRate;
+  }
+  if (newPass) {
+    state.adminPass = newPass;
+    document.getElementById('newAdminPass').value = '';
+  }
+  saveState(state);
+  renderAdminView();
+  alert("บันทึกการตั้งค่าเรียบร้อยแล้ว");
+}
+
+function createUser() {
+  const u = document.getElementById('newUserName').value.trim();
+  const p = document.getElementById('newUserPass').value.trim();
+  const c = parseFloat(document.getElementById('newUserCredit').value) || 0;
+
+  if (!u || !p) {
+    alert("กรุณากรอกชื่อยูสและรหัสผ่าน");
+    return;
+  }
+  if (state.users.some(x => x.username === u)) {
+    alert("ชื่อยูสเซอร์นี้มีอยู่แล้ว");
+    return;
+  }
+  state.users.push({ username: u, password: p, balance: c });
+  if (c > 0) {
+    state.transactions.unshift({
+      time: nowStr(),
+      username: u,
+      type: 'เติมเครดิต',
+      amount: c,
+      note: 'เปิดบัญชีใหม่โดยแอดมิน'
+    });
+  }
+  saveState(state);
+  document.getElementById('newUserName').value = '';
+  document.getElementById('newUserPass').value = '';
+  renderAdminView();
+  alert(`สร้างบัญชี ${u} สำเร็จ!`);
+}
+
+function adjustCredit(idx, sign) {
+  const input = document.getElementById(`creditAmt_${idx}`);
+  const amt = parseFloat(input.value);
+  if (!amt || amt <= 0) {
+    alert("กรุณากรอกจำนวนเงินที่ถูกต้อง");
+    return;
+  }
+  const user = state.users[idx];
+  if (sign < 0 && user.balance < amt) {
+    alert("ยอดเครดิตคงเหลือไม่พอให้ถอน");
+    return;
+  }
+  user.balance += sign * amt;
+  state.transactions.unshift({
+    time: nowStr(),
+    username: user.username,
+    type: sign > 0 ? 'แอดมินเติมเครดิต' : 'แอดมินถอนเครดิต',
+    amount: sign * amt,
+    note: 'ทำรายการโดยแอดมิน'
+  });
+  saveState(state);
+  renderAdminView();
+}
+
+function simulateDraw() {
+  const winId = parseInt(document.getElementById('drawAnimalSelect').value);
+  const box = document.getElementById('simulationResult');
+  const pendingBets = state.bets.filter(b => b.status === 'pending');
+
+  if (!winId) {
+    box.innerHTML = `เลือกสัตว์ด้านบนเพื่อดูยอดเงินที่เจ้ามือต้องจ่ายจริงก่อนกดออกผล (ขณะนี้มีโพยรอออกผลทั้งหมด <strong>${pendingBets.length}</strong> รายการ)`;
+    return;
+  }
+
+  let totalCollect = 0;
+  let totalPay = 0;
+  let winCount = 0;
+
+  pendingBets.forEach(b => {
+    totalCollect += b.stake;
+    if (b.animals.includes(winId)) {
+      winCount++;
+      totalPay += b.effectivePerAnimal * b.rate;
+    }
+  });
+
+  const net = totalCollect - totalPay;
+  const winObj = ANIMALS.find(a => a.id === winId);
+  box.innerHTML = `
+    จำลองผลออก: <strong>#${winObj.id} ${winObj.emoji} ${winObj.name}</strong> |
+    ยอดรับแทงรวม: <strong>${totalCollect.toLocaleString()} บ.</strong> |
+    โพยถูกรางวัล: <strong>${winCount} รายการ</strong> (ต้องจ่ายรวม <strong class="text-red">${totalPay.toLocaleString()} บ.</strong>) |
+    กำไร/ขาดทุนสุทธิเจ้ามือ: <strong class="${net >= 0 ? 'text-green' : 'text-red'}">${net >= 0 ? '+' : ''}${net.toLocaleString()} บ.</strong>
+  `;
+}
+
+function confirmDraw() {
+  const winId = parseInt(document.getElementById('drawAnimalSelect').value);
+  if (!winId) {
+    alert("กรุณาเลือกสัตว์ที่ออกรางวัลก่อน");
+    return;
+  }
+  const pendingBets = state.bets.filter(b => b.status === 'pending');
+  if (pendingBets.length === 0) {
+    alert("ไม่มีรายการโพยที่รอออกผลในขณะนี้");
+    return;
+  }
+
+  const winObj = ANIMALS.find(a => a.id === winId);
+  if (!confirm(`ยืนยันการออกผลรางวัลเป็น "#${winObj.id} ${winObj.name}" ใช่หรือไม่?`)) return;
+
+  pendingBets.forEach(b => {
+    b.drawnAnimal = winId;
+    if (b.animals.includes(winId)) {
+      const reward = b.effectivePerAnimal * b.rate;
+      b.status = 'won';
+      b.payout = reward;
+
+      const user = state.users.find(u => u.username === b.username);
+      if (user) {
+        user.balance += reward;
+        state.transactions.unshift({
+          time: nowStr(),
+          username: user.username,
+          type: 'จ่ายรางวัล',
+          amount: reward,
+          note: b.mode === 'single'
+            ? `ถูกเดี่ยว ${winObj.name} (${b.stake}×${b.rate})`
+            : `ถูกคู่ ${winObj.name} ((${b.stake}÷2)×${b.rate})`
+        });
+      }
+    } else {
+      b.status = 'lost';
+      b.payout = 0;
+    }
+  });
+
+  saveState(state);
+  document.getElementById('drawAnimalSelect').value = "";
+  renderAdminView();
+  alert(`ออกผลรางวัล "${winObj.name}" และโอนเครดิตให้ผู้ชนะเรียบร้อยแล้ว!`);
+}
+
+updateGlobalLabels();
 </script>
 </body>
 </html>

@@ -1111,11 +1111,11 @@ function renderAll() {
   const allPayout = state.slips.reduce((sum, s) => sum + (s.payout || 0), 0);
   const allNetProfit = allIncome - allPayout;
 
-  document.getElementById('statAllIncome').textContent = ${allIncome.toLocaleString()} ฿;
-  document.getElementById('statAllPayout').textContent = ${allPayout.toLocaleString()} ฿;
-  
+ document.getElementById('statAllIncome').textContent = allIncome.toLocaleString() + ' ฿';
+  document.getElementById('statAllPayout').textContent = allPayout.toLocaleString() + ' ฿';
+
   const netProfitEl = document.getElementById('statAllNetProfit');
-  netProfitEl.textContent = ${allNetProfit >= 0 ? '+' : ''}${allNetProfit.toLocaleString()} ฿;
+  netProfitEl.textContent = (allNetProfit >= 0 ? '+' : '') + allNetProfit.toLocaleString() + ' ฿';
   netProfitEl.className = allNetProfit >= 0 ? 'text-success' : 'text-danger';
     document.getElementById('adminCurrentSlipsBody').innerHTML = roundSlips.length ? roundSlips.map(s => {
       const itemsStr = s.items.map(i => {

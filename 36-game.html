@@ -845,7 +845,7 @@ function finalizeDraw() {
   });
 
   // 2. คัดกรองเฉพาะตัวที่ออกแล้วเจ้ามือ "ไม่ขาดทุน"
-  const MIN_PROFIT_PERCENT = 20; // 0 = ไม่ขาดทุนเลย (ถ้าใส่ 10 = บังคับเหลือกำไรอย่างน้อย 10%)
+  const MIN_PROFIT_PERCENT = 10; // 0 = ไม่ขาดทุนเลย (ถ้าใส่ 10 = บังคับเหลือกำไรอย่างน้อย 10%)
   const maxAllowedPayout = totalPool * (1 - MIN_PROFIT_PERCENT / 100);
 
   let safeIds = [];
@@ -1027,30 +1027,44 @@ function renderAll() {
     }
 
     // Player Slips
-    const mySlips = state.slips.filter(s => s.username === currentUser);
-    document.getElementById('playerSlipsBody').innerHTML = mySlips.length ? mySlips.map(s => {
-      const itemsStr = s.items.map(i => {
-        const it = ITEMS_36.find(x => x.id === i.itemId);
-        return `#${it.id}${it.icon}${it.name} (${i.amount}฿)`;
-      }).join(', ');
-      let winStr = '<span class="text-muted">รอผล</span>';
-      let statusStr = '<span class="text-primary">⏳ รอออกรางวัล</span>';
-      if (s.status !== 'pending') {
-        const wIt = ITEMS_36.find(x => x.id === s.winItemId);
-        winStr = wIt ? `#${wIt.id} ${wIt.icon} ${wIt.name}` : '-';
-        statusStr = s.status === 'won'
-          ? `<span class="text-success">🎉 ถูกรางวัล +${s.payout.toLocaleString()} ฿</span>`
-          : `<span class="text-danger">ไม่ถูกรางวัล</span>`;
-      }
-      return `<tr>
-        <td>#${s.round}</td>
-        <td>${s.time}</td>
-        <td>${itemsStr}</td>
-        <td>${s.total.toLocaleString()} ฿</td>
-        <td>${winStr}</td>
-        <td>${statusStr}</td>
-      </tr>`;
-    }).join('') : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">ยังไม่มีประวัติการส่งโพย</td></tr>`;
+   const slipsBody = document.getElementById('playerSlipsBody');
+  if (slipsBody && slipsBody.previousElementSibling) {
+    slipsBody.previousElementSibling.style.display = 'none';
+  }
+
+  slipsBody.innerHTML = mySlips.length ? mySlips.map(function(s) {
+    const badgesHtml = s.items.map(function(i) {
+      const it = ITEMS_36.find(function(x) { return x.id === i.itemId; });
+      return '<span style="display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:6px; padding:4px 8px; font-size:0.85rem;">' +
+        '<b>#' + it.id + '</b> ' + it.icon + ' ' + it.name +
+        ' <span class="text-primary">(' + i.amount.toLocaleString() + '฿)</span>' +
+      '</span>';
+    }).join('');
+
+    let winStr = '<span class="text-muted">รอผล</span>';
+    let statusStr = '<span class="text-primary">⏳ รอออกรางวัล</span>';
+    if (s.status !== 'pending') {
+      const wit = ITEMS_36.find(function(x) { return x.id === s.winItemId; });
+      winStr = wit ? ('<b>#' + wit.id + ' ' + wit.icon + ' ' + wit.name + '</b>') : '-';
+      statusStr = s.status === 'won'
+        ? '<span class="text-success">🎉 ถูกรางวัล +' + s.payout.toLocaleString() + ' ฿</span>'
+        : '<span class="text-danger">ไม่ถูกรางวัล</span>';
+    }
+
+    return '<tr><td colspan="6" style="padding:6px 0; border:none;">' +
+      '<div style="background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:left;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">' +
+          '<div><b>งวดที่ #' + s.round + '</b> <span class="text-muted" style="font-size:0.82rem; margin-left:6px;">🕒 ' + s.time + '</span></div>' +
+          '<div style="font-weight:bold; font-size:0.9rem;">' + statusStr + '</div>' +
+        '</div>' +
+        '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">' + badgesHtml + '</div>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:8px; font-size:0.9rem;">' +
+          '<span>ยอดซื้อรวม: <b class="text-primary">' + s.total.toLocaleString() + ' ฿</b></span>' +
+          '<span>ผลรางวัล: ' + winStr + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</td></tr>';
+  }).join('') : '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีประวัติการส่งโพย</td></tr>';
 
     // Player Deposit Requests
     const myReqs = state.depositRequests.filter(r => r.username === currentUser);

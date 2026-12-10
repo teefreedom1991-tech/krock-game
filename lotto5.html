@@ -293,6 +293,44 @@
 
     <!-- Tab 1: Result & Customer Profit/Loss Summary -->
     <div id="adminResultTab">
+      // ซิงค์ข้อมูลจาก Firebase Realtime Database แบบอัตโนมัติ (ดึงข้อมูลล่าสุดมาอัปเดตทุกเครื่อง)
+function syncFromFirebase() {
+  if (typeof FB_GAME36_URL === 'undefined') return;
+
+  fetch(FB_GAME36_URL)
+    .then(function(res) { return res.json(); })
+    .then(function(cloudData) {
+      if (!cloudData || typeof cloudData !== 'object') return;
+
+      const localRaw = localStorage.getItem(STORAGE_KEY);
+      const cloudStr = JSON.stringify(cloudData);
+
+      // อัปเดตหน้าจอเฉพาะเมื่อข้อมูลบน Firebase มีการเปลี่ยนแปลง (เช่น มีบิลใหม่, เติมเครดิต, หรือออกรางวัล)
+      if (localRaw !== cloudStr) {
+        localStorage.setItem(STORAGE_KEY, cloudStr);
+        if (typeof renderAll === 'function') {
+          renderAll();
+        }
+      }
+    })
+    .catch(function(err) {
+      console.error('Firebase Sync Error:', err);
+    });
+}
+
+// ดึงข้อมูลทันทีที่เปิดหน้าเว็บ และคอยเช็กข้อมูลใหม่จาก Firebase ทุกๆ 3 วินาที
+syncFromFirebase();
+setInterval(syncFromFirebase, 3000);
+ขอบคุณ
+<div class="admin-card" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h4 style="margin:0;">🚦 สถานะการรับแทง</h4>
+            <div id="adminBetStatusText" style="font-size:13px; margin-top:4px;">🟢 กำลังเปิดรับแทงตามปกติ</div>
+          </div>
+          <button id="btnToggleBetOpen" class="btn-sm btn-red" style="padding:8px 14px; font-weight:bold;">🔒 กดปิดรับแทง (ห้ามซื้อ)</button>
+        </div>
+      </div>
       <div class="admin-card">
         <h4>📢 ประกาศผลรางวัล & คำนวณยอด</h4>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
@@ -1160,7 +1198,55 @@ document.querySelectorAll('.btn-delete-user').forEach(btn => {
     renderAdminSlips();
     renderAdminUsersAndRates();
   }
+// ระบบเปิด-ปิดรับแทงสำหรับแอดมิน
+  function updateBetOpenUI() {
+    const isClosed = state.isBetClosed === true;
+    const statusText = document.getElementById('adminBetStatusText');
+    const toggleBtn = document.getElementById('btnToggleBetOpen');
+    const submitBtn = document.getElementById('btnSubmitSlip');
 
+    if (statusText) {
+      statusText.innerHTML = isClosed
+        ? '<b style="color:var(--red);">🔴 ปิดรับแทงชั่วคราว (ลูกค้าไม่สามารถซื้อได้)</b>'
+        : '<b style="color:var(--green);">🟢 กำลังเปิดรับแทงตามปกติ</b>';
+    }
+    if (toggleBtn) {
+      toggleBtn.textContent = isClosed ? '🟢 กดเปิดรับแทง' : '🔒 กดปิดรับแทง (ห้ามซื้อ)';
+      toggleBtn.className = isClosed ? 'btn-sm btn-green' : 'btn-sm btn-red';
+    }
+    if (submitBtn) {
+      submitBtn.disabled = isClosed;
+      submitBtn.style.opacity = isClosed ? '0.5' : '1';
+      submitBtn.style.cursor = isClosed ? 'not-allowed' : 'pointer';
+      submitBtn.textContent = isClosed ? '🔒 ปิดรับแทงชั่วคราว (งดซื้อ)' : '✓ ยืนยันส่งโพย';
+    }
+  }
+
+  const toggleBetBtn = document.getElementById('btnToggleBetOpen');
+  if (toggleBetBtn) {
+    toggleBetBtn.addEventListener('click', function() {
+      state.isBetClosed = !state.isBetClosed;
+      saveState();
+      updateBetOpenUI();
+      alert(state.isBetClosed ? '🔒 ปิดรับแทงเรียบร้อยแล้ว (ลูกค้าจะไม่สามารถกดซื้อได้)' : '🟢 เปิดรับแทงตามปกติแล้ว');
+    });
+  }
+
+  // ดักล็อกอีกชั้นในปุ่มยืนยันส่งโพยของลูกค้า
+  const clientSubmitBtn = document.getElementById('btnSubmitSlip');
+  if (clientSubmitBtn) {
+    clientSubmitBtn.addEventListener('click', function(e) {
+      if (state.isBetClosed === true) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        alert('🔒 ขณะนี้แอดมินปิดรับแทงชั่วคราว ไม่สามารถส่งโพยได้ครับ');
+      }
+    }, true);
+  }
+
+  // อัปเดตสถานะปุ่มทันทีที่เปิดหน้าเว็บและซิงค์ต่อเนื่อง
+  updateBetOpenUI();
+  setInterval(updateBetOpenUI, 1500);
   // Start
   initUI();
 })();

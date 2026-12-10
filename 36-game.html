@@ -866,7 +866,7 @@ function adminAdjustCredit(type) {
 function renderBoard() {
   const grid = document.getElementById('boardGrid');
   grid.innerHTML = ITEMS_36.map(item => `
-   `<div class="item-card ${selectedItemIds.includes(item.id) ? 'selected' : ''}" onclick="selectBoardItem(${item.id})">
+  `<div class="item-card ${selectedItemIds.includes(item.id) ? 'selected' : ''}" onclick="selectBoardItem(${item.id})">
       <div class="item-num">#${item.id}</div>
       <div class="item-icon">${item.icon}</div>
       <div class="item-name">${item.name}</div>

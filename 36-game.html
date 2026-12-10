@@ -182,7 +182,10 @@
       <div class="result-big" id="lastResultDisplay">⏳ รอแอดมินหมุนออกรางวัล</div>
       <div style="font-size:0.8rem; color:var(--muted);">* เมื่อแอดมินกดสุ่มออกรางวัล ระบบจะตรวจโพยและจ่ายเงินเข้าเครดิตอัตโนมัติ (แทง 1 จ่าย 30)</div>
     </div>
-
+<div style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+      <span style="font-size:0.88rem; color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.)</span>
+      <b id="dailyCountdownTimer" class="text-primary" style="font-size:1.05rem; letter-spacing:1px;">00:00:00</b>
+    </div>
     <!-- Player Subtab 1: Play -->
     <div id="playerPlaySection" class="grid-main">
       <div class="panel">
@@ -1257,6 +1260,54 @@ function updateCustomRound() {
   renderAll();
   alert('ล้างประวัติและรีเซ็ตเป็นงวดที่ #1 เรียบร้อยแล้ว');
 }
+  // ระบบนับถอยหลังสู่เวลา 18:00 น. ทุกวัน และออกรางวัลอัตโนมัติ
+function getTarget18PM(now) {
+  const target = new Date(now);
+  target.setHours(18, 0, 0, 0);
+  if (now.getTime() >= target.getTime()) {
+    target.setDate(target.getDate() + 1);
+  }
+  return target;
+}
+
+function startDailyAutoDrawClock() {
+  setInterval(function() {
+    const now = new Date();
+    const state = loadState();
+    const timerEl = document.getElementById('dailyCountdownTimer');
+
+    let nextDrawTime = state.nextAutoDrawTime ? new Date(state.nextAutoDrawTime) : getTarget18PM(now);
+
+    if (!state.nextAutoDrawTime) {
+      state.nextAutoDrawTime = nextDrawTime.getTime();
+      saveState(state);
+    }
+
+    const diffMs = nextDrawTime.getTime() - now.getTime();
+
+    if (diffMs <= 0) {
+      const tomorrow18 = getTarget18PM(new Date(now.getTime() + 1000));
+      state.nextAutoDrawTime = tomorrow18.getTime();
+      saveState(state);
+
+      if (typeof finalizeDraw === 'function') {
+        finalizeDraw();
+      }
+      return;
+    }
+
+    const totalSec = Math.floor(diffMs / 1000);
+    const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
+
+    if (timerEl) {
+      timerEl.textContent = hrs + ':' + mins + ':' + secs;
+    }
+  }, 1000);
+}
+
+startDailyAutoDrawClock();
 // Sync across tabs in real-time
 window.addEventListener('storage', (e) => {
   if (e.key === STORAGE_KEY && currentUser) {

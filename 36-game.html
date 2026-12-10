@@ -318,6 +318,10 @@
             <button id="toggleBetBtn" class="btn btn-outline" onclick="toggleBettingStatus()">🔒 ปิดรับแทงชั่วคราว</button>
             <button id="randomDrawBtn" class="btn btn-primary" style="font-size:1.05rem; padding:12px 22px;" onclick="spinRandomResult()">🎰 หมุนสุ่มออกรางวัลกลาง (Random)</button>
           </div>
+          <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
+            <input type="text" id="adminCustomRoundInput" class="form-control" placeholder="เลขงวดใหม่ เช่น 1 หรือ 10/12" style="width:160px; padding:6px 10px; font-size:0.85rem;">
+            <button class="btn btn-outline" onclick="updateCustomRound()" style="padding:6px 12px; font-size:0.85rem;">✏️ ตั้งเลขงวด</button>
+          </div>
           <div style="background:var(--bg); padding:14px; border-radius:10px; border:1px solid var(--border); font-size:0.88rem; color:var(--muted);">
             • ระบบไม่มีปุ่มเลือกตัวออกเองหน้าเว็บเพื่อความโปร่งใส<br>
             • เมื่อกดปุ่ม <b>หมุนสุ่มออกรางวัลกลาง (Random)</b> ระบบจะสุ่มผล 1-36 ตรวจโพยลูกค้าทุกคนในงวดนี้ จ่ายเงินรางวัลเข้าเครดิตอัตโนมัติ และเปิดงวดถัดไปทันที
@@ -1173,7 +1177,22 @@ window.deletePlayerUser = function(u) {
     }).join('') : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">ยังไม่มีประวัติรายการเครดิต</td></tr>`;
   }
 }
+function updateCustomRound() {
+  const input = document.getElementById('adminCustomRoundInput');
+  const val = input.value.trim();
+  if (!val) {
+    alert('กรุณากรอกเลขงวดหรือชื่อรอบที่ต้องการก่อนครับ');
+    return;
+  }
 
+  const state = loadState();
+  state.round = isNaN(val) ? val : Number(val);
+  saveState(state);
+
+  input.value = '';
+  renderAll();
+  alert('อัปเดตเป็นงวดที่ #' + state.round + ' เรียบร้อยแล้ว');
+}
 // Sync across tabs in real-time
 window.addEventListener('storage', (e) => {
   if (e.key === STORAGE_KEY && currentUser) {

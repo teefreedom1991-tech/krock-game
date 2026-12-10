@@ -405,8 +405,9 @@
           <table>
             <thead>
               <tr>
-                <th>ชื่อผู้ใช้</th>
-                <th>เครดิตคงเหลือ</th>
+               <th>ชื่อผู้ใช้ <span id="totalUsersBadge" style="color:#fbbf24;">(0 คน)</span></th>
+<th>เครดิตคงเหลือ</th>
+<th style="text-align:right;">จัดการ</th>
               </tr>
             </thead>
             <tbody id="adminUsersListBody"></tbody>
@@ -495,7 +496,7 @@ const ITEMS_36 = [
 ];
 
 let currentUser = null;
-let selectedItemId = null;
+let selectedItemId = [];
 let cart = [];
 
 function getDefaultState() {
@@ -599,7 +600,7 @@ function handleRegister(e) {
 function logout() {
   currentUser = null;
   cart = [];
-  selectedItemId = null;
+  selectedItemId = [];
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('authScreen').classList.remove('hidden');
   document.getElementById('loginPass').value = '';
@@ -628,9 +629,22 @@ function switchAdminTab(tab) {
 
 // ================= PLAYER ACTIONS =================
 function selectBoardItem(id) {
-  selectedItemId = id;
-  const item = ITEMS_36.find(x => x.id === id);
-  document.getElementById('selectedPreview').innerHTML = `กำลังเลือก: <b>#${item.id} ${item.icon} ${item.name}</b>`;
+  const idx = selectedItemIds.indexOf(id);
+  if (idx > -1) {
+    selectedItemIds.splice(idx, 1);
+  } else {
+    selectedItemIds.push(id);
+  }
+  const previewEl = document.getElementById('selectedPreview');
+  if (selectedItemIds.length === 0) {
+    previewEl.innerHTML = 'ยังไม่ได้เลือกตัวทายผล';
+  } else {
+    const names = selectedItemIds.map(sid => {
+      const it = ITEMS_36.find(x => x.id === sid);
+      return '#' + it.id + ' ' + it.name;
+    });
+    previewEl.innerHTML = 'เลือกแล้ว (' + selectedItemIds.length + ' ตัว): <b>' + names.join(', ') + '</b>';
+  }
   renderBoard();
 }
 
@@ -639,12 +653,19 @@ function setBetAmount(val) {
 }
 
 function addToCart() {
-  if (!selectedItemId) { showToast('⚠️ กรุณาคลิกเลือกตัวจากกระดานก่อน'); return; }
+  if (selectedItemIds.length === 0) { showToast('⚠️ กรุณาคลิกเลือกตัวจากกระดานก่อน'); return; }
   const amt = parseInt(document.getElementById('betAmountInput').value, 10);
   if (!amt || amt <= 0) { showToast('⚠️ กรุณาระบุจำนวนเงินให้ถูกต้อง'); return; }
-  const existing = cart.find(c => c.itemId === selectedItemId);
-  if (existing) existing.amount += amt;
-  else cart.push({ itemId: selectedItemId, amount: amt });
+  
+  selectedItemIds.forEach(sid => {
+    const existing = cart.find(c => c.itemId === sid);
+    if (existing) existing.amount += amt;
+    else cart.push({ itemId: sid, amount: amt });
+  });
+
+  selectedItemIds = [];
+  document.getElementById('selectedPreview').innerHTML = 'ยังไม่ได้เลือกตัวทายผล';
+  renderBoard();
   renderCart();
 }
 
@@ -845,7 +866,7 @@ function adminAdjustCredit(type) {
 function renderBoard() {
   const grid = document.getElementById('boardGrid');
   grid.innerHTML = ITEMS_36.map(item => `
-    <div class="item-card ${selectedItemId === item.id ? 'selected' : ''}" onclick="selectBoardItem(${item.id})">
+   `<div class="item-card ${selectedItemIds.includes(item.id) ? 'selected' : ''}" onclick="selectBoardItem(${item.id})">
       <div class="item-num">#${item.id}</div>
       <div class="item-icon">${item.icon}</div>
       <div class="item-name">${item.name}</div>
@@ -1038,13 +1059,25 @@ function renderAll() {
     sel.innerHTML = playerNames.map(u => `<option value="${u}">${u} (คงเหลือ ${state.users[u].credit.toLocaleString()} ฿)</option>`).join('');
     if (prevSel && playerNames.includes(prevSel)) sel.value = prevSel;
 
-    document.getElementById('adminUsersListBody').innerHTML = playerNames.map(u => `
-      <tr>
-        <td><b>${u}</b></td>
-        <td class="text-primary">${state.users[u].credit.toLocaleString()} ฿</td>
-      </tr>
-    `).join('');
+    const badge = document.getElementById('totalUsersBadge');
+if (badge) badge.textContent = '(' + playerNames.length + ' คน)';
 
+document.getElementById('adminUsersListBody').innerHTML = playerNames.map(u => 
+  '<tr>' +
+    '<td><b>' + u + '</b></td>' +
+    '<td class="text-primary">' + state.users[u].credit.toLocaleString() + '</td>' +
+    '<td style="text-align:right;"><button class="btn btn-danger" style="padding:4px 10px; font-size:0.8rem;" onclick="deletePlayerUser(\'' + u + '\')">ลบ</button></td>' +
+  '</tr>'
+).join('');
+window.deletePlayerUser = function(u) {
+  if (confirm('ยืนยันการลบสมาชิก "' + u + '" ใช่หรือไม่?')) {
+    delete state.users[u];
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderAdmin === 'function') renderAdmin();
+    else if (typeof renderAll === 'function') renderAll();
+    else location.reload();
+  }
+};
     // Admin All Credit Logs
     document.getElementById('adminAllCreditLogsBody').innerHTML = state.creditLogs.length ? state.creditLogs.map(l => {
       const typeMap = {

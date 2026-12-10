@@ -1343,7 +1343,34 @@ function startDailyAutoDrawClock() {
     }
   }, 1000);
 }
+// ซิงค์ข้อมูลจาก Firebase Realtime Database แบบอัตโนมัติ (ดึงข้อมูลล่าสุดมาอัปเดตทุกเครื่อง)
+function syncFromFirebase() {
+  if (typeof FB_GAME36_URL === 'undefined') return;
 
+  fetch(FB_GAME36_URL)
+    .then(function(res) { return res.json(); })
+    .then(function(cloudData) {
+      if (!cloudData || typeof cloudData !== 'object') return;
+
+      const localRaw = localStorage.getItem(STORAGE_KEY);
+      const cloudStr = JSON.stringify(cloudData);
+
+      // อัปเดตหน้าจอเฉพาะเมื่อข้อมูลบน Firebase มีการเปลี่ยนแปลง (เช่น มีบิลใหม่, เติมเครดิต, หรือออกรางวัล)
+      if (localRaw !== cloudStr) {
+        localStorage.setItem(STORAGE_KEY, cloudStr);
+        if (typeof renderAll === 'function') {
+          renderAll();
+        }
+      }
+    })
+    .catch(function(err) {
+      console.error('Firebase Sync Error:', err);
+    });
+}
+
+// ดึงข้อมูลทันทีที่เปิดหน้าเว็บ และคอยเช็กข้อมูลใหม่จาก Firebase ทุกๆ 3 วินาที
+syncFromFirebase();
+setInterval(syncFromFirebase, 3000);
 startDailyAutoDrawClock();
 // Sync across tabs in real-time
 window.addEventListener('storage', (e) => {

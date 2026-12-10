@@ -1031,7 +1031,7 @@ function renderAll() {
   if (slipsBody && slipsBody.previousElementSibling) {
     slipsBody.previousElementSibling.style.display = 'none';
   }
-
+const mySlips = state.slips.filter(function(s) { return s.username === currentUser; });
   slipsBody.innerHTML = mySlips.length ? mySlips.map(function(s) {
     const badgesHtml = s.items.map(function(i) {
       const it = ITEMS_36.find(function(x) { return x.id === i.itemId; });

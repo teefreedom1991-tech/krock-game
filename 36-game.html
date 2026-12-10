@@ -514,23 +514,56 @@ function getDefaultState() {
   };
 }
 
+const FB_GAME36_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/game36_data.json';
+
 function loadState() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) {
-    const init = getDefaultState();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
-    return init;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const init = getDefaultState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    }
+    const parsed = JSON.parse(raw);
+    if (!parsed.users) parsed.users = getDefaultState().users;
+    if (!parsed.slips) parsed.slips = [];
+    if (!parsed.depositRequests) parsed.depositRequests = [];
+    if (!parsed.creditLogs) parsed.creditLogs = [];
+    return parsed;
+  } catch (e) {
+    return getDefaultState();
   }
-  const parsed = JSON.parse(raw);
-  if (!parsed.depositRequests) parsed.depositRequests = [];
-  if (!parsed.creditLogs) parsed.creditLogs = [];
-  return parsed;
 }
 
 function saveState(state) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  fetch(FB_GAME36_URL, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(state)
+  }).catch(err => console.error('Firebase Save Error:', err));
 }
 
+async function syncGame36FromFirebase() {
+  try {
+    const res = await fetch(FB_GAME36_URL);
+    const data = await res.json();
+    if (data && data.users) {
+      if (!data.slips) data.slips = [];
+      if (!data.depositRequests) data.depositRequests = [];
+      if (!data.creditLogs) data.creditLogs = [];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (typeof renderAll === 'function') renderAll();
+    } else {
+      saveState(loadState());
+    }
+  } catch (err) {
+    console.error('Firebase Load Error:', err);
+  }
+}
+
+syncGame36FromFirebase();
+setInterval(syncGame36FromFirebase, 3000);
 function nowStr() {
   const d = new Date();
   return d.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit' }) + ' ' +

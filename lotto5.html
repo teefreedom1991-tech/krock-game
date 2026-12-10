@@ -838,7 +838,7 @@ setInterval(syncFromFirebase, 3000);
 
   // ================= ADMIN PANEL =================
   document.getElementById('btnToggleAdmin').addEventListener('click', () => {
-    const pass = prompt('กรุณากรอกรหัสผ่านแอดมิน (ค่าเริ่มต้น 1234):');
+    const pass = prompt('กรุณากรอกรหัสผ่านแอดมิน :');
     if (pass === null) return;
     if (pass === state.adminPass) {
       viewAuth.classList.add('hidden');

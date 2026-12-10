@@ -447,7 +447,7 @@
     latestResult: null
   };
 
-const FB_LOTTO_URL = 'https://firebaseio.com';
+const FB_LOTTO_URL = 'https://' + 'krock-game-default-rtdb' + 'about:sanitized';
 let state = JSON.parse(JSON.stringify(defaultData));
 state.currentUser = localStorage.getItem('lotto5_currentUser') || null;
 

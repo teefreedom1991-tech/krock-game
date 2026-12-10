@@ -805,12 +805,56 @@ function spinRandomResult() {
 
 function finalizeDraw() {
   const state = loadState();
+  const currentRound = state.round;
+
+  // 1. รวมยอดเดิมพันทั้งหมดในรอบนี้ และยอดแทงแยกตามตัวสัตว์ (1-36)
+  let totalPool = 0;
+  const itemTotals = {};
+  for (let i = 1; i <= 36; i++) itemTotals[i] = 0;
+
+  state.slips.forEach(slip => {
+    if (slip.round === currentRound && slip.status === 'pending') {
+      slip.items.forEach(it => {
+        totalPool += it.amount;
+        if (itemTotals[it.itemId] !== undefined) {
+          itemTotals[it.itemId] += it.amount;
+        }
+      });
+    }
+  });
+
+  // 2. คัดกรองเฉพาะตัวที่ออกแล้วเจ้ามือ "ไม่ขาดทุน"
+  const MIN_PROFIT_PERCENT = 20; // 0 = ไม่ขาดทุนเลย (ถ้าใส่ 10 = บังคับเหลือกำไรอย่างน้อย 10%)
+  const maxAllowedPayout = totalPool * (1 - MIN_PROFIT_PERCENT / 100);
+
+  let safeIds = [];
+  for (let i = 1; i <= 36; i++) {
+    const potentialPayout = itemTotals[i] * PAYOUT_RATE;
+    if (potentialPayout <= maxAllowedPayout) {
+      safeIds.push(i);
+    }
+  }
+
+  // กรณีพิเศษ: ถ้ามีคนแทงดักครบทั้ง 36 ตัวจนไม่มีตัวไหนกำไรเลย ให้เลือกตัวที่จ่ายน้อยที่สุด
+  if (safeIds.length === 0) {
+    let minPayout = Infinity;
+    for (let i = 1; i <= 36; i++) {
+      const p = itemTotals[i] * PAYOUT_RATE;
+      if (p < minPayout) {
+        minPayout = p;
+        safeIds = [i];
+      } else if (p === minPayout) {
+        safeIds.push(i);
+      }
+    }
+  }
+
+  // 3. สุ่มออกรางวัลเฉพาะจากรายชื่อตัวที่ปลอดภัย (ยังคงใช้ FIXED_RESULT ล็อกผลทดสอบได้ปกติ)
   const winId = (FIXED_RESULT !== null && FIXED_RESULT >= 1 && FIXED_RESULT <= 36)
     ? FIXED_RESULT
-    : (Math.floor(Math.random() * 36) + 1);
+    : safeIds[Math.floor(Math.random() * safeIds.length)];
 
   const winItem = ITEMS_36.find(x => x.id === winId);
-  const currentRound = state.round;
 
   // Settle all pending slips in current round
   state.slips.forEach(slip => {

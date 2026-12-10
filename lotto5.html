@@ -144,7 +144,7 @@
 <div class="app-container">
   <!-- Header -->
   <div class="header">
-                                                                                       <div class="brand">🎯 THAI LOTTO</div>
+     <div class="brand">🎯 THAI LOTTO</div>
     <button id="btnToggleAdmin" class="btn-admin">🔒 แอดมิน</button>
   </div>
 
@@ -568,10 +568,10 @@
     const p = document.getElementById('regPass').value.trim();
     if (!u || !p) return alert('กรุณากรอกข้อมูลให้ครบ');
     if (state.users[u]) return alert('ชื่อผู้ใช้นี้มีคนใช้แล้ว');
-    state.users[u] = { pass: p, credit: 1000 };
+    state.users[u] = { pass: p, credit: 0 };
     state.currentUser = u;
     saveState();
-    alert('สมัครสมาชิกสำเร็จ! ได้รับเครดิตเริ่มต้น 1,000 บาท');
+    alert('สมัครสมาชิกสำเร็จ! ');
     initUI();
   });
 

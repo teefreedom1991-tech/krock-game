@@ -135,9 +135,7 @@
         <input type="password" id="loginPass" class="form-control" placeholder="กรอกรหัสผ่าน" required>
       </div>
       <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
-      <div style="margin-top:14px; font-size:0.78rem; color:var(--muted); text-align:center;">
-        บัญชีทดสอบ: <b>player1</b> / <b>123</b> | แอดมิน: <b>admin</b> / <b>123</b>
-      </div>
+      
     </form>
 
     <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
@@ -502,8 +500,7 @@ let cart = [];
 function getDefaultState() {
   return {
     users: {
-      admin: { password: '123', role: 'admin', credit: 0 },
-      player1: { password: '123', role: 'player', credit: 0 }
+    admin: { password: '1234', role: 'admin', credit: 0 },
     },
     round: 1,
     isOpen: true,

@@ -178,9 +178,9 @@
 
     <!-- Latest Result Banner -->
     <div class="result-banner">
-      <div style="font-size:0.85rem; color:var(--muted);">ผลรางวัลกลางงวดล่าสุด (<span id="lastRoundLabel">ยังไม่ออกผล</span>)</div>
+      <div style="font-size:0.85rem; color:var(--muted);">ผลรางวัลงวดล่าสุด (<span id="lastRoundLabel">ยังไม่ออกผล</span>)</div>
       <div class="result-big" id="lastResultDisplay">⏳ รอแอดมินหมุนออกรางวัล</div>
-      <div style="font-size:0.8rem; color:var(--muted);">* เมื่อแอดมินกดสุ่มออกรางวัล ระบบจะตรวจโพยและจ่ายเงินเข้าเครดิตอัตโนมัติ (แทง 1 จ่าย 30)</div>
+      <div style="font-size:0.8rem; color:var(--muted);">* เมื่อออกรางวัล ระบบจะตรวจโพยและจ่ายเงินเข้าเครดิตอัตโนมัติ (แทง 1 จ่าย 30)</div>
     </div>
 <div style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
       <span style="font-size:0.88rem; color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.)</span>
@@ -736,6 +736,10 @@ function clearCart() {
 function submitSlip() {
   if (cart.length === 0) { showToast('⚠️ กรุณาเพิ่มรายการลงโพยก่อนกดส่ง'); return; }
   const state = loadState();
+  if (state.nextAutoDrawTime && (state.nextAutoDrawTime - Date.now()) <= 30 * 60 * 1000) {
+    showToast('🔒 ปิดรับแทงชั่วคราว 30 นาทีก่อนออกรางวัล (17:30 - 18:00 น.)');
+    return;
+  }
   if (!state.isOpen) { showToast('🔒 ขณะนี้ปิดรับแทงชั่วคราว กรุณารอแอดมินเปิดรับแทง'); return; }
   const userObj = state.users[currentUser];
   const total = cart.reduce((sum, x) => sum + x.amount, 0);
@@ -1303,6 +1307,23 @@ function startDailyAutoDrawClock() {
 
     if (timerEl) {
       timerEl.textContent = hrs + ':' + mins + ':' + secs;
+    }
+    // ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (30 * 60 * 1000 = 1,800,000 มิลลิวินาที)
+    const submitBtn = document.getElementById('submitSlipBtn');
+    const isLocked30Min = diffMs <= (30 * 60 * 1000);
+
+    if (submitBtn) {
+      if (isLocked30Min) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+        submitBtn.style.cursor = 'not-allowed';
+        submitBtn.textContent = '🔒 ปิดรับแทงชั่วคราว (รอผล 18:00 น.)';
+      } else if (state.isOpen !== false) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+        submitBtn.textContent = '✅ ส่งโพย / ยืนยันการซื้อ';
+      }
     }
   }, 1000);
 }

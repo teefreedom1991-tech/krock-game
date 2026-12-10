@@ -1053,6 +1053,7 @@
           <div style="display:flex; gap:6px;">
             <button class="btn-sm btn-green btn-topup" data-user="${uname}">+ เติมเงิน</button>
             <button class="btn-sm btn-red btn-deduct" data-user="${uname}">- หักเงิน</button>
+            <button class="btn-sm btn-delete-user" data-user="${uname}" style="background:#4b5563; color:#fff;">ลบ</button>
           </div>
         </div>
       `;
@@ -1069,7 +1070,18 @@
         }
       });
     });
-
+document.querySelectorAll('.btn-delete-user').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const u = this.dataset.user;
+    if (u === 'admin') return alert('ไม่สามารถลบบัญชีแอดมินได้');
+    if (confirm(ยืนยันการลบสมาชิก "${u}" ใช่หรือไม่?)) {
+      delete state.users[u];
+      if (state.currentUser === u) state.currentUser = null;
+      saveState();
+      renderAdminAll();
+    }
+  });
+});
     document.querySelectorAll('.btn-deduct').forEach(btn => {
       btn.addEventListener('click', function() {
         const u = this.dataset.user;

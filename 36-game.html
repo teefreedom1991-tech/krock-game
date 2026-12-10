@@ -321,6 +321,7 @@
           <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
             <input type="text" id="adminCustomRoundInput" class="form-control" placeholder="เลขงวดใหม่ เช่น 1 หรือ 10/12" style="width:160px; padding:6px 10px; font-size:0.85rem;">
             <button class="btn btn-outline" onclick="updateCustomRound()" style="padding:6px 12px; font-size:0.85rem;">✏️ ตั้งเลขงวด</button>
+         <button class="btn" onclick="resetDailyHistory()" style="background:#dc2626; color:#fff; padding:6px 12px; font-size:0.85rem; margin-left:4px;">🗑️ ล้างประวัติ / เริ่มวันใหม่</button>
           </div>
           <div style="background:var(--bg); padding:14px; border-radius:10px; border:1px solid var(--border); font-size:0.88rem; color:var(--muted);">
             • ระบบไม่มีปุ่มเลือกตัวออกเองหน้าเว็บเพื่อความโปร่งใส<br>
@@ -341,7 +342,23 @@
           </div>
         </div>
       </div>
-
+<div class="panel" style="margin-top:14px;">
+        <div class="panel-title"><span>💰 สรุปรายรับ - รายจ่ายเจ้ามือ (สะสมทั้งหมด)</span></div>
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:0.95rem;">
+          <div style="display:flex; justify-content:space-between;">
+            <span>ยอดรับแทงรวม (รายรับ):</span>
+            <b class="text-success" id="statAllIncome">0 ฿</b>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span>ยอดจ่ายรางวัลรวม (รายจ่าย):</span>
+            <b class="text-danger" id="statAllPayout">0 ฿</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:8px; font-size:1.05rem;">
+            <span><b>กำไรสุทธิเจ้ามือ:</b></span>
+            <b id="statAllNetProfit">0 ฿</b>
+          </div>
+        </div>
+      </div>
       <div class="panel">
         <div class="panel-title"><span>📑 รายการโพยทั้งหมดในงวดปัจจุบัน</span></div>
         <div class="table-wrap">
@@ -1089,7 +1106,17 @@ function renderAll() {
     document.getElementById('statSlipCount').textContent = `${roundSlips.length} โพย`;
     document.getElementById('statTotalBet').textContent = `${totalRoundBet.toLocaleString()} ฿`;
     document.getElementById('statUserCount').textContent = `${playerNames.length} คน`;
+// คำนวณรายรับ - รายจ่ายสะสมของเจ้ามือทั้งหมด
+  const allIncome = state.slips.reduce((sum, s) => sum + (s.total || 0), 0);
+  const allPayout = state.slips.reduce((sum, s) => sum + (s.payout || 0), 0);
+  const allNetProfit = allIncome - allPayout;
 
+  document.getElementById('statAllIncome').textContent = ${allIncome.toLocaleString()} ฿;
+  document.getElementById('statAllPayout').textContent = ${allPayout.toLocaleString()} ฿;
+  
+  const netProfitEl = document.getElementById('statAllNetProfit');
+  netProfitEl.textContent = ${allNetProfit >= 0 ? '+' : ''}${allNetProfit.toLocaleString()} ฿;
+  netProfitEl.className = allNetProfit >= 0 ? 'text-success' : 'text-danger';
     document.getElementById('adminCurrentSlipsBody').innerHTML = roundSlips.length ? roundSlips.map(s => {
       const itemsStr = s.items.map(i => {
         const it = ITEMS_36.find(x => x.id === i.itemId);
@@ -1192,6 +1219,25 @@ function updateCustomRound() {
   input.value = '';
   renderAll();
   alert('อัปเดตเป็นงวดที่ #' + state.round + ' เรียบร้อยแล้ว');
+}
+  function resetDailyHistory() {
+  const isConfirm = confirm(
+    '⚠️ ยืนยันการล้างประวัติและเริ่มวันใหม่?\n\n' +
+    '- ลบรายการโพย/บิลแทงทั้งหมด\n' +
+    '- ลบประวัติเติม/หักเครดิตทั้งหมด\n' +
+    '- รีเซ็ตกลับเป็น งวดที่ #1\n\n' +
+    '(ข้อมูลสมาชิกและยอดเครดิตคงเหลือของลูกค้าจะยังอยู่ครบ)'
+  );
+  if (!isConfirm) return;
+
+  const state = loadState();
+  state.slips = [];
+  state.creditLogs = [];
+  state.round = 1;
+  saveState(state);
+
+  renderAll();
+  alert('ล้างประวัติและรีเซ็ตเป็นงวดที่ #1 เรียบร้อยแล้ว');
 }
 // Sync across tabs in real-time
 window.addEventListener('storage', (e) => {

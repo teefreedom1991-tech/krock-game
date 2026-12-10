@@ -468,7 +468,8 @@ function saveState() {
     rates: state.rates || defaultData.rates,
     slips: state.slips || [],
     latestResult: state.latestResult || null,
-    adminPass: state.adminPass || defaultData.adminPass
+    adminPass: state.adminPass || defaultData.adminPass,
+    isBetClosed: state.isBetClosed === true
   };
   fetch(FB_LOTTO_URL, {
     method: 'PUT',
@@ -487,6 +488,8 @@ async function syncFromFirebase() {
       state.slips = data.slips || [];
       state.latestResult = data.latestResult || null;
       if (data.adminPass) state.adminPass = data.adminPass;
+      state.isBetClosed = data.isBetClosed === true;
+        if (typeof updateBetOpenUI === 'function') updateBetOpenUI();
       if (typeof updateHeaderCredit === 'function') updateHeaderCredit()
       if (typeof renderAdminAll === 'function') renderAdminAll();
     } else {

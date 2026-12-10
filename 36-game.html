@@ -1285,15 +1285,25 @@ function updateCustomRound() {
   renderAll();
   alert('ล้างประวัติและรีเซ็ตเป็นงวดที่ #1 เรียบร้อยแล้ว');
 }
-  // ระบบนับถอยหลังสู่เวลา 18:00 น. ทุกวัน และออกรางวัลอัตโนมัติ
-function getTarget18PM(now) {
+// ระบบนับถอยหลังสู่เวลา 18:00 น. ทุกวัน และออกรางวัลอัตโนมัติ (เริ่มรอบแรก 18:00 น. พรุ่งนี้)
+function getTodayDateKey(now) {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + d;
+}
+
+function getNext18PMTarget(now, alreadyDrawnToday) {
   const target = new Date(now);
   target.setHours(18, 0, 0, 0);
-  if (now.getTime() >= target.getTime()) {
+  // ถ้าเลย 18:00 น. แล้ว และรอบวันนี้ข้าม/ออกผลไปแล้ว ให้นับถอยหลังไป 18:00 น. วันพรุ่งนี้
+  if (now.getTime() >= target.getTime() && alreadyDrawnToday) {
     target.setDate(target.getDate() + 1);
   }
   return target;
 }
+
+let isAutoDrawingLock = false;
 
 function startDailyAutoDrawClock() {
   setInterval(function() {
@@ -1301,24 +1311,44 @@ function startDailyAutoDrawClock() {
     const state = loadState();
     const timerEl = document.getElementById('dailyCountdownTimer');
 
-    let nextDrawTime = state.nextAutoDrawTime ? new Date(state.nextAutoDrawTime) : getTarget18PM(now);
+    const todayKey = getTodayDateKey(now);
 
-    if (!state.nextAutoDrawTime) {
-      state.nextAutoDrawTime = nextDrawTime.getTime();
+    // ข้ามการออกผลอัตโนมัติของวันนี้ (10/12) เพื่อไปเริ่มออกอัตโนมัติรอบแรกตอน 18:00 น. พรุ่งนี้ (11/12)
+    if (!state.lastAutoDrawDate && todayKey === '2026-12-10') {
+      state.lastAutoDrawDate = '2026-12-10';
       saveState(state);
     }
 
-    const diffMs = nextDrawTime.getTime() - now.getTime();
+    const today18 = new Date(now);
+    today18.setHours(18, 0, 0, 0);
 
-    if (diffMs <= 0) {
-      const tomorrow18 = getTarget18PM(new Date(now.getTime() + 1000));
+    const isPast18Today = now.getTime() >= today18.getTime();
+    const alreadyDrawnToday = state.lastAutoDrawDate === todayKey;
+
+    // 1. เช็กว่าเลย 18:00 น. ของวันนั้นๆ แล้วหรือยัง และรอบวันนั้นยังไม่ออกผลใช่ไหม
+    if (isPast18Today && !alreadyDrawnToday && !isAutoDrawingLock) {
+      isAutoDrawingLock = true;
+      state.lastAutoDrawDate = todayKey;
+      const tomorrow18 = new Date(today18);
+      tomorrow18.setDate(tomorrow18.getDate() + 1);
       state.nextAutoDrawTime = tomorrow18.getTime();
       saveState(state);
 
+      // สั่งสุ่มออกรางวัลอัตโนมัติ (ใช้ระบบคัดกรองกำไร 10% ของ finalizeDraw เดิม)
       if (typeof finalizeDraw === 'function') {
         finalizeDraw();
       }
+      setTimeout(function() { isAutoDrawingLock = false; }, 5000);
       return;
+    }
+
+    // 2. คำนวณเวลานับถอยหลังสู่รอบ 18:00 น. ถัดไป
+    const nextTarget = getNext18PMTarget(now, alreadyDrawnToday);
+    const diffMs = Math.max(0, nextTarget.getTime() - now.getTime());
+
+    if (state.nextAutoDrawTime !== nextTarget.getTime()) {
+      state.nextAutoDrawTime = nextTarget.getTime();
+      saveState(state);
     }
 
     const totalSec = Math.floor(diffMs / 1000);
@@ -1329,9 +1359,10 @@ function startDailyAutoDrawClock() {
     if (timerEl) {
       timerEl.textContent = hrs + ':' + mins + ':' + secs;
     }
-    // ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (30 * 60 * 1000 = 1,800,000 มิลลิวินาที)
+
+    // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)
     const submitBtn = document.getElementById('submitSlipBtn');
-    const isLocked30Min = diffMs <= (30 * 60 * 1000);
+    const isLocked30Min = diffMs > 0 && diffMs <= (30 * 60 * 1000);
 
     if (submitBtn) {
       if (isLocked30Min) {
@@ -1348,6 +1379,8 @@ function startDailyAutoDrawClock() {
     }
   }, 1000);
 }
+
+startDailyAutoDrawClock();
 // ซิงค์ข้อมูลจาก Firebase Realtime Database แบบอัตโนมัติ (ดึงข้อมูลล่าสุดมาอัปเดตทุกเครื่อง)
 function syncFromFirebase() {
   if (typeof FB_GAME36_URL === 'undefined') return;

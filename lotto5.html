@@ -457,7 +457,8 @@ function saveState() {
     users: state.users || defaultData.users,
     rates: state.rates || defaultData.rates,
     slips: state.slips || [],
-    latestResult: state.latestResult || null
+    latestResult: state.latestResult || null,
+    adminPass: state.adminPass || defaultData.adminPass
   };
   fetch(FB_LOTTO_URL, {
     method: 'PUT',
@@ -475,6 +476,7 @@ async function syncFromFirebase() {
       state.rates = data.rates || defaultData.rates;
       state.slips = data.slips || [];
       state.latestResult = data.latestResult || null;
+      if (data.adminPass) state.adminPass = data.adminPass;
       if (typeof updateHeaderCredit === 'function') updateHeaderCredit()
       if (typeof renderAdminAll === 'function') renderAdminAll();
     } else {

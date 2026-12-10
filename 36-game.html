@@ -127,6 +127,7 @@
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
+  .toast.show { opacity: 1 !important; pointer-events: auto !important; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -764,6 +765,7 @@ function submitSlip() {
   const total = cart.reduce((sum, x) => sum + x.amount, 0);
   if (userObj.credit < total) {
     showToast('❌ เครดิตไม่เพียงพอ กรุณากด "แจ้งโอน / ขอเติมเครดิต"');
+    alert('❌ เครดิตไม่เพียงพอ กรุณากด "แจ้งโอน / ขอเติมเครดิต"');
     return;
   }
 

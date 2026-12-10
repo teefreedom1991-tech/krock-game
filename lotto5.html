@@ -475,7 +475,7 @@ async function syncFromFirebase() {
       state.rates = data.rates || defaultData.rates;
       state.slips = data.slips || [];
       state.latestResult = data.latestResult || null;
-      if (typeof initUI === 'function') initUI();
+      if (typeof updateHeaderCredit === 'function') updateHeaderCredit()
       if (typeof renderAdminAll === 'function') renderAdminAll();
     } else {
       saveState();

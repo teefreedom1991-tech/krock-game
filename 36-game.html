@@ -844,38 +844,42 @@ function finalizeDraw() {
     }
   });
 
-  // 2. คัดกรองเฉพาะตัวที่ออกแล้วเจ้ามือ "ไม่ขาดทุน"
-  const MIN_PROFIT_PERCENT = 10; // 0 = ไม่ขาดทุนเลย (ถ้าใส่ 10 = บังคับเหลือกำไรอย่างน้อย 10%)
-  const maxAllowedPayout = totalPool * (1 - MIN_PROFIT_PERCENT / 100);
+let winningSafeIds = []; // กลุ่มที่มีคนซื้อ + จ่ายแล้วไม่ขาดทุน
+  let allSafeIds = [];     // กลุ่มทั้งหมดที่จ่ายแล้วไม่ขาดทุน (รวมตัวที่ไม่มีคนซื้อ)
 
-  let safeIds = [];
   for (let i = 1; i <= 36; i++) {
     const potentialPayout = itemTotals[i] * PAYOUT_RATE;
     if (potentialPayout <= maxAllowedPayout) {
-      safeIds.push(i);
+      allSafeIds.push(i);
+      if (itemTotals[i] > 0) {
+        winningSafeIds.push(i);
+      }
     }
   }
 
-  // กรณีพิเศษ: ถ้ามีคนแทงดักครบทั้ง 36 ตัวจนไม่มีตัวไหนกำไรเลย ให้เลือกตัวที่จ่ายน้อยที่สุด
-  if (safeIds.length === 0) {
+  // เลือกกลุ่มที่จะใช้สุ่ม: เน้นสุ่มตัวที่มีคนซื้อก่อนถ้าไม่ขาดทุน
+  let candidateIds = winningSafeIds.length > 0 ? winningSafeIds : allSafeIds;
+
+  // กรณีพิเศษ: ถ้าแทงครบทุกตัวจนไม่มีตัวไหนไม่ขาดทุนเลย ให้เลือกตัวที่จ่ายน้อยที่สุด
+  if (candidateIds.length === 0) {
     let minPayout = Infinity;
     for (let i = 1; i <= 36; i++) {
       const p = itemTotals[i] * PAYOUT_RATE;
       if (p < minPayout) {
         minPayout = p;
-        safeIds = [i];
+        candidateIds = [i];
       } else if (p === minPayout) {
-        safeIds.push(i);
+        candidateIds.push(i);
       }
     }
   }
 
-  // 3. สุ่มออกรางวัลเฉพาะจากรายชื่อตัวที่ปลอดภัย (ยังคงใช้ FIXED_RESULT ล็อกผลทดสอบได้ปกติ)
+  // 3. สุ่มออกรางวัลจากกลุ่มที่คัดเลือกไว้ (ยังคงใช้ FIXED_RESULT ล็อกผลทดสอบได้ปกติ)
   const winId = (FIXED_RESULT !== null && FIXED_RESULT >= 1 && FIXED_RESULT <= 36)
     ? FIXED_RESULT
-    : safeIds[Math.floor(Math.random() * safeIds.length)];
+    : candidateIds[Math.floor(Math.random() * candidateIds.length)];
 
-  const winItem = ITEMS_36.find(x => x.id === winId);
+  const winItem = ITEMS_36.find(function(x) { return x.id === winId; });
 
   // Settle all pending slips in current round
   state.slips.forEach(slip => {

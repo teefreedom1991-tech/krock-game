@@ -107,7 +107,23 @@
   .modal-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 1.1rem; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 
   /* Toast */
-  .toast { position: fixed; bottom: 20px; right: 20px; background: #1e293b; border-left: 4px solid var(--primary); color: #fff; padding: 12px 18px; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.5); z-index: 200; font-size: 0.9rem; display: none; }
+ .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 99999;
+      background: #1e293b;
+      border: 2px solid var(--primary);
+      color: #ffffff;
+      padding: 16px 28px;
+      border-radius: 14px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+      min-width: 240px;
+    }
   .hidden { display: none !important; }
 </style>
 </head>

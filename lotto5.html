@@ -447,14 +447,46 @@
     latestResult: null
   };
 
-  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
-  if (!state.users) state.users = defaultData.users;
-  if (!state.rates) state.rates = defaultData.rates;
-  if (!state.slips) state.slips = [];
+ const FB_LOTTO_URL = 'https://firebaseio.com';
+let state = JSON.parse(JSON.stringify(defaultData));
+state.currentUser = localStorage.getItem('lotto5_currentUser') || null;
 
-  function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function saveState() {
+  localStorage.setItem('lotto5_currentUser', state.currentUser || '');
+  const cloudData = {
+    users: state.users || defaultData.users,
+    rates: state.rates || defaultData.rates,
+    slips: state.slips || [],
+    latestResult: state.latestResult || null
+  };
+  fetch(FB_LOTTO_URL, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cloudData)
+  }).catch(err => console.error('Firebase Save Error:', err));
+}
+
+async function syncFromFirebase() {
+  try {
+    const res = await fetch(FB_LOTTO_URL);
+    const data = await res.json();
+    if (data) {
+      state.users = data.users || defaultData.users;
+      state.rates = data.rates || defaultData.rates;
+      state.slips = data.slips || [];
+      state.latestResult = data.latestResult || null;
+      if (typeof initUI === 'function') initUI();
+      if (typeof renderAdminAll === 'function') renderAdminAll();
+    } else {
+      saveState();
+    }
+  } catch (err) {
+    console.error('Firebase Load Error:', err);
   }
+}
+
+syncFromFirebase();
+setInterval(syncFromFirebase, 3000);
 
   let currentDigitMode = 2; // 2 or 3
   let currentSubType = '2top';

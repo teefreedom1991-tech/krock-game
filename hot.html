@@ -1,105 +1,583 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
-<meta charset="utf-8">
-<title>เกมหมากฮอส</title>
-<style>
-  body { font-family: sans-serif; text-align: center; background: #eee; }
-  #board { display: grid; grid-template-columns: repeat(8, 48px); width: 384px; margin: 20px auto; }
-  .cell { width: 48px; height: 48px; display: grid; place-items: center; font-size: 32px; cursor: pointer; }
-  .dark { background: #75543a; } .light { background: #ead8b5; }
-  .selected { outline: 3px solid #ff0; outline-offset: -3px; }
-  .target { background: #80b878; }
-</style>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมหมากฮอสไทย (AI & ออนไลน์)</title>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {a
+      background: #1e272e; color: #f5f6fa; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 15px;
+    }
+    h1 { margin: 0 0 15px 0; font-size: 28px; color: #fbc531; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+    
+    /* กล่องเมนูหลัก */
+    #menu-screen, #online-lobby {
+      background: #2f3640; padding: 25px; border-radius: 12px; width: 100%; max-width: 400px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4); text-align: center;
+    }
+    .btn {
+      display: block; width: 100%; padding: 12px; margin: 10px 0; border: none; border-radius: 8px;
+      font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; color: white;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .btn-easy { background: #4cd137; }
+    .btn-med { background: #e1b12c; }
+    .btn-hard { background: #e84118; }
+    .btn-online { background: #00a8ff; }
+    .btn-back { background: #7f8fa6; margin-top: 15px; }
+    
+    input[type="text"] {
+      width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 2px solid #7f8fa6;
+      background: #1e272e; color: white; font-size: 18px; text-align: center; letter-spacing: 3px;
+    }
 
-<h2>เกมหมากฮอส</h2>
-<p id="status"></p>
-<div id="board"></div>
-<button onclick="start()">เริ่มเกมใหม่</button>
+    /* หน้าจอเกม */
+    #game-screen { display: none; flex-direction: column; align-items: center; }
+    #status-bar {
+      background: #2f3640; padding: 10px 20px; border-radius: 8px; margin-bottom: 12px;
+      font-size: 18px; font-weight: bold; min-width: 320px; text-align: center;
+      border-left: 5px solid #fbc531;
+    }
+    #board {
+      display: grid; grid-template-columns: repeat(8, 45px); grid-template-rows: repeat(8, 45px);
+      border: 6px solid #4a3525; border-radius: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+    @media (min-width: 500px) {
+      #board { grid-template-columns: repeat(8, 56px); grid-template-rows: repeat(8, 56px); }
+    }
+    .cell {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .dark { background: #75543a; }
+    .light { background: #ead8b5; }
+    
+    /* ตัวหมาก */
+    .piece {
+      width: 78%; height: 78%; border-radius: 50%; cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.4);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      transition: transform 0.15s;
+    }
+    .piece.r { background: radial-gradient(circle at 30% 30%, #ff5e57, #c23616); border: 2px solid #ff3f34; }
+    .piece.b { background: radial-gradient(circle at 30% 30%, #485460, #1e272e); border: 2px solid #808e9b; }
+    .piece.king::after { content: '👑'; font-size: 18px; }
+    
+    /* ไฮไลต์การเลือกและช่องเดิน */
+    .selected .piece { transform: scale(1.12); box-shadow: 0 0 12px #fbc531; border: 2px solid #fbc531; }
+    .target { cursor: pointer; }
+    .target::after {
+      content: ''; width: 35%; height: 35%; background: rgba(76, 209, 55, 0.85);
+      border-radius: 50%; box-shadow: 0 0 8px #4cd137;
+    }
+    .hidden { display: none !important; }
+    .room-code-box {
+      background: #1e272e; padding: 15px; border-radius: 8px; font-size: 26px;
+      font-weight: bold; color: #fbc531; letter-spacing: 5px; margin: 10px 0; border: 1px dashed #fbc531;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>♟️ เกมหมากฮอสไทย</h1>
+
+  <!-- 1. หน้าเมนูหลัก -->
+  <div id="menu-screen">
+    <h3>🤖 เล่นกับบอท (AI)</h3>
+    <button class="btn btn-easy" onclick="startBotGame('easy')">ระดับง่าย (ฝึกหัด)</button>
+    <button class="btn btn-med" onclick="startBotGame('medium')">ระดับกลาง (ทั่วไป)</button>
+    <button class="btn btn-hard" onclick="startBotGame('hard')">ระดับยาก (จอมยุทธ์)</button>
+    
+    <hr style="border-color: #485460; margin: 20px 0;">
+    <h3>🌐 เล่นออนไลน์กับเพื่อน</h3>
+    <button class="btn btn-online" onclick="openOnlineLobby()">เข้าสู่โหมดออนไลน์</button>
+  </div>
+
+  <!-- 2. หน้าล็อบบี้ออนไลน์ -->
+  <div id="online-lobby" class="hidden">
+    <h3>🌐 เล่นออนไลน์</h3>
+    <button class="btn btn-online" id="btn-create-room" onclick="createRoom()">➕ สร้างห้องใหม่</button>
+    
+    <div id="host-wait-area" class="hidden">
+      <p>ส่งรหัสห้องนี้ให้เพื่อนของคุณ:</p>
+      <div class="room-code-box" id="display-room-code">----</div>
+      <p style="color: #fbc531; font-size: 14px;">⏳ กำลังรอเพื่อนเชื่อมต่อ...</p>
+    </div>
+
+    <hr style="border-color: #485460; margin: 15px 0;">
+    <p>หรือกรอกรหัสห้องของเพื่อน:</p>
+    <input type="text" id="join-code-input" maxlength="4" placeholder="รหัส 4 หลัก">
+    <button class="btn btn-easy" onclick="joinRoom()">🚪 เข้าร่วมห้อง</button>
+    <p id="online-error" style="color: #ff5e57; font-size: 14px;"></p>
+
+    <button class="btn btn-back" onclick="backToMenu()">⬅️ กลับหน้าหลัก</button>
+  </div>
+
+  <!-- 3. หน้ากระดานเกม -->
+  <div id="game-screen">
+    <div id="status-bar">ตาเดิน: ฝั่งแดง</div>
+    <div id="board"></div>
+    <div style="display: flex; gap: 10px; width: 100%; max-width: 450px;">
+      <button class="btn btn-med" id="btn-restart" onclick="restartCurrentGame()">🔄 เริ่มเกมใหม่</button>
+      <button class="btn btn-back" style="margin-top: 10px;" onclick="backToMenu()">🏠 หน้าหลัก</button>
+    </div>
+  </div>
 
 <script>
-let pieces, turn, selected, locked, ended;
-const board = document.querySelector("#board");
-const statusText = document.querySelector("#status");
-const key = (r,c) => `${r},${c}`;
-const get = (r,c) => pieces[key(r,c)];
-const inside = (r,c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+  let boardState = [];
+  let turn = 'r';
+  let selected = null;
+  let validMoves = [];
+  let mustJumpPiece = null;
+  let gameEnded = false;
 
-function start() {
-  pieces = {}; turn = "r"; selected = null; locked = false; ended = false;
-  for (let r=0; r<3; r++) for (let c=0; c<8; c++)
-    if ((r+c)%2) pieces[key(r,c)] = {s:"b", k:false};
-  for (let r=5; r<8; r++) for (let c=0; c<8; c++)
-    if ((r+c)%2) pieces[key(r,c)] = {s:"r", k:false};
-  draw();
-}
+  let gameMode = 'bot';
+  let botDifficulty = 'medium';
+  let myOnlineColor = 'r';
+  let peer = null;
+  let conn = null;
 
-function moves(r,c,capturesOnly=false) {
-  const p = get(r,c), out = [];
-  const dirs = p.k ? [-1,1] : [p.s==="r" ? -1 : 1];
-  for (const dr of dirs) for (const dc of [-1,1]) {
-    const nr=r+dr, nc=c+dc;
-    if (!inside(nr,nc)) continue;
-    const other=get(nr,nc);
-    if (other && other.s!==p.s) {
-      const lr=nr+dr, lc=nc+dc;
-      if (inside(lr,lc) && !get(lr,lc))
-        out.push({r:lr,c:lc,cap:key(nr,nc)});
-    } else if (!other && !capturesOnly) out.push({r:nr,c:nc});
-  }
-  return out;
-}
+  const boardEl = document.getElementById('board');
+  const statusEl = document.getElementById('status-bar');
 
-function hasCapture(side) {
-  return Object.entries(pieces).some(([pos,p]) =>
-    p.s===side && moves(...pos.split(",").map(Number),true).length);
-}
+  function showScreen(screenId) {
+    ['menu-screen', 'online-lobby', 'game-screen'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+      document.getElementById(id).style.display = 'none';
+    });
+    const target = document.getElementById(screenId);
+    target.classList.remove('hidden');
+    target.style.display = (screenId === 'game-screen') ? 'flex' : 'block';
+  }
 
-function draw() {
-  board.innerHTML="";
-  const forced = hasCapture(turn);
-  const options = selected ? moves(...selected,forced) : [];
-  for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
-    const cell=document.createElement("div");
-    cell.className="cell "+((r+c)%2 ? "dark":"light");
-    const p=get(r,c), target=options.find(m=>m.r===r&&m.c===c);
-    if (selected?.[0]===r && selected?.[1]===c) cell.classList.add("selected");
-    if (target) cell.classList.add("target");
-    if (p) cell.textContent=(p.s==="r"?"🔴":"⚫")+(p.k?"👑":"");
-    cell.onclick=()=>click(r,c);
-    board.appendChild(cell);
-  }
-  statusText.textContent=ended ? statusText.textContent :
-    `ตาของ${turn==="r"?"แดง":"ดำ"}${forced?" — ต้องกินหมากถ้าทำได้":""}`;
-}
+  function backToMenu() {
+    if (peer) { peer.destroy(); peer = null; conn = null; }
+    showScreen('menu-screen');
+  }
 
-function click(r,c) {
-  if (ended) return;
-  const p=get(r,c);
-  const forced=hasCapture(turn);
-  const option=selected && moves(...selected,forced).find(m=>m.r===r&&m.c===c);
+  function startBotGame(diff) {
+    gameMode = 'bot';
+    botDifficulty = diff;
+    document.getElementById('btn-restart').style.display = 'block';
+    showScreen('game-screen');
+    initBoard();
+  }
 
-  if (option) {
-    const [sr,sc]=selected, piece=get(sr,sc);
-    delete pieces[key(sr,sc)];
-    if (option.cap) delete pieces[option.cap];
-    piece.k ||= (piece.s==="r" ? r===0 : r===7);
-    pieces[key(r,c)]=piece;
+  function restartCurrentGame() {
+    if (gameMode === 'bot') {
+      initBoard();
+    } else if (gameMode === 'online' && conn && conn.open) {
+      initBoard();
+      conn.send({ type: 'RESTART' });
+    }
+  }
 
-    const more=option.cap && !piece.k && moves(r,c,true).length;
-    if (more) { selected=[r,c]; locked=true; }
-    else { selected=null; locked=false; turn=turn==="r"?"b":"r"; }
+  function openOnlineLobby() {
+    showScreen('online-lobby');
+    document.getElementById('host-wait-area').classList.add('hidden');
+    document.getElementById('btn-create-room').disabled = false;
+    document.getElementById('online-error').innerText = '';
+    document.getElementById('join-code-input').value = '';
+  }
 
-    if (!Object.values(pieces).some(x=>x.s!==turn)) {
-      ended=true;
-      statusText.textContent=`ฝ่าย${turn==="r"?"แดง":"ดำ"}ชนะ!`;
-    }
-    draw();
-  } else if (p && p.s===turn && !locked) {
-    selected=[r,c]; draw();
-  } else if (!locked) {
-    selected=null; draw();
-  }
-}
-start();
+  function createRoom() {
+    const code = Math.floor(1000 + Math.random() * 9000).toString();
+    const peerId = 'krock-hot-' + code;
+    document.getElementById('btn-create-room').disabled = true;
+    document.getElementById('online-error').innerText = 'กำลังสร้างห้อง...';
+
+    peer = new Peer(peerId);
+    peer.on('open', () => {
+      document.getElementById('online-error').innerText = '';
+      document.getElementById('host-wait-area').classList.remove('hidden');
+      document.getElementById('display-room-code').innerText = code;
+    });
+
+    peer.on('connection', (connection) => {
+      conn = connection;
+      myOnlineColor = 'r';
+      gameMode = 'online';
+      setupConnectionHandlers();
+      showScreen('game-screen');
+      initBoard();
+    });
+
+    peer.on('error', () => {
+      document.getElementById('online-error').innerText = 'เกิดข้อผิดพลาดในการสร้างห้อง ลองใหม่อีกครั้ง';
+      document.getElementById('btn-create-room').disabled = false;
+    });
+  }
+
+  function joinRoom() {
+    const code = document.getElementById('join-code-input').value.trim();
+    if (code.length !== 4) {
+      document.getElementById('online-error').innerText = 'กรุณากรอกรหัสห้อง 4 หลัก';
+      return;
+    }
+    document.getElementById('online-error').innerText = 'กำลังเชื่อมต่อ...';
+    peer = new Peer();
+    peer.on('open', () => {
+      conn = peer.connect('krock-hot-' + code);
+      conn.on('open', () => {
+        myOnlineColor = 'b';
+        gameMode = 'online';
+        setupConnectionHandlers();
+        showScreen('game-screen');
+        initBoard();
+      });
+      conn.on('error', () => {
+        document.getElementById('online-error').innerText = 'ไม่พบห้องนี้ หรือห้องเต็มแล้ว';
+      });
+    });
+  }
+
+  function setupConnectionHandlers() {
+    conn.on('data', (data) => {
+      if (data.type === 'MOVE') {
+        executeMove(data.move, false);
+      } else if (data.type === 'RESTART') {
+        initBoard();
+      }
+    });
+    conn.on('close', () => {
+      alert('ผู้เล่นอีกฝั่งออกจากห้องแล้ว');
+      backToMenu();
+    });
+  }
+
+  function initBoard() {
+    boardState = Array(8).fill(null).map(() => Array(8).fill(null));
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 8; c++) {
+        if ((r + c) % 2 === 1) boardState[r][c] = { color: 'b', king: false };
+      }
+    }
+    for (let r = 6; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        if ((r + c) % 2 === 1) boardState[r][c] = { color: 'r', king: false };
+      }
+    }
+    turn = 'r';
+    selected = null;
+    validMoves = [];
+    mustJumpPiece = null;
+    gameEnded = false;
+    updateStatus();
+    renderBoard();
+  }
+
+  function renderBoard() {
+    boardEl.innerHTML = '';
+    const flip = (gameMode === 'online' && myOnlineColor === 'b');
+
+    for (let i = 0; i < 8; i++) {
+      for (let j = 0; j < 8; j++) {
+        const r = flip ? 7 - i : i;
+        const c = flip ? 7 - j : j;
+
+        const cell = document.createElement('div');
+        cell.className = 'cell ' + ((r + c) % 2 === 1 ? 'dark' : 'light');
+
+        if (selected && selected.r === r && selected.c === c) {
+          cell.classList.add('selected');
+        }
+
+        const targetMove = validMoves.find(m => m.toR === r && m.toC === c);
+        if (targetMove) {
+          cell.classList.add('target');
+          cell.onclick = () => handleMoveClick(targetMove);
+        }
+
+        const p = boardState[r][c];
+        if (p) {
+          const pieceEl = document.createElement('div');
+          pieceEl.className = `piece ${p.color} ${p.king ? 'king' : ''}`;
+          pieceEl.onclick = (e) => {
+            e.stopPropagation();
+            handlePieceClick(r, c);
+          };
+          cell.appendChild(pieceEl);
+        }
+
+        boardEl.appendChild(cell);
+      }
+    }
+  }
+
+  function handlePieceClick(r, c) {
+    if (gameEnded) return;
+    if (gameMode === 'bot' && turn !== 'r') return;
+    if (gameMode === 'online' && turn !== myOnlineColor) return;
+
+    const p = boardState[r][c];
+    if (!p || p.color !== turn) return;
+
+    if (mustJumpPiece && (mustJumpPiece.r !== r || mustJumpPiece.c !== c)) return;
+
+    const allMoves = getAllLegalMoves(boardState, turn);
+    const pieceMoves = allMoves.filter(m => m.fromR === r && m.fromC === c);
+
+    if (pieceMoves.length > 0) {
+      selected = { r, c };
+      validMoves = pieceMoves;
+      renderBoard();
+    }
+  }
+
+  function handleMoveClick(move) {
+    if (gameMode === 'online' && conn && conn.open) {
+      conn.send({ type: 'MOVE', move: move });
+    }
+    executeMove(move, true);
+  }
+
+  function executeMove(move, isLocal) {
+    const piece = boardState[move.fromR][move.fromC];
+    boardState[move.toR][move.toC] = piece;
+    boardState[move.fromR][move.fromC] = null;
+
+    let didCapture = false;
+    if (move.captured) {
+      boardState[move.captured.r][move.captured.c] = null;
+      didCapture = true;
+    }
+
+    let becameKing = false;
+    if (!piece.king) {
+      if ((piece.color === 'r' && move.toR === 0) || (piece.color === 'b' && move.toR === 7)) {
+        piece.king = true;
+        becameKing = true;
+      }
+    }
+
+    if (didCapture && !becameKing) {
+      const nextCaptures = getPieceMoves(boardState, move.toR, move.toC, true);
+      if (nextCaptures.length > 0) {
+        mustJumpPiece = { r: move.toR, c: move.toC };
+        selected = { r: move.toR, c: move.toC };
+        validMoves = (gameMode === 'bot' && turn === 'b') || (gameMode === 'online' && turn !== myOnlineColor) ? [] : nextCaptures;
+        renderBoard();
+
+        if (gameMode === 'bot' && turn === 'b') {
+          setTimeout(() => botPlayTurn(), 450);
+        }
+        return;
+      }
+    }
+
+    mustJumpPiece = null;
+    selected = null;
+    validMoves = [];
+    turn = (turn === 'r') ? 'b' : 'r';
+
+    const nextMoves = getAllLegalMoves(boardState, turn);
+    if (nextMoves.length === 0) {
+      gameEnded = true;
+      const winner = (turn === 'r') ? 'ฝั่งดำ ⚫' : 'ฝั่งแดง 🔴';
+      statusEl.innerText = `🏆 จบเกม! ${winner} เป็นฝ่ายชนะ!`;
+      renderBoard();
+      return;
+    }
+
+    updateStatus();
+    renderBoard();
+
+    if (gameMode === 'bot' && turn === 'b' && !gameEnded) {
+      setTimeout(() => botPlayTurn(), 450);
+    }
+  }
+
+  function updateStatus() {
+    if (gameMode === 'bot') {
+      statusEl.innerText = (turn === 'r') ? '🔴 ตาของคุณ (ฝั่งแดง)' : '🤖 บอทกำลังคิด... (ฝั่งดำ)';
+    } else {
+      const isMyTurn = (turn === myOnlineColor);
+      const colorName = (turn === 'r') ? 'ฝั่งแดง 🔴' : 'ฝั่งดำ ⚫';
+      statusEl.innerText = isMyTurn ? `✨ ตาของคุณ (${colorName})` : `⏳ รอเพื่อนเดิน (${colorName})`;
+    }
+  }
+
+  function getAllLegalMoves(state, playerColor) {
+    let captures = [];
+    let normals = [];
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = state[r][c];
+        if (p && p.color === playerColor) {
+          captures.push(...getPieceMoves(state, r, c, true));
+          normals.push(...getPieceMoves(state, r, c, false));
+        }
+      }
+    }
+    return captures.length > 0 ? captures : normals;
+  }
+
+  function getPieceMoves(state, r, c, onlyCaptures) {
+    const p = state[r][c];
+    if (!p) return [];
+    let moves = [];
+    const dirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+
+    if (!p.king) {
+      for (let [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        const jr = r + dr * 2, jc = c + dc * 2;
+        const forwardDir = (p.color === 'r') ? -1 : 1;
+
+        if (onlyCaptures) {
+          if (dr === forwardDir && isInside(jr, jc)) {
+            const mid = state[nr][nc];
+            if (mid && mid.color !== p.color && !state[jr][jc]) {
+              moves.push({ fromR: r, fromC: c, toR: jr, toC: jc, captured: { r: nr, c: nc } });
+            }
+          }
+        } else {
+          if (dr === forwardDir && isInside(nr, nc) && !state[nr][nc]) {
+            moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, captured: null });
+          }
+        }
+      }
+    } else {
+      for (let [dr, dc] of dirs) {
+        let step = 1;
+        let enemyFound = null;
+
+        while (true) {
+          const nr = r + dr * step;
+          const nc = c + dc * step;
+          if (!isInside(nr, nc)) break;
+
+          const cell = state[nr][nc];
+          if (!cell) {
+            if (!enemyFound && !onlyCaptures) {
+              moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, captured: null });
+            } else if (enemyFound && onlyCaptures) {
+              moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, captured: enemyFound });
+            }
+          } else if (cell.color === p.color) {
+            break;
+          } else {
+            if (enemyFound) break;
+            enemyFound = { r: nr, c: nc };
+          }
+          step++;
+        }
+      }
+    }
+    return moves;
+  }
+
+  function isInside(r, c) {
+    return r >= 0 && r < 8 && c >= 0 && c < 8;
+  }
+
+  function botPlayTurn() {
+    if (gameEnded) return;
+    let legalMoves = mustJumpPiece
+      ? getPieceMoves(boardState, mustJumpPiece.r, mustJumpPiece.c, true)
+      : getAllLegalMoves(boardState, 'b');
+
+    if (legalMoves.length === 0) return;
+
+    let chosenMove;
+    if (botDifficulty === 'easy') {
+      chosenMove = legalMoves[Math.floor(Math.random() * legalMoves.length)];
+    } else if (botDifficulty === 'medium') {
+      chosenMove = getBestMoveMinimax(boardState, 2);
+    } else {
+      chosenMove = getBestMoveMinimax(boardState, 4);
+    }
+
+    executeMove(chosenMove, true);
+  }
+
+  function cloneBoard(state) {
+    return state.map(row => row.map(cell => cell ? { ...cell } : null));
+  }
+
+  function evaluateBoard(state) {
+    let score = 0;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = state[r][c];
+        if (!p) continue;
+        let val = p.king ? 35 : 10;
+        if (!p.king) {
+          val += (p.color === 'b') ? r : (7 - r);
+        }
+        if (c >= 2 && c <= 5 && r >= 2 && r <= 5) val += 2;
+        score += (p.color === 'b') ? val : -val;
+      }
+    }
+    return score;
+  }
+
+  function getBestMoveMinimax(state, depth) {
+    const moves = mustJumpPiece
+      ? getPieceMoves(state, mustJumpPiece.r, mustJumpPiece.c, true)
+      : getAllLegalMoves(state, 'b');
+
+    let bestScore = -Infinity;
+    let bestMoves = [];
+
+    for (let move of moves) {
+      const nextState = simulateMove(state, move);
+      const score = minimax(nextState, depth - 1, -Infinity, Infinity, false);
+      if (score > bestScore) {
+        bestScore = score;
+        bestMoves = [move];
+      } else if (score === bestScore) {
+        bestMoves.push(move);
+      }
+    }
+    return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+  }
+
+  function simulateMove(state, move) {
+    const copy = cloneBoard(state);
+    const p = copy[move.fromR][move.fromC];
+    copy[move.toR][move.toC] = p;
+    copy[move.fromR][move.fromC] = null;
+    if (move.captured) copy[move.captured.r][move.captured.c] = null;
+    if (!p.king && ((p.color === 'r' && move.toR === 0) || (p.color === 'b' && move.toR === 7))) {
+      p.king = true;
+    }
+    return copy;
+  }
+
+  function minimax(state, depth, alpha, beta, isMaximizing) {
+    const currentPlayer = isMaximizing ? 'b' : 'r';
+    const moves = getAllLegalMoves(state, currentPlayer);
+
+    if (depth === 0 || moves.length === 0) {
+      if (moves.length === 0) return isMaximizing ? -1000 : 1000;
+      return evaluateBoard(state);
+    }
+
+    if (isMaximizing) {
+      let maxEval = -Infinity;
+      for (let move of moves) {
+        const evalScore = minimax(simulateMove(state, move), depth - 1, alpha, beta, false);
+        maxEval = Math.max(maxEval, evalScore);
+        alpha = Math.max(alpha, evalScore);
+        if (beta <= alpha) break;
+      }
+      return maxEval;
+    } else {
+      let minEval = Infinity;
+      for (let move of moves) {
+        const evalScore = minimax(simulateMove(state, move), depth - 1, alpha, beta, true);
+        minEval = Math.min(minEval, evalScore);
+        beta = Math.min(beta, evalScore);
+        if (beta <= alpha) break;
+      }
+      return minEval;
+    }
+  }
 </script>
+</body>
 </html>

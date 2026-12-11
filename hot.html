@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>เกมหมากฮอสไทย (AI & ออนไลน์)</title>
+  <title>เกมหมากฮอสไทย (AI, ออนไลน์, แชท & ไมค์)</title>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body {a
+    body {
       background: #1e272e; color: #f5f6fa; display: flex; flex-direction: column;
       align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 15px;
     }
-    h1 { margin: 0 0 15px 0; font-size: 28px; color: #fbc531; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+    h1 { margin: 0 0 15px 0; font-size: 26px; color: #fbc531; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); text-align: center; }
     
     /* กล่องเมนูหลัก */
     #menu-screen, #online-lobby {
@@ -23,6 +23,7 @@
       font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; color: white;
     }
     .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     .btn-easy { background: #4cd137; }
     .btn-med { background: #e1b12c; }
     .btn-hard { background: #e84118; }
@@ -35,18 +36,36 @@
     }
 
     /* หน้าจอเกม */
-    #game-screen { display: none; flex-direction: column; align-items: center; }
+    #game-screen { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 460px; }
+    
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      gap: 8px; margin-bottom: 10px;
+    }
     #status-bar {
-      background: #2f3640; padding: 10px 20px; border-radius: 8px; margin-bottom: 12px;
-      font-size: 18px; font-weight: bold; min-width: 320px; text-align: center;
+      flex: 1; background: #2f3640; padding: 10px 14px; border-radius: 8px;
+      font-size: 16px; font-weight: bold; text-align: center;
       border-left: 5px solid #fbc531;
     }
+    .icon-btn {
+      background: #2f3640; border: 2px solid #485460; color: white; border-radius: 8px;
+      padding: 10px 12px; font-size: 18px; cursor: pointer; transition: 0.2s;
+    }
+    .icon-btn:hover { border-color: #fbc531; }
+    .icon-btn.mic-on { background: #e84118; border-color: #ff5e57; animation: pulse 1.5s infinite; }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(232, 65, 24, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(232, 65, 24, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(232, 65, 24, 0); }
+    }
+
     #board {
-      display: grid; grid-template-columns: repeat(8, 45px); grid-template-rows: repeat(8, 45px);
+      display: grid; grid-template-columns: repeat(8, 43px); grid-template-rows: repeat(8, 43px);
       border: 6px solid #4a3525; border-radius: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.6);
     }
     @media (min-width: 500px) {
-      #board { grid-template-columns: repeat(8, 56px); grid-template-rows: repeat(8, 56px); }
+      #board { grid-template-columns: repeat(8, 54px); grid-template-rows: repeat(8, 54px); }
     }
     .cell {
       width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
@@ -73,6 +92,46 @@
       content: ''; width: 35%; height: 35%; background: rgba(76, 209, 55, 0.85);
       border-radius: 50%; box-shadow: 0 0 8px #4cd137;
     }
+
+    /* กล่องแชทออนไลน์ */
+    #chat-container {
+      width: 100%; background: #2f3640; border-radius: 10px; margin-top: 12px;
+      padding: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: none; flex-direction: column;
+    }
+    .chat-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; color: #fbc531; margin-bottom: 6px; font-weight: bold;
+    }
+    #voice-status { font-size: 12px; color: #4cd137; font-weight: normal; }
+    #chat-messages {
+      height: 120px; overflow-y: auto; background: #1e272e; border-radius: 6px;
+      padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .msg { padding: 6px 10px; border-radius: 8px; max-width: 82%; word-wrap: break-word; line-height: 1.3; }
+    .msg.me { background: #00a8ff; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+    .msg.peer { background: #485460; color: #f5f6fa; align-self: flex-start; border-bottom-left-radius: 2px; }
+    .msg.sys { background: transparent; color: #fbc531; align-self: center; font-size: 12px; font-style: italic; }
+
+    .quick-emojis {
+      display: flex; gap: 6px; margin-bottom: 6px; justify-content: space-between;
+    }
+    .emoji-btn {
+      flex: 1; background: #353b48; border: 1px solid #485460; border-radius: 6px;
+      padding: 4px; font-size: 16px; cursor: pointer;
+    }
+    .emoji-btn:hover { background: #485460; }
+
+    .chat-input-row { display: flex; gap: 6px; }
+    #chat-input {
+      flex: 1; padding: 8px 12px; margin: 0; border-radius: 6px; border: 1px solid #485460;
+      background: #1e272e; color: white; font-size: 14px; text-align: left; letter-spacing: normal;
+    }
+    #btn-send-chat {
+      background: #00a8ff; color: white; border: none; border-radius: 6px;
+      padding: 0 14px; font-weight: bold; cursor: pointer;
+    }
+
     .hidden { display: none !important; }
     .room-code-box {
       background: #1e272e; padding: 15px; border-radius: 8px; font-size: 26px;
@@ -93,7 +152,7 @@
     
     <hr style="border-color: #485460; margin: 20px 0;">
     <h3>🌐 เล่นออนไลน์กับเพื่อน</h3>
-    <button class="btn btn-online" onclick="openOnlineLobby()">เข้าสู่โหมดออนไลน์</button>
+    <button class="btn btn-online" onclick="openOnlineLobby()">เข้าสู่โหมดออนไลน์ (แชท + ไมค์)</button>
   </div>
 
   <!-- 2. หน้าล็อบบี้ออนไลน์ -->
@@ -118,15 +177,132 @@
 
   <!-- 3. หน้ากระดานเกม -->
   <div id="game-screen">
-    <div id="status-bar">ตาเดิน: ฝั่งแดง</div>
+    <div class="top-bar">
+      <div id="status-bar">ตาเดิน: ฝั่งแดง</div>
+      <button class="icon-btn" id="btn-sound" onclick="toggleSound()" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
+      <button class="icon-btn hidden" id="btn-mic" onclick="toggleMic()" title="เปิด/ปิดไมโครโฟนคุยกับเพื่อน">🎙️</button>
+    </div>
+
     <div id="board"></div>
-    <div style="display: flex; gap: 10px; width: 100%; max-width: 450px;">
+
+    <!-- กล่องแชทสำหรับโหมดออนไลน์ -->
+    <div id="chat-container">
+      <div class="chat-header">
+        <span>💬 แชทกับคู่แข่ง</span>
+        <span id="voice-status">🎙️ ไมค์: ปิดอยู่</span>
+      </div>
+      <div id="chat-messages"></div>
+      <div class="quick-emojis">
+        <button class="emoji-btn" onclick="sendQuickChat('สวัสดีครับ 👋')">👋 หวัดดี</button>
+        <button class="emoji-btn" onclick="sendQuickChat('เดินสวย! 👏')">👏 สวย</button>
+        <button class="emoji-btn" onclick="sendQuickChat('คิดแป๊บนะ 🤔')">🤔 คิดแป๊บ</button>
+        <button class="emoji-btn" onclick="sendQuickChat('ยอมแพ้แล้ว 😂')">😂 ยอมๆ</button>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="พิมพ์ข้อความ..." onkeypress="if(event.key==='Enter') sendChat()">
+        <button id="btn-send-chat" onclick="sendChat()">ส่ง</button>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; width: 100%; margin-top: 4px;">
       <button class="btn btn-med" id="btn-restart" onclick="restartCurrentGame()">🔄 เริ่มเกมใหม่</button>
       <button class="btn btn-back" style="margin-top: 10px;" onclick="backToMenu()">🏠 หน้าหลัก</button>
     </div>
   </div>
 
+  <!-- ตัวเล่นเสียงสำหรับคุยไมค์ออนไลน์ -->
+  <audio id="remote-audio" autoplay playsinline></audio>
+
 <script>
+  // --- ระบบเสียงเอฟเฟกต์ (Web Audio API - ไม่ต้องพึ่งไฟล์เสียงภายนอก) ---
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('btn-sound').innerText = soundEnabled ? '🔊' : '🔇';
+    if (soundEnabled) playSound('click');
+  }
+
+  function playSound(type) {
+    if (!soundEnabled) return;
+    try {
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      } else if (type === 'move') {
+        // เสียงวางหมากลงกระดานไม้
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'capture') {
+        // เสียงกินหมาก (2 จังหวะหนักแน่น)
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(380, now + 0.14);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === 'king') {
+        // เสียงเข้าฮอส (โน้ตไต่ขึ้น)
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(554.37, now + 0.08);
+        osc.frequency.setValueAtTime(659.25, now + 0.16);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      } else if (type === 'win') {
+        // เสียงชนะเกม
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.12);
+        osc.frequency.setValueAtTime(783.99, now + 0.24);
+        osc.frequency.setValueAtTime(1046.50, now + 0.36);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      } else if (type === 'chat') {
+        // เสียงแจ้งเตือนข้อความแชท
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1174.66, now + 0.06);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+    } catch (e) {}
+  }
+
+  // --- ตัวแปรระบบเกม ---
   let boardState = [];
   let turn = 'r';
   let selected = null;
@@ -134,11 +310,18 @@
   let mustJumpPiece = null;
   let gameEnded = false;
 
+  // --- ตัวแปรโหมดการเล่น & ออนไลน์ ---
   let gameMode = 'bot';
   let botDifficulty = 'medium';
   let myOnlineColor = 'r';
   let peer = null;
   let conn = null;
+  let remotePeerId = null;
+
+  // --- ตัวแปรระบบไมโครโฟน (Voice Chat) ---
+  let localStream = null;
+  let activeCall = null;
+  let isMicOn = false;
 
   const boardEl = document.getElementById('board');
   const statusEl = document.getElementById('status-bar');
@@ -154,28 +337,39 @@
   }
 
   function backToMenu() {
-    if (peer) { peer.destroy(); peer = null; conn = null; }
+    stopMic();
+    if (peer) { peer.destroy(); peer = null; conn = null; remotePeerId = null; }
     showScreen('menu-screen');
   }
 
+  // --- เริ่มเกมโหมดบอท ---
   function startBotGame(diff) {
+    initAudio();
+    playSound('click');
     gameMode = 'bot';
     botDifficulty = diff;
     document.getElementById('btn-restart').style.display = 'block';
+    document.getElementById('chat-container').style.display = 'none';
+    document.getElementById('btn-mic').classList.add('hidden');
     showScreen('game-screen');
     initBoard();
   }
 
   function restartCurrentGame() {
+    playSound('click');
     if (gameMode === 'bot') {
       initBoard();
     } else if (gameMode === 'online' && conn && conn.open) {
       initBoard();
       conn.send({ type: 'RESTART' });
+      appendChatMessage('คุณได้เริ่มกระดานใหม่', 'sys');
     }
   }
 
+  // --- ระบบออนไลน์ (PeerJS) ---
   function openOnlineLobby() {
+    initAudio();
+    playSound('click');
     showScreen('online-lobby');
     document.getElementById('host-wait-area').classList.add('hidden');
     document.getElementById('btn-create-room').disabled = false;
@@ -184,12 +378,15 @@
   }
 
   function createRoom() {
+    playSound('click');
     const code = Math.floor(1000 + Math.random() * 9000).toString();
     const peerId = 'krock-hot-' + code;
     document.getElementById('btn-create-room').disabled = true;
     document.getElementById('online-error').innerText = 'กำลังสร้างห้อง...';
 
     peer = new Peer(peerId);
+    setupIncomingCallHandler();
+
     peer.on('open', () => {
       document.getElementById('online-error').innerText = '';
       document.getElementById('host-wait-area').classList.remove('hidden');
@@ -198,11 +395,11 @@
 
     peer.on('connection', (connection) => {
       conn = connection;
+      remotePeerId = connection.peer;
       myOnlineColor = 'r';
       gameMode = 'online';
       setupConnectionHandlers();
-      showScreen('game-screen');
-      initBoard();
+      enterOnlineGameUI();
     });
 
     peer.on('error', () => {
@@ -212,6 +409,7 @@
   }
 
   function joinRoom() {
+    playSound('click');
     const code = document.getElementById('join-code-input').value.trim();
     if (code.length !== 4) {
       document.getElementById('online-error').innerText = 'กรุณากรอกรหัสห้อง 4 หลัก';
@@ -219,19 +417,32 @@
     }
     document.getElementById('online-error').innerText = 'กำลังเชื่อมต่อ...';
     peer = new Peer();
+    setupIncomingCallHandler();
+
     peer.on('open', () => {
-      conn = peer.connect('krock-hot-' + code);
+      const targetId = 'krock-hot-' + code;
+      conn = peer.connect(targetId);
       conn.on('open', () => {
+        remotePeerId = targetId;
         myOnlineColor = 'b';
         gameMode = 'online';
         setupConnectionHandlers();
-        showScreen('game-screen');
-        initBoard();
+        enterOnlineGameUI();
       });
       conn.on('error', () => {
         document.getElementById('online-error').innerText = 'ไม่พบห้องนี้ หรือห้องเต็มแล้ว';
       });
     });
+  }
+
+  function enterOnlineGameUI() {
+    playSound('king');
+    document.getElementById('chat-container').style.display = 'flex';
+    document.getElementById('chat-messages').innerHTML = '';
+    document.getElementById('btn-mic').classList.remove('hidden');
+    appendChatMessage('เชื่อมต่อสำเร็จ! พิมพ์แชทหรือกดปุ่ม 🎙️ เพื่อเปิดไมค์คุยได้เลย', 'sys');
+    showScreen('game-screen');
+    initBoard();
   }
 
   function setupConnectionHandlers() {
@@ -240,14 +451,122 @@
         executeMove(data.move, false);
       } else if (data.type === 'RESTART') {
         initBoard();
+        appendChatMessage('คู่แข่งได้เริ่มกระดานใหม่', 'sys');
+      } else if (data.type === 'CHAT') {
+        playSound('chat');
+        appendChatMessage(data.text, 'peer');
+      } else if (data.type === 'MIC_STATUS') {
+        document.getElementById('voice-status').innerText = data.isOn
+          ? '🔊 คู่แข่งเปิดไมค์อยู่'
+          : (isMicOn ? '🎙️ ไมค์ของคุณ: เปิดอยู่' : '🎙️ ไมค์: ปิดอยู่');
       }
     });
     conn.on('close', () => {
+      stopMic();
       alert('ผู้เล่นอีกฝั่งออกจากห้องแล้ว');
       backToMenu();
     });
   }
 
+  // --- ระบบแชทข้อความ ---
+  function sendChat() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text || !conn || !conn.open) return;
+
+    conn.send({ type: 'CHAT', text: text });
+    appendChatMessage(text, 'me');
+    input.value = '';
+  }
+
+  function sendQuickChat(text) {
+    if (!conn || !conn.open) return;
+    conn.send({ type: 'CHAT', text: text });
+    appendChatMessage(text, 'me');
+  }
+
+  function appendChatMessage(text, senderType) {
+    const box = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = 'msg ' + senderType;
+    div.innerText = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // --- ระบบไมโครโฟน (WebRTC Audio Call via PeerJS) ---
+  function setupIncomingCallHandler() {
+    if (!peer) return;
+    peer.on('call', (call) => {
+      // รับสายเสียงจากเพื่อนอัตโนมัติ (ถ้าเราเปิดไมค์อยู่ให้ส่งเสียงเราไปด้วย ถ้าไม่เปิดให้รับฟังอย่างเดียว)
+      call.answer(localStream || undefined);
+      call.on('stream', (remoteStream) => {
+        const audioEl = document.getElementById('remote-audio');
+        audioEl.srcObject = remoteStream;
+      });
+      activeCall = call;
+    });
+  }
+
+  async function toggleMic() {
+    if (!peer || !remotePeerId) return;
+    const micBtn = document.getElementById('btn-mic');
+    const voiceStatus = document.getElementById('voice-status');
+
+    if (!isMicOn) {
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        isMicOn = true;
+        micBtn.classList.add('mic-on');
+        micBtn.innerText = '🔴';
+        voiceStatus.innerText = '🎙️ ไมค์ของคุณ: เปิดอยู่';
+
+        // โทรเสียงไปหาเพื่อนเพื่อส่งสัญญาณไมค์
+        const call = peer.call(remotePeerId, localStream);
+        call.on('stream', (remoteStream) => {
+          const audioEl = document.getElementById('remote-audio');
+          audioEl.srcObject = remoteStream;
+        });
+        activeCall = call;
+
+        if (conn && conn.open) {
+          conn.send({ type: 'MIC_STATUS', isOn: true });
+          appendChatMessage('คุณเปิดไมโครโฟนแล้ว', 'sys');
+        }
+      } catch (err) {
+        alert('ไม่สามารถเปิดไมโครโฟนได้ กรุณาอนุญาตการใช้ไมโครโฟนบนเบราว์เซอร์ (ต้องเปิดผ่าน HTTPS หรือ GitHub Pages)');
+      }
+    } else {
+      stopMic();
+      if (conn && conn.open) {
+        conn.send({ type: 'MIC_STATUS', isOn: false });
+        appendChatMessage('คุณปิดไมโครโฟนแล้ว', 'sys');
+      }
+    }
+  }
+
+  function stopMic() {
+    if (localStream) {
+      localStream.getTracks().forEach(track => track.stop());
+      localStream = null;
+    }
+    if (activeCall) {
+      activeCall.close();
+      activeCall = null;
+    }
+    isMicOn = false;
+    const micBtn = document.getElementById('btn-mic');
+    const voiceStatus = document.getElementById('voice-status');
+    if (micBtn) {
+      micBtn.classList.remove('mic-on');
+      micBtn.innerText = '🎙️';
+    }
+    if (voiceStatus) {
+      voiceStatus.innerText = '🎙️ ไมค์: ปิดอยู่';
+    }
+  }
+
+  // --- ตั้งค่ากระดานเริ่มต้น ---
   function initBoard() {
     boardState = Array(8).fill(null).map(() => Array(8).fill(null));
     for (let r = 0; r < 2; r++) {
@@ -269,6 +588,7 @@
     renderBoard();
   }
 
+  // --- วาดกระดาน ---
   function renderBoard() {
     boardEl.innerHTML = '';
     const flip = (gameMode === 'online' && myOnlineColor === 'b');
@@ -321,6 +641,7 @@
     const pieceMoves = allMoves.filter(m => m.fromR === r && m.fromC === c);
 
     if (pieceMoves.length > 0) {
+      playSound('click');
       selected = { r, c };
       validMoves = pieceMoves;
       renderBoard();
@@ -353,6 +674,15 @@
       }
     }
 
+    // เล่นเสียงตามเหตุการณ์ที่เกิดขึ้น
+    if (becameKing) {
+      playSound('king');
+    } else if (didCapture) {
+      playSound('capture');
+    } else {
+      playSound('move');
+    }
+
     if (didCapture && !becameKing) {
       const nextCaptures = getPieceMoves(boardState, move.toR, move.toC, true);
       if (nextCaptures.length > 0) {
@@ -376,6 +706,7 @@
     const nextMoves = getAllLegalMoves(boardState, turn);
     if (nextMoves.length === 0) {
       gameEnded = true;
+      playSound('win');
       const winner = (turn === 'r') ? 'ฝั่งดำ ⚫' : 'ฝั่งแดง 🔴';
       statusEl.innerText = `🏆 จบเกม! ${winner} เป็นฝ่ายชนะ!`;
       renderBoard();

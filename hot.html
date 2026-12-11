@@ -21,6 +21,7 @@
     .btn {
       display: block; width: 100%; padding: 12px; margin: 10px 0; border: none; border-radius: 8px;
       font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; color: white;
+      text-decoration: none; text-align: center;
     }
     .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
@@ -29,6 +30,7 @@
     .btn-hard { background: #e84118; }
     .btn-online { background: #00a8ff; }
     .btn-back { background: #7f8fa6; margin-top: 15px; }
+    .btn-home-hub { background: #57606f; border: 1px solid #747d8c; margin-top: 16px; }
     
     input[type="text"] {
       width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 2px solid #7f8fa6;
@@ -153,6 +155,9 @@
     <hr style="border-color: #485460; margin: 20px 0;">
     <h3>🌐 เล่นออนไลน์กับเพื่อน</h3>
     <button class="btn btn-online" onclick="openOnlineLobby()">เข้าสู่โหมดออนไลน์ (แชท + ไมค์)</button>
+
+    <hr style="border-color: #485460; margin: 20px 0;">
+    <a href="index.html" class="btn btn-home-hub">🏠 กลับหน้ารวมเกม</a>
   </div>
 
   <!-- 2. หน้าล็อบบี้ออนไลน์ -->
@@ -172,7 +177,8 @@
     <button class="btn btn-easy" onclick="joinRoom()">🚪 เข้าร่วมห้อง</button>
     <p id="online-error" style="color: #ff5e57; font-size: 14px;"></p>
 
-    <button class="btn btn-back" onclick="backToMenu()">⬅️ กลับหน้าหลัก</button>
+    <button class="btn btn-back" onclick="backToMenu()">⬅️ กลับเมนูหมากฮอส</button>
+    <a href="index.html" class="btn btn-home-hub" style="margin-top: 8px;">🏠 กลับหน้ารวมเกม</a>
   </div>
 
   <!-- 3. หน้ากระดานเกม -->
@@ -206,15 +212,15 @@
 
     <div style="display: flex; gap: 10px; width: 100%; margin-top: 4px;">
       <button class="btn btn-med" id="btn-restart" onclick="restartCurrentGame()">🔄 เริ่มเกมใหม่</button>
-      <button class="btn btn-back" style="margin-top: 10px;" onclick="backToMenu()">🏠 หน้าหลัก</button>
+      <button class="btn btn-back" style="margin-top: 10px;" onclick="backToMenu()">⬅️ เมนูหมากฮอส</button>
     </div>
+    <a href="index.html" class="btn btn-home-hub" style="margin-top: 2px;">🏠 กลับหน้ารวมเกม</a>
   </div>
 
   <!-- ตัวเล่นเสียงสำหรับคุยไมค์ออนไลน์ -->
   <audio id="remote-audio" autoplay playsinline></audio>
 
 <script>
-  // --- ระบบเสียงเอฟเฟกต์ (Web Audio API - ไม่ต้องพึ่งไฟล์เสียงภายนอก) ---
   let soundEnabled = true;
   let audioCtx = null;
 
@@ -251,7 +257,6 @@
         osc.start(now);
         osc.stop(now + 0.06);
       } else if (type === 'move') {
-        // เสียงวางหมากลงกระดานไม้
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(220, now);
         osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
@@ -260,7 +265,6 @@
         osc.start(now);
         osc.stop(now + 0.09);
       } else if (type === 'capture') {
-        // เสียงกินหมาก (2 จังหวะหนักแน่น)
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(180, now);
         osc.frequency.exponentialRampToValueAtTime(380, now + 0.14);
@@ -269,7 +273,6 @@
         osc.start(now);
         osc.stop(now + 0.15);
       } else if (type === 'king') {
-        // เสียงเข้าฮอส (โน้ตไต่ขึ้น)
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(440, now);
         osc.frequency.setValueAtTime(554.37, now + 0.08);
@@ -279,7 +282,6 @@
         osc.start(now);
         osc.stop(now + 0.32);
       } else if (type === 'win') {
-        // เสียงชนะเกม
         osc.type = 'sine';
         osc.frequency.setValueAtTime(523.25, now);
         osc.frequency.setValueAtTime(659.25, now + 0.12);
@@ -290,7 +292,6 @@
         osc.start(now);
         osc.stop(now + 0.6);
       } else if (type === 'chat') {
-        // เสียงแจ้งเตือนข้อความแชท
         osc.type = 'sine';
         osc.frequency.setValueAtTime(880, now);
         osc.frequency.setValueAtTime(1174.66, now + 0.06);
@@ -302,7 +303,6 @@
     } catch (e) {}
   }
 
-  // --- ตัวแปรระบบเกม ---
   let boardState = [];
   let turn = 'r';
   let selected = null;
@@ -310,7 +310,6 @@
   let mustJumpPiece = null;
   let gameEnded = false;
 
-  // --- ตัวแปรโหมดการเล่น & ออนไลน์ ---
   let gameMode = 'bot';
   let botDifficulty = 'medium';
   let myOnlineColor = 'r';
@@ -318,7 +317,6 @@
   let conn = null;
   let remotePeerId = null;
 
-  // --- ตัวแปรระบบไมโครโฟน (Voice Chat) ---
   let localStream = null;
   let activeCall = null;
   let isMicOn = false;
@@ -342,7 +340,6 @@
     showScreen('menu-screen');
   }
 
-  // --- เริ่มเกมโหมดบอท ---
   function startBotGame(diff) {
     initAudio();
     playSound('click');
@@ -366,7 +363,6 @@
     }
   }
 
-  // --- ระบบออนไลน์ (PeerJS) ---
   function openOnlineLobby() {
     initAudio();
     playSound('click');
@@ -468,7 +464,6 @@
     });
   }
 
-  // --- ระบบแชทข้อความ ---
   function sendChat() {
     const input = document.getElementById('chat-input');
     const text = input.value.trim();
@@ -494,11 +489,9 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  // --- ระบบไมโครโฟน (WebRTC Audio Call via PeerJS) ---
   function setupIncomingCallHandler() {
     if (!peer) return;
     peer.on('call', (call) => {
-      // รับสายเสียงจากเพื่อนอัตโนมัติ (ถ้าเราเปิดไมค์อยู่ให้ส่งเสียงเราไปด้วย ถ้าไม่เปิดให้รับฟังอย่างเดียว)
       call.answer(localStream || undefined);
       call.on('stream', (remoteStream) => {
         const audioEl = document.getElementById('remote-audio');
@@ -521,7 +514,6 @@
         micBtn.innerText = '🔴';
         voiceStatus.innerText = '🎙️ ไมค์ของคุณ: เปิดอยู่';
 
-        // โทรเสียงไปหาเพื่อนเพื่อส่งสัญญาณไมค์
         const call = peer.call(remotePeerId, localStream);
         call.on('stream', (remoteStream) => {
           const audioEl = document.getElementById('remote-audio');
@@ -534,7 +526,7 @@
           appendChatMessage('คุณเปิดไมโครโฟนแล้ว', 'sys');
         }
       } catch (err) {
-        alert('ไม่สามารถเปิดไมโครโฟนได้ กรุณาอนุญาตการใช้ไมโครโฟนบนเบราว์เซอร์ (ต้องเปิดผ่าน HTTPS หรือ GitHub Pages)');
+        alert('ไม่สามารถเปิดไมโครโฟนได้ กรุณาอนุญาตการใช้ไมโครโฟนบนเบราว์เซอร์');
       }
     } else {
       stopMic();
@@ -566,7 +558,6 @@
     }
   }
 
-  // --- ตั้งค่ากระดานเริ่มต้น ---
   function initBoard() {
     boardState = Array(8).fill(null).map(() => Array(8).fill(null));
     for (let r = 0; r < 2; r++) {
@@ -588,7 +579,6 @@
     renderBoard();
   }
 
-  // --- วาดกระดาน ---
   function renderBoard() {
     boardEl.innerHTML = '';
     const flip = (gameMode === 'online' && myOnlineColor === 'b');
@@ -674,7 +664,6 @@
       }
     }
 
-    // เล่นเสียงตามเหตุการณ์ที่เกิดขึ้น
     if (becameKing) {
       playSound('king');
     } else if (didCapture) {

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<title>เกมหมากฮอส</title>
+<style>
+  body { font-family: sans-serif; text-align: center; background: #eee; }
+  #board { display: grid; grid-template-columns: repeat(8, 48px); width: 384px; margin: 20px auto; }
+  .cell { width: 48px; height: 48px; display: grid; place-items: center; font-size: 32px; cursor: pointer; }
+  .dark { background: #75543a; } .light { background: #ead8b5; }
+  .selected { outline: 3px solid #ff0; outline-offset: -3px; }
+  .target { background: #80b878; }
+</style>
+
+<h2>เกมหมากฮอส</h2>
+<p id="status"></p>
+<div id="board"></div>
+<button onclick="start()">เริ่มเกมใหม่</button>
+
+<script>
+let pieces, turn, selected, locked, ended;
+const board = document.querySelector("#board");
+const statusText = document.querySelector("#status");
+const key = (r,c) => `${r},${c}`;
+const get = (r,c) => pieces[key(r,c)];
+const inside = (r,c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+function start() {
+  pieces = {}; turn = "r"; selected = null; locked = false; ended = false;
+  for (let r=0; r<3; r++) for (let c=0; c<8; c++)
+    if ((r+c)%2) pieces[key(r,c)] = {s:"b", k:false};
+  for (let r=5; r<8; r++) for (let c=0; c<8; c++)
+    if ((r+c)%2) pieces[key(r,c)] = {s:"r", k:false};
+  draw();
+}
+
+function moves(r,c,capturesOnly=false) {
+  const p = get(r,c), out = [];
+  const dirs = p.k ? [-1,1] : [p.s==="r" ? -1 : 1];
+  for (const dr of dirs) for (const dc of [-1,1]) {
+    const nr=r+dr, nc=c+dc;
+    if (!inside(nr,nc)) continue;
+    const other=get(nr,nc);
+    if (other && other.s!==p.s) {
+      const lr=nr+dr, lc=nc+dc;
+      if (inside(lr,lc) && !get(lr,lc))
+        out.push({r:lr,c:lc,cap:key(nr,nc)});
+    } else if (!other && !capturesOnly) out.push({r:nr,c:nc});
+  }
+  return out;
+}
+
+function hasCapture(side) {
+  return Object.entries(pieces).some(([pos,p]) =>
+    p.s===side && moves(...pos.split(",").map(Number),true).length);
+}
+
+function draw() {
+  board.innerHTML="";
+  const forced = hasCapture(turn);
+  const options = selected ? moves(...selected,forced) : [];
+  for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
+    const cell=document.createElement("div");
+    cell.className="cell "+((r+c)%2 ? "dark":"light");
+    const p=get(r,c), target=options.find(m=>m.r===r&&m.c===c);
+    if (selected?.[0]===r && selected?.[1]===c) cell.classList.add("selected");
+    if (target) cell.classList.add("target");
+    if (p) cell.textContent=(p.s==="r"?"🔴":"⚫")+(p.k?"👑":"");
+    cell.onclick=()=>click(r,c);
+    board.appendChild(cell);
+  }
+  statusText.textContent=ended ? statusText.textContent :
+    `ตาของ${turn==="r"?"แดง":"ดำ"}${forced?" — ต้องกินหมากถ้าทำได้":""}`;
+}
+
+function click(r,c) {
+  if (ended) return;
+  const p=get(r,c);
+  const forced=hasCapture(turn);
+  const option=selected && moves(...selected,forced).find(m=>m.r===r&&m.c===c);
+
+  if (option) {
+    const [sr,sc]=selected, piece=get(sr,sc);
+    delete pieces[key(sr,sc)];
+    if (option.cap) delete pieces[option.cap];
+    piece.k ||= (piece.s==="r" ? r===0 : r===7);
+    pieces[key(r,c)]=piece;
+
+    const more=option.cap && !piece.k && moves(r,c,true).length;
+    if (more) { selected=[r,c]; locked=true; }
+    else { selected=null; locked=false; turn=turn==="r"?"b":"r"; }
+
+    if (!Object.values(pieces).some(x=>x.s!==turn)) {
+      ended=true;
+      statusText.textContent=`ฝ่าย${turn==="r"?"แดง":"ดำ"}ชนะ!`;
+    }
+    draw();
+  } else if (p && p.s===turn && !locked) {
+    selected=[r,c]; draw();
+  } else if (!locked) {
+    selected=null; draw();
+  }
+}
+start();
+</script>
+</html>

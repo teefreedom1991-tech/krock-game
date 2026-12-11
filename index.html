@@ -215,14 +215,14 @@ background-size: 100% 100%, 28px 28px, 28px 28px;
     <p>จับคู่ไพ่ประลองไหวพริบ สนุกเพลินทั้งวง</p>
   </div>
 </a>
-       
-      <a href="hot.html" class="game-card" style="background: linear-gradient(135deg, #f39c12, #d35400) !important; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; padding: 20px 22px !important; text-align: left !important; min-height: auto !important; height: auto !important;">
-      <div class="game-icon" style="font-size: 2.2rem !important; margin: 0 16px 0 0 !important; line-height: 1 !important;">♟️</div>
-      <div class="game-info" style="text-align: left !important;">
-        <h2 style="text-align: left !important; margin: 0 0 4px 0 !important;">หมากฮอสไทย</h2>
-        <p style="text-align: left !important; margin: 0 !important;">ดวลบอท 3 ระดับ หรือออนไลน์กับเพื่อน!</p>
+   <a href="hot.html" class="game-card" style="background: linear-gradient(135deg, #f39c12, #d35400);">
+      <div class="game-icon">♟️</div>
+      <div class="game-info">
+        <h2>หมากฮอสไทย</h2>
+        <p>ดวลบอท 3 ระดับ หรือออนไลน์กับเพื่อน!</p>
       </div>
-    </a>
+    </a>       
+     
 
   </div>
   <div class="extra-actions"> 
@@ -303,10 +303,10 @@ background-size: 100% 100%, 28px 28px, 28px 28px;
   👀 ยอดผู้เข้าชมเว็บ: <span id="visit-count" style="color: #fbc531; font-weight: bold;">...</span> ครั้ง
 </div>
 <script>
-  fetch('https://counterapi.dev' + '/v1/krock-game/visits/up')
+  fetch('https://jasoncameron.dev' + '/hit/krock-game-vercel/visits')
     .then(r => r.json())
-    .then(d => document.getElementById('visit-count').innerText = d.count.toLocaleString())
-    .catch(() => document.getElementById('visit-count').innerText = '150+');
+    .then(d => document.getElementById('visit-count').innerText = d.value.toLocaleString())
+    .catch(() => document.getElementById('visit-count').innerText = '1');
 </script>
 </body>
 </html>

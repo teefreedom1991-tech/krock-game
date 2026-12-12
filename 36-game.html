@@ -872,8 +872,9 @@ function finalizeDraw() {
     }
   });
 
-let winningSafeIds = []; // กลุ่มที่มีคนซื้อ + จ่ายแล้วไม่ขาดทุน
-  let allSafeIds = [];     // กลุ่มทั้งหมดที่จ่ายแล้วไม่ขาดทุน (รวมตัวที่ไม่มีคนซื้อ)
+ let winningSafeIds = []; // กลุ่มที่มีคนซื้อ + จ่ายแล้วไม่ขาดทุน
+  let allSafeIds = [];     // กลุ่มทั้งหมดที่จ่ายแล้วไม่ขาดทุน (รวมตัวที่ไม่มีคนซื้อ)
+  const maxAllowedPayout = totalPool;
 
   for (let i = 1; i <= 36; i++) {
     const potentialPayout = itemTotals[i] * PAYOUT_RATE;
@@ -1315,7 +1316,7 @@ function startDailyAutoDrawClock() {
 
     const today18 = new Date(now);
     today18.setHours(18, 0, 0, 0);
-
+    const isPast18Today = now.getTime() >= today18.getTime();
     const dd = String(now.getDate()).padStart(2, '0');
     const mm = String(now.getMonth() + 1).padStart(2, '0');
     const isLatestResultToday = state.lastResult && state.lastResult.time && state.lastResult.time.startsWith(dd + '/' + mm);

@@ -431,7 +431,17 @@
           </table>
         </div>
       </div>
-
+<div class="panel" style="border: 1px solid #10b981; background: rgba(16, 185, 129, 0.08);">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <div style="font-size: 13px; color: #a7f3d0;">💰 กำไรสะสมเจ้ามือ (ทุนสำรองปล่อยรางวัล)</div>
+      <div id="adminHouseProfitDisplay" style="font-size: 22px; font-weight: bold; color: #34d399; margin-top: 4px;">0 ฿</div>
+    </div>
+    <button type="button" onclick="resetHouseProfit()" style="background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;">
+      รีเซ็ตยอด
+    </button>
+  </div>
+</div>
       <div class="panel">
         <div class="panel-title"><span>💰 เติม / หักเครดิตลูกค้าโดยตรง</span></div>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; align-items:end;">
@@ -1057,7 +1067,14 @@ function renderCart() {
   }).join('');
   document.getElementById('cartTotal').textContent = total.toLocaleString();
 }
-
+function resetHouseProfit() {
+  if (!confirm('ต้องการรีเซ็ตยอดกำไรสะสมเจ้ามือกลับเป็น 0 ใช่หรือไม่?')) return;
+  const state = loadState();
+  state.houseProfit = 0;
+  saveState(state);
+  renderAll();
+  showToast('🔄 รีเซ็ตยอดกำไรสะสมเรียบร้อยแล้ว');
+}
 function renderAll() {
   if (!currentUser) return;
   const state = loadState();
@@ -1076,7 +1093,13 @@ function renderAll() {
 
   document.getElementById('playerView').classList.toggle('hidden', isAdmin);
   document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
-
+// อัปเดตตัวเลขกำไรสะสมเจ้ามือบนหน้าแอดมิน
+const profitEl = document.getElementById('adminHouseProfitDisplay');
+if (profitEl) {
+  const currentProfit = state.houseProfit || 0;
+  profitEl.textContent = currentProfit.toLocaleString() + ' ฿';
+  profitEl.style.color = currentProfit >= 0 ? '#34d399' : '#f87171';
+}
   if (!isAdmin) {
     renderBoard();
     renderCart();

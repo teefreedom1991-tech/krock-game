@@ -202,6 +202,16 @@
       <div class="result-big" id="lastResultDisplay">⏳ รอแอดมินหมุนออกรางวัล</div>
       <div style="font-size:0.8rem; color:var(--muted);">* เมื่อออกรางวัล ระบบจะตรวจโพยและจ่ายเงินเข้าเครดิตอัตโนมัติ (แทง 1 จ่าย 30)</div>
     </div>
+      <!-- สถิติผลรางวัลย้อนหลัง -->
+    <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;">
+      <div style="font-size: 13px; font-weight: 600; color: #fbbf24; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+        <span>📊 สถิติผลรางวัลย้อนหลัง (15 งวดล่าสุด)</span>
+        <span style="font-size: 11px; color: #94a3b8; font-weight: normal;">เลื่อนซ้าย-ขวาได้</span>
+      </div>
+      <div id="drawHistoryList" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
+        <span style="color: #64748b; font-size: 12px;">ยังไม่มีประวัติการออกรางวัล</span>
+      </div>
+    </div>
 <div style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
       <span style="font-size:0.88rem; color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.)</span>
       <b id="dailyCountdownTimer" class="text-primary" style="font-size:1.05rem; letter-spacing:1px;">00:00:00</b>
@@ -933,6 +943,9 @@ function finalizeDraw() {
   });
 
   state.lastResult = { round: currentRound, itemId: winId, time: nowStr() };
+    if (!Array.isArray(state.drawHistory)) state.drawHistory = [];
+  state.drawHistory.unshift({ round: currentRound, itemId: winId, time: nowStr() });
+  if (state.drawHistory.length > 20) state.drawHistory = state.drawHistory.slice(0, 20);
   state.round = currentRound + 1;
   state.isOpen = true;
   saveState(state);
@@ -1058,7 +1071,25 @@ function renderAll() {
       document.getElementById('lastRoundLabel').textContent = 'ยังไม่ออกผล';
       document.getElementById('lastResultDisplay').textContent = '⏳ รอแอดมินหมุนออกรางวัล';
     }
-
+    // วาดสถิติผลรางวัลย้อนหลัง
+    const historyEl = document.getElementById('drawHistoryList');
+    if (historyEl) {
+      const hist = Array.isArray(state.drawHistory) ? state.drawHistory : (state.lastResult ? [state.lastResult] : []);
+      if (hist.length === 0) {
+        historyEl.innerHTML = '<span style="color: #64748b; font-size: 12px;">ยังไม่มีประวัติการออกรางวัล</span>';
+      } else {
+        historyEl.innerHTML = hist.slice(0, 15).map(function(h) {
+          const item = ITEMS_36.find(function(x) { return x.id === h.itemId; }) || { id: h.itemId, name: '-', icon: '❓' };
+          const shortTime = (h.time || '').split(' ')[0] || '';
+          return '<div style="min-width: 74px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 6px 8px; text-align: center; flex-shrink: 0;">' +
+            '<div style="font-size: 10px; color: #94a3b8;">งวด #' + h.round + '</div>' +
+            '<div style="font-size: 20px; margin: 2px 0;">' + item.icon + '</div>' +
+            '<div style="font-size: 11px; font-weight: bold; color: #fbbf24;">#' + item.id + ' ' + item.name + '</div>' +
+            '<div style="font-size: 9px; color: #64748b; margin-top: 2px;">' + shortTime + '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
     // Player Slips
    const slipsBody = document.getElementById('playerSlipsBody');
   if (slipsBody && slipsBody.previousElementSibling) {

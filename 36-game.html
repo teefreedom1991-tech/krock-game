@@ -1304,43 +1304,37 @@ function getNext18PMTarget(now, alreadyDrawnToday) {
 }
 
 let isAutoDrawingLock = false;
+let hasSyncedFirebaseOnce = false;
 
 function startDailyAutoDrawClock() {
-  setInterval(function() {
-    const now = new Date();
-    const state = loadState();
-    const timerEl = document.getElementById('dailyCountdownTimer');
+  setInterval(function() {
+    const now = new Date();
+    const state = loadState();
+    const timerEl = document.getElementById('dailyCountdownTimer');
+    const todayKey = getTodayDateKey(now);
 
-    const todayKey = getTodayDateKey(now);
+    const today18 = new Date(now);
+    today18.setHours(18, 0, 0, 0);
 
-    // ข้ามการออกผลอัตโนมัติของวันนี้ (10/12) เพื่อไปเริ่มออกอัตโนมัติรอบแรกตอน 18:00 น. พรุ่งนี้ (11/12)
-    if (!state.lastAutoDrawDate && todayKey === '2026-12-10') {
-      state.lastAutoDrawDate = '2026-12-10';
-      saveState(state);
-    }
+    const isPast18Today = now.getTime() >= today18.getTime();
+    const alreadyDrawnToday = state.lastAutoDrawDate === todayKey;
 
-    const today18 = new Date(now);
-    today18.setHours(18, 0, 0, 0);
+    // 1. ต้องซิงก์ข้อมูลจาก Firebase เสร็จก่อน 1 รอบ ถึงจะเช็กออกรางวัลอัตโนมัติ (กันข้อมูลทับกัน)
+    if (hasSyncedFirebaseOnce && isPast18Today && !alreadyDrawnToday && !isAutoDrawingLock) {
+      isAutoDrawingLock = true;
+      state.lastAutoDrawDate = todayKey;
+      const tomorrow18 = new Date(today18);
+      tomorrow18.setDate(tomorrow18.getDate() + 1);
+      state.nextAutoDrawTime = tomorrow18.getTime();
+      saveState(state);
 
-    const isPast18Today = now.getTime() >= today18.getTime();
-    const alreadyDrawnToday = state.lastAutoDrawDate === todayKey;
-
-    // 1. เช็กว่าเลย 18:00 น. ของวันนั้นๆ แล้วหรือยัง และรอบวันนั้นยังไม่ออกผลใช่ไหม
-    if (isPast18Today && !alreadyDrawnToday && !isAutoDrawingLock) {
-      isAutoDrawingLock = true;
-      state.lastAutoDrawDate = todayKey;
-      const tomorrow18 = new Date(today18);
-      tomorrow18.setDate(tomorrow18.getDate() + 1);
-      state.nextAutoDrawTime = tomorrow18.getTime();
-      saveState(state);
-
-      // สั่งสุ่มออกรางวัลอัตโนมัติ (ใช้ระบบคัดกรองกำไร 10% ของ finalizeDraw เดิม)
-      if (typeof finalizeDraw === 'function') {
-        finalizeDraw();
-      }
-      setTimeout(function() { isAutoDrawingLock = false; }, 5000);
-      return;
-    }
+      // สั่งสุ่มออกรางวัลอัตโนมัติ
+      if (typeof finalizeDraw === 'function') {
+        finalizeDraw();
+      }
+      setTimeout(function() { isAutoDrawingLock = false; }, 5000);
+      return;
+    }
 
     // 2. คำนวณเวลานับถอยหลังสู่รอบ 18:00 น. ถัดไป
     const nextTarget = getNext18PMTarget(now, alreadyDrawnToday);
@@ -1385,25 +1379,27 @@ startDailyAutoDrawClock();
 function syncFromFirebase() {
   if (typeof FB_GAME36_URL === 'undefined') return;
 
-  fetch(FB_GAME36_URL)
-    .then(function(res) { return res.json(); })
-    .then(function(cloudData) {
-      if (!cloudData || typeof cloudData !== 'object') return;
+  fetch(FB_GAME36_URL)
+    .then(function(res) { return res.json(); })
+    .then(function(cloudData) {
+      hasSyncedFirebaseOnce = true;
+      if (!cloudData || typeof cloudData !== 'object') return;
 
-      const localRaw = localStorage.getItem(STORAGE_KEY);
-      const cloudStr = JSON.stringify(cloudData);
+      const localRaw = localStorage.getItem(STORAGE_KEY);
+      const cloudStr = JSON.stringify(cloudData);
 
-      // อัปเดตหน้าจอเฉพาะเมื่อข้อมูลบน Firebase มีการเปลี่ยนแปลง (เช่น มีบิลใหม่, เติมเครดิต, หรือออกรางวัล)
-      if (localRaw !== cloudStr) {
-        localStorage.setItem(STORAGE_KEY, cloudStr);
-        if (typeof renderAll === 'function') {
-          renderAll();
-        }
-      }
-    })
-    .catch(function(err) {
-      console.error('Firebase Sync Error:', err);
-    });
+      // อัปเดตหน้าจอเฉพาะเมื่อข้อมูลบน Firebase มีการเปลี่ยนแปลง (เช่น มีบิลใหม่, เติมเครดิต, หรือออกรางวัล)
+      if (localRaw !== cloudStr) {
+        localStorage.setItem(STORAGE_KEY, cloudStr);
+        if (typeof renderAll === 'function') {
+          renderAll();
+        }
+      }
+    })
+    .catch(function(err) {
+      hasSyncedFirebaseOnce = true;
+      console.error('Firebase Sync Error:', err);
+    });
 }
 
 // ดึงข้อมูลทันทีที่เปิดหน้าเว็บ และคอยเช็กข้อมูลใหม่จาก Firebase ทุกๆ 3 วินาที

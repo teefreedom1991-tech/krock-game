@@ -882,37 +882,54 @@ function finalizeDraw() {
     }
   });
 
- let winningSafeIds = []; // กลุ่มที่มีคนซื้อ + จ่ายแล้วไม่ขาดทุน
-  let allSafeIds = [];     // กลุ่มทั้งหมดที่จ่ายแล้วไม่ขาดทุน (รวมตัวที่ไม่มีคนซื้อ)
-  const maxAllowedPayout = totalPool;
+// 1. ตรวจสอบกำไรสะสมของเจ้ามือ (ถ้ายังไม่มีใน state ให้เริ่มที่ 0)
+if (typeof state.houseProfit === 'undefined') {
+  state.houseProfit = 0;
+}
 
-  for (let i = 1; i <= 36; i++) {
-    const potentialPayout = itemTotals[i] * PAYOUT_RATE;
-    if (potentialPayout <= maxAllowedPayout) {
-      allSafeIds.push(i);
-      if (itemTotals[i] > 0) {
-        winningSafeIds.push(i);
-      }
-    }
-  }
+// 2. กำหนดเพดานยอดจ่ายสูงสุดของรอบนี้
+let maxAllowedPayout = totalPool; // ค่าเริ่มต้น: จ่ายได้ไม่เกินยอดแทง (ไม่ขาดทุน)
 
-  // เลือกกลุ่มที่จะใช้สุ่ม: เน้นสุ่มตัวที่มีคนซื้อก่อนถ้าไม่ขาดทุน
-  let candidateIds = winningSafeIds.length > 0 ? winningSafeIds : allSafeIds;
+// สุ่มโอกาส 35% ที่รอบนี้จะยอมให้ขาดทุนได้ (เพื่อความสมจริง) และต้องมีกำไรสะสมสำรองอยู่
+const allowLossRound = Math.random() < 0.35; 
 
-  // กรณีพิเศษ: ถ้าแทงครบทุกตัวจนไม่มีตัวไหนไม่ขาดทุนเลย ให้เลือกตัวที่จ่ายน้อยที่สุด
-  if (candidateIds.length === 0) {
-    let minPayout = Infinity;
-    for (let i = 1; i <= 36; i++) {
-      const p = itemTotals[i] * PAYOUT_RATE;
-      if (p < minPayout) {
-        minPayout = p;
-        candidateIds = [i];
-      } else if (p === minPayout) {
-        candidateIds.push(i);
-      }
-    }
-  }
+if (allowLossRound && state.houseProfit > 0) {
+  // ยอมขาดทุนได้สูงสุด 20% ของยอดแทงรอบนี้ แต่ต้องไม่เกินกำไรสะสมที่มีอยู่
+  const maxLossByPercent = totalPool * 0.20;
+  const actualAllowedLoss = Math.min(maxLossByPercent, state.houseProfit);
+  
+  maxAllowedPayout = totalPool + actualAllowedLoss;
+}
 
+let winningSafeIds = []; // กลุ่มที่มีคนซื้อ + อยู่ในเพดานที่จ่ายไหว
+let allSafeIds = [];     // กลุ่มทั้งหมดที่อยู่ในเพดานที่จ่ายไหว
+
+for (let i = 1; i <= 36; i++) {
+  const potentialPayout = itemTotals[i] * PAYOUT_RATE;
+  if (potentialPayout <= maxAllowedPayout) {
+    allSafeIds.push(i);
+    if (itemTotals[i] > 0) {
+      winningSafeIds.push(i);
+    }
+  }
+}
+
+// เลือกกลุ่มที่จะใช้สุ่ม: เน้นตัวที่มีคนซื้อก่อน
+let candidateIds = winningSafeIds.length > 0 ? winningSafeIds : allSafeIds;
+
+// กรณีพิเศษ: หากแทงหนักจนเกินเพดานทุกตัว ให้เลือกตัวที่จ่ายน้อยที่สุด
+if (candidateIds.length === 0) {
+  let minPayout = Infinity;
+  for (let i = 1; i <= 36; i++) {
+    const p = itemTotals[i] * PAYOUT_RATE;
+    if (p < minPayout) {
+      minPayout = p;
+      candidateIds = [i];
+    } else if (p === minPayout) {
+      candidateIds.push(i);
+    }
+  }
+}
   // 3. สุ่มออกรางวัลจากกลุ่มที่คัดเลือกไว้ (ยังคงใช้ FIXED_RESULT ล็อกผลทดสอบได้ปกติ)
   const winId = (FIXED_RESULT !== null && FIXED_RESULT >= 1 && FIXED_RESULT <= 36)
     ? FIXED_RESULT
@@ -921,6 +938,7 @@ function finalizeDraw() {
   const winItem = ITEMS_36.find(function(x) { return x.id === winId; });
 
   // Settle all pending slips in current round
+  let roundTotalPayout = 0;
   state.slips.forEach(slip => {
     if (slip.round === currentRound && slip.status === 'pending') {
       slip.winItemId = winId;
@@ -930,6 +948,7 @@ function finalizeDraw() {
       });
       if (winPayout > 0) {
         slip.status = 'won';
+        roundTotalPayout += winPayout;
         slip.payout = winPayout;
         if (state.users[slip.username]) {
           state.users[slip.username].credit += winPayout;
@@ -941,7 +960,8 @@ function finalizeDraw() {
       }
     }
   });
-
+const roundProfit = totalPool - roundTotalPayout;
+state.houseProfit = (state.houseProfit || 0) + roundProfit;
   state.lastResult = { round: currentRound, itemId: winId, time: nowStr() };
     if (!Array.isArray(state.drawHistory)) state.drawHistory = [];
   state.drawHistory.unshift({ round: currentRound, itemId: winId, time: nowStr() });

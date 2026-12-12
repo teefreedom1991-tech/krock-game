@@ -1383,12 +1383,13 @@ function startDailyAutoDrawClock() {
 startDailyAutoDrawClock();
 // ซิงค์ข้อมูลจาก Firebase Realtime Database แบบอัตโนมัติ (ดึงข้อมูลล่าสุดมาอัปเดตทุกเครื่อง)
 function syncFromFirebase() {
-  if (typeof FB_GAME36_URL === 'undefined') return;
+  if (typeof FB_GAME36_URL === 'undefined' || isAutoDrawingLock) return;
 
-  fetch(FB_GAME36_URL)
+  fetch(FB_GAME36_URL)
     .then(function(res) { return res.json(); })
     .then(function(cloudData) {
       hasSyncedFirebaseOnce = true;
+      if (isAutoDrawingLock) return;
       if (!cloudData || typeof cloudData !== 'object') return;
 
       const localRaw = localStorage.getItem(STORAGE_KEY);

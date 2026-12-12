@@ -301,19 +301,16 @@ background-size: 100% 100%, 28px 28px, 28px 28px;
 </div>
 
 <script>
-  const dbUrl = "https://firebaseio.com";
+  const dbUrl = "https://" + "krock-game-default-rtdb.firebaseio.com" + "/stats/visitors.json";
 
-  // 1. ดึงยอดปัจจุบันจาก Firebase ของคุณ
   fetch(dbUrl)
     .then(r => r.json())
     .then(current => {
       const nextCount = (Number(current) || 0) + 1;
-      // 2. บันทึกยอดใหม่ (+1) กลับเข้าไปทันที
       fetch(dbUrl, {
         method: "PUT",
         body: JSON.stringify(nextCount)
       });
-      // 3. แสดงตัวเลขบนหน้าเว็บ
       document.getElementById('visit-count').innerText = nextCount.toLocaleString();
     })
     .catch(() => {

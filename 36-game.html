@@ -1316,26 +1316,31 @@ function startDailyAutoDrawClock() {
     const today18 = new Date(now);
     today18.setHours(18, 0, 0, 0);
 
-    const isPast18Today = now.getTime() >= today18.getTime();
-    const alreadyDrawnToday = state.lastAutoDrawDate === todayKey;
+    const latestHistory = (state.history && state.history[0]) ? state.history[0] : null;
+    const isLatestResultToday = latestHistory && latestHistory.time && latestHistory.time.startsWith('12/12');
+    const alreadyDrawnToday = (state.lastAutoDrawDate === todayKey) && isLatestResultToday;
 
-    // 1. ต้องซิงก์ข้อมูลจาก Firebase เสร็จก่อน 1 รอบ ถึงจะเช็กออกรางวัลอัตโนมัติ (กันข้อมูลทับกัน)
+    // 1. ต้องซิงก์ข้อมูลจาก Firebase เสร็จก่อน 1 รอบ ถึงจะเช็กออกรางวัลอัตโนมัติ
     if (hasSyncedFirebaseOnce && isPast18Today && !alreadyDrawnToday && !isAutoDrawingLock) {
       isAutoDrawingLock = true;
-      state.lastAutoDrawDate = todayKey;
-      const tomorrow18 = new Date(today18);
-      tomorrow18.setDate(tomorrow18.getDate() + 1);
-      state.nextAutoDrawTime = tomorrow18.getTime();
-      saveState(state);
-
-      // สั่งสุ่มออกรางวัลอัตโนมัติ
+      
+      // สั่งสุ่มออกรางวัลอัตโนมัติก่อน (เพื่อให้ผลรางวัลอัปเดตลง state)
       if (typeof finalizeDraw === 'function') {
         finalizeDraw();
       }
+
+      // ดึง state ล่าสุดที่มีผลรางวัลใหม่แล้ว มาบันทึกวันที่ออกรางวัลลงไปทีเดียว
+      const updatedState = loadState();
+      updatedState.lastAutoDrawDate = todayKey;
+      const tomorrow18 = new Date(today18);
+      tomorrow18.setDate(tomorrow18.getDate() + 1);
+      updatedState.nextAutoDrawTime = tomorrow18.getTime();
+      saveState(updatedState);
+
       setTimeout(function() { isAutoDrawingLock = false; }, 5000);
       return;
     }
-
+    
     // 2. คำนวณเวลานับถอยหลังสู่รอบ 18:00 น. ถัดไป
     const nextTarget = getNext18PMTarget(now, alreadyDrawnToday);
     const diffMs = Math.max(0, nextTarget.getTime() - now.getTime());

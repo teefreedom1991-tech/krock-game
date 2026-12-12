@@ -1316,8 +1316,9 @@ function startDailyAutoDrawClock() {
     const today18 = new Date(now);
     today18.setHours(18, 0, 0, 0);
 
-    const latestHistory = (state.history && state.history[0]) ? state.history[0] : null;
-    const isLatestResultToday = latestHistory && latestHistory.time && latestHistory.time.startsWith('12/12');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const isLatestResultToday = state.lastResult && state.lastResult.time && state.lastResult.time.startsWith(dd + '/' + mm);
     const alreadyDrawnToday = (state.lastAutoDrawDate === todayKey) && isLatestResultToday;
 
     // 1. ต้องซิงก์ข้อมูลจาก Firebase เสร็จก่อน 1 รอบ ถึงจะเช็กออกรางวัลอัตโนมัติ

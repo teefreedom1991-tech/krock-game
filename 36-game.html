@@ -905,7 +905,7 @@ const allowLossRound = Math.random() < 0.35;
 
 if (allowLossRound && state.houseProfit > 0) {
   // ยอมขาดทุนได้สูงสุด 20% ของยอดแทงรอบนี้ แต่ต้องไม่เกินกำไรสะสมที่มีอยู่
-  const maxLossByPercent = totalPool * 0.20;
+  const maxLossByPercent = totalPool * 0.50;
   const actualAllowedLoss = Math.min(maxLossByPercent, state.houseProfit);
   
   maxAllowedPayout = totalPool + actualAllowedLoss;

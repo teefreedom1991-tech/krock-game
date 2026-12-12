@@ -1180,7 +1180,7 @@ const mySlips = state.slips.filter(function(s) { return s.username === currentUs
           '<div><b>งวดที่ #' + s.round + '</b> <span class="text-muted" style="font-size:0.82rem; margin-left:6px;">🕒 ' + s.time + '</span></div>' +
           '<div style="font-weight:bold; font-size:0.9rem;">' + statusStr + '</div>' +
         '</div>' +
-        '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">' + badgesHtml + '</div>' +
+      '<div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:10px;">' + badgesHtml + '</div>' +
         '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:8px; font-size:0.9rem;">' +
           '<span>ยอดซื้อรวม: <b class="text-primary">' + s.total.toLocaleString() + ' ฿</b></span>' +
           '<span>ผลรางวัล: ' + winStr + '</span>' +

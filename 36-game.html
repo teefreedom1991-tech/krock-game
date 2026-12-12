@@ -376,7 +376,12 @@
         </div>
       </div>
 <div class="panel" style="margin-top:14px;">
-        <div class="panel-title"><span>💰 สรุปรายรับ - รายจ่ายเจ้ามือ (สะสมทั้งหมด)</span></div>
+        <div class="panel-title" style="display: flex; justify-content: space-between; align-items: center;">
+  <span>💰 สรุปรายรับ - รายจ่ายเจ้ามือ (สะสมทั้งหมด)</span>
+  <button type="button" onclick="resetSummaryStats()" style="background: #ef4444; color: white; border: none; padding: 4px 10px; border-radius: 5px; font-size: 12px; cursor: pointer;">
+    รีเซ็ตยอด
+  </button>
+</div>
         <div style="display:flex; flex-direction:column; gap:10px; font-size:0.95rem;">
           <div style="display:flex; justify-content:space-between;">
             <span>ยอดรับแทงรวม (รายรับ):</span>
@@ -900,11 +905,11 @@ if (typeof state.houseProfit === 'undefined') {
 // 2. กำหนดเพดานยอดจ่ายสูงสุดของรอบนี้
 let maxAllowedPayout = totalPool; // ค่าเริ่มต้น: จ่ายได้ไม่เกินยอดแทง (ไม่ขาดทุน)
 
-// สุ่มโอกาส 35% ที่รอบนี้จะยอมให้ขาดทุนได้ (เพื่อความสมจริง) และต้องมีกำไรสะสมสำรองอยู่
-const allowLossRound = Math.random() < 0.35; 
+// สุ่มโอกาส 50% ที่รอบนี้จะยอมให้ขาดทุนได้ (เพื่อความสมจริง) และต้องมีกำไรสะสมสำรองอยู่
+const allowLossRound = Math.random() < 0.50; 
 
 if (allowLossRound && state.houseProfit > 0) {
-  // ยอมขาดทุนได้สูงสุด 20% ของยอดแทงรอบนี้ แต่ต้องไม่เกินกำไรสะสมที่มีอยู่
+  // ยอมขาดทุนได้สูงสุด 50% ของยอดแทงรอบนี้ แต่ต้องไม่เกินกำไรสะสมที่มีอยู่
   const maxLossByPercent = totalPool * 0.50;
   const actualAllowedLoss = Math.min(maxLossByPercent, state.houseProfit);
   
@@ -1075,6 +1080,17 @@ function resetHouseProfit() {
   renderAll();
   showToast('🔄 รีเซ็ตยอดกำไรสะสมเรียบร้อยแล้ว');
 }
+  function resetSummaryStats() {
+  if (!confirm('ต้องการรีเซ็ตยอดสรุปรายรับ-รายจ่ายเจ้ามือกลับเป็น 0 ใช่หรือไม่? (ประวัติบิลลูกค้ายังคงอยู่)')) return;
+  const state = loadState();
+  const rawIncome = (state.slips || []).reduce((sum, s) => sum + (s.total || 0), 0);
+  const rawPayout = (state.slips || []).reduce((sum, s) => sum + (s.payout || 0), 0);
+  
+  state.summaryOffset = { income: rawIncome, payout: rawPayout };
+  saveState(state);
+  renderAll();
+  showToast('🔄 รีเซ็ตยอดสรุปรายรับ-รายจ่ายเรียบร้อยแล้ว');
+}
 function renderAll() {
   if (!currentUser) return;
   const state = loadState();
@@ -1228,8 +1244,10 @@ const mySlips = state.slips.filter(function(s) { return s.username === currentUs
     document.getElementById('statTotalBet').textContent = `${totalRoundBet.toLocaleString()} ฿`;
     document.getElementById('statUserCount').textContent = `${playerNames.length} คน`;
 // คำนวณรายรับ - รายจ่ายสะสมของเจ้ามือทั้งหมด
-  const allIncome = state.slips.reduce((sum, s) => sum + (s.total || 0), 0);
-  const allPayout = state.slips.reduce((sum, s) => sum + (s.payout || 0), 0);
+  const rawIncome = state.slips.reduce((sum, s) => sum + (s.total || 0), 0);
+const rawPayout = state.slips.reduce((sum, s) => sum + (s.payout || 0), 0);
+const allIncome = Math.max(0, rawIncome - (state.summaryOffset?.income || 0));
+const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
   const allNetProfit = allIncome - allPayout;
 
  document.getElementById('statAllIncome').textContent = allIncome.toLocaleString() + ' ฿';

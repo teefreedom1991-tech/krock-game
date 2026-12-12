@@ -296,14 +296,19 @@ background-size: 100% 100%, 28px 28px, 28px 28px;
       alert("คัดลอกหมายเลขพร้อมเพย์เรียบร้อยแล้ว ขอบคุณมากครับ! 🙏🍻");
     }
     </script>
-  <div style="text-align: center; margin-top: 15px; color: #a4b0be; font-size: 13px;">
+ <div style="text-align: center; margin-top: 15px; color: #a4b0be; font-size: 13px;">
   👀 ยอดผู้เข้าชมเว็บ: <span id="visit-count" style="color: #fbc531; font-weight: bold;">...</span> ครั้ง
 </div>
+
 <script>
-  fetch('https://jasoncameron.dev' + '/hit/krock-game-vercel/visits')
+  fetch('https://counterapi.dev')
     .then(r => r.json())
-    .then(d => document.getElementById('visit-count').innerText = d.value.toLocaleString())
-    .catch(() => document.getElementById('visit-count').innerText = '1');
+    .then(d => {
+      document.getElementById('visit-count').innerText = d.count.toLocaleString();
+    })
+    .catch(() => {
+      document.getElementById('visit-count').innerText = '1';
+    });
 </script>
 </body>
 </html>

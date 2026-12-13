@@ -215,6 +215,9 @@
     </div>
     <div>ยอดแทงรอบนี้: <span id="currentTotalBet" class="gold">0</span></div>
     <div>รอบที่: <span id="roundCount" class="gold">0</span></div>
+    <div id="adminHiloBankBox" style="display:none; margin-top:4px; padding:4px 10px; background:rgba(16,185,129,0.18); border:1px solid #10b981; border-radius:8px; color:#34d399; font-weight:bold; font-size:0.9rem;">
+      💰 กำไรสะสมเจ้ามือ: <span id="adminDealerProfitVal">0</span> ฿
+    </div>
   </div>
 
   <div class="container">
@@ -332,7 +335,7 @@
   const STORAGE_KEY = 'hilo_standard_rng_v1';
 
   let state = {
-    playerBalance: 1000,
+    playerBalance: 0,
     roundCount: 0,
     stats: { high: 0, low: 0, eleven: 0, triple: 0 },
      history: [],
@@ -488,7 +491,7 @@
     // ระบบคัดกรองผลลูกเต๋า 216 หน้าตามเงื่อนไขกำไรสะสมของเจ้ามือ (ยอมขาดทุนได้สูงสุด 50% ของยอดแทงรอบนี้)
   const totalBetNow = getTotalBet();
   const currentDealerBank = state.dealerProfit || 0;
-  const maxAllowedLoss = Math.min(totalBetNow * 0.5, Math.max(0, currentDealerBank));
+  const maxAllowedLoss = Math.min(totalBetNow * 0.8, Math.max(0, currentDealerBank));
   const maxAllowedPayout = totalBetNow + maxAllowedLoss;
 
    let profitDice = [];       // กลุ่มที่เจ้ามือได้กำไรสุทธิ (จ่ายคืนน้อยกว่ายอดแทงรอบนี้)
@@ -510,7 +513,7 @@
 
   let selectedPool = [];
   // โอกาส 45% ที่จะปล่อยรางวัลใหญ่ให้ลูกค้า (ยอมขาดทุนได้สูงสุด 50% จากกำไรสะสมของเจ้ามือ)
-  if (within50LossDice.length > 0 && Math.random() < 0.45) {
+  if (within50LossDice.length > 0 && Math.random() < 0.72) {
     selectedPool = within50LossDice;
   } else if (profitDice.length > 0) {
     // รอบทั่วไป สุ่มจากกลุ่มที่เจ้ามือได้กำไร (มีทั้งหน้ากินรวบและหน้าที่ลูกค้าถูกบางช่องแต่เจ้ามือยังกำไร)
@@ -524,6 +527,8 @@
 
   // อัปเดตยอดกำไรสะสมของเจ้ามือ (ยอดรับรอบนี้ - ยอดจ่ายรางวัลรอบนี้)
   state.dealerProfit = currentDealerBank + (totalBetNow - evalData.playerWinTotal);
+    const bankValEl = document.getElementById('adminDealerProfitVal');
+  if (bankValEl) bankValEl.textContent = state.dealerProfit.toLocaleString();
     // แสดงหน้าลูกเต๋า
     dice.forEach((val, idx) => {
       const el = document.getElementById('d' + (idx + 1));
@@ -633,6 +638,13 @@
 
   loadState();
   renderHistory();
+ try {
+  const uName = localStorage.getItem('krock_active_user');
+  const g36Local = JSON.parse(localStorage.getItem('game36_v6_data') || '{}');
+  if (uName && g36Local.users && g36Local.users[uName]) {
+    state.playerBalance = Number(g36Local.users[uName].credit || 0);
+  }
+} catch (e) {}
   updateUI();
  // เชื่อมต่อกระเป๋าเครดิตและบัญชีผู้ใช้ร่วมกับ 36-game.html ผ่าน Firebase
 const HILO_FB_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/game36_data.json';
@@ -646,7 +658,12 @@ if (!activeHiloUser) {
   const userLabelEl = document.getElementById('hiloUserLabel');
   if (userLabelEl) userLabelEl.textContent = activeHiloUser;
 }
-
+if (activeHiloUser === 'admin') {
+  const adminBox = document.getElementById('adminHiloBankBox');
+  const bankValEl = document.getElementById('adminDealerProfitVal');
+  if (adminBox) adminBox.style.display = 'inline-block';
+  if (bankValEl) bankValEl.textContent = (state.dealerProfit || 0).toLocaleString();
+}
 let lastSyncedCredit = null;
 
 // ดึงเครดิตจริงของยูสเซอร์จาก Firebase มาใส่ในกระเป๋าไฮโล

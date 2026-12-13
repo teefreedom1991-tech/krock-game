@@ -537,6 +537,9 @@
     const bowl = document.getElementById('bowlArea');
 
     lid.classList.remove('hidden');
+    lid.style.transform = 'translateY(0) rotate(0deg) scale(1)';
+  lid.style.opacity = '1';
+  lid.style.pointerEvents = 'auto';
     bowl.classList.remove('shake');
     void bowl.offsetWidth;
     bowl.classList.add('shake');
@@ -641,6 +644,10 @@
 
     // เปิดฝาถ้วย
     document.getElementById('bowlLid').classList.add('hidden');
+   const lidOpenEl = document.getElementById('bowlLid');
+  lidOpenEl.style.transform = 'translateY(-130px) rotate(-8deg) scale(0.88)';
+  lidOpenEl.style.opacity = '0';
+  lidOpenEl.style.pointerEvents = 'none';
 
     // อัปเดตเครดิตผู้เล่น
     state.playerBalance += evalData.playerWinTotal;

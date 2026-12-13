@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมไฮโลจำลอง (Standard RNG)</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background-color: #0b3d24;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      margin: 0;
+    }
+    .header {
+      background: #072918;
+      padding: 15px 30px;
+      border-radius: 12px;
+      border: 2px solid #d4af37;
+      display: flex;
+      gap: 30px;
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+    .gold { color: #ffd700; font-weight: bold; }
+
+    /* โซนถ้วยและลูกเต๋า */
+    .bowl-area {
+      position: relative;
+      width: 240px;
+      height: 160px;
+      background: #145a32;
+      border-radius: 50%;
+      border: 6px solid #8e6e24;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+    }
+    .dice {
+      width: 48px;
+      height: 48px;
+      background: #fff;
+      color: #222;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+    }
+    /* ตัวเลข 1 และ 4 สีแดงตามแบบไฮโลไทย */
+    .dice.red { color: #ff4d4d; }
+
+    /* ฝาครอบถ้วย */
+    .lid {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      width: 248px;
+      height: 168px;
+      background: radial-gradient(circle at 30% 30%, #a0522d, #5c2d16);
+      border-radius: 50%;
+      border: 4px solid #d4af37;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #ffd700;
+      cursor: pointer;
+      transition: transform 0.5s ease, opacity 0.4s ease;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+      z-index: 10;
+    }
+    .lid.hidden {
+      transform: translateY(-120px) scale(0.9);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .shake {
+      animation: shakeAnim 0.4s ease-in-out;
+    }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-12px) rotate(-3deg); }
+      50% { transform: translateX(12px) rotate(3deg); }
+      75% { transform: translateX(-8px) rotate(-2deg); }
+    }
+
+    /* กระดานเดิมพัน */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 500px;
+      margin-bottom: 20px;
+    }
+    .bet-box {
+      background: #115231;
+      border: 2px solid #d4af37;
+      border-radius: 10px;
+      padding: 15px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .bet-box:hover { background: #196f43; }
+    .bet-box h3 { margin: 0 0 5px 0; font-size: 1.3rem; color: #ffd700; }
+    .bet-box p { margin: 0; font-size: 0.85rem; color: #ccc; }
+    .bet-amount {
+      margin-top: 8px;
+      background: #072918;
+      padding: 4px;
+      border-radius: 6px;
+      color: #4ade80;
+      font-weight: bold;
+    }
+
+    /* ปุ่มควบคุม */
+    .controls { display: flex; gap: 10px; margin-bottom: 15px; }
+    button {
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-shake { background: #eab308; color: #000; }
+    .btn-shake:hover { background: #ca8a04; }
+    .btn-open { background: #22c55e; color: #fff; }
+    .btn-open:hover { background: #16a34a; }
+    .btn-clear { background: #ef4444; color: #fff; }
+    .btn-clear:hover { background: #dc2626; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status {
+      font-size: 1.1rem;
+      min-height: 28px;
+      color: #fde047;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>เครดิต: <span id="credit" class="gold">1,000</span> บาท</div>
+    <div>เดิมพันรอบนี้: <span id="totalBet" class="gold">0</span> บาท</div>
+  </div>
+
+  <!-- พื้นที่ถ้วยและลูกเต๋า -->
+  <div class="bowl-area" id="bowl">
+    <div class="lid" id="lid" onclick="openBowl()">กดเพื่อเปิดถ้วย</div>
+    <div class="dice" id="d1">?</div>
+    <div class="dice" id="d2">?</div>
+    <div class="dice" id="d3">?</div>
+  </div>
+
+  <div class="status" id="statusText">กด "เขย่าถ้วย" เพื่อเริ่มรอบใหม่</div>
+
+  <!-- ปุ่มควบคุม -->
+  <div class="controls">
+    <button class="btn-shake" id="btnShake" onclick="shakeDice()">1. เขย่าถ้วย</button>
+    <button class="btn-open" id="btnOpen" onclick="openBowl()" disabled>2. เปิดถ้วย</button>
+    <button class="btn-clear" id="btnClear" onclick="clearBets()" disabled>ล้างเดิมพัน</button>
+  </div>
+
+  <!-- กระดานแทง (คลิกเพื่อวางครั้งละ 100) -->
+  <div class="board">
+    <div class="bet-box" onclick="placeBet('low')">
+      <h3>ต่ำ (3-10)</h3>
+      <p>จ่าย 1 เท่า</p>
+      <div class="bet-amount" id="bet-low">0</div>
+    </div>
+    <div class="bet-box" onclick="placeBet('eleven')">
+      <h3>11 ไฮโล</h3>
+      <p>จ่าย 5 เท่า</p>
+      <div class="bet-amount" id="bet-eleven">0</div>
+    </div>
+    <div class="bet-box" onclick="placeBet('high')">
+      <h3>สูง (12-18)</h3>
+      <p>จ่าย 1 เท่า</p>
+      <div class="bet-amount" id="bet-high">0</div>
+    </div>
+  </div>
+
+  <script>
+    let credit = 1000;
+    let bets = { low: 0, eleven: 0, high: 0 };
+    let currentDice = [];
+    let gameState = 'IDLE'; // IDLE (รอเขย่า) -> BETTING (เขย่าแล้ว รอแทง/เปิดถ้วย)
+
+    function updateUI() {
+      document.getElementById('credit').innerText = credit.toLocaleString();
+      const total = bets.low + bets.eleven + bets.high;
+      document.getElementById('totalBet').innerText = total.toLocaleString();
+
+      document.getElementById('bet-low').innerText = bets.low.toLocaleString();
+      document.getElementById('bet-eleven').innerText = bets.eleven.toLocaleString();
+      document.getElementById('bet-high').innerText = bets.high.toLocaleString();
+
+      document.getElementById('btnShake').disabled = (gameState === 'BETTING');
+      document.getElementById('btnOpen').disabled = (gameState !== 'BETTING');
+      document.getElementById('btnClear').disabled = (gameState !== 'BETTING' || total === 0);
+    }
+
+    // 1. ฟังก์ชันเขย่าและสุ่มลูกเต๋าด้วย Math.random()
+    function shakeDice() {
+      const lid = document.getElementById('lid');
+      const bowl = document.getElementById('bowl');
+
+      // ปิดฝาและเล่นแอนิเมชันเขย่า
+      lid.classList.remove('hidden');
+      bowl.classList.remove('shake');
+      void bowl.offsetWidth; // รีเซ็ตแอนิเมชัน
+      bowl.classList.add('shake');
+
+      // สุ่มลูกเต๋า 3 ลูก (1-6)
+      currentDice = [
+        Math.floor(Math.random() * 6) + 1,
+        Math.floor(Math.random() * 6) + 1,
+        Math.floor(Math.random() * 6) + 1
+      ];
+
+      gameState = 'BETTING';
+      document.getElementById('statusText').innerText = 'เลือกวางเดิมพันบนกระดาน (ครั้งละ 100) แล้วกดเปิดถ้วย!';
+      updateUI();
+    }
+
+    // 2. ฟังก์ชันวางเดิมพัน
+    function placeBet(type) {
+      if (gameState !== 'BETTING') {
+        alert('กรุณากด "เขย่าถ้วย" ก่อนวางเดิมพันครับ');
+        return;
+      }
+      const chip = 100;
+      if (credit < chip) {
+        alert('เครดิตไม่พอครับ');
+        return;
+      }
+      credit -= chip;
+      bets[type] += chip;
+      updateUI();
+    }
+
+    // ล้างยอดเดิมพันก่อนเปิดถ้วย
+    function clearBets() {
+      if (gameState !== 'BETTING') return;
+      credit += (bets.low + bets.eleven + bets.high);
+      bets = { low: 0, eleven: 0, high: 0 };
+      updateUI();
+    }
+
+    // 3. ฟังก์ชันเปิดถ้วยและคำนวณผลรางวัล
+    function openBowl() {
+      if (gameState !== 'BETTING') return;
+
+      // แสดงหน้าลูกเต๋าและใส่สีแดงให้เลข 1 กับ 4
+      currentDice.forEach((val, index) => {
+        const el = document.getElementById(`d${index + 1}`);
+        el.innerText = val;
+        if (val === 1 || val === 4) {
+          el.classList.add('red');
+        } else {
+          el.classList.remove('red');
+        }
+      });
+
+      // เปิดฝาถ้วย
+      document.getElementById('lid').classList.add('hidden');
+
+      // คำนวณแต้มรวมและเงินรางวัล
+      const sum = currentDice[0] + currentDice[1] + currentDice[2];
+      let winAmount = 0;
+      let resultLabel = '';
+
+      if (sum === 11) {
+        resultLabel = '11 ไฮโล';
+        winAmount += bets.eleven * 6; // ทุน 1 + กำไร 5
+      } else if (sum >= 12) {
+        resultLabel = 'สูง';
+        winAmount += bets.high * 2;   // ทุน 1 + กำไร 1
+      } else {
+        resultLabel = 'ต่ำ';
+        winAmount += bets.low * 2;    // ทุน 1 + กำไร 1
+      }
+
+      credit += winAmount;
+      document.getElementById('statusText').innerText = 
+        `ออกแต้ม ${currentDice.join('-')} (รวม ${sum} แต้ม : ${resultLabel}) | ได้รับรางวัล ${winAmount.toLocaleString()} บาท`;
+
+      // รีเซ็ตกระดานสำหรับรอบถัดไป
+      bets = { low: 0, eleven: 0, high: 0 };
+      gameState = 'IDLE';
+      updateUI();
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>

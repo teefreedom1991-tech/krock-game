@@ -1059,5 +1059,30 @@ setInterval(function() {
     .btn { padding: 10px 6px !important; font-size: 0.9rem !important; }
   }
 </style>
+ <script>
+  // ป้องกันการคลิกขวาและเปิด F12 เฉพาะฝั่งลูกค้าทั่วไป (แอดมินยังเปิดเช็กได้ปกติ)
+  if (localStorage.getItem('krock_active_user') !== 'admin') {
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+    });
+    document.addEventListener('keydown', function(e) {
+      // บล็อกปุ่ม F12
+      if (e.key === 'F12' || e.keyCode === 123) {
+        e.preventDefault();
+        return false;
+      }
+      // บล็อก Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C (Inspect / Console)
+      if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) {
+        e.preventDefault();
+        return false;
+      }
+      // บล็อก Ctrl+U (View Source)
+      if (e.ctrlKey && (e.key === 'U' || e.key === 'u')) {
+        e.preventDefault();
+        return false;
+      }
+    });
+  }
+</script>
 </body>
 </html>

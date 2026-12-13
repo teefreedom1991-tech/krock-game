@@ -648,7 +648,7 @@
     selectedPool = [pendingDice];
   }
 
-  const dice = selectedPool[Math.floor(Math.random() * selectedPool.length)];
+  const dice = (window.hiloGameMode === 'random') ? pendingDice : selectedPool[Math.floor(Math.random() * selectedPool.length)];
   const evalData = evaluateOutcome(dice, bets);
 
   // อัปเดตยอดกำไรสะสมของเจ้ามือ (ยอดรับรอบนี้ - ยอดจ่ายรางวัลรอบนี้)
@@ -796,6 +796,14 @@ if (!activeHiloUser) {
 if (activeHiloUser === 'admin') {
   const adminBox = document.getElementById('adminHiloBankBox');
   if (adminBox) adminBox.style.display = 'inline-block';
+  if (adminBox && !document.getElementById('btnToggleHiloMode')) {
+    const modeBtn = document.createElement('button');
+    modeBtn.id = 'btnToggleHiloMode';
+    modeBtn.style.cssText = 'margin-left:10px; padding:3px 9px; border-radius:6px; border:1px solid #fbbf24; background:#065f46; color:#fde68a; font-weight:bold; font-size:0.8rem; cursor:pointer;';
+    modeBtn.textContent = '🛡️ โหมด: คุมกำไรตามสูตร';
+    modeBtn.onclick = toggleHiloGameMode;
+    adminBox.appendChild(modeBtn);
+  }
    const oldStatsTable = document.getElementById('historyBody');
   if (oldStatsTable && oldStatsTable.closest('.container')) {
     oldStatsTable.closest('.container').style.display = 'none';
@@ -877,7 +885,35 @@ window.clearCloudHiloLogs = async function() {
     renderAdminCloudLogs([]);
   } catch (e) { console.error(e); }
 };
+window.hiloGameMode = 'formula'; // ค่าเริ่มต้น: คุมกำไรตามสูตร
+function updateModeBtnUI() {
+  const btn = document.getElementById('btnToggleHiloMode');
+  if (!btn) return;
+  if (window.hiloGameMode === 'random') {
+    btn.textContent = '🎲 โหมด: สุ่มอิสระ 100%';
+    btn.style.background = '#991b1b';
+    btn.style.color = '#ffffff';
+  } else {
+    btn.textContent = '🛡️ โหมด: คุมกำไรตามสูตร';
+    btn.style.background = '#065f46';
+    btn.style.color = '#fde68a';
+  }
+}
 
+window.toggleHiloGameMode = async function() {
+  window.hiloGameMode = (window.hiloGameMode === 'random') ? 'formula' : 'random';
+  updateModeBtnUI();
+  try {
+    const res = await fetch(HILO_BANK_URL);
+    const bankData = (await res.json()) || { dealerProfit: 0, logs: [] };
+    bankData.gameMode = window.hiloGameMode;
+    await fetch(HILO_BANK_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bankData)
+    });
+  } catch (e) { console.error(e); }
+};
 // ดึงเครดิตจริง + ยอดกองกลางเจ้ามือรวมจาก Firebase
 async function syncHiloAllFromCloud() {
   if (!activeHiloUser) return;
@@ -900,6 +936,10 @@ async function syncHiloAllFromCloud() {
     const bankRes = await fetch(HILO_BANK_URL);
     const bankData = await bankRes.json();
     if (bankData && typeof bankData.dealerProfit === 'number') {
+        if (bankData.gameMode && window.hiloGameMode !== bankData.gameMode) {
+        window.hiloGameMode = bankData.gameMode;
+        updateModeBtnUI();
+      }
       if (state.dealerProfit !== bankData.dealerProfit) {
         state.dealerProfit = bankData.dealerProfit;
         lastSyncedBank = bankData.dealerProfit;

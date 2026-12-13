@@ -796,6 +796,10 @@ if (!activeHiloUser) {
 if (activeHiloUser === 'admin') {
   const adminBox = document.getElementById('adminHiloBankBox');
   if (adminBox) adminBox.style.display = 'inline-block';
+   const oldStatsTable = document.getElementById('historyBody');
+  if (oldStatsTable && oldStatsTable.closest('.container')) {
+    oldStatsTable.closest('.container').style.display = 'none';
+  }
 
   const containerEl = document.querySelector('.container');
   if (containerEl && !document.getElementById('adminAllUsersHiloLog')) {
@@ -968,5 +972,52 @@ setInterval(function() {
   }
 }, 2000);
 </script>
+ <style>
+  @media (max-width: 600px) {
+    body { padding: 6px !important; }
+    .container { padding: 10px !important; margin-bottom: 10px !important; }
+    .header { padding: 6px 8px !important; font-size: 0.85rem !important; margin-bottom: 6px !important; }
+    
+    /* ย่อขนาดชุดถ้วยไฮโล 3D และลูกเต๋าให้พอดีจอมือถือ */
+    .bowl-wrapper { margin: 8px 0 8px !important; }
+    #bowlArea {
+      width: 205px !important;
+      height: 110px !important;
+      border-width: 4px !important;
+      gap: 8px !important;
+    }
+    #bowlLid {
+      width: 209px !important;
+      height: 120px !important;
+      top: -14px !important;
+      left: -6px !important;
+      padding-bottom: 14px !important;
+      font-size: 0.9rem !important;
+    }
+    #bowlLid > div {
+      width: 34px !important;
+      height: 18px !important;
+      margin-top: 6px !important;
+    }
+    .dice {
+      width: 42px !important;
+      height: 42px !important;
+      font-size: 1.55rem !important;
+      border-radius: 10px !important;
+    }
+
+    /* ย่อกระดานแทง 9 ช่อง, ชิป 10-200 และปุ่มเขย่า/เปิดถ้วย */
+    #resultSummary { font-size: 0.9rem !important; margin-bottom: 8px !important; min-height: 20px !important; }
+    .board { gap: 6px !important; margin-bottom: 10px !important; }
+    .bet-spot { padding: 7px 4px !important; border-radius: 8px !important; }
+    .bet-title { font-size: 0.9rem !important; margin-bottom: 2px !important; }
+    .bet-sub { font-size: 0.72rem !important; margin-bottom: 3px !important; }
+    .bet-amount { font-size: 0.82rem !important; }
+    .chips { gap: 4px !important; margin-bottom: 10px !important; flex-wrap: nowrap !important; }
+    .chip { padding: 6px 4px !important; font-size: 0.82rem !important; flex: 1 !important; text-align: center !important; }
+    .controls { gap: 6px !important; }
+    .btn { padding: 10px 6px !important; font-size: 0.9rem !important; }
+  }
+</style>
 </body>
 </html>

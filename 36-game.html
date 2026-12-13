@@ -1201,32 +1201,7 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
       </tr>`;
     }).join('') : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">ยังไม่มีโพยในงวดปัจจุบัน</td></tr>`;
 
-    // Pending Deposit Requests Badge & Table
-    const pendingReqs = state.depositRequests.filter(r => r.status === 'pending');
-    document.getElementById('pendingReqBadge').textContent = pendingReqs.length;
-
-    document.getElementById('adminDepositReqBody').innerHTML = state.depositRequests.length ? state.depositRequests.map(r => {
-      let st = '<span class="text-primary">⏳ รอดำเนินการ</span>';
-      let actionHtml = `
-        <button class="btn btn-success btn-sm" onclick="handleDepositApproval('${r.id}', 'approve')">✓ อนุมัติเติม</button>
-        <button class="btn btn-danger btn-sm" onclick="handleDepositApproval('${r.id}', 'reject')">✕ ปฏิเสธ</button>
-      `;
-      if (r.status === 'approved') {
-        st = '<span class="text-success">✅ อนุมัติแล้ว</span>';
-        actionHtml = '<span class="text-muted">-</span>';
-      } else if (r.status === 'rejected') {
-        st = '<span class="text-danger">❌ ปฏิเสธแล้ว</span>';
-        actionHtml = '<span class="text-muted">-</span>';
-      }
-      return `<tr>
-        <td>${r.time}</td>
-        <td><b>${r.username}</b></td>
-        <td class="text-primary">+${r.amount.toLocaleString()} ฿</td>
-        <td>${r.note}</td>
-        <td>${st}</td>
-        <td>${actionHtml}</td>
-      </tr>`;
-    }).join('') : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">ยังไม่มีรายการแจ้งโอนจากลูกค้า</td></tr>`;
+   
 
     // Admin Users Select & Table
     const sel = document.getElementById('adminTargetUser');

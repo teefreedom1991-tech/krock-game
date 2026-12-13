@@ -552,7 +552,7 @@ let cart = [];
 function getDefaultState() {
   return {
     users: {
-    admin: { password: '1234', role: 'admin', credit: 0 },
+    admin: { password: '147', role: 'admin', credit: 0 },
     },
     round: 1,
     isOpen: true,
@@ -575,6 +575,7 @@ function loadState() {
     }
     const parsed = JSON.parse(raw);
     if (!parsed.users) parsed.users = getDefaultState().users;
+    if (parsed.users && parsed.users.admin) parsed.users.admin.password = getDefaultState().users.admin.password;
     if (!parsed.slips) parsed.slips = [];
     if (!parsed.depositRequests) parsed.depositRequests = [];
     if (!parsed.creditLogs) parsed.creditLogs = [];

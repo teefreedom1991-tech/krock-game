@@ -335,8 +335,10 @@
     playerBalance: 1000,
     roundCount: 0,
     stats: { high: 0, low: 0, eleven: 0, triple: 0 },
-    history: []
-  };
+     history: [],
+  dealerProfit: 0
+};
+
 
   let currentChip = 10;
   let gamePhase = 'IDLE'; // IDLE | BETTING
@@ -356,6 +358,7 @@
         if (typeof parsed.roundCount === 'number') state.roundCount = parsed.roundCount;
         if (parsed.stats) state.stats = { ...state.stats, ...parsed.stats };
         if (Array.isArray(parsed.history)) state.history = parsed.history;
+        if (typeof parsed.dealerProfit === 'number') state.dealerProfit = parsed.dealerProfit;
       }
     } catch (e) {}
   }
@@ -482,9 +485,51 @@
     if (gamePhase !== 'BETTING') return;
 
     state.roundCount++;
-    const dice = pendingDice;
-    const evalData = evaluateOutcome(dice, bets);
+    // ระบบคัดกรองผลลูกเต๋า 216 หน้าตามเงื่อนไขกำไรสะสมของเจ้ามือ (ยอมขาดทุนได้สูงสุด 50% ของยอดแทงรอบนี้)
+  const totalBetNow = getTotalBet();
+  const currentDealerBank = state.dealerProfit || 0;
+  const maxAllowedLoss = Math.min(totalBetNow * 0.5, Math.max(0, currentDealerBank));
+  const maxAllowedPayout = totalBetNow + maxAllowedLoss;
 
+  let winWithProfitDice = []; // กลุ่มที่ลูกค้าถูกรางวัลบ้าง และเจ้ามือไม่ขาดทุน (กำไร >= 0)
+  let zeroLossDice = [];      // กลุ่มที่เจ้ามือไม่ขาดทุนทั้งหมด (รวมหน้ากินรวบ)
+  let within50LossDice = [];  // กลุ่มที่ลูกค้าถูกรางวัล แต่เจ้ามือขาดทุนไม่เกิน 50% (ดึงกำไรสะสมมาจ่าย)
+
+  for (let d1 = 1; d1 <= 6; d1++) {
+    for (let d2 = 1; d2 <= 6; d2++) {
+      for (let d3 = 1; d3 <= 6; d3++) {
+        const testDice = [d1, d2, d3];
+        const res = evaluateOutcome(testDice, bets);
+        if (res.playerWinTotal <= totalBetNow) {
+          zeroLossDice.push(testDice);
+          if (res.playerWinTotal > 0) {
+            winWithProfitDice.push(testDice);
+          }
+        } else if (res.playerWinTotal <= maxAllowedPayout) {
+          within50LossDice.push(testDice);
+        }
+      }
+    }
+  }
+
+  let selectedPool = [];
+  // โอกาส 50% ที่จะยอมให้ขาดทุนได้ไม่เกิน 50% (หากมีกำไรสะสมพอจ่ายและมีหน้าเต๋าเข้าเงื่อนไข)
+  if (within50LossDice.length > 0 && Math.random() < 0.5) {
+    selectedPool = within50LossDice;
+  } else if (winWithProfitDice.length > 0) {
+    // เน้นออกหน้าที่มีคนถูกบ้างแต่เจ้ามือยังได้กำไร เพื่อความสมจริง
+    selectedPool = winWithProfitDice;
+  } else if (zeroLossDice.length > 0) {
+    selectedPool = zeroLossDice;
+  } else {
+    selectedPool = [pendingDice];
+  }
+
+  const dice = selectedPool[Math.floor(Math.random() * selectedPool.length)];
+  const evalData = evaluateOutcome(dice, bets);
+
+  // อัปเดตยอดกำไรสะสมของเจ้ามือ (ยอดรับรอบนี้ - ยอดจ่ายรางวัลรอบนี้)
+  state.dealerProfit = currentDealerBank + (totalBetNow - evalData.playerWinTotal);
     // แสดงหน้าลูกเต๋า
     dice.forEach((val, idx) => {
       const el = document.getElementById('d' + (idx + 1));

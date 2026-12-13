@@ -641,7 +641,7 @@
   renderHistory();
   updateUI();
  // เชื่อมต่อกระเป๋าเครดิตและบัญชีผู้ใช้ร่วมกับ 36-game.html ผ่าน Firebase
-const HILO_FB_URL = 'https://firebaseio.com';
+const HILO_FB_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/game36_data.json';
 const activeHiloUser = localStorage.getItem('krock_active_user');
 
 // ถ้ายังไม่ได้ล็อกอิน ให้เด้งกลับไปหน้าล็อกอินของ 36-game.html ทันที

@@ -210,8 +210,8 @@
 
   <div class="header">
     <div>
-      เครดิตผู้เล่น: <span id="playerBalance" class="gold">1,000</span>
-      <button class="topup-btn" onclick="topUpCredit()">+ เติม 1,000</button>
+     👤 <b id="hiloUserLabel" class="gold">-</b> | เครดิต: <span id="playerBalance" class="gold">0</span> ฿
+    <a href="36-game.html" class="topup-btn" style="text-decoration:none; margin-left:6px;">🏠 กลับหน้าเกม 36 ตัว</a>
     </div>
     <div>ยอดแทงรอบนี้: <span id="currentTotalBet" class="gold">0</span></div>
     <div>รอบที่: <span id="roundCount" class="gold">0</span></div>
@@ -640,6 +640,73 @@
   loadState();
   renderHistory();
   updateUI();
+ // เชื่อมต่อกระเป๋าเครดิตและบัญชีผู้ใช้ร่วมกับ 36-game.html ผ่าน Firebase
+const HILO_FB_URL = 'https://firebaseio.com';
+const activeHiloUser = localStorage.getItem('krock_active_user');
+
+// ถ้ายังไม่ได้ล็อกอิน ให้เด้งกลับไปหน้าล็อกอินของ 36-game.html ทันที
+if (!activeHiloUser) {
+  alert('กรุณาเข้าสู่ระบบที่หน้าหลักก่อนเข้าเล่นเกมไฮโลครับ');
+  window.location.href = '36-game.html';
+} else {
+  const userLabelEl = document.getElementById('hiloUserLabel');
+  if (userLabelEl) userLabelEl.textContent = activeHiloUser;
+}
+
+let lastSyncedCredit = null;
+
+// ดึงเครดิตจริงของยูสเซอร์จาก Firebase มาใส่ในกระเป๋าไฮโล
+async function syncHiloWalletFromCloud() {
+  if (!activeHiloUser) return;
+  try {
+    const res = await fetch(HILO_FB_URL);
+    const cloudData = await res.json();
+    if (cloudData && cloudData.users && cloudData.users[activeHiloUser]) {
+      const realCredit = Number(cloudData.users[activeHiloUser].credit || 0);
+      if (state.playerBalance !== realCredit) {
+        state.playerBalance = realCredit;
+        lastSyncedCredit = realCredit;
+        if (typeof updateUI === 'function') updateUI();
+      } else if (lastSyncedCredit === null) {
+        lastSyncedCredit = realCredit;
+      }
+    }
+  } catch (e) {
+    console.error('Hilo Wallet Sync Error:', e);
+  }
+}
+
+// บันทึกเครดิตที่เปลี่ยนแปลง (ตอนแทง / ชนะรางวัล) กลับขึ้น Firebase ทันที
+async function pushHiloWalletToCloud(newBalance) {
+  if (!activeHiloUser) return;
+  try {
+    const res = await fetch(HILO_FB_URL);
+    const cloudData = await res.json();
+    if (cloudData && cloudData.users && cloudData.users[activeHiloUser]) {
+      cloudData.users[activeHiloUser].credit = Number(newBalance);
+      await fetch(HILO_FB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cloudData)
+      });
+      lastSyncedCredit = Number(newBalance);
+    }
+  } catch (e) {
+    console.error('Hilo Wallet Save Error:', e);
+  }
+}
+
+// คอยตรวจจับเวลาเครดิตในเกมไฮโลเปลี่ยน (แทงหรือชนะ) แล้วส่งยอดขึ้น Firebase อัตโนมัติ
+syncHiloWalletFromCloud();
+setInterval(function() {
+  if (lastSyncedCredit !== null && state.playerBalance !== lastSyncedCredit) {
+    const updatedBal = state.playerBalance;
+    lastSyncedCredit = updatedBal;
+    pushHiloWalletToCloud(updatedBal);
+  } else {
+    syncHiloWalletFromCloud();
+  }
+}, 2000);
 </script>
 </body>
 </html>

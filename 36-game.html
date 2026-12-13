@@ -765,7 +765,7 @@ function submitSlip() {
   if (cart.length === 0) { showToast('⚠️ กรุณาเพิ่มรายการลงโพยก่อนกดส่ง'); return; }
   const state = loadState();
   if (state.nextAutoDrawTime && (state.nextAutoDrawTime - Date.now()) <= 30 * 60 * 1000) {
-    showToast('🔒 ปิดรับแทงชั่วคราว 30 นาทีก่อนออกรางวัล (17:30 - 18:00 น.)');
+    showToast('🔒 ปิดรับแทงชั่วคราว 30 นาทีก่อนออกรางวัล (17:30 - 18:10 น.)');
     return;
   }
   if (!state.isOpen) { showToast('🔒 ขณะนี้ปิดรับแทงชั่วคราว กรุณารอแอดมินเปิดรับแทง'); return; }
@@ -1050,8 +1050,22 @@ if (profitEl) {
   if (!isAdmin) {
     renderBoard();
     renderCart();
-    document.getElementById('submitSlipBtn').disabled = !state.isOpen;
-    document.getElementById('submitSlipBtn').textContent = state.isOpen ? '✅ ยืนยันส่งโพย' : '🔒 ปิดรับแทงชั่วคราว';
+      const nowChk = new Date();
+      const minsChk = nowChk.getHours() * 60 + nowChk.getMinutes();
+      const isCutoff30m = (minsChk >= 17 * 60 + 30 && minsChk < 18 * 60) || (state.nextAutoDrawTime && (state.nextAutoDrawTime - Date.now()) > 0 && (state.nextAutoDrawTime - Date.now()) <= 30 * 60 * 1000);
+      const submitBtnEl = document.getElementById('submitSlipBtn');
+      if (submitBtnEl) {
+        if (!state.isOpen) {
+          submitBtnEl.disabled = true;
+          submitBtnEl.textContent = '🔒 ปิดรับแทงชั่วคราว';
+        } else if (isCutoff30m) {
+          submitBtnEl.disabled = true;
+          submitBtnEl.textContent = '🔒 ปิดรับแทงชั่วคราว (รอผล 18:00 น.)';
+        } else {
+          submitBtnEl.disabled = false;
+          submitBtnEl.textContent = '✅ ยืนยันส่งโพย';
+        }
+      }
 
     if (state.lastResult) {
       const rItem = ITEMS_36.find(x => x.id === state.lastResult.itemId);

@@ -338,7 +338,7 @@
   <div id="adminView" class="container hidden">
     <div class="sub-tabs">
       <button class="sub-tab active" id="aTabDraw" onclick="switchAdminTab('draw')">🎰 ออกรางวัลกลาง & โพยประจำงวด</button>
-      <button class="sub-tab" id="aTabDeposit" onclick="switchAdminTab('deposit')">💸 คำขอแจ้งโอน (<span id="pendingReqBadge">0</span>) & เติม/หักเครดิต</button>
+      <button class="sub-tab" id="aTabDeposit" onclick="switchAdminTab('deposit')">💸  (<span id="pendingReqBadge">0</span>) & เติม/หักเครดิต</button>
       <button class="sub-tab" id="aTabLogs" onclick="switchAdminTab('logs')">📋 ประวัติเติม/หักเครดิตทั้งหมด</button>
     </div>
 
@@ -418,24 +418,7 @@
 
     <!-- Admin Subtab 2: Deposit Requests & Manual Credit -->
     <div id="adminDepositSection" class="hidden">
-      <div class="panel">
-        <div class="panel-title"><span>🔔 รายการแจ้งโอนเงิน / ขอเติมเครดิตจากลูกค้า</span></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>เวลาที่แจ้ง</th>
-                <th>ชื่อลูกค้า</th>
-                <th>จำนวนเงิน</th>
-                <th>รายละเอียด / สลิปอ้างอิง</th>
-                <th>สถานะ</th>
-                <th>จัดการ</th>
-              </tr>
-            </thead>
-            <tbody id="adminDepositReqBody"></tbody>
-          </table>
-        </div>
-      </div>
+     
 <div class="panel" style="border: 1px solid #10b981; background: rgba(16, 185, 129, 0.08);">
   <div style="display: flex; justify-content: space-between; align-items: center;">
     <div>
@@ -815,38 +798,6 @@ function submitSlip() {
   showToast('✅ ส่งโพยสำเร็จ!');
 }
 
-// ================= DEPOSIT REQUEST (PLAYER) =================
-function openDepositModal() {
-  document.getElementById('depAmount').value = '';
-  document.getElementById('depNote').value = '';
-  document.getElementById('depositModal').classList.add('show');
-}
-
-function closeDepositModal() {
-  document.getElementById('depositModal').classList.remove('show');
-}
-
-function submitDepositRequest(e) {
-  e.preventDefault();
-  const amount = parseInt(document.getElementById('depAmount').value, 10);
-  const note = document.getElementById('depNote').value.trim();
-  if (!amount || amount <= 0) { showToast('⚠️ กรุณาระบุจำนวนเงินให้ถูกต้อง'); return; }
-
-  const state = loadState();
-  state.depositRequests.unshift({
-    id: 'REQ' + Date.now(),
-    username: currentUser,
-    amount,
-    note,
-    time: nowStr(),
-    status: 'pending'
-  });
-  saveState(state);
-  closeDepositModal();
-  renderAll();
-  showToast('✅ ส่งคำขอแจ้งโอนเงินเรียบร้อย รอแอดมินตรวจสอบ');
-}
-
 // ================= ADMIN ACTIONS =================
 function toggleBettingStatus() {
   const state = loadState();
@@ -988,26 +939,6 @@ state.houseProfit = (state.houseProfit || 0) + roundProfit;
   showToast(`🎉 ออกรางวัล งวดที่ #${currentRound}: #${winItem.id} ${winItem.name}!`);
 }
 
-function handleDepositApproval(reqId, action) {
-  const state = loadState();
-  const req = state.depositRequests.find(r => r.id === reqId);
-  if (!req || req.status !== 'pending') return;
-
-  if (action === 'approve') {
-    req.status = 'approved';
-    const userObj = state.users[req.username];
-    if (userObj) {
-      userObj.credit += req.amount;
-      addCreditLog(state, req.username, 'add', req.amount, userObj.credit, `อนุมัติแจ้งโอน: ${req.note}`);
-    }
-    showToast(`✅ อนุมัติเติมเครดิต +${req.amount.toLocaleString()} ฿ ให้ ${req.username}`);
-  } else {
-    req.status = 'rejected';
-    showToast(`❌ ปฏิเสธคำขอแจ้งโอนของ ${req.username}`);
-  }
-  saveState(state);
-  renderAll();
-}
 
 function adminAdjustCredit(type) {
   const targetUser = document.getElementById('adminTargetUser').value;

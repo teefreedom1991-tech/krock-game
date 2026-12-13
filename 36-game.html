@@ -1334,24 +1334,48 @@ function startDailyAutoDrawClock() {
     const isLatestResultToday = state.lastResult && state.lastResult.time && state.lastResult.time.startsWith(dd + '/' + mm);
     const alreadyDrawnToday = (state.lastAutoDrawDate === todayKey) && isLatestResultToday;
 
-    // 1. ต้องซิงก์ข้อมูลจาก Firebase เสร็จก่อน 1 รอบ ถึงจะเช็กออกรางวัลอัตโนมัติ
+  // 1. เช็กออกรางวัลอัตโนมัติ (มีระบบหน่วงเวลาสุ่ม + เช็ก Firebase สด ป้องกันออกซ้ำหลายเครื่อง)
     if (hasSyncedFirebaseOnce && isPast18Today && !alreadyDrawnToday && !isAutoDrawingLock) {
       isAutoDrawingLock = true;
-      
-      // สั่งสุ่มออกรางวัลอัตโนมัติก่อน (เพื่อให้ผลรางวัลอัปเดตลง state)
-      if (typeof finalizeDraw === 'function') {
-        finalizeDraw();
-      }
+      const randomDelay = 300 + Math.floor(Math.random() * 3200);
 
-      // ดึง state ล่าสุดที่มีผลรางวัลใหม่แล้ว มาบันทึกวันที่ออกรางวัลลงไปทีเดียว
-      const updatedState = loadState();
-      updatedState.lastAutoDrawDate = todayKey;
-      const tomorrow18 = new Date(today18);
-      tomorrow18.setDate(tomorrow18.getDate() + 1);
-      updatedState.nextAutoDrawTime = tomorrow18.getTime();
-      saveState(updatedState);
+      setTimeout(function() {
+        const checkUrl = (typeof FB_GAME36_URL !== 'undefined') ? FB_GAME36_URL : null;
+        if (!checkUrl) {
+          isAutoDrawingLock = false;
+          return;
+        }
 
-      setTimeout(function() { isAutoDrawingLock = false; }, 5000);
+        fetch(checkUrl)
+          .then(function(res) { return res.json(); })
+          .then(function(cloudData) {
+            const cloudDrawn = cloudData && (
+              cloudData.lastAutoDrawDate === todayKey ||
+              (cloudData.lastResult && cloudData.lastResult.time && cloudData.lastResult.time.startsWith(dd + '/' + mm))
+            );
+
+            if (cloudDrawn) {
+              // มีเครื่องอื่นออกรางวัลของวันนี้ไปแล้ว ให้ดึงผลล่าสุดมาแสดงแทน
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+              if (typeof renderAll === 'function') renderAll();
+            } else {
+              // ยังไม่มีใครออกรางวัลของวันนี้ สั่งสุ่มออกรางวัลได้
+              if (typeof finalizeDraw === 'function') {
+                finalizeDraw();
+              }
+              const updatedState = loadState();
+              updatedState.lastAutoDrawDate = todayKey;
+              const tomorrow18 = new Date(today18);
+              tomorrow18.setDate(tomorrow18.getDate() + 1);
+              updatedState.nextAutoDrawTime = tomorrow18.getTime();
+              saveState(updatedState);
+            }
+            setTimeout(function() { isAutoDrawingLock = false; }, 5000);
+          })
+          .catch(function() {
+            isAutoDrawingLock = false;
+          });
+      }, randomDelay);
       return;
     }
     

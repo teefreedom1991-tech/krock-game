@@ -597,7 +597,7 @@
     // ระบบคัดกรองผลลูกเต๋า 216 หน้าตามเงื่อนไขกำไรสะสมของเจ้ามือ (ยอมขาดทุนได้สูงสุด 50% ของยอดแทงรอบนี้)
   const totalBetNow = getTotalBet();
   const currentDealerBank = state.dealerProfit || 0;
-  const maxAllowedLoss = Math.min(totalBetNow * 0.8, Math.max(0, currentDealerBank));
+  const maxAllowedLoss = Math.min(totalBetNow * 2.0, Math.max(0, currentDealerBank*0.6));
   const maxAllowedPayout = totalBetNow + maxAllowedLoss;
 
    let profitDice = [];       // กลุ่มที่เจ้ามือได้กำไรสุทธิ (จ่ายคืนน้อยกว่ายอดแทงรอบนี้)
@@ -618,8 +618,8 @@
   }
 
   let selectedPool = [];
-  // โอกาส 45% ที่จะปล่อยรางวัลใหญ่ให้ลูกค้า (ยอมขาดทุนได้สูงสุด 50% จากกำไรสะสมของเจ้ามือ)
-  if (within50LossDice.length > 0 && Math.random() < 0.72) {
+  // โอกาส 68% ที่จะปล่อยรางวัลใหญ่ให้ลูกค้า (ยอมขาดทุนได้สูงสุด 68% จากกำไรสะสมของเจ้ามือ)
+  if (within50LossDice.length > 0 && Math.random() < 0.68) {
     selectedPool = within50LossDice;
   } else if (profitDice.length > 0) {
     // รอบทั่วไป สุ่มจากกลุ่มที่เจ้ามือได้กำไร (มีทั้งหน้ากินรวบและหน้าที่ลูกค้าถูกบางช่องแต่เจ้ามือยังกำไร)
@@ -671,6 +671,8 @@
     // บันทึกประวัติ (เก็บสูงสุด 30 รอบล่าสุด)
     state.history.unshift({
       round: state.roundCount,
+      user: activeHiloUser || 'guest',
+    time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
       dice: [...dice],
       sum: evalData.sum,
       label: labelType,
@@ -756,8 +758,9 @@
   }
 } catch (e) {}
   updateUI();
- // เชื่อมต่อกระเป๋าเครดิตและบัญชีผู้ใช้ร่วมกับ 36-game.html ผ่าน Firebase
+// เชื่อมต่อกระเป๋าเครดิต บัญชีผู้ใช้ และกองกลางเจ้ามือร่วมกันทุกเครื่องผ่าน Firebase
 const HILO_FB_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/game36_data.json';
+const HILO_BANK_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/hilo_bank.json';
 const activeHiloUser = localStorage.getItem('krock_active_user');
 
 // ถ้ายังไม่ได้ล็อกอิน ให้เด้งกลับไปหน้าล็อกอินของ 36-game.html ทันที
@@ -768,18 +771,94 @@ if (!activeHiloUser) {
   const userLabelEl = document.getElementById('hiloUserLabel');
   if (userLabelEl) userLabelEl.textContent = activeHiloUser;
 }
+
+// สร้างกล่องตารางประวัติลูกค้าทุกคนสำหรับแอดมิน (ซ่อนไว้เมื่อไม่ใช่ admin)
 if (activeHiloUser === 'admin') {
   const adminBox = document.getElementById('adminHiloBankBox');
-  const bankValEl = document.getElementById('adminDealerProfitVal');
   if (adminBox) adminBox.style.display = 'inline-block';
-  if (bankValEl) bankValEl.textContent = (state.dealerProfit || 0).toLocaleString();
-}
-let lastSyncedCredit = null;
 
-// ดึงเครดิตจริงของยูสเซอร์จาก Firebase มาใส่ในกระเป๋าไฮโล
-async function syncHiloWalletFromCloud() {
+  const containerEl = document.querySelector('.container');
+  if (containerEl && !document.getElementById('adminAllUsersHiloLog')) {
+    const adminLogDiv = document.createElement('div');
+    adminLogDiv.id = 'adminAllUsersHiloLog';
+    adminLogDiv.style.cssText = 'margin-top:20px; background:rgba(6,78,59,0.55); border:1px solid #10b981; border-radius:12px; padding:14px;';
+    adminLogDiv.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="color:#34d399; font-size:1rem;">👑 บันทึกการเล่นลูกค้าทุกคน (รวมทุกเครื่อง)</strong>
+        <button onclick="clearCloudHiloLogs()" style="background:#991b1b; color:#fff; border:none; border-radius:6px; padding:4px 10px; font-size:0.8rem; cursor:pointer;">ล้างประวัติรวม</button>
+      </div>
+      <div style="max-height:240px; overflow-y:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:center;">
+          <thead>
+            <tr style="background:#064e3b; color:#fde68a;">
+              <th style="padding:6px;">เวลา</th>
+              <th style="padding:6px;">ยูสเซอร์</th>
+              <th style="padding:6px;">ผลเต๋า</th>
+              <th style="padding:6px;">แทง</th>
+              <th style="padding:6px;">จ่ายคืน</th>
+              <th style="padding:6px;">เจ้ามือ +/-</th>
+            </tr>
+          </thead>
+          <tbody id="adminHiloAllLogsBody">
+            <tr><td colspan="6" style="padding:10px; color:#94a3b8;">กำลังโหลดข้อมูลจาก Firebase...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+    containerEl.appendChild(adminLogDiv);
+  }
+}
+
+let lastSyncedCredit = null;
+let lastSyncedBank = null;
+let lastSyncedRoundCount = state.roundCount || 0;
+
+// ฟังก์ชันวาดตารางประวัติรวมให้แอดมินดู
+function renderAdminCloudLogs(logs) {
+  const tbody = document.getElementById('adminHiloAllLogsBody');
+  if (!tbody) return;
+  if (!logs || logs.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="padding:10px; color:#94a3b8;">ยังไม่มีรายการเล่นบน Cloud</td></tr>';
+    return;
+  }
+  tbody.innerHTML = logs.map(item => {
+    const houseNet = Number(item.bet || 0) - Number(item.win || 0);
+    const color = houseNet > 0 ? '#34d399' : (houseNet < 0 ? '#f87171' : '#cbd5e1');
+    const sign = houseNet > 0 ? '+' : '';
+    return `
+      <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+        <td style="padding:5px;">${item.time || '-'}</td>
+        <td style="padding:5px; font-weight:bold; color:#fbbf24;">${item.user || '-'}</td>
+        <td style="padding:5px;">${(item.dice || []).join('-')} (${item.label || ''})</td>
+        <td style="padding:5px;">${Number(item.bet || 0).toLocaleString()}</td>
+        <td style="padding:5px;">${Number(item.win || 0).toLocaleString()}</td>
+        <td style="padding:5px; font-weight:bold; color:${color};">${sign}${houseNet.toLocaleString()}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ฟังก์ชันล้างประวัติรวมสำหรับแอดมิน (ยังคงยอดกำไรสะสมไว้)
+window.clearCloudHiloLogs = async function() {
+  if (!confirm('ต้องการล้างตารางประวัติการเล่นรวมทั้งหมดใช่หรือไม่? (ยอดกำไรสะสมจะยังคงอยู่)')) return;
+  try {
+    const res = await fetch(HILO_BANK_URL);
+    const bankData = (await res.json()) || {};
+    bankData.logs = [];
+    await fetch(HILO_BANK_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bankData)
+    });
+    renderAdminCloudLogs([]);
+  } catch (e) { console.error(e); }
+};
+
+// ดึงเครดิตจริง + ยอดกองกลางเจ้ามือรวมจาก Firebase
+async function syncHiloAllFromCloud() {
   if (!activeHiloUser) return;
   try {
+    // 1. ซิงค์เครดิตลูกค้า
     const res = await fetch(HILO_FB_URL);
     const cloudData = await res.json();
     if (cloudData && cloudData.users && cloudData.users[activeHiloUser]) {
@@ -792,15 +871,35 @@ async function syncHiloWalletFromCloud() {
         lastSyncedCredit = realCredit;
       }
     }
+
+    // 2. ซิงค์กองกลางเจ้ามือและประวัติรวม
+    const bankRes = await fetch(HILO_BANK_URL);
+    const bankData = await bankRes.json();
+    if (bankData && typeof bankData.dealerProfit === 'number') {
+      if (state.dealerProfit !== bankData.dealerProfit) {
+        state.dealerProfit = bankData.dealerProfit;
+        lastSyncedBank = bankData.dealerProfit;
+        const bankValEl = document.getElementById('adminDealerProfitVal');
+        if (bankValEl) bankValEl.textContent = state.dealerProfit.toLocaleString();
+      } else if (lastSyncedBank === null) {
+        lastSyncedBank = bankData.dealerProfit;
+      }
+      if (activeHiloUser === 'admin') {
+        renderAdminCloudLogs(bankData.logs || []);
+      }
+    } else if (lastSyncedBank === null) {
+      lastSyncedBank = state.dealerProfit || 0;
+    }
   } catch (e) {
-    console.error('Hilo Wallet Sync Error:', e);
+    console.error('Hilo Sync Error:', e);
   }
 }
 
-// บันทึกเครดิตที่เปลี่ยนแปลง (ตอนแทง / ชนะรางวัล) กลับขึ้น Firebase ทันที
-async function pushHiloWalletToCloud(newBalance) {
+// บันทึกเครดิต + ยอดกองกลาง + ประวัติรอบล่าสุดขึ้น Firebase
+async function pushHiloAllToCloud(newBalance, latestRoundItem) {
   if (!activeHiloUser) return;
   try {
+    // 1. อัปเดตเครดิตลูกค้า
     const res = await fetch(HILO_FB_URL);
     const cloudData = await res.json();
     if (cloudData && cloudData.users && cloudData.users[activeHiloUser]) {
@@ -812,20 +911,40 @@ async function pushHiloWalletToCloud(newBalance) {
       });
       lastSyncedCredit = Number(newBalance);
     }
+
+    // 2. อัปเดตกองกลางเจ้ามือ + เพิ่มประวัติรอบล่าสุดขึ้น Cloud
+    const bankRes = await fetch(HILO_BANK_URL);
+    const bankData = (await bankRes.json()) || { dealerProfit: 0, logs: [] };
+    bankData.dealerProfit = Number(state.dealerProfit || 0);
+    if (!Array.isArray(bankData.logs)) bankData.logs = [];
+    if (latestRoundItem) {
+      bankData.logs.unshift(latestRoundItem);
+      if (bankData.logs.length > 50) bankData.logs.pop();
+    }
+    await fetch(HILO_BANK_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bankData)
+    });
+    lastSyncedBank = bankData.dealerProfit;
+    if (activeHiloUser === 'admin') renderAdminCloudLogs(bankData.logs);
   } catch (e) {
-    console.error('Hilo Wallet Save Error:', e);
+    console.error('Hilo Save Error:', e);
   }
 }
 
-// คอยตรวจจับเวลาเครดิตในเกมไฮโลเปลี่ยน (แทงหรือชนะ) แล้วส่งยอดขึ้น Firebase อัตโนมัติ
-syncHiloWalletFromCloud();
+// ตรวจจับการเปลี่ยนแปลงทุกรอบและซิงค์ขึ้น Cloud อัตโนมัติ
+syncHiloAllFromCloud();
 setInterval(function() {
-  if (lastSyncedCredit !== null && state.playerBalance !== lastSyncedCredit) {
+  const isRoundChanged = (state.roundCount || 0) > lastSyncedRoundCount;
+  if ((lastSyncedCredit !== null && state.playerBalance !== lastSyncedCredit) || isRoundChanged) {
     const updatedBal = state.playerBalance;
+    const latestItem = isRoundChanged && state.history && state.history[0] ? state.history[0] : null;
     lastSyncedCredit = updatedBal;
-    pushHiloWalletToCloud(updatedBal);
+    lastSyncedRoundCount = state.roundCount || lastSyncedRoundCount;
+    pushHiloAllToCloud(updatedBal, latestItem);
   } else {
-    syncHiloWalletFromCloud();
+    syncHiloAllFromCloud();
   }
 }, 2000);
 </script>

@@ -1116,7 +1116,7 @@ if (profitEl) {
   }
   const activePlayer = currentUser || localStorage.getItem('krock_active_user');
     const mySlips = (state.slips || []).filter(function(s) { return s.username === activePlayer; });
-  slipsBody.innerHTML = mySlips.length ? mySlips.map(function(s) {
+   const nextPlayerSlipsHtml = mySlips.length ? mySlips.map(function(s) {
     const badgesHtml = s.items.map(function(i) {
       const it = ITEMS_36.find(function(x) { return x.id === i.itemId; });
       return '<span style="display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:6px; padding:4px 8px; font-size:0.85rem;">' +
@@ -1149,7 +1149,7 @@ if (profitEl) {
       '</div>' +
     '</td></tr>';
   }).join('') : '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีประวัติการส่งโพย</td></tr>';
-
+ if (slipsBody.innerHTML !== nextPlayerSlipsHtml) slipsBody.innerHTML = nextPlayerSlipsHtml;
     // Player Deposit Requests
     const myReqs = state.depositRequests.filter(r => r.username === currentUser);
     document.getElementById('playerDepositReqBody').innerHTML = myReqs.length ? myReqs.map(r => {

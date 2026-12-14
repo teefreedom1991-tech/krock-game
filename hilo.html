@@ -648,7 +648,23 @@
     selectedPool = [pendingDice];
   }
 
-  const dice = (window.hiloGameMode === 'random') ? pendingDice : selectedPool[Math.floor(Math.random() * selectedPool.length)];
+  // ระบบ Auto-Shield 50%: จำยอดตั้งต้นของลูกค้า ถ้าเล่นได้กำไรถึง +50% ให้ตัดเข้าโหมดคุมกำไรอัตโนมัติ
+  let effectiveMode = window.hiloGameMode || 'formula';
+  const curUser = localStorage.getItem('krock_active_user');
+  if (curUser && curUser !== 'admin') {
+    const baseKey = 'krock_hilo_base_' + curUser;
+    const currentTotalCap = Number(state.playerBalance || 0) + Number(totalBetNow || 0);
+    let savedBase = Number(localStorage.getItem(baseKey));
+    if (!savedBase || savedBase <= 0) {
+      savedBase = currentTotalCap;
+      localStorage.setItem(baseKey, savedBase);
+    }
+    // ถ้าลูกค้าเล่นได้กำไรสะสม >= 50% ของทุนตั้งต้น (เช่น 1,000 -> 1,500) บังคับใช้สูตรคุมกำไรทันที
+    if (effectiveMode === 'random' && currentTotalCap >= savedBase * 1.5) {
+      effectiveMode = 'formula';
+    }
+  }
+  const dice = (effectiveMode === 'random') ? pendingDice : selectedPool[Math.floor(Math.random() * selectedPool.length)];
   const evalData = evaluateOutcome(dice, bets);
 
   // อัปเดตยอดกำไรสะสมของเจ้ามือ (ยอดรับรอบนี้ - ยอดจ่ายรางวัลรอบนี้)

@@ -892,6 +892,7 @@ for (let i = 1; i <= 36; i++) {
 }
 
    // เลือกกลุ่มตัวที่จะออก: รองรับระบบ Auto-Shield 50% (กันเจ้ามือเสียเกิน 50% ของกำไรสะสม)
+    let candidateIds = winningSafeIds.length > 0 ? winningSafeIds : allSafeIds;
     if (state.game36Mode === 'random') {
       const currentBank = Number(state.houseProfit || 0);
       const maxLossShield = currentBank > 0 ? (currentBank * 0.5) : (totalPool * 0.5);
@@ -909,9 +910,7 @@ for (let i = 1; i <= 36; i++) {
       } else {
         candidateIds = winningSafeIds.length > 0 ? winningSafeIds : allSafeIds;
       }
-    } else {
-let candidateIds = winningSafeIds.length > 0 ? winningSafeIds : allSafeIds;
-
+   }
 // กรณีพิเศษ: หากแทงหนักจนเกินเพดานทุกตัว ให้เลือกตัวที่จ่ายน้อยที่สุด
 if (candidateIds.length === 0) {
   let minPayout = Infinity;

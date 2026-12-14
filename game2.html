@@ -598,7 +598,7 @@ async function clearGameLogs() {
 }
 
 loadGameLogs();
-function show(id){'v-login,v-lobby,v-game,v-pok,v-hilo,v-lotto,v-admin'.split(',').forEach(x=>{let e=document.getElementById(x);if(e)e.classList.add('hide');});let t=document.getElementById(id);if(t)t.classList.remove('hide');}
+function show(id){'v-login,v-lobby,v-game,v-pok,v-hilo,v-lotto,v-admin'.split(',').forEach(x=>{const el=document.getElementById(x);if(el)el.classList.add('hide');});const t=document.getElementById(id);if(t)t.classList.remove('hide');}
 
 function startRoomCleaner(){
   if(hbTimer)clearInterval(hbTimer);

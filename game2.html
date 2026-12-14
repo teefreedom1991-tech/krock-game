@@ -841,7 +841,11 @@ async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใ
 
 async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===false)?true:false;await db("users_vip2/"+k,'PUT',u);alert(u.on?'✅ เปิดใช้งานบัญชี '+k+' แล้ว':'⛔ ระงับการใช้งานบัญชี '+k+' แล้ว');loadAdmin();}
 async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DELETE');loadAdmin();}}
-
+// ดึงกล่องทุกหน้าออกมาวางแยกเป็นอิสระ ไม่ให้ซ้อนทับกันจนหน้าจอว่าง
+['v-lobby','v-game','v-pok','v-hilo','v-lotto','v-admin'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) document.body.appendChild(el);
+});
 </script>
 </body>
 </html>

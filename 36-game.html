@@ -3234,6 +3234,31 @@ setInterval(updateAdminCountdownAndHistory, 1000);
   applySsoUser();
   window.addEventListener('load', applySsoUser);
 })();
+    // ซ่อนปุ่ม ติดต่อแอดมิน และ ออกจากระบบ + ซิงค์เครดิตจากหน้าศูนย์รวมเกมให้ตรงกัน
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    const depBtn = document.getElementById('navDepositBtn');
+    if (depBtn) depBtn.style.display = 'none';
+    document.querySelectorAll('button').forEach(b => {
+      if (b.textContent.trim() === 'ออกจากระบบ') b.style.display = 'none';
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+    const u = params.get('u') || sso.username;
+    const cParam = params.get('c');
+    const credit = cParam !== null ? Number(cParam) : Number(sso.credit);
+
+    if (u && !isNaN(credit) && typeof loadState === 'function') {
+      const st = loadState();
+      if (st && st.users && st.users[u] && st.users[u].credit !== credit) {
+        st.users[u].credit = credit;
+        if (typeof saveState === 'function') saveState(st);
+        if (typeof renderAll === 'function') renderAll();
+      }
+    }
+  }, 200);
+});
 </script>
 </body>
 </html>

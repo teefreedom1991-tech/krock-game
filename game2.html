@@ -952,8 +952,8 @@ window.addEventListener('DOMContentLoaded', function() {
 
       if (frameCredit !== lastSyncedVal) {
         lastSyncedVal = frameCredit;
-        const u = (typeof me !== 'undefined' && me && me.name) || document.getElementById('nav-t')?.textContent.trim();
-        if (!u) return;
+          const rawU = localStorage.getItem('krock_active_user') || document.getElementById('nav-t')?.textContent.trim() || '';
+        const u = rawU.replace(/[^a-zA-Z0-9_-]/g, '') || '000';
 
         // อัปเดตตัวเลขบนหน้าหลักทันที
         const balEl = document.getElementById('l-bal');

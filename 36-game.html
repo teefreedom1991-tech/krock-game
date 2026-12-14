@@ -342,6 +342,7 @@
       <button class="sub-tab" id="aTabDeposit" onclick="switchAdminTab('deposit')">💸 กำไรสะสม (<span id="pendingReqBadge">0</span>) & เติม/หักเครดิต</button>
       <button class="sub-tab" id="aTabLogs" onclick="switchAdminTab('logs')">📋 ประวัติเติม/หักเครดิตทั้งหมด</button>
        <a href="hilo.html" class="sub-tab" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; background:linear-gradient(135deg, #f59e0b, #d97706); border:1px solid #fbbf24; color:#ffffff; font-weight:bold; height:fit-content; white-space:nowrap;">🎲 เช็กกำไรไฮโล</a>
+       <button class="sub-tab" id="btnToggle36Mode" onclick="toggleGame36Mode()" style="background:#065f46; border:1px solid #10b981; color:#fde68a; font-weight:bold;">🛡️ โหมด: คุมกำไรตามสูตร</button>
     </div>
 
     <!-- Admin Subtab 1: Draw & Slips -->
@@ -885,6 +886,10 @@ for (let i = 1; i <= 36; i++) {
 }
 
 // เลือกกลุ่มที่จะใช้สุ่ม: เน้นตัวที่มีคนซื้อก่อน
+    if (state.game36Mode === 'random') {
+    candidateIds = [];
+    for (let i = 1; i <= 36; i++) candidateIds.push(i);
+  }
 let candidateIds = winningSafeIds.length > 0 ? winningSafeIds : allSafeIds;
 
 // กรณีพิเศษ: หากแทงหนักจนเกินเพดานทุกตัว ให้เลือกตัวที่จ่ายน้อยที่สุด
@@ -1460,6 +1465,37 @@ window.addEventListener('storage', (e) => {
     renderAll();
   }
 });
+  // ฟังก์ชันสลับโหมดออกรางวัล 36 ตัว (คุมกำไรตามสูตร <-> สุ่มอิสระ 100%)
+function updateGame36ModeBtn() {
+  const state = loadState();
+  const btn = document.getElementById('btnToggle36Mode');
+  if (!btn) return;
+  if (state.game36Mode === 'random') {
+    btn.textContent = '🎲 โหมด: สุ่มอิสระ 100%';
+    btn.style.background = '#991b1b';
+    btn.style.borderColor = '#f87171';
+    btn.style.color = '#ffffff';
+  } else {
+    btn.textContent = '🛡️ โหมด: คุมกำไรตามสูตร';
+    btn.style.background = '#065f46';
+    btn.style.borderColor = '#10b981';
+    btn.style.color = '#fde68a';
+  }
+}
+
+window.toggleGame36Mode = function() {
+  const state = loadState();
+  state.game36Mode = (state.game36Mode === 'random') ? 'formula' : 'random';
+  saveState(state);
+  updateGame36ModeBtn();
+  if (typeof showToast === 'function') {
+    showToast(state.game36Mode === 'random' ? '🎲 เปลี่ยนเป็น: โหมดสุ่มอิสระ 100% (ไม่ล็อกผล)' : '🛡️ เปลี่ยนเป็น: โหมดคุมกำไรตามสูตร');
+  }
+};
+
+// ซิงค์สถานะปุ่มโหมดอัตโนมัติทุก 2 วินาที
+updateGame36ModeBtn();
+setInterval(updateGame36ModeBtn, 2000);
 </script>
 </body>
 </html>

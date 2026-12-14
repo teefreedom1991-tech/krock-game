@@ -945,10 +945,7 @@ window.addEventListener('DOMContentLoaded', function() {
       const frameCredit = Number(match[1].replace(/,/g, ''));
       if (isNaN(frameCredit)) return;
 
-      if (lastSyncedVal === null) {
-        lastSyncedVal = frameCredit;
-        return;
-      }
+     
 
       if (frameCredit !== lastSyncedVal) {
         lastSyncedVal = frameCredit;
@@ -962,12 +959,8 @@ window.addEventListener('DOMContentLoaded', function() {
         if (typeof state !== 'undefined' && state.users && state.users[u]) state.users[u].bal = frameCredit;
 
         // บันทึกขึ้น Firebase ของ users_vip2 ให้ตรงชื่อยูสเซอร์จริงทันที
-        if (typeof db === 'function') {
-          const userObj = (typeof state !== 'undefined' && state.users && state.users[u])
-            ? { ...state.users[u], bal: frameCredit }
-            : { pass: '123', bal: frameCredit, on: true };
-            db('users_vip2/' + u + '/bal', 'PUT', frameCredit);
-          db('users_vip2/' + u, 'PATCH', { bal: frameCredit });
+          if (typeof db === 'function') {
+          db('users_vip2/' + u + '/bal', 'PUT', Number(frameCredit));
         }
       }
     } catch (e) {}

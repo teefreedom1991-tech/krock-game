@@ -850,11 +850,26 @@ async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DEL
 
 <script>
 function openExtGame(url, title) {
+  const u = (typeof me !== 'undefined' && me && me.name) || document.getElementById('nav-t')?.textContent.trim() || '000';
+  const balText = document.getElementById('l-bal')?.textContent || '0';
+  const credit = Number(balText.replace(/[^0-9.-]/g, '')) || 0;
+
+  // บันทึกชื่อผู้ใช้และยอดเครดิตให้ทั้ง 36-game.html และ hilo.html อ่านได้ทันที
+  localStorage.setItem('krock_active_user', u);
+  localStorage.setItem('krock_sso_user', JSON.stringify({ username: u, password: '123', credit: credit }));
+  try {
+    const db36 = JSON.parse(localStorage.getItem('mangkorn36_db') || '{}');
+    if (db36.users && db36.users[u]) {
+      db36.users[u].credit = credit;
+      localStorage.setItem('mangkorn36_db', JSON.stringify(db36));
+    }
+  } catch (e) {}
+
   const modal = document.getElementById('ext-game-modal');
   const frame = document.getElementById('ext-game-frame');
   const label = document.getElementById('ext-game-title');
   if (label) label.textContent = title;
-  if (frame) frame.src = url;
+  if (frame) frame.src = url + '?u=' + encodeURIComponent(u) + '&c=' + credit;
   if (modal) modal.style.display = 'flex';
 }
 function closeExtGame() {

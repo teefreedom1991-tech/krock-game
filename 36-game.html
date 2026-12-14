@@ -891,11 +891,25 @@ for (let i = 1; i <= 36; i++) {
   }
 }
 
-// เลือกกลุ่มที่จะใช้สุ่ม: เน้นตัวที่มีคนซื้อก่อน
-    if (state.game36Mode === 'random') {
-    candidateIds = [];
-    for (let i = 1; i <= 36; i++) candidateIds.push(i);
-  }
+   // เลือกกลุ่มตัวที่จะออก: รองรับระบบ Auto-Shield 50% (กันเจ้ามือเสียเกิน 50% ของกำไรสะสม)
+    if (state.game36Mode === 'random') {
+      const currentBank = Number(state.houseProfit || 0);
+      const maxLossShield = currentBank > 0 ? (currentBank * 0.5) : (totalPool * 0.5);
+      const safeRandomPool = [];
+
+      for (let i = 1; i <= 36; i++) {
+        const netLossIfWin = (itemTotals[i] * PAYOUT_RATE) - totalPool;
+        if (netLossIfWin <= maxLossShield) {
+          safeRandomPool.push(i);
+        }
+      }
+
+      if (safeRandomPool.length > 0) {
+        candidateIds = safeRandomPool;
+      } else {
+        candidateIds = winningSafeIds.length > 0 ? winningSafeIds : allSafeIds;
+      }
+    } else {
 let candidateIds = winningSafeIds.length > 0 ? winningSafeIds : allSafeIds;
 
 // กรณีพิเศษ: หากแทงหนักจนเกินเพดานทุกตัว ให้เลือกตัวที่จ่ายน้อยที่สุด

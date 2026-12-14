@@ -3259,6 +3259,74 @@ window.addEventListener('DOMContentLoaded', function() {
     }
   }, 200);
 });
+    // ซ่อนปุ่มที่ไม่ใช้ + ซิงค์ยอดเครดิตไป-กลับกับหน้าศูนย์รวมเกม (game2.html) อัตโนมัติ
+(function sync36WithMainHub() {
+  let initialSynced = false;
+  let lastPushedCredit = null;
+
+  function updateMainHubCredit(username, newCredit) {
+    if (!username || isNaN(newCredit) || lastPushedCredit === newCredit) return;
+    lastPushedCredit = newCredit;
+    try {
+      const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+      sso.username = username;
+      sso.credit = newCredit;
+      localStorage.setItem('krock_sso_user', JSON.stringify(sso));
+
+      // อัปเดตยอดเครดิตขึ้น Firebase ของ game2.html ทันที
+      const fbUrl = `https://firebasedatabase.app{encodeURIComponent(username)}/bal.json`;
+      fetch(fbUrl, { method: 'PUT', body: JSON.stringify(newCredit) }).catch(() => {});
+
+      // อัปเดตตัวเลขบนแถบหน้าหลัก (ถ้าเปิดใน iframe)
+      if (window.parent && window.parent !== window) {
+        const parentBal = window.parent.document.getElementById('l-bal');
+        if (parentBal) parentBal.textContent = newCredit.toLocaleString();
+        if (window.parent.me) window.parent.me.bal = newCredit;
+      }
+    } catch (e) {}
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      const depBtn = document.getElementById('navDepositBtn');
+      if (depBtn) depBtn.style.display = 'none';
+      document.querySelectorAll('button').forEach(b => {
+        if (b.textContent.trim() === 'ออกจากระบบ') b.style.display = 'none';
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+      const u = params.get('u') || sso.username || localStorage.getItem('krock_active_user');
+      const cParam = params.get('c');
+      const credit = cParam !== null ? Number(cParam) : Number(sso.credit);
+
+      // ซิงค์ยอดเริ่มต้นแค่ครั้งเดียวตอนเปิดหน้า
+      if (!initialSynced && u && !isNaN(credit) && typeof loadState === 'function') {
+        initialSynced = true;
+        const st = loadState();
+        if (st && st.users && st.users[u]) {
+          st.users[u].credit = credit;
+          lastPushedCredit = credit;
+          if (typeof saveState === 'function') saveState(st);
+          if (typeof pushGame36ToCloud === 'function') pushGame36ToCloud(st);
+          if (typeof renderAll === 'function') renderAll();
+        }
+      }
+
+      // คอยตรวจจับเวลาเครดิตเปลี่ยนแปลง (ซื้อโพย / ถูกรางวัล) แล้วส่งกลับหน้าหลักทันที
+      setInterval(function() {
+        if (!u || typeof loadState !== 'function') return;
+        const st = loadState();
+        if (st && st.users && st.users[u]) {
+          const cur = Number(st.users[u].credit);
+          if (!isNaN(cur) && cur !== lastPushedCredit) {
+            updateMainHubCredit(u, cur);
+          }
+        }
+      }, 600);
+    }, 200);
+  });
+})();
 </script>
 </body>
 </html>

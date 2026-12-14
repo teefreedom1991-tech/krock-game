@@ -844,22 +844,32 @@ async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใ
 async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===false)?true:false;await db("users_vip2/"+k,'PUT',u);alert(u.on?'✅ เปิดใช้งานบัญชี '+k+' แล้ว':'⛔ ระงับการใช้งานบัญชี '+k+' แล้ว');loadAdmin();}
 async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DELETE');loadAdmin();}}
 // จำการล็อกอินค้างไว้ในเครื่อง เวลากดกลับมาจากหน้าเกมอื่นจะได้ไม่ต้องล็อกอินใหม่
+// จำการล็อกอินค้างไว้ในเครื่อง เวลากดกลับมาจากหน้าเกมอื่นจะได้ไม่ต้องล็อกอินใหม่
 (function keepGame2LoggedIn() {
-  function tryAutoLogin() {
+  async function tryAutoLogin() {
     try {
       const ssoRaw = localStorage.getItem('krock_sso_user');
       if (!ssoRaw) return;
       const sso = JSON.parse(ssoRaw);
-      if (!sso || !sso.username || !sso.password) return;
+      if (!sso || !sso.username) return;
 
       const loginView = document.getElementById('v-login');
-      const uIn = document.getElementById('u-in');
-      const pIn = document.getElementById('p-in');
+      if (!loginView || loginView.classList.contains('hide')) return;
 
-      if (loginView && !loginView.classList.contains('hide') && uIn && pIn && typeof login === 'function') {
-        uIn.value = (sso.username === 'admin') ? 'adminkr' : sso.username;
-        pIn.value = sso.password;
-        login();
+      if (sso.username === 'admin') {
+        document.getElementById('u-in').value = 'adminkr';
+        document.getElementById('p-in').value = sso.password || '888999';
+        if (typeof login === 'function') login();
+        return;
+      }
+
+      if (typeof db === 'function') {
+        const ud = await db('users_vip2/' + sso.username);
+        if (ud && ud.on !== false) {
+          document.getElementById('u-in').value = sso.username;
+          document.getElementById('p-in').value = ud.pass || sso.password || '';
+          if (typeof login === 'function') login();
+        }
       }
     } catch (e) {}
   }

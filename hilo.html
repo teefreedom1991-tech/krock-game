@@ -331,7 +331,7 @@
   <div class="header">
     <div>
      👤 <b id="hiloUserLabel" class="gold">-</b> | เครดิต: <span id="playerBalance" class="gold">0</span> ฿
-    <a href="36-game.html" class="topup-btn" style="text-decoration:none; margin-left:6px;">🏠 กลับหน้าเกม 36 ตัว</a>
+    <a href="game2.html" class="topup-btn" style="text-decoration:none; margin-left:6px;">🏠 กลับหน้ารวมเกม</a>
     </div>
     <div>ยอดแทงรอบนี้: <span id="currentTotalBet" class="gold">0</span></div>
     <div>รอบที่: <span id="roundCount" class="gold">0</span></div>
@@ -802,7 +802,7 @@ const activeHiloUser = localStorage.getItem('krock_active_user');
 // ถ้ายังไม่ได้ล็อกอิน ให้เด้งกลับไปหน้าล็อกอินของ 36-game.html ทันที
 if (!activeHiloUser) {
   alert('กรุณาเข้าสู่ระบบที่หน้าหลักก่อนเข้าเล่นเกมไฮโลครับ');
-  window.location.href = '36-game.html';
+  window.location.href = 'game2.html';
 } else {
   const userLabelEl = document.getElementById('hiloUserLabel');
   if (userLabelEl) userLabelEl.textContent = activeHiloUser;

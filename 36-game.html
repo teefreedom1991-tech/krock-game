@@ -288,7 +288,7 @@
               <th>สถานะ / เงินรางวัล</th>
             </tr>
           </thead>
-          <tbody id="playerSlipsBody"></tbody>
+          <tbody id="player"></tbody>
         </table>
       </div>
     </div>
@@ -417,7 +417,7 @@
                 <th>สถานะ</th>
               </tr>
             </thead>
-            <tbody id="adminCurrentSlipsBody"></tbody>
+            <tbody id="adminCurrent"></tbody>
           </table>
         </div>
       </div>
@@ -1215,20 +1215,28 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
   const netProfitEl = document.getElementById('statAllNetProfit');
   netProfitEl.textContent = (allNetProfit >= 0 ? '+' : '') + allNetProfit.toLocaleString() + ' ฿';
   netProfitEl.className = allNetProfit >= 0 ? 'text-success' : 'text-danger';
-    document.getElementById('adminCurrentSlipsBody').innerHTML = roundSlips.length ? roundSlips.map(s => {
-      const itemsStr = s.items.map(i => {
-        const it = ITEMS_36.find(x => x.id === i.itemId);
-        return `#${it.id}${it.icon}${it.name} (${i.amount}฿)`;
-      }).join(', ');
-      return `<tr>
-        <td>${s.time}</td>
-        <td><b>${s.username}</b></td>
-        <td>${itemsStr}</td>
-        <td class="text-primary">${s.total.toLocaleString()} ฿</td>
-        <td><span class="text-primary">รอออกรางวัล</span></td>
-      </tr>`;
-    }).join('') : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">ยังไม่มีโพยในงวดปัจจุบัน</td></tr>`;
-
+       document.getElementById('adminCurrentSlipsBody').innerHTML = roundSlips.length ? roundSlips.map(s => {
+      const badgesHtml = s.items.map(i => {
+        const it = ITEMS_36.find(x => x.id === i.itemId);
+        return `<span style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); padding:5px 8px; border-radius:6px; font-size:0.82rem; white-space:nowrap;">
+          <span><b>#${it.id}</b> ${it.icon} ${it.name}</span>
+          <span class="text-primary" style="font-weight:bold; margin-left:6px;">${i.amount.toLocaleString()}฿</span>
+        </span>`;
+      }).join('');
+      return `<tr><td colspan="5" style="padding:6px 0; border:none;">
+        <div style="background:rgba(15,23,42,0.75); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:left;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px; font-size:0.85rem;">
+            <span>👤 <b style="color:#fbbf24;">${s.username}</b> <span class="text-muted" style="font-size:0.78rem; margin-left:4px;">(${s.time})</span></span>
+            <span class="text-primary" style="font-weight:bold;">⏳ รอออกรางวัล</span>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:8px;">${badgesHtml}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:6px; font-size:0.88rem;">
+            <span class="text-muted">ยอดแทงรวมทั้งโพย:</span>
+            <span class="text-primary" style="font-weight:bold; font-size:0.95rem;">${s.total.toLocaleString()} ฿</span>
+          </div>
+        </div>
+      </td></tr>`;
+    }).join('') : '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีโพยในงวดปัจจุบัน</td></tr>';
    
 
     // Admin Users Select & Table

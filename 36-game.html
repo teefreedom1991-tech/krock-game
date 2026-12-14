@@ -1594,6 +1594,60 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       }
     });
   }
+    // บังคับอัปเดตตารางประวัติโพยของลูกค้า (ป้องกันโค้ดด้านบนสะดุด)
+function forceRenderPlayerSlips() {
+  const activePlayer = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : localStorage.getItem('krock_active_user');
+  if (!activePlayer || activePlayer === 'admin') return;
+  const slipsBody = document.getElementById('playerSlipsBody');
+  if (!slipsBody || typeof loadState !== 'function') return;
+
+  const st = loadState();
+  const mySlips = (st.slips || []).filter(s => String(s.username) === String(activePlayer));
+  if (slipsBody.previousElementSibling) {
+    slipsBody.previousElementSibling.style.display = 'none';
+  }
+  if (mySlips.length === 0) {
+    slipsBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีประวัติการส่งโพย</td></tr>';
+    return;
+  }
+  slipsBody.innerHTML = mySlips.map(s => {
+    const badgesHtml = (s.items || []).map(i => {
+      const it = (typeof ITEMS_36 !== 'undefined') ? ITEMS_36.find(x => x.id === i.itemId) : null;
+      if (!it) return '';
+      return '<span style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); padding:5px 8px; border-radius:6px; font-size:0.82rem; white-space:nowrap;">' +
+        '<span><b>#' + it.id + '</b> ' + it.icon + ' ' + it.name + '</span>' +
+        '<span class="text-primary" style="font-weight:bold; margin-left:6px;">' + Number(i.amount || 0).toLocaleString() + '฿</span>' +
+      '</span>';
+    }).join('');
+
+    let winStr = '<span class="text-muted">รอผล</span>';
+    let statusStr = '<span class="text-primary">⏳ รอออกรางวัล</span>';
+    if (s.status !== 'pending') {
+      const wit = (typeof ITEMS_36 !== 'undefined') ? ITEMS_36.find(x => x.id === s.winItemId) : null;
+      winStr = wit ? ('#' + wit.id + ' ' + wit.icon + ' <b>' + wit.name + '</b>') : '-';
+      statusStr = s.status === 'won'
+        ? '<span class="text-success">🎉 ถูกรางวัล +' + Number(s.payout || 0).toLocaleString() + ' ฿</span>'
+        : '<span class="text-danger">❌ ไม่ถูกรางวัล</span>';
+    }
+
+    return '<tr><td colspan="6" style="padding:6px 0; border:none;">' +
+      '<div style="background:rgba(15,23,42,0.75); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:left;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px; font-size:0.85rem;">' +
+          '<span>🎯 <b>งวด #' + s.round + '</b> <span class="text-muted" style="font-size:0.78rem; margin-left:4px;">(' + s.time + ')</span></span>' +
+          '<span>' + statusStr + '</span>' +
+        '</div>' +
+        '<div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:8px;">' + badgesHtml + '</div>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:6px; font-size:0.85rem;">' +
+          '<span>ผลออก: ' + winStr + '</span>' +
+          '<span>ยอดแทงรวม: <b class="text-primary">' + Number(s.total || 0).toLocaleString() + ' ฿</b></span>' +
+        '</div>' +
+      '</div>' +
+    '</td></tr>';
+  }).join('');
+}
+
+forceRenderPlayerSlips();
+setInterval(forceRenderPlayerSlips, 2000);
 </script>
 </body>
 </html>

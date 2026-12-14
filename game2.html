@@ -843,28 +843,7 @@ async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใ
 
 async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===false)?true:false;await db("users_vip2/"+k,'PUT',u);alert(u.on?'✅ เปิดใช้งานบัญชี '+k+' แล้ว':'⛔ ระงับการใช้งานบัญชี '+k+' แล้ว');loadAdmin();}
 async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DELETE');loadAdmin();}}
-// บังคับแสดงหน้าศูนย์รวมเกม (v-lobby) เสมอเมื่อล็อกอินสำเร็จแล้ว
-setInterval(function forceShowLobbyWhenLoggedIn() {
-  try {
-    const navUser = document.getElementById('nav-t')?.textContent.trim();
-    const isLoggedIn = (typeof me !== 'undefined' && me && me.name) || (navUser && navUser.length > 0);
-    if (!isLoggedIn) return;
 
-    const otherViews = ['v-game', 'v-pok', 'v-hilo', 'v-lotto', 'v-admin'];
-    const isInGameOrAdmin = otherViews.some(id => {
-      const el = document.getElementById(id);
-      return el && !el.classList.contains('hide');
-    });
-
-    const lobby = document.getElementById('v-lobby');
-    const loginBox = document.getElementById('v-login');
-    if (!isInGameOrAdmin && lobby) {
-      if (loginBox) loginBox.classList.add('hide');
-      lobby.classList.remove('hide');
-      lobby.style.display = 'block';
-    }
-  } catch (e) {}
-}, 300);
 </script>
 </body>
 </html>

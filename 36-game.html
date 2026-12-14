@@ -138,26 +138,25 @@
 <!-- AUTH SCREEN -->
 <div id="authScreen" class="auth-wrapper">
   <div class="auth-box">
-    <div class="auth-title">🎯 มะก่องถี่ 36 ตัว</div>
-    <div class="auth-sub"> (อัตราจ่าย 1 : 30)</div>
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
-      <button class="auth-tab" id="tabRegBtn" onclick="switchAuthTab('register')">สมัครสมาชิก</button>
-    </div>
+        <div class="auth-title">🔐 ระบบจัดการแอดมิน</div>
+      <div class="auth-sub" style="margin-bottom:16px;">เฉพาะผู้ดูแลระบบเท่านั้น</div>
 
-    <form id="loginForm" onsubmit="handleLogin(event)">
-      <div class="form-group">
-        <label>ชื่อผู้ใช้ (Username)</label>
-        <input type="text" id="loginUser" class="form-control" placeholder="กรอกชื่อผู้ใช้" required>
-      </div>
-      <div class="form-group">
-        <label>รหัสผ่าน (Password)</label>
-        <input type="password" id="loginPass" class="form-control" placeholder="กรอกรหัสผ่าน" required>
-      </div>
-      <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
-      
-    </form>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>ชื่อผู้ใช้ (Admin Username)</label>
+          <input type="text" id="loginUser" class="form-control" placeholder="กรอกชื่อผู้ใช้แอดมิน" required>
+        </div>
+        <div class="form-group">
+          <label>รหัสผ่าน (Password)</label>
+          <input type="password" id="loginPass" class="form-control" placeholder="กรอกรหัสผ่าน" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบแอดมิน</button>
+      </form>
 
+      <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border); text-align:center;">
+        <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">สำหรับสมาชิก / ลูกค้าทั่วไป</div>
+        <a href="game2.html" class="btn btn-ghost btn-block" style="text-decoration:none; display:block;">⬅️ กลับไปเข้าสู่ระบบหน้าหลัก</a>
+      </div>
     <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
       <div class="form-group">
         <label>ตั้งชื่อผู้ใช้ใหม่ (Username)</label>
@@ -1593,16 +1592,32 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     });
   }
    // รับข้อมูล Single Sign-On จากหน้าหวย (game2.html) + ซิงค์ขึ้น Firebase ทันที
+// รับข้อมูล Single Sign-On จากหน้าหลัก (game2.html) ทั้งลูกค้าและแอดมิน (ทางเข้าเดียว)
 (function autoLoginFromGame2() {
   function applySsoUser() {
     try {
       const ssoRaw = localStorage.getItem('krock_sso_user');
-      if (!ssoRaw || typeof loadState !== 'function') return;
+      if (!ssoRaw || typeof loadState !== 'function') {
+        window.location.replace('game2.html');
+        return;
+      }
       const sso = JSON.parse(ssoRaw);
-      if (!sso || !sso.username) return;
+      if (!sso || !sso.username) {
+        window.location.replace('game2.html');
+        return;
+      }
 
       const st = loadState();
       if (!st.users) st.users = {};
+
+      if (sso.username === 'admin' || sso.role === 'admin') {
+        localStorage.setItem('krock_active_user', 'admin');
+        if (typeof currentUser !== 'undefined') currentUser = 'admin';
+        if (typeof showAdminView === 'function') showAdminView();
+        if (typeof renderAll === 'function') renderAll();
+        return;
+      }
+
       if (!st.users[sso.username]) {
         st.users[sso.username] = { password: sso.password || '1234', credit: Number(sso.credit || 0), role: 'player' };
       } else {
@@ -1619,7 +1634,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
   }
   applySsoUser();
   window.addEventListener('load', applySsoUser);
-})(); 
+})();
 </script>
 </body>
 </html>

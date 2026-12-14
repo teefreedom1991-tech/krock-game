@@ -657,6 +657,7 @@ async function login(){
   if(u==='adminkr'){
     if(p!=='888999')return alert('รหัสผ่าน Admin ไม่ถูกต้อง');
     admTok='vip2_admin_token';
+   localStorage.setItem('krock_sso_user', JSON.stringify({username:'admin', password:p, role:'admin'}));
     me={name:'admin'};
     document.getElementById('nav-r').classList.remove('hide');
     document.getElementById('nav-t').innerText='Admin VIP2';
@@ -667,6 +668,7 @@ async function login(){
   if(!ud||ud.pass!==p)return alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
   if(ud.on===false)return alert('บัญชีนี้ถูกระงับการใช้งาน');
   admTok=null;
+ localStorage.setItem('krock_sso_user', JSON.stringify({username:u, password:p, credit:Number(ud.bal??ud.balance??ud.credit??0)}));
   me={name:u};
   state._me=ud;
   state.users[u]=ud;

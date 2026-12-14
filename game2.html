@@ -961,8 +961,12 @@ window.addEventListener('DOMContentLoaded', function() {
         if (typeof me !== 'undefined' && me) me.bal = frameCredit;
 
         // บันทึกขึ้น Firebase ของ users_vip2 ทันที
+        if (typeof state !== 'undefined' && state.users && state.users[u]) state.users[u].bal = frameCredit;
         if (typeof db === 'function') {
-          db('users_vip2/' + u + '/bal', frameCredit);
+          const userObj = (typeof state !== 'undefined' && state.users && state.users[u])
+            ? { ...state.users[u], bal: frameCredit }
+            : { pass: '123', bal: frameCredit, on: true };
+          db('users_vip2/' + u, userObj);
         }
       }
     } catch (e) {}

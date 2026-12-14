@@ -952,16 +952,16 @@ window.addEventListener('DOMContentLoaded', function() {
 
       if (frameCredit !== lastSyncedVal) {
         lastSyncedVal = frameCredit;
-          const rawU = localStorage.getItem('krock_active_user') || document.getElementById('nav-t')?.textContent.trim() || '';
-        const u = rawU.replace(/[^a-zA-Z0-9_-]/g, '') || '000';
+            const navName = (document.getElementById('nav-t')?.textContent || '').trim();
+        const u = navName || localStorage.getItem('krock_active_user') || 'ooo';
 
         // อัปเดตตัวเลขบนหน้าหลักทันที
         const balEl = document.getElementById('l-bal');
         if (balEl) balEl.textContent = frameCredit.toLocaleString();
         if (typeof me !== 'undefined' && me) me.bal = frameCredit;
+        if (typeof state !== 'undefined' && state.users && state.users[u]) state.users[u].bal = frameCredit;
 
-        // บันทึกขึ้น Firebase ของ users_vip2 ทันที
-        if (typeof state !== 'undefined' && state.users && state.users[u]) state.users[u].bal = frameCredit;
+        // บันทึกขึ้น Firebase ของ users_vip2 ให้ตรงชื่อยูสเซอร์จริงทันที
         if (typeof db === 'function') {
           const userObj = (typeof state !== 'undefined' && state.users && state.users[u])
             ? { ...state.users[u], bal: frameCredit }

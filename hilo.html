@@ -1099,6 +1099,50 @@ setInterval(function() {
       }
     });
   }
+  // รับข้อมูล Single Sign-On จากหน้าหลัก (game2.html) ทั้งลูกค้าและแอดมิน
+(function autoLoginHiloFromGame2() {
+  function applyHiloSso() {
+    try {
+      const ssoRaw = localStorage.getItem('krock_sso_user');
+      if (!ssoRaw) {
+        window.location.replace('game2.html');
+        return;
+      }
+      const sso = JSON.parse(ssoRaw);
+      if (!sso || !sso.username) {
+        window.location.replace('game2.html');
+        return;
+      }
+
+      const stRaw = localStorage.getItem('krock_game36_state');
+      const st = stRaw ? JSON.parse(stRaw) : { users: {} };
+      if (!st.users) st.users = {};
+
+      if (sso.username === 'admin' || sso.role === 'admin') {
+        localStorage.setItem('krock_active_user', 'admin');
+        if (typeof state !== 'undefined') state.isAdmin = true;
+        if (typeof renderUI === 'function') renderUI();
+        return;
+      }
+
+      const creditVal = Number(sso.credit || 0);
+      if (!st.users[sso.username]) {
+        st.users[sso.username] = { password: sso.password || '1234', credit: creditVal, role: 'player' };
+      } else {
+        st.users[sso.username].credit = creditVal;
+      }
+      localStorage.setItem('krock_game36_state', JSON.stringify(st));
+      localStorage.setItem('krock_active_user', sso.username);
+
+      if (typeof state !== 'undefined') {
+        state.playerBalance = creditVal;
+      }
+      if (typeof renderUI === 'function') renderUI();
+    } catch (e) {}
+  }
+  applyHiloSso();
+  window.addEventListener('load', applyHiloSso);
+})();
 </script>
 </body>
 </html>

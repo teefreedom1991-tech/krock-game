@@ -58,7 +58,6 @@ body { font-family: 'Prompt', sans-serif; min-height: 100vh; background: linear-
 .toggle-pass { position: absolute; right: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #64748b; font-family: 'Prompt', sans-serif; font-size: 12px; cursor: pointer; padding: 4px 10px; }
 .submit-btn { width: 100%; margin-top: 10px; padding: 15px; border: none; border-radius: 16px; background: linear-gradient(135deg, #3b66f5 0%, #6366f1 50%, #8b5cf6 100%); color: #0f172a; font-family: 'Prompt', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 25px rgba(59, 102, 245, 0.35); }
 .footer-note { text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(226, 232, 240, 0.8); font-size: 12px; color: #94a3b8; }
-  #v-lobby:not(.hide), #v-game:not(.hide), #v-pok:not(.hide), #v-hilo:not(.hide), #v-lotto:not(.hide), #v-admin:not(.hide) { display: block !important; max-width: 480px !important; margin: 20px auto !important; position: relative !important; z-index: 20 !important; visibility: visible !important; opacity: 1 !important; }
 .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 10px; }
  #r-list > div:only-child { color: #cbd5e1 !important; } #r-list .row, #r-list .row div, #r-list .row b, #r-list .row span { color: #000000 !important; font-weight: bold !important; } button[onclick*=chMyPass] { color: #dc2626 !important; font-weight: bold !important; }
 #v-pok [style*="border-radius:6px"], #v-pok [style*="border-radius: 6px"], #v-pok [style*="border-radius:8px"], #v-pok [style*="border-radius: 8px"], .card { background: #ffffff !important; color: #0f172a !important; border: 2px solid #cbd5e1 !important; box-shadow: 0 4px 10px rgba(0,0,0,0.4) !important; font-weight: 900 !important; font-size: 18px !important; } #v-pok [style*="#dc2626"], #v-pok [style*="#ef4444"], #v-pok [style*="red"], .card.red { color: #dc2626 !important; }
@@ -325,8 +324,8 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
 </div>
 </div>
 </header>
-  <main class="main-wrapper">
-    <div id="v-login" class="login-card">
+  <main id="v-login" class="main-wrapper">
+    <div class="login-card">
      <div style="text-align:center; margin-bottom: 24px;">
       <div style="display:inline-block; padding: 6px 18px; border: 1px solid #d4af37; border-radius: 50px; background: rgba(212, 175, 55, 0.12); color: #f5d061; font-size: 12px; font-weight: 700; letter-spacing: 3px; margin-bottom: 12px;">
         ★ VIP OFFICIAL CLUB ★
@@ -360,8 +359,10 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
       <div class="footer-note">
         korea lotto &copy; 2026
       </div>
-  </div>
- <div id="v-lobby" class="box hide" style="max-width:480px; margin:20px auto; position:relative; z-index:10;">
+    </div>
+  </main>
+
+  <div id="v-lobby" class="box hide">
     <div class="credit">เครดิตคงเหลือของ <b id="l-name"></b><br><b style="color:#3b66b5;font-size:24px;">₩<span id="l-bal">0</span></b><br><button class="btn" style="background:#fee2e2;color:#dc2626 !important;border:1px solid #fca5a5;font-weight:bold;padding:4px 10px;font-size:12px;margin-top:6px;" onclick="chMyPass()">🔑 เปลี่ยนรหัสผ่าน</button></div>
     <div style="margin-bottom:15px;">
         <input id="r-bet" type="number" value="10000" placeholder="ใส่ยอดเดิมพัน" style="margin-bottom:8px; color:#ff4d4d !important; -webkit-text-fill-color:#ff4d4d !important; font-weight:900; font-size:18px; text-align:center;">
@@ -370,13 +371,12 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
             <button class="btn purple" style="flex:1;min-width:110px;" onclick="mkRoom('pok')">+ ป๊อกเด้ง</button>
             <button class="btn amber" style="flex:1;min-width:110px;" onclick="mkRoom('hilo')">+ ไฮโล</button>
             <button class="btn blue" style="flex:1;min-width:110px;" onclick="openLotto()">🔢 เลข 2-3 ตัว</button>
-              <a href="36-game.html" onclick="const u=(me&&me.name)||document.getElementById('nav-t').textContent.trim(); const old=JSON.parse(localStorage.getItem('krock_sso_user')||'{}'); const b=Number((document.getElementById('l-bal')?.textContent||'0').replace(/[^0-9.-]/g,'')); localStorage.setItem('krock_active_user', u); localStorage.setItem('krock_sso_user', JSON.stringify({username:u, password:old.password||'', credit:b}));" class="btn" style="flex:1;min-width:110px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:bold;">🐲 มังกร 36 ตัว</a>
-        <a href="hilo.html" onclick="const u=(me&&me.name)||document.getElementById('nav-t').textContent.trim(); const old=JSON.parse(localStorage.getItem('krock_sso_user')||'{}'); const b=Number((document.getElementById('l-bal')?.textContent||'0').replace(/[^0-9.-]/g,'')); localStorage.setItem('krock_active_user', u); localStorage.setItem('krock_sso_user', JSON.stringify({username:u, password:old.password||'', credit:b}));" class="btn green" style="flex:1;min-width:110px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:bold;">🎲 เกมไฮโล</a>
         </div>
-   
+    </div>
     <b>ห้องที่เปิดรอคู่แข่งอยู่ (อัปเดตสด):</b>
     <div id="r-list" style="margin-top:10px;"></div>
-   </div>
+   <a href="36-game.html" onclick="const u=(me&&me.name)||document.getElementById('nav-t').textContent.trim(); const m=state.me||{}; localStorage.setItem('krock_active_user', u); localStorage.setItem('krock_sso_user', JSON.stringify({username:u, password:m.pass||'1234', credit:Number(m.bal||m.credit||0)}));" class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:6px; font-weight:bold;">🐲 มังกร 36 ตัว</a>
+          <a href="hilo.html" onclick="const u=(me&&me.name)||document.getElementById('nav-t').textContent.trim(); const m=state.me||{}; localStorage.setItem('krock_active_user', u); localStorage.setItem('krock_sso_user', JSON.stringify({username:u, password:m.pass||'1234', credit:Number(m.bal||m.credit||0)}));" class="btn green" style="text-decoration:none; display:flex; align-items:center; justify-content:center; gap:6px; font-weight:bold;">🎲 เกมไฮโล</a>
 <div id="v-game" class="box hide">
 <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:15px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;"><b style="color:#3b66b5;font-size:16px;">เป่ายิ้งฉุบ | เดิมพัน: ₩<span id="g-bet">0</span></b><button class="btn gray" style="padding:6px 12px;font-size:13px;border-radius:8px;" onclick="exitRoom()">ออกจากห้อง</button></div>
@@ -598,7 +598,7 @@ async function clearGameLogs() {
 }
 
 loadGameLogs();
-function show(id){'v-login,v-lobby,v-game,v-pok,v-hilo,v-lotto,v-admin'.split(',').forEach(x=>{const el=document.getElementById(x);if(el)el.classList.add('hide');});const t=document.getElementById(id);if(t)t.classList.remove('hide');}
+function show(id){'v-login,v-lobby,v-game,v-pok,v-hilo,v-lotto,v-admin'.split(',').forEach(x=>{let e=document.getElementById(x);if(e)e.classList.add('hide');});let t=document.getElementById(id);if(t)t.classList.remove('hide');}
 
 function startRoomCleaner(){
   if(hbTimer)clearInterval(hbTimer);
@@ -657,7 +657,6 @@ async function login(){
   if(u==='adminkr'){
     if(p!=='888999')return alert('รหัสผ่าน Admin ไม่ถูกต้อง');
     admTok='vip2_admin_token';
-   localStorage.setItem('krock_sso_user', JSON.stringify({username:'admin', password:p, role:'admin'}));
     me={name:'admin'};
     document.getElementById('nav-r').classList.remove('hide');
     document.getElementById('nav-t').innerText='Admin VIP2';
@@ -668,7 +667,6 @@ async function login(){
   if(!ud||ud.pass!==p)return alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
   if(ud.on===false)return alert('บัญชีนี้ถูกระงับการใช้งาน');
   admTok=null;
- localStorage.setItem('krock_sso_user', JSON.stringify({username:u, password:p, credit:Number(ud.bal??ud.balance??ud.credit??0)}));
   me={name:u};
   state._me=ud;
   state.users[u]=ud;
@@ -729,23 +727,25 @@ function renderUI(){
   let u=(state.users||{})[me.name];
   if(u){document.getElementById('l-name').innerText=me.name;document.getElementById('l-bal').innerText=(u.bal||0).toLocaleString();document.getElementById('lt-bal').innerText=(u.bal||0).toLocaleString();document.querySelectorAll('.live-bal').forEach(el=>el.innerText=(u.bal||0).toLocaleString());}
   renderMyBills();
- if(rid){let r=(state.rooms||{})[rid];if(!r){rid=null;document.querySelectorAll('[id^="v-"]').forEach(el=>el.classList.add('hide'));const lb=document.getElementById('v-lobby');if(lb){lb.classList.remove('hide');lb.style.display='block';}return;}if(r.type==='rps')drawGame(r);else if(r.type==='pok')drawPok(r);else if(r.type==='hilo')drawHilo(r);return;}
-  let rl=document.getElementById('r-list');if(rl)rl.innerHTML='';
-  let rms=state.rooms||{};let now=Date.now();
+  if(rid){let r=(state.rooms||{})[rid];if(!r){rid=null;show('v-lobby');return;}if(r.type==='rps')drawGame(r);else if(r.type==='pok')drawPok(r);else if(r.type==='hilo')drawHL(r);return;}
+  let rl=document.getElementById('r-list');rl.innerHTML='';
+  let rms=state.rooms||{},now=Date.now();
   Object.keys(rms).forEach(k=>{
     let r=rms[k];
     if(!r||!r.p1||r.p1==='undefined'){db('rooms_vip2/'+k,'DELETE');return;}
     let lastAct=r.ts||parseInt(k.replace('R',''))||0;
     let isExpired=(lastAct>0&&(now-lastAct>300000));
-    if(r.p2&&isExpired){db('rooms_vip2/'+k,'DELETE');return;}
+    if(!r.p2&&isExpired){db('rooms_vip2/'+k,'DELETE');return;}
     if(!r.p2&&r.p1!==me.name){
-      let tName=r.type==='rps'?'เป่ายิ้งฉุบ':(r.type==='pok'?'ป๊อกเด้ง':'ไฮโล'),bTxt=r.type==='hilo'?'เล่นตามวง':'฿'+Number(r.bet||0).toLocaleString();
-      if(rl)rl.innerHTML+=`<div class="row"><div><b>${tName}</b> โดย ${r.p1} (${bTxt})</div><button class="btn blue" style="padding:5px 10px;font-size:12px;" onclick="joinRoom('${k}')">เข้าห้อง</button></div>`;
+      let tName=r.type==='rps'?'เป่ายิ้งฉุบ':(r.type==='pok'?'ป๊อกเด้ง':'ไฮโล'),bTxt=r.type==='hilo'?'แทงตามชิป':'₩'+(r.bet||0).toLocaleString();
+      rl.innerHTML+=`<div class="row"><div><b>${tName}</b> โดย ${r.p1} (${bTxt})</div><button class="btn blue" style="padding:5px 10px;font-size:12px;" onclick="joinRoom('${k}')">เข้าร่วม</button></div>`;
     }
   });
-  if(rl&&!rl.innerHTML)rl.innerHTML='<div style="color:#888;font-size:13px;text-align:center;padding:15px;">ยังไม่มีห้องที่เปิดรออยู่ในขณะนี้</div>';
+  if(!rl.innerHTML)rl.innerHTML='<div style="color:#888;font-size:13px;text-align:center;padding:15px;">ยังไม่มีห้องที่เปิดรออยู่ในขณะนี้</div>';
 }
-async function exitRoom(){try{fx('click');}catch(e){}let old=rid;rid=null;lastSt="";document.querySelectorAll('[id^="v-"]').forEach(el=>el.classList.add('hide'));const lb=document.getElementById('v-lobby');if(lb){lb.classList.remove('hide');lb.style.display='block';}try{let r=(state.rooms||{})[old];if(r&&me){if(r.p1===me.name)db('rooms_vip2/'+old,'DELETE');else if(r.p2===me.name)db('rooms_vip2/'+old,{...r,p2:null,st:'wait'});}}catch(e){}}
+
+async function exitRoom(){fx('click');let old=rid;rid=null;lastSt="";show('v-lobby');let r=(state.rooms||{})[old];if(r){if(r.p1===me.name)await db("rooms_vip2/"+old,'DELETE');else if(r.p2===me.name)await db("rooms_vip2/"+old+"/p2",'PUT','');}}
+
 function drawGame(r){document.getElementById('g-bet').innerText=r.bet.toLocaleString();document.getElementById('p1-n').innerText=r.p1;document.getElementById('p2-n').innerText=r.p2||'รอคู่แข่ง...';document.getElementById('p1-w').innerText='ชนะ: '+(r.w1||0)+' ครั้ง';document.getElementById('p2-w').innerText='ชนะ: '+(r.w2||0)+' ครั้ง';let is1=me.name===r.p1,myC=is1?r.c1:r.c2,m=document.getElementById('g-msg'),nb=document.getElementById('b-next'),turn=r.turn||'p1';nb.classList.add('hide');if(!r.p2){lastSt="wait";m.innerText='กำลังรอผู้เล่นอื่นกดเข้าร่วม...';m.style.background='#3b66b5';document.getElementById('p1-i').innerText='❓';document.getElementById('p2-i').innerText='⏳';return disW(true);}if(!r.c1||!r.c2){if(lastSt!=="ready"){lastSt="ready";fx('join');}document.getElementById('p1-i').innerText=r.c1?'✔️':'❓';document.getElementById('p2-i').innerText=r.c2?'✔️':'❓';document.getElementById('p1-s').innerText=r.c1?'เลือกแล้ว':(turn==='p1'?'กำลังออกก่อน...':'รอออกทีหลัง');document.getElementById('p2-s').innerText=r.c2?'เลือกแล้ว':(turn==='p2'?'กำลังออกก่อน...':'รอออกทีหลัง');let myTurn=(turn==='p1'&&is1)||(turn==='p2'&&!is1),firstDone=(turn==='p1'&&r.c1)||(turn==='p2'&&r.c2);if(myC){m.innerText='คุณเลือกแล้ว รออีกฝ่ายเลือก...';m.style.background='#f0ad4e';disW(true);}else if(myTurn||firstDone){m.innerText=myTurn?'ตาคุณออกก่อน! เลือกอาวุธของคุณ':'อีกฝ่ายออกแล้ว! ถึงตาคุณเลือกอาวุธ';m.style.background='#3b66b5';disW(false);}else{let firstP=turn==='p1'?r.p1:r.p2;m.innerText='รอ '+firstP+' ออกอาวุธก่อน...';m.style.background='#6c757d';disW(true);}}else{disW(true);document.getElementById('p1-i').innerText=ico[r.c1];document.getElementById('p2-i').innerText=ico[r.c2];document.getElementById('p1-s').innerText='';document.getElementById('p2-s').innerText='';let rk=r.c1+"_"+r.c2;if(r.c1===r.c2){m.innerText='เสมอกัน! (ไม่เสียเครดิต)';m.style.background='#6c757d';if(lastSt!==rk){lastSt=rk;fx('draw');}}else{let w1=(r.c1==='rock'&&r.c2==='scissors')||(r.c1==='scissors'&&r.c2==='paper')||(r.c1==='paper'&&r.c2==='rock'),win=(is1&&w1)||(!is1&&!w1);m.innerText=win?"คุณชนะ! (+₩"+r.bet.toLocaleString()+")":"คุณแพ้! (-₩"+r.bet.toLocaleString()+")";m.style.background=win?'#28a745':'#dc3545';if(lastSt!==rk){lastSt=rk;fx(win?'win':'lose');}if(is1&&!r.ok)settle(r,w1?r.bet:-r.bet,w1?1:2);}nb.classList.remove('hide');}}
 
 async function pick(w){fx('click');let r=state.rooms[rid]||{},is1=me.name===r.p1,turn=r.turn||'p1',myTurn=(turn==='p1'&&is1)||(turn==='p2'&&!is1),firstDone=(turn==='p1'&&r.c1)||(turn==='p2'&&r.c2);if(!myTurn&&!firstDone)return;disW(true);await db("rooms_vip2/"+rid+"/"+(is1?'c1':'c2'),'PUT',w);}
@@ -841,11 +841,6 @@ async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใ
 
 async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===false)?true:false;await db("users_vip2/"+k,'PUT',u);alert(u.on?'✅ เปิดใช้งานบัญชี '+k+' แล้ว':'⛔ ระงับการใช้งานบัญชี '+k+' แล้ว');loadAdmin();}
 async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DELETE');loadAdmin();}}
-// ดึงกล่องทุกหน้าออกมาวางแยกเป็นอิสระ ไม่ให้ซ้อนทับกันจนหน้าจอว่าง
-['v-lobby','v-game','v-pok','v-hilo','v-lotto','v-admin'].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) document.body.appendChild(el);
-});
 </script>
 </body>
 </html>

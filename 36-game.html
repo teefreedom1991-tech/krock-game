@@ -361,6 +361,15 @@
          
           <div style="margin-top:16px;">
             <div style="font-weight:bold; margin-bottom:8px;">ผลรางวัลล่าสุด:</div>
+              <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.9rem;">
+              <span style="color:var(--muted);">📜 สถิติผลรางวัลย้อนหลัง (15 งวดล่าสุด):</span>
+              <span style="background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fbbf24; padding:3px 10px; border-radius:20px; font-weight:bold;">
+                ⏳ ออกรางวัลถัดไปใน: <span id="adminCountdownClock">--:--:--</span>
+              </span>
+            </div>
+            <div id="adminRecent15History" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
             <div class="result-big" id="adminLastResult" style="font-size:1.7rem;">-</div>
           </div>
         </div>
@@ -1513,6 +1522,45 @@ window.toggleGame36Mode = function() {
 // ซิงค์สถานะปุ่มโหมดอัตโนมัติทุก 2 วินาที
 updateGame36ModeBtn();
 setInterval(updateGame36ModeBtn, 2000);
+  // อัปเดตเวลานับถอยหลัง (18:00 น.) และผลรางวัลย้อนหลัง 15 งวดในหน้าแอดมิน
+function updateAdminCountdownAndHistory() {
+  // 1. คำนวณเวลานับถอยหลังถึงรอบ 18:00 น. ถัดไป (เวลาไทย GMT+7)
+  const clockEl = document.getElementById('adminCountdownClock');
+  if (clockEl) {
+    const now = new Date();
+    const bkkNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
+    const targetDraw = new Date(bkkNow);
+    targetDraw.setHours(18, 0, 0, 0);
+    if (bkkNow >= targetDraw) {
+      targetDraw.setDate(targetDraw.getDate() + 1);
+    }
+    const diffSec = Math.max(0, Math.floor((targetDraw - bkkNow) / 1000));
+    const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+    const ss = String(diffSec % 60).padStart(2, '0');
+    clockEl.textContent = `${hh}:${mm}:${ss}`;
+  }
+
+  // 2. วาดป้ายผลรางวัลย้อนหลัง 15 งวดล่าสุด
+  const histContainer = document.getElementById('adminRecent15History');
+  if (histContainer && typeof loadState === 'function') {
+    const st = loadState();
+    const list = Array.isArray(st.drawHistory) ? st.drawHistory.slice(0, 15) : [];
+    if (list.length === 0) {
+      histContainer.innerHTML = '<span style="color:var(--muted); font-size:0.85rem;">ยังไม่มีประวัติย้อนหลัง</span>';
+    } else {
+      histContainer.innerHTML = list.map(h => {
+        const item = (typeof ITEMS_36 !== 'undefined') ? ITEMS_36.find(x => x.id === h.itemId) : null;
+        const icon = item ? item.icon : '🎯';
+        const name = item ? item.name : '';
+        return `<span style="background:rgba(15,23,42,0.85); border:1px solid #334155; padding:4px 8px; border-radius:8px; font-size:0.82rem; color:#e2e8f0; white-space:nowrap;">งวด #${h.round} → <strong style="color:#fbbf24;">#${h.itemId} ${icon} ${name}</strong></span>`;
+      }).join('');
+    }
+  }
+}
+
+updateAdminCountdownAndHistory();
+setInterval(updateAdminCountdownAndHistory, 1000);
 </script>
   <script>
   // ป้องกันการคลิกขวาและเปิด F12 เฉพาะฝั่งลูกค้าทั่วไป (แอดมินยังเปิดเช็กได้ปกติ)

@@ -844,7 +844,6 @@ async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใ
 async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===false)?true:false;await db("users_vip2/"+k,'PUT',u);alert(u.on?'✅ เปิดใช้งานบัญชี '+k+' แล้ว':'⛔ ระงับการใช้งานบัญชี '+k+' แล้ว');loadAdmin();}
 async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DELETE');loadAdmin();}}
 // จำการล็อกอินค้างไว้ในเครื่อง เวลากดกลับมาจากหน้าเกมอื่นจะได้ไม่ต้องล็อกอินใหม่
-// จำการล็อกอินค้างไว้ในเครื่อง เวลากดกลับมาจากหน้าเกมอื่นจะได้ไม่ต้องล็อกอินใหม่
 (function keepGame2LoggedIn() {
   async function tryAutoLogin() {
     try {

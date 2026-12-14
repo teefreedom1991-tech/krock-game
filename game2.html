@@ -818,7 +818,7 @@ async function delBill(k){
     if(uname && amt > 0){
       let u = await db('users_vip2/' + uname);
       if(u){
-        await db('users_vip2/' + uname + '/bal', 'PUT', Number(u.bal || 0) + amt);
+       await db('users_vip2/' + uname + '/bal', 'PUT', Number(u.bal || 0) + amt);
       }
     }
   }

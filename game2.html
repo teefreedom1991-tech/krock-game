@@ -841,7 +841,38 @@ async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใ
 
 async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===false)?true:false;await db("users_vip2/"+k,'PUT',u);alert(u.on?'✅ เปิดใช้งานบัญชี '+k+' แล้ว':'⛔ ระงับการใช้งานบัญชี '+k+' แล้ว');loadAdmin();}
 async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DELETE');loadAdmin();}}
+// เข้าหน้าศูนย์รวมเกมอัตโนมัติเมื่อกดกลับมาจากเกมอื่น (ไม่เด้งออกหน้าล็อกอิน)
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(async function() {
+    try {
+      const ssoRaw = localStorage.getItem('krock_sso_user');
+      if (!ssoRaw) return;
+      const sso = JSON.parse(ssoRaw);
+      if (!sso || !sso.username) return;
+      if (typeof me !== 'undefined' && me && me.name) return;
 
+      const uIn = document.getElementById('u-in');
+      const pIn = document.getElementById('p-in');
+      if (!uIn || !pIn || typeof login !== 'function') return;
+
+      if (sso.username === 'admin') {
+        uIn.value = 'adminkr';
+        pIn.value = sso.password || '888999';
+        await login();
+        return;
+      }
+
+      if (typeof db === 'function') {
+        const ud = await db('users_vip2/' + sso.username);
+        if (ud && ud.on !== false) {
+          uIn.value = sso.username;
+          pIn.value = ud.pass || sso.password || '';
+          await login();
+        }
+      }
+    } catch (e) {}
+  }, 200);
+});
 </script>
 </body>
 </html>

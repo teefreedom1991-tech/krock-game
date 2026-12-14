@@ -873,6 +873,27 @@ document.addEventListener('click', function(e) {
     openExtGame(url, title);
   }
 });
+ // ย้ายปุ่ม มังกร 36 ตัว และ ไฮโล จากแถบเมนูด้านบน ลงมาไว้ใต้ปุ่ม เลข 2-3 ตัว ในหน้าศูนย์รวมเกม
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    const topMangkorn = document.querySelector('header a[href="36-game.html"], nav a[href="36-game.html"]');
+    const topHilo = document.querySelector('header a[href="hilo.html"], nav a[href="hilo.html"]');
+    const lottoBtn = Array.from(document.querySelectorAll('#v-lobby button')).find(b => b.textContent.includes('เลข 2-3 ตัว'));
+    if (lottoBtn && lottoBtn.parentElement && (topMangkorn || topHilo)) {
+      const box = document.createElement('div');
+      box.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; width:100%;';
+      if (topMangkorn) {
+        topMangkorn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:6px;';
+        box.appendChild(topMangkorn);
+      }
+      if (topHilo) {
+        topHilo.style.cssText = 'background:#10b981; color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:6px;';
+        box.appendChild(topHilo);
+      }
+      lottoBtn.parentElement.insertAdjacentElement('afterend', box);
+    }
+  }, 150);
+});
 </script>
 </body>
 </html>

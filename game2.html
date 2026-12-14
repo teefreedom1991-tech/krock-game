@@ -880,17 +880,22 @@ window.addEventListener('DOMContentLoaded', function() {
     const topHilo = document.querySelector('header a[href="hilo.html"], nav a[href="hilo.html"]');
     const lottoBtn = Array.from(document.querySelectorAll('#v-lobby button')).find(b => b.textContent.includes('เลข 2-3 ตัว'));
     if (lottoBtn && lottoBtn.parentElement && (topMangkorn || topHilo)) {
-      const box = document.createElement('div');
-      box.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; width:100%;';
+       const parentBox = lottoBtn.parentElement;
+      parentBox.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;';
+      parentBox.querySelectorAll('button').forEach(btn => {
+        btn.style.width = '100%';
+        btn.style.margin = '0';
+      });
       if (topMangkorn) {
-        topMangkorn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:6px;';
-        box.appendChild(topMangkorn);
+        topMangkorn.className = 'btn';
+        topMangkorn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; text-decoration:none; width:100%; margin:0; display:flex; align-items:center; justify-content:center; gap:6px; font-weight:bold; box-sizing:border-box;';
+        parentBox.appendChild(topMangkorn);
       }
       if (topHilo) {
-        topHilo.style.cssText = 'background:#10b981; color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:6px;';
-        box.appendChild(topHilo);
+        topHilo.className = 'btn green';
+        topHilo.style.cssText = 'text-decoration:none; width:100%; margin:0; display:flex; align-items:center; justify-content:center; gap:6px; font-weight:bold; box-sizing:border-box;';
+        parentBox.appendChild(topHilo);
       }
-      lottoBtn.parentElement.insertAdjacentElement('afterend', box);
     }
   }, 150);
 });

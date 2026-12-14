@@ -880,11 +880,15 @@ window.addEventListener('DOMContentLoaded', function() {
     const topHilo = document.querySelector('header a[href="hilo.html"], nav a[href="hilo.html"]');
     const lottoBtn = Array.from(document.querySelectorAll('#v-lobby button')).find(b => b.textContent.includes('เลข 2-3 ตัว'));
     if (lottoBtn && lottoBtn.parentElement && (topMangkorn || topHilo)) {
-       const parentBox = lottoBtn.parentElement;
+      const parentBox = lottoBtn.parentElement;
+      const betInput = parentBox.querySelector('input');
+      if (betInput) {
+        betInput.style.cssText = 'width:100%; margin-bottom:8px; box-sizing:border-box;';
+        parentBox.insertAdjacentElement('beforebegin', betInput);
+      }
       parentBox.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;';
       parentBox.querySelectorAll('button').forEach(btn => {
-        btn.style.width = '100%';
-        btn.style.margin = '0';
+        btn.style.cssText += '; width:100% !important; margin:0 !important; box-sizing:border-box;';
       });
       if (topMangkorn) {
         topMangkorn.className = 'btn';

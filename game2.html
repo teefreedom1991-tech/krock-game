@@ -319,6 +319,8 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
 <button id="snd-btn" class="sound-btn" onclick="toggleSnd()">🔊 เสียง</button>
 <div id="nav-r" class="hide" style="display:flex; align-items:center; gap:6px;">
 <span id="nav-t" style="font-size:13px; font-weight:600;"></span>
+  <a href="36-game.html" onclick="localStorage.setItem('krock_active_user', document.getElementById('nav-t').textContent.trim())" style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; font-size:12px; border-radius:8px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; font-weight:bold; text-decoration:none;">🐲 มังกร 36 ตัว</a>
+        <a href="hilo.html" onclick="localStorage.setItem('krock_active_user', document.getElementById('nav-t').textContent.trim())" style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; font-size:12px; border-radius:8px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; font-weight:bold; text-decoration:none;">🎲 ไฮโล</a>
 <button id="btn-adm-pass" class="btn gray hide" style="padding:4px 10px; font-size:12px;" onclick="chgAdminPass()">🔑 เปลี่ยนรหัส</button>
 <button class="btn red" style="padding:4px 10px; font-size:12px;" onclick="logout()">ออก</button>
 </div>

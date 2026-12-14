@@ -1610,7 +1610,34 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       }
     });
   }
-    
+   // รับข้อมูล Single Sign-On จากหน้าหวย (game2.html) + ซิงค์ขึ้น Firebase ทันที
+(function autoLoginFromGame2() {
+  function applySsoUser() {
+    try {
+      const ssoRaw = localStorage.getItem('krock_sso_user');
+      if (!ssoRaw || typeof loadState !== 'function') return;
+      const sso = JSON.parse(ssoRaw);
+      if (!sso || !sso.username) return;
+
+      const st = loadState();
+      if (!st.users) st.users = {};
+      if (!st.users[sso.username]) {
+        st.users[sso.username] = { password: sso.password || '1234', credit: Number(sso.credit || 0), role: 'player' };
+      } else {
+        st.users[sso.username].credit = Number(sso.credit || 0);
+        if (!st.users[sso.username].role) st.users[sso.username].role = 'player';
+      }
+      if (typeof saveState === 'function') saveState(st);
+      if (typeof pushGame36ToCloud === 'function') pushGame36ToCloud(st);
+      localStorage.setItem('krock_active_user', sso.username);
+      if (typeof currentUser !== 'undefined') currentUser = sso.username;
+      if (typeof showPlayerView === 'function') showPlayerView();
+      if (typeof renderAll === 'function') renderAll();
+    } catch (e) {}
+  }
+  applySsoUser();
+  window.addEventListener('load', applySsoUser);
+})(); 
 </script>
 </body>
 </html>

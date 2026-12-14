@@ -1592,23 +1592,20 @@ setInterval(updateAdminCountdownAndHistory, 1000);
    // รับข้อมูล Single Sign-On จากหน้าหวย (game2.html) + ซิงค์ขึ้น Firebase ทันที
 // รับข้อมูล Single Sign-On จากหน้าหลัก (game2.html) ทั้งลูกค้าและแอดมิน (ทางเข้าเดียว)
 (function autoLoginFromGame2() {
-  function applySsoUser() {
+  function applySsoUser() {
     try {
-      const ssoRaw = localStorage.getItem('krock_sso_user');
-      if (!ssoRaw || typeof loadState !== 'function') {
-        window.location.replace('game2.html');
-        return;
-      }
-      const sso = JSON.parse(ssoRaw);
-      if (!sso || !sso.username) {
-        window.location.replace('game2.html');
-        return;
-      }
+      const params = new URLSearchParams(window.location.search);
+      const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+      const u = params.get('u') || sso.username || localStorage.getItem('krock_active_user');
+      const cParam = params.get('c');
+      const credit = cParam !== null ? Number(cParam) : Number(sso.credit || 0);
+
+      if (!u) return;
 
       const st = loadState();
       if (!st.users) st.users = {};
 
-      if (sso.username === 'admin' || sso.role === 'admin') {
+      if (u === 'admin' || sso.role === 'admin') {
         localStorage.setItem('krock_active_user', 'admin');
         if (typeof currentUser !== 'undefined') currentUser = 'admin';
         if (typeof showAdminView === 'function') showAdminView();
@@ -1616,16 +1613,17 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         return;
       }
 
-      if (!st.users[sso.username]) {
-        st.users[sso.username] = { password: sso.password || '1234', credit: Number(sso.credit || 0), role: 'player' };
+      if (!st.users[u]) {
+        st.users[u] = { password: sso.password || '1234', credit: credit, role: 'player' };
       } else {
-        st.users[sso.username].credit = Number(sso.credit || 0);
-        if (!st.users[sso.username].role) st.users[sso.username].role = 'player';
+        st.users[u].credit = credit;
+        if (!st.users[u].role) st.users[u].role = 'player';
       }
+
       if (typeof saveState === 'function') saveState(st);
       if (typeof pushGame36ToCloud === 'function') pushGame36ToCloud(st);
-      localStorage.setItem('krock_active_user', sso.username);
-      if (typeof currentUser !== 'undefined') currentUser = sso.username;
+      localStorage.setItem('krock_active_user', u);
+      if (typeof currentUser !== 'undefined') currentUser = u;
       if (typeof showPlayerView === 'function') showPlayerView();
       if (typeof renderAll === 'function') renderAll();
     } catch (e) {}

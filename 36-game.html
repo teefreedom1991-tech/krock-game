@@ -352,7 +352,6 @@
           <div class="panel-title"><span>🎛️ แผงควบคุมการออกรางวัลกลาง (งวดที่ #<span id="adminRoundNum">1</span>)</span></div>
           <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
             <button id="toggleBetBtn" class="btn btn-outline" onclick="toggleBettingStatus()">🔒 ปิดรับแทงชั่วคราว</button>
-            <button id="randomDrawBtn" class="btn btn-primary" style="font-size:1.05rem; padding:12px 22px;" onclick="spinRandomResult()">🎰 หมุนสุ่มออกรางวัลกลาง (Random)</button>
           </div>
           <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
             <input type="text" id="adminCustomRoundInput" class="form-control" placeholder="เลขงวดใหม่ เช่น 1 หรือ 10/12" style="width:160px; padding:6px 10px; font-size:0.85rem;">
@@ -361,7 +360,7 @@
           </div>
           <div style="background:var(--bg); padding:14px; border-radius:10px; border:1px solid var(--border); font-size:0.88rem; color:var(--muted);">
             • ระบบไม่มีปุ่มเลือกตัวออกเองหน้าเว็บเพื่อความโปร่งใส<br>
-            • เมื่อกดปุ่ม <b>หมุนสุ่มออกรางวัลกลาง (Random)</b> ระบบจะสุ่มผล 1-36 ตรวจโพยลูกค้าทุกคนในงวดนี้ จ่ายเงินรางวัลเข้าเครดิตอัตโนมัติ และเปิดงวดถัดไปทันที
+            <div>• เมื่อถึงเวลาออกรางวัลอัตโนมัติ (18:00 น.) ระบบจะออกผลตามโหมดที่แอดมินเลือกไว้ด้านบน ตรวจโพยลูกค้าทุกคน จ่ายเงินรางวัลเข้าเครดิตอัตโนมัติ และเปิดงวดถัดไปทันที</div>
           </div>
           <div style="margin-top:16px;">
             <div style="font-weight:bold; margin-bottom:8px;">ผลรางวัลล่าสุด:</div>

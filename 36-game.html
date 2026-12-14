@@ -362,14 +362,16 @@
           <div style="margin-top:16px;">
               <div style="font-weight:bold; margin-bottom:8px;">ผลรางวัลล่าสุด:</div>
           <div class="result-big" id="adminLastResult" style="font-size:1.7rem;">-</div>
-          <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.9rem;">
-              <span style="color:var(--muted);">📜 สถิติผลรางวัลย้อนหลัง (15 งวดล่าสุด):</span>
-              <span style="background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fbbf24; padding:3px 10px; border-radius:20px; font-weight:bold;">
-                ⏳ ออกรางวัลถัดไปใน: <span id="adminCountdownClock">--:--:--</span>
-              </span>
+          <div style="margin-top:14px; padding:14px; border:1px solid rgba(245,158,11,0.55); border-radius:12px; background:rgba(15,23,42,0.45);">
+            <div style="text-align:center; font-weight:bold; color:#e2e8f0; margin-bottom:10px; font-size:0.95rem;">
+              📜 สถิติผลรางวัลย้อนหลัง (15 งวดล่าสุด)
             </div>
-              <div id="adminRecent15History" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            <div id="adminRecent15History" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;"></div>
+          </div>
+
+          <div style="margin-top:10px; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:rgba(15,23,42,0.6); display:flex; justify-content:space-between; align-items:center; font-size:0.9rem;">
+            <span style="color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.)</span>
+            <span style="color:#fbbf24; font-weight:bold; font-size:1rem;">⏳ <span id="adminCountdownClock">--:--:--</span></span>
           </div>
         </div>
       <div>
@@ -1593,60 +1595,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       }
     });
   }
-    // บังคับอัปเดตตารางประวัติโพยของลูกค้า (ป้องกันโค้ดด้านบนสะดุด)
-function forceRenderPlayerSlips() {
-  const activePlayer = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : localStorage.getItem('krock_active_user');
-  if (!activePlayer || activePlayer === 'admin') return;
-  const slipsBody = document.getElementById('playerSlipsBody');
-  if (!slipsBody || typeof loadState !== 'function') return;
-
-  const st = loadState();
-  const mySlips = (st.slips || []).filter(s => String(s.username) === String(activePlayer));
-  if (slipsBody.previousElementSibling) {
-    slipsBody.previousElementSibling.style.display = 'none';
-  }
-  if (mySlips.length === 0) {
-    slipsBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีประวัติการส่งโพย</td></tr>';
-    return;
-  }
-  slipsBody.innerHTML = mySlips.map(s => {
-    const badgesHtml = (s.items || []).map(i => {
-      const it = (typeof ITEMS_36 !== 'undefined') ? ITEMS_36.find(x => x.id === i.itemId) : null;
-      if (!it) return '';
-      return '<span style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); padding:5px 8px; border-radius:6px; font-size:0.82rem; white-space:nowrap;">' +
-        '<span><b>#' + it.id + '</b> ' + it.icon + ' ' + it.name + '</span>' +
-        '<span class="text-primary" style="font-weight:bold; margin-left:6px;">' + Number(i.amount || 0).toLocaleString() + '฿</span>' +
-      '</span>';
-    }).join('');
-
-    let winStr = '<span class="text-muted">รอผล</span>';
-    let statusStr = '<span class="text-primary">⏳ รอออกรางวัล</span>';
-    if (s.status !== 'pending') {
-      const wit = (typeof ITEMS_36 !== 'undefined') ? ITEMS_36.find(x => x.id === s.winItemId) : null;
-      winStr = wit ? ('#' + wit.id + ' ' + wit.icon + ' <b>' + wit.name + '</b>') : '-';
-      statusStr = s.status === 'won'
-        ? '<span class="text-success">🎉 ถูกรางวัล +' + Number(s.payout || 0).toLocaleString() + ' ฿</span>'
-        : '<span class="text-danger">❌ ไม่ถูกรางวัล</span>';
-    }
-
-    return '<tr><td colspan="6" style="padding:6px 0; border:none;">' +
-      '<div style="background:rgba(15,23,42,0.75); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:left;">' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px; font-size:0.85rem;">' +
-          '<span>🎯 <b>งวด #' + s.round + '</b> <span class="text-muted" style="font-size:0.78rem; margin-left:4px;">(' + s.time + ')</span></span>' +
-          '<span>' + statusStr + '</span>' +
-        '</div>' +
-        '<div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:8px;">' + badgesHtml + '</div>' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:6px; font-size:0.85rem;">' +
-          '<span>ผลออก: ' + winStr + '</span>' +
-          '<span>ยอดแทงรวม: <b class="text-primary">' + Number(s.total || 0).toLocaleString() + ' ฿</b></span>' +
-        '</div>' +
-      '</div>' +
-    '</td></tr>';
-  }).join('');
-}
-
-forceRenderPlayerSlips();
-setInterval(forceRenderPlayerSlips, 2000);
+    
 </script>
 </body>
 </html>

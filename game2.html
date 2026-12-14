@@ -839,5 +839,40 @@ async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใ
 async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===false)?true:false;await db("users_vip2/"+k,'PUT',u);alert(u.on?'✅ เปิดใช้งานบัญชี '+k+' แล้ว':'⛔ ระงับการใช้งานบัญชี '+k+' แล้ว');loadAdmin();}
 async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DELETE');loadAdmin();}}
 </script>
+ <!-- หน้าต่างเปิดเกมแยก (ไฮโล / มังกร 36 ตัว) ซ้อนในหน้าหลักโดยไม่เด้งออกจากระบบ -->
+<div id="ext-game-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:#0f172a; flex-direction:column;">
+  <div style="background:#1e293b; color:#fff; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155;">
+    <span id="ext-game-title" style="font-weight:bold; font-size:14px;">🎮 กำลังเล่นเกม</span>
+    <button onclick="closeExtGame()" style="background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">🏠 กลับหน้ารวมเกม</button>
+  </div>
+  <iframe id="ext-game-frame" src="" style="flex:1; width:100%; border:none; background:#fff;"></iframe>
+</div>
+
+<script>
+function openExtGame(url, title) {
+  const modal = document.getElementById('ext-game-modal');
+  const frame = document.getElementById('ext-game-frame');
+  const label = document.getElementById('ext-game-title');
+  if (label) label.textContent = title;
+  if (frame) frame.src = url;
+  if (modal) modal.style.display = 'flex';
+}
+function closeExtGame() {
+  const modal = document.getElementById('ext-game-modal');
+  const frame = document.getElementById('ext-game-frame');
+  if (frame) frame.src = '';
+  if (modal) modal.style.display = 'none';
+}
+// ดักจับปุ่ม มังกร 36 ตัว และ เกมไฮโล ให้เปิดซ้อนในหน้าหลักทันที
+document.addEventListener('click', function(e) {
+  const link = e.target.closest('a[href="36-game.html"], a[href="hilo.html"]');
+  if (link) {
+    e.preventDefault();
+    const url = link.getAttribute('href');
+    const title = url === '36-game.html' ? '🐲 มังกร 36 ตัว' : '🎲 เกมไฮโล';
+    openExtGame(url, title);
+  }
+});
+</script>
 </body>
 </html>

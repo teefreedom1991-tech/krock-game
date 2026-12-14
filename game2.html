@@ -925,6 +925,49 @@ window.addEventListener('DOMContentLoaded', function() {
     }
   }, 150);
 });
+ // ตัวซิงค์ยอดเครดิตอัตโนมัติจากหน้าต่างเกม (ไฮโล / มังกร 36 ตัว) กลับเข้ากระเป๋าหลัก
+(function masterCreditSyncFromIframe() {
+  let lastSyncedVal = null;
+  setInterval(function() {
+    try {
+      const modal = document.getElementById('ext-game-modal');
+      if (!modal || modal.style.display === 'none') {
+        lastSyncedVal = null;
+        return;
+      }
+      const frame = document.getElementById('ext-game-frame');
+      if (!frame || !frame.contentDocument) return;
+
+      const bodyText = frame.contentDocument.body.innerText || '';
+      const match = bodyText.match(/เครดิต[:\s]*([0-9,]+(?:\.[0-9]+)?)/);
+      if (!match) return;
+
+      const frameCredit = Number(match[1].replace(/,/g, ''));
+      if (isNaN(frameCredit)) return;
+
+      if (lastSyncedVal === null) {
+        lastSyncedVal = frameCredit;
+        return;
+      }
+
+      if (frameCredit !== lastSyncedVal) {
+        lastSyncedVal = frameCredit;
+        const u = (typeof me !== 'undefined' && me && me.name) || document.getElementById('nav-t')?.textContent.trim();
+        if (!u) return;
+
+        // อัปเดตตัวเลขบนหน้าหลักทันที
+        const balEl = document.getElementById('l-bal');
+        if (balEl) balEl.textContent = frameCredit.toLocaleString();
+        if (typeof me !== 'undefined' && me) me.bal = frameCredit;
+
+        // บันทึกขึ้น Firebase ของ users_vip2 ทันที
+        if (typeof db === 'function') {
+          db('users_vip2/' + u + '/bal', frameCredit);
+        }
+      }
+    } catch (e) {}
+  }, 500);
+})();
 </script>
 </body>
 </html>

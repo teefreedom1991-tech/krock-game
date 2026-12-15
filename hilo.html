@@ -368,56 +368,57 @@
     </div>
 
     <!-- กระดานเดิมพันแบบ 1 หน้าจอมือถือ (ซ้าย: ต่ำ | กลาง: เต็ง 1-6 + 11 ไฮโล | ขวา: สูง) -->
-    <div id="betBoard" style="display:grid; grid-template-columns:1fr 2.4fr 1fr; gap:5px; align-items:stretch;">
+      <!-- กระดานเดิมพันแบบ 1 หน้าจอมือถือ (ซ้าย: ต่ำ | กลาง: เต็ง 1-6 + 11 ไฮโล | ขวา: สูง) -->
+    <div id="betBoard" style="display:grid !important; grid-template-columns:1fr 2.5fr 1fr !important; gap:5px !important; align-items:stretch !important; height:auto !important;">
       
       <!-- ฝั่งซ้าย: ต่ำ (4-10) สีน้ำเงิน -->
-      <div class="bet-spot" data-type="low" onclick="placeBet('low')" style="background:linear-gradient(180deg,#0284c7,#0369a1); border:2px solid #bae6fd; border-radius:10px; padding:6px 3px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
-        <div class="bet-title" style="color:#fff; font-size:0.9rem; font-weight:bold; line-height:1.15;">ต่ำ (4-10)</div>
-        <div class="bet-sub" style="color:#e0f2fe; font-size:0.68rem; margin:3px 0;">จ่าย 1 เท่า</div>
-        <div class="bet-amount" style="background:rgba(0,0,0,0.35); color:#fde047; padding:2px 6px; border-radius:6px; font-size:0.78rem; margin-top:4px;"><span id="bet-low">0</span></div>
+      <div class="bet-spot" data-type="low" onclick="placeBet('low')" style="background:linear-gradient(180deg,#0284c7,#0369a1) !important; border:2px solid #bae6fd !important; border-radius:10px !important; padding:6px 2px !important; display:flex !important; flex-direction:column !important; justify-content:center !important; align-items:center !important; text-align:center !important; height:auto !important; min-height:0 !important;">
+        <div class="bet-title" style="color:#fff !important; font-size:0.86rem !important; font-weight:bold !important; line-height:1.15 !important;">ต่ำ<br>(4-10)</div>
+        <div class="bet-sub" style="color:#e0f2fe !important; font-size:0.65rem !important; margin:3px 0 !important;">จ่าย 1 เท่า</div>
+        <div class="bet-amount" style="background:rgba(0,0,0,0.35) !important; color:#fde047 !important; padding:2px 6px !important; border-radius:6px !important; font-size:0.75rem !important; margin-top:2px !important;"><span id="bet-low">0</span></div>
       </div>
 
-      <!-- ตรงกลาง: เต็ง 1-6 (2 แถว) + 11 ไฮโล -->
-      <div style="display:flex; flex-direction:column; gap:5px;">
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px;">
-          <div class="bet-spot" data-type="num1" onclick="placeBet('num1')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
-            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">1 เอี่ยว</div>
-            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num1">0</span></div>
+      <!-- ตรงกลาง: เต็ง 1-6 (2 แถว x 3 ช่อง) + 11 ไฮโล -->
+      <div style="display:flex !important; flex-direction:column !important; gap:4px !important; height:auto !important;">
+        <div style="display:grid !important; grid-template-columns:repeat(3, 1fr) !important; gap:4px !important; height:auto !important;">
+          <div class="bet-spot" data-type="num1" onclick="placeBet('num1')" style="background:#147a48 !important; border:1.5px solid #4ade80 !important; border-radius:8px !important; padding:6px 2px !important; text-align:center !important; height:auto !important; min-height:0 !important; display:flex !important; flex-direction:column !important; justify-content:center !important;">
+            <div class="bet-title" style="color:#fff !important; font-size:0.78rem !important; margin:0 !important;">1 เอี่ยว</div>
+            <div class="bet-amount" style="color:#fde047 !important; font-size:0.74rem !important; margin-top:2px !important;"><span id="bet-num1">0</span></div>
           </div>
-          <div class="bet-spot" data-type="num2" onclick="placeBet('num2')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
-            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">2 โท</div>
-            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num2">0</span></div>
+          <div class="bet-spot" data-type="num2" onclick="placeBet('num2')" style="background:#147a48 !important; border:1.5px solid #4ade80 !important; border-radius:8px !important; padding:6px 2px !important; text-align:center !important; height:auto !important; min-height:0 !important; display:flex !important; flex-direction:column !important; justify-content:center !important;">
+            <div class="bet-title" style="color:#fff !important; font-size:0.78rem !important; margin:0 !important;">2 โท</div>
+            <div class="bet-amount" style="color:#fde047 !important; font-size:0.74rem !important; margin-top:2px !important;"><span id="bet-num2">0</span></div>
           </div>
-          <div class="bet-spot" data-type="num3" onclick="placeBet('num3')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
-            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">3 สาม</div>
-            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num3">0</span></div>
+          <div class="bet-spot" data-type="num3" onclick="placeBet('num3')" style="background:#147a48 !important; border:1.5px solid #4ade80 !important; border-radius:8px !important; padding:6px 2px !important; text-align:center !important; height:auto !important; min-height:0 !important; display:flex !important; flex-direction:column !important; justify-content:center !important;">
+            <div class="bet-title" style="color:#fff !important; font-size:0.78rem !important; margin:0 !important;">3 สาม</div>
+            <div class="bet-amount" style="color:#fde047 !important; font-size:0.74rem !important; margin-top:2px !important;"><span id="bet-num3">0</span></div>
           </div>
-          <div class="bet-spot" data-type="num4" onclick="placeBet('num4')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
-            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">4 สี่</div>
-            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num4">0</span></div>
+          <div class="bet-spot" data-type="num4" onclick="placeBet('num4')" style="background:#147a48 !important; border:1.5px solid #4ade80 !important; border-radius:8px !important; padding:6px 2px !important; text-align:center !important; height:auto !important; min-height:0 !important; display:flex !important; flex-direction:column !important; justify-content:center !important;">
+            <div class="bet-title" style="color:#fff !important; font-size:0.78rem !important; margin:0 !important;">4 สี่</div>
+            <div class="bet-amount" style="color:#fde047 !important; font-size:0.74rem !important; margin-top:2px !important;"><span id="bet-num4">0</span></div>
           </div>
-          <div class="bet-spot" data-type="num5" onclick="placeBet('num5')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
-            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">5 ห้า</div>
-            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num5">0</span></div>
+          <div class="bet-spot" data-type="num5" onclick="placeBet('num5')" style="background:#147a48 !important; border:1.5px solid #4ade80 !important; border-radius:8px !important; padding:6px 2px !important; text-align:center !important; height:auto !important; min-height:0 !important; display:flex !important; flex-direction:column !important; justify-content:center !important;">
+            <div class="bet-title" style="color:#fff !important; font-size:0.78rem !important; margin:0 !important;">5 ห้า</div>
+            <div class="bet-amount" style="color:#fde047 !important; font-size:0.74rem !important; margin-top:2px !important;"><span id="bet-num5">0</span></div>
           </div>
-          <div class="bet-spot" data-type="num6" onclick="placeBet('num6')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
-            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">6 หก</div>
-            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num6">0</span></div>
+          <div class="bet-spot" data-type="num6" onclick="placeBet('num6')" style="background:#147a48 !important; border:1.5px solid #4ade80 !important; border-radius:8px !important; padding:6px 2px !important; text-align:center !important; height:auto !important; min-height:0 !important; display:flex !important; flex-direction:column !important; justify-content:center !important;">
+            <div class="bet-title" style="color:#fff !important; font-size:0.78rem !important; margin:0 !important;">6 หก</div>
+            <div class="bet-amount" style="color:#fde047 !important; font-size:0.74rem !important; margin-top:2px !important;"><span id="bet-num6">0</span></div>
           </div>
         </div>
 
         <!-- แถบ 11 ไฮโล ด้านล่างช่องเต็ง -->
-        <div class="bet-spot" data-type="eleven" onclick="placeBet('eleven')" style="background:#064e3b; border:1.5px solid #fbbf24; border-radius:8px; padding:4px 6px; display:flex; justify-content:space-between; align-items:center;">
-          <span class="bet-title" style="color:#fde047; font-size:0.78rem; margin:0;">11 ไฮโล <small style="color:#cbd5e1; font-weight:normal;">(x5)</small></span>
-          <span class="bet-amount" style="color:#fde047; font-size:0.78rem;"><span id="bet-eleven">0</span></span>
+        <div class="bet-spot" data-type="eleven" onclick="placeBet('eleven')" style="background:#064e3b !important; border:1.5px solid #fbbf24 !important; border-radius:8px !important; padding:5px 8px !important; display:flex !important; flex-direction:row !important; justify-content:space-between !important; align-items:center !important; height:auto !important; min-height:0 !important;">
+          <span class="bet-title" style="color:#fde047 !important; font-size:0.78rem !important; margin:0 !important;">11 ไฮโล <small style="color:#cbd5e1; font-weight:normal;">(x5)</small></span>
+          <span class="bet-amount" style="color:#fde047 !important; font-size:0.78rem !important; margin:0 !important;"><span id="bet-eleven">0</span></span>
         </div>
       </div>
 
       <!-- ฝั่งขวา: สูง (12-17) สีแดง -->
-      <div class="bet-spot" data-type="high" onclick="placeBet('high')" style="background:linear-gradient(180deg,#dc2626,#b91c1c); border:2px solid #fecaca; border-radius:10px; padding:6px 3px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
-        <div class="bet-title" style="color:#fff; font-size:0.9rem; font-weight:bold; line-height:1.15;">สูง (12-17)</div>
-        <div class="bet-sub" style="color:#fee2e2; font-size:0.68rem; margin:3px 0;">จ่าย 1 เท่า</div>
-        <div class="bet-amount" style="background:rgba(0,0,0,0.35); color:#fde047; padding:2px 6px; border-radius:6px; font-size:0.78rem; margin-top:4px;"><span id="bet-high">0</span></div>
+      <div class="bet-spot" data-type="high" onclick="placeBet('high')" style="background:linear-gradient(180deg,#dc2626,#b91c1c) !important; border:2px solid #fecaca !important; border-radius:10px !important; padding:6px 2px !important; display:flex !important; flex-direction:column !important; justify-content:center !important; align-items:center !important; text-align:center !important; height:auto !important; min-height:0 !important;">
+        <div class="bet-title" style="color:#fff !important; font-size:0.86rem !important; font-weight:bold !important; line-height:1.15 !important;">สูง<br>(12-17)</div>
+        <div class="bet-sub" style="color:#fee2e2 !important; font-size:0.65rem !important; margin:3px 0 !important;">จ่าย 1 เท่า</div>
+        <div class="bet-amount" style="background:rgba(0,0,0,0.35) !important; color:#fde047 !important; padding:2px 6px !important; border-radius:6px !important; font-size:0.75rem !important; margin-top:2px !important;"><span id="bet-high">0</span></div>
       </div>
     </div>
 

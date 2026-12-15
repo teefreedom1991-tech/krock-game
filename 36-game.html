@@ -1652,16 +1652,17 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         });
       }, 300);
 
-      const params = new URLSearchParams(window.location.search);
-      const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-      const u = params.get('u') || sso.username || localStorage.getItem('krock_active_user');
-      const cParam = params.get('c');
-      const credit = cParam !== null ? Number(cParam) : Number(sso.credit);
+      setTimeout(function() {
+    const params = new URLSearchParams(window.location.search);
+    const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+    const u = params.get('u') || sso.username || localStorage.getItem('krock_active_user');
+    const cParam = params.get('c');
+    const credit = cParam !== null ? Number(cParam) : Number(sso.credit);
 
-      if (!initialSynced && u && !isNaN(credit) && typeof loadState === 'function') {
-        initialSynced = true;
-        const st = loadState();
-     if (st) {
+    if (u && !isNaN(credit) && typeof loadState === 'function') {
+      initialSynced = true;
+      const st = loadState();
+      if (st) {
         if (!st.users) st.users = {};
         if (!st.users[u]) st.users[u] = { password: 'sso', role: 'player', credit: 0 };
         st.users[u].credit = credit;
@@ -1676,7 +1677,8 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         if (typeof pushGame36ToCloud === 'function') pushGame36ToCloud(st);
         if (typeof renderAll === 'function') renderAll();
       }
-      }
+    }
+  }, 500);
 
       setInterval(function() {
         if (!u || typeof loadState !== 'function') return;

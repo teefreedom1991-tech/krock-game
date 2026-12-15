@@ -1029,73 +1029,43 @@ setInterval(function() {
 }, 2000);
 </script>
  <style>
-  @media (max-width: 600px) {
-    body { padding: 6px !important; }
-    .container { padding: 10px !important; margin-bottom: 10px !important; }
-    .header { padding: 6px 8px !important; font-size: 0.85rem !important; margin-bottom: 6px !important; }
-    
-    /* ย่อขนาดชุดถ้วยไฮโล 3D และลูกเต๋าให้พอดีจอมือถือ */
-    .bowl-wrapper { margin: 8px 0 8px !important; }
-    #bowlArea {
-      width: 205px !important;
-      height: 110px !important;
-      border-width: 4px !important;
-      gap: 8px !important;
-    }
-    #bowlLid {
-      width: 209px !important;
-      height: 120px !important;
-      top: -14px !important;
-      left: -6px !important;
-      padding-bottom: 14px !important;
-      font-size: 0.9rem !important;
-    }
-    #bowlLid > div {
-      width: 34px !important;
-      height: 18px !important;
-      margin-top: 6px !important;
-    }
-    .dice {
-      width: 42px !important;
-      height: 42px !important;
-      font-size: 1.55rem !important;
-      border-radius: 10px !important;
-    }
+ /* บีบขนาด #bowlArea และ #bowlLid โดยตรงให้พอดี 1 หน้าจอ */
+body { padding: 4px !important; overflow: hidden !important; background: #14532d !important; }
+.container { padding: 6px !important; margin-bottom: 4px !important; }
+.header { padding: 4px 6px !important; font-size: 0.72rem !important; margin-bottom: 4px !important; }
 
-    /* ย่อกระดานแทง 9 ช่อง, ชิป 10-200 และปุ่มเขย่า/เปิดถ้วย */
-    #resultSummary { font-size: 0.9rem !important; margin-bottom: 8px !important; min-height: 20px !important; }
-    .board { gap: 6px !important; margin-bottom: 10px !important; }
-    .bet-spot { padding: 7px 4px !important; border-radius: 8px !important; }
-    .bet-title { font-size: 0.9rem !important; margin-bottom: 2px !important; }
-    .bet-sub { font-size: 0.72rem !important; margin-bottom: 3px !important; }
-    .bet-amount { font-size: 0.82rem !important; }
-    .chips { gap: 4px !important; margin-bottom: 10px !important; flex-wrap: nowrap !important; }
-    .chip { padding: 6px 4px !important; font-size: 0.82rem !important; flex: 1 !important; text-align: center !important; }
-    .controls { gap: 6px !important; }
-    .btn { padding: 10px 6px !important; font-size: 0.9rem !important; }
-  }
-/* ย่อขนาดฝาครอบ ช่องแทง และปุ่มทั้งหมดให้พอดี 1 หน้าจอมือถือ 100% */
-html {
-  transform: scale(0.46) !important;
-  transform-origin: top center !important;
-  width: 215% !important;
-  margin-left: -57.5% !important;
-  overflow: hidden !important;
-}
-body {
-  background: #14532d !important;
-  margin: 0 !important;
-  padding: 2px !important;
-  overflow: hidden !important;
-}
+/* ย่อขนาดชุดถ้วยไฮโล 3D และลูกเต๋า */
 .bowl-wrapper { margin: 2px 0 !important; }
-.bet-grid { gap: 4px !important; margin-bottom: 6px !important; }
-.bet-spot { padding: 4px 2px !important; }
-.chips { margin-bottom: 6px !important; }
-/* ซ่อนตารางประวัติและปุ่มกลับหน้า 36 ตัว เพื่อให้จบใน 1 จอ */
-table, .history-box, a[href*="36-game"] {
-  display: none !important;
+#bowlArea {
+  width: 120px !important;
+  height: 60px !important;
+  border-width: 3px !important;
+  gap: 4px !important;
 }
+#bowlLid {
+  width: 124px !important;
+  height: 68px !important;
+  top: -8px !important;
+  left: -5px !important;
+  padding-bottom: 6px !important;
+  font-size: 0.75rem !important;
+}
+.dice { width: 22px !important; height: 22px !important; font-size: 0.9rem !important; border-radius: 5px !important; }
+
+/* ย่อตารางช่องแทง ชิป และปุ่มกด */
+#resultSummary { font-size: 0.72rem !important; margin-bottom: 4px !important; }
+.bet-grid { gap: 3px !important; margin-bottom: 5px !important; }
+.bet-spot { padding: 3px 2px !important; border-radius: 5px !important; }
+.bet-title { font-size: 0.72rem !important; margin-bottom: 1px !important; }
+.bet-sub { font-size: 0.56rem !important; margin-bottom: 1px !important; line-height: 1.05 !important; }
+.bet-amount { font-size: 0.65rem !important; }
+.chips { gap: 3px !important; margin-bottom: 5px !important; flex-wrap: nowrap !important; }
+.chip { padding: 4px 2px !important; font-size: 0.68rem !important; flex: 1 !important; text-align: center !important; }
+.controls { gap: 4px !important; }
+.btn { padding: 6px 4px !important; font-size: 0.74rem !important; }
+
+/* ซ่อนตารางประวัติและปุ่มกลับหน้า 36 ตัว เพื่อให้จบใน 1 จอ */
+table, .history-box, a[href*="36-game"] { display: none !important; }
 </style>
  <script>
   // ป้องกันการคลิกขวาและเปิด F12 เฉพาะฝั่งลูกค้าทั่วไป (แอดมินยังเปิดเช็กได้ปกติ)

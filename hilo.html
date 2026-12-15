@@ -435,6 +435,8 @@
 
   function renderHistory() {
     const tbody = document.getElementById('historyBody');
+     const tbody = document.getElementById('historyBody');
+  if (!tbody) return;
     if (state.history.length === 0) {
       tbody.innerHTML = '<tr><td colspan="7" style="color:#94a3b8;">ยังไม่มีประวัติการเล่น</td></tr>';
       return;

@@ -1,513 +1,1129 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ไฮโลพื้นบ้าน (1-6 / สูง-ต่ำ)</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #0f172a;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมไฮโลจำลอง (Standard RNG)</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    background-color: #0b3d24;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    margin: 0;
+  }
+  .header {
+    background: #072918;
+    padding: 15px 24px;
+    border-radius: 12px;
+    border: 2px solid #d4af37;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: center;
+    gap: 16px;
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 720px;
+  }
+  .gold { color: #ffd700; font-weight: bold; }
+  .green { color: #4ade80; font-weight: bold; }
+  .red { color: #f87171; font-weight: bold; }
+  .container {
+    background: #072918;
+    border: 2px solid #d4af37;
+    border-radius: 12px;
+    padding: 20px;
+    width: 100%;
+    max-width: 720px;
+    margin-bottom: 20px;
+  }
+
+     /* โซนถ้วยและลูกเต๋า (ดีไซน์ 3D จานรองกระเบื้องขอบทอง & ฝาครอบมีจุกจับ) */
+    .bowl-wrapper {
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 6px;
-      overflow: hidden;
+      margin: 26px 0 20px;
+      perspective: 800px;
     }
-    .game-card {
-      width: 100%;
-      max-width: 380px;
-      background: #1e293b;
-      border-radius: 18px;
-      padding: 12px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65);
-      border: 1px solid #334155;
-      color: #fff;
-    }
-    /* แถบเครดิตสีขาวด้านบน */
-    .credit-bar {
-      background: #ffffff;
-      color: #1e293b;
-      border-radius: 10px;
-      padding: 8px 12px;
+    .bowl-area {
+      position: relative;
+      width: 270px;
+      height: 155px;
+      background: radial-gradient(ellipse at center, #f8fafc 0%, #cbd5e1 65%, #94a3b8 100%);
+      border-radius: 50%;
+      border: 6px solid #d4af37;
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      font-weight: bold;
-      font-size: 13px;
-      margin-bottom: 10px;
+      gap: 12px;
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.75),
+        inset 0 6px 16px rgba(0, 0, 0, 0.45),
+        0 0 0 3px #78350f;
     }
-    .credit-val {
-      font-size: 15px;
-      font-weight: 800;
+    /* วงแหวนด้านในจานรอง */
+    .bowl-area::before {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      border: 2px dashed rgba(180, 83, 9, 0.35);
+      pointer-events: none;
+    }
+    .dice {
+      position: relative;
+      z-index: 2;
+      width: 54px;
+      height: 54px;
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
       color: #0f172a;
-    }
-    /* หัวข้อโต๊ะและปุ่มออก */
-    .room-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .room-title {
-      color: #facc15;
-      font-size: 15px;
-      font-weight: 800;
-    }
-    .btn-exit {
-      background: #ef4444;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    /* แถบสถานะเจ้ามือ / รอบที่ */
-    .status-strip {
-      background: #334155;
-      border-radius: 8px;
-      padding: 5px 10px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-    }
-    .status-strip b { color: #facc15; }
-    /* กระดานสีเขียว */
-    .felt-board {
-      background: #15803d;
-      border: 2px solid #16a34a;
-      border-radius: 14px;
-      padding: 10px 8px;
-      margin-bottom: 10px;
-    }
-    /* ลูกเต๋า 3 ลูก */
-    .dice-row {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .die-box {
-      width: 36px;
-      height: 36px;
-      background: #1e293b;
-      border: 2px solid #94a3b8;
-      border-radius: 8px;
+      font-size: 1.95rem;
+      font-weight: 900;
+      border-radius: 13px;
+      border: 1px solid #cbd5e1;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      font-weight: bold;
-      color: #fff;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.4);
-      transition: transform 0.2s;
+      box-shadow:
+        0 6px 10px rgba(0, 0, 0, 0.45),
+        inset 0 2px 3px #ffffff,
+        inset 0 -3px 5px rgba(0, 0, 0, 0.2);
     }
-    .die-box.open {
-      background: #ffffff;
-      color: #0f172a;
-      border-color: #facc15;
+    .dice.red-dot {
+      color: #dc2626;
+      text-shadow: 0 1px 2px rgba(220, 38, 38, 0.25);
     }
-    .die-box.red-dot { color: #dc2626; }
-    .die-box.shaking { animation: shakeAnim 0.15s infinite; }
-    @keyframes shakeAnim {
-      0% { transform: translate(-2px, 1px) rotate(-6deg); }
-      50% { transform: translate(2px, -1px) rotate(6deg); }
-      100% { transform: translate(0, 0) rotate(0deg); }
-    }
-    .result-text {
-      text-align: center;
-      font-size: 11px;
-      font-weight: bold;
-      color: #fef08a;
-      min-height: 16px;
-      margin-bottom: 6px;
-    }
-    /* ตารางช่องเดิมพัน (ต่ำ | 1-6 + 11ไฮโล | สูง) */
-    .board-layout {
-      display: grid;
-      grid-template-columns: 62px 1fr 62px;
-      gap: 5px;
-      margin-bottom: 10px;
-    }
-    .side-spot {
-      border-radius: 8px;
-      padding: 6px 2px;
+    /* ฝาครอบถ้วยไฮโลทรงโดม 3D */
+    .lid {
+      position: absolute;
+      top: -22px;
+      left: -8px;
+      width: 274px;
+      height: 168px;
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 50% 40%, #991b1b 0%, #7f1d1d 55%, #450a0a 100%);
+      border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%;
+      border: 5px solid #f59e0b;
       display: flex;
       flex-direction: column;
+      justify-content: flex-end;
       align-items: center;
-      justify-content: center;
-      text-align: center;
+      padding-bottom: 24px;
+      font-weight: bold;
+      font-size: 1.05rem;
+      color: #fde68a;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
       cursor: pointer;
-      position: relative;
-      border: 1.5px solid rgba(255,255,255,0.45);
-      transition: transform 0.1s;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+      box-shadow:
+        0 18px 30px rgba(0, 0, 0, 0.8),
+        inset 0 -10px 20px rgba(0, 0, 0, 0.65),
+        inset 0 4px 10px rgba(251, 191, 36, 0.4);
+      z-index: 10;
+      user-select: none;
     }
-    .side-spot:active, .num-spot:active { transform: scale(0.95); }
-    .spot-low { background: #0284c7; }
-    .spot-high { background: #dc2626; }
-    .center-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+    /* ลวดลายวงแหวนทองบนฝาถ้วย */
+    .lid::before {
+      content: '';
+      position: absolute;
+      inset: 14px 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      pointer-events: none;
     }
-    .num-spot {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-      border-radius: 7px;
-      padding: 5px 2px;
-      text-align: center;
-      cursor: pointer;
-      position: relative;
+    /* จุกจับสีทองด้านบนฝาถ้วย */
+    .lid::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 26px;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 60%, #92400e 100%);
+      border-radius: 50%;
+      border: 2px solid #fef3c7;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.65);
     }
-    .spot-11 {
-      grid-column: span 3;
-      background: rgba(234, 179, 8, 0.25);
-      border-color: #facc15;
-      padding: 3px 2px;
+    .lid.hidden {
+      transform: translateY(-130px) rotate(-8deg) scale(0.88);
+      opacity: 0;
+      pointer-events: none;
     }
-    .spot-title { font-size: 11px; font-weight: 800; line-height: 1.15; }
-    .spot-sub { font-size: 9px; opacity: 0.9; line-height: 1.1; }
-    .bet-badge {
-      display: inline-block;
-      margin-top: 2px;
-      background: #facc15;
-      color: #0f172a;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 0 5px;
-      border-radius: 10px;
-      min-width: 18px;
+    /* แอนิเมชันเขย่าถ้วยสมจริง */
+    .shake {
+      animation: shakeAnim 0.45s ease-in-out infinite;
     }
-    .bet-badge.empty { opacity: 0; }
-    .win-glow { box-shadow: 0 0 10px #facc15; border-color: #facc15 !important; background: rgba(250, 204, 21, 0.35) !important; }
-    /* แถบชิป 4 เหรียญ */
-    .chips-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+    @keyframes shakeAnim {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-14px, -10px) rotate(-6deg); }
+      40% { transform: translate(14px, -14px) rotate(6deg); }
+      60% { transform: translate(-12px, -6px) rotate(-4deg); }
+      80% { transform: translate(12px, -10px) rotate(4deg); }
     }
-    .chip-btn {
-      border: 2px solid transparent;
-      border-radius: 20px;
-      padding: 4px 0;
-      font-size: 11px;
-      font-weight: 800;
-      color: #fff;
-      cursor: pointer;
-      text-align: center;
+
+  /* กระดานเดิมพัน */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 15px;
+  }
+  .bet-spot {
+    background: #115232;
+    border: 2px solid #d4af37;
+    border-radius: 8px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+    user-select: none;
+  }
+  .bet-spot:hover { background: #176b41; }
+  .bet-spot.active { background: #1e824c; box-shadow: 0 0 10px #ffd700; }
+  .bet-title { font-size: 1.05rem; font-weight: bold; margin-bottom: 4px; }
+  .bet-sub { font-size: 0.8rem; color: #cbd5e1; margin-bottom: 6px; }
+  .bet-amount { font-size: 0.95rem; color: #ffd700; font-weight: bold; }
+
+  /* ปุ่มควบคุมและชิป */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  button {
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .chip-btn { background: #d4af37; color: #072918; min-width: 56px; }
+  .chip-btn.selected { background: #fff; color: #072918; outline: 3px solid #ffd700; transform: scale(1.06); }
+  .shake-btn { background: #eab308; color: #072918; font-size: 1.05rem; padding: 12px 22px; }
+  .shake-btn:hover:not(:disabled) { background: #ca8a04; }
+  .open-btn { background: #22c55e; color: #fff; font-size: 1.05rem; padding: 12px 22px; }
+  .open-btn:hover:not(:disabled) { background: #16a34a; }
+  .clear-btn { background: #ef4444; color: #fff; }
+  .clear-btn:hover:not(:disabled) { background: #dc2626; }
+  .topup-btn { background: #3b82f6; color: #fff; padding: 6px 12px; font-size: 0.85rem; }
+  .topup-btn:hover { background: #2563eb; }
+
+  /* ตารางสรุปสถิติ */
+  .stats-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+  .stat-pill {
+    background: #115232;
+    border: 1px solid #2e7d52;
+    padding: 5px 12px;
+    border-radius: 6px;
+  }
+  .log-box {
+    max-height: 220px;
+    overflow-y: auto;
+    background: #04170e;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+  }
+  th, td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #145a32;
+  }
+  th { color: #ffd700; background: #072918; position: sticky; top: 0; }
+     }
+    /* บังคับแสดงผลชุดถ้วยและลูกเต๋า 3D */
+    .bowl-wrapper { display: flex !important; justify-content: center !important; margin: 26px 0 20px !important; perspective: 800px; }
+    .bowl-area {
+      position: relative !important; width: 270px !important; height: 155px !important;
+      background: radial-gradient(ellipse at center, #f8fafc 0%, #cbd5e1 65%, #94a3b8 100%) !important;
+      border-radius: 50% !important; border: 6px solid #d4af37 !important;
+      display: flex !important; justify-content: center !important; align-items: center !important; gap: 12px !important;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.75), inset 0 6px 16px rgba(0,0,0,0.45), 0 0 0 3px #78350f !important;
     }
-    .chip-10 { background: #0284c7; }
-    .chip-50 { background: #16a34a; }
-    .chip-100 { background: #dc2626; }
-    .chip-500 { background: #2563eb; }
-    .chip-btn.active { border-color: #facc15; box-shadow: 0 0 8px rgba(250,204,21,0.8); transform: scale(1.05); }
-    /* ปุ่มควบคุมด้านล่าง */
-    .bottom-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr 0.7fr;
-      gap: 6px;
+    .bowl-area::before { content: ''; position: absolute; inset: 10px; border-radius: 50%; border: 2px dashed rgba(180,83,9,0.35); pointer-events: none; }
+    .dice {
+      position: relative; z-index: 2; width: 54px !important; height: 54px !important;
+      background: linear-gradient(145deg, #ffffff, #e2e8f0) !important; color: #0f172a !important;
+      font-size: 1.95rem !important; font-weight: 900 !important; border-radius: 13px !important; border: 1px solid #cbd5e1 !important;
+      display: flex !important; align-items: center !important; justify-content: center !important;
+      box-shadow: 0 6px 10px rgba(0,0,0,0.45), inset 0 2px 3px #ffffff, inset 0 -3px 5px rgba(0,0,0,0.2) !important;
     }
-    .ctrl-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 4px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      color: #0f172a;
+    .dice.red-dot { color: #dc2626 !important; }
+    .lid {
+      position: absolute !important; top: -22px !important; left: -8px !important; width: 274px !important; height: 168px !important;
+      background: radial-gradient(circle at 35% 28%, rgba(255,255,255,0.28) 0%, transparent 45%), radial-gradient(circle at 50% 40%, #991b1b 0%, #7f1d1d 55%, #450a0a 100%) !important;
+      border-radius: 50% 50% 48% 48% / 58% 58% 42% 42% !important; border: 5px solid #f59e0b !important;
+      display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: center !important;
+      padding-bottom: 24px !important; font-weight: bold !important; font-size: 1.05rem !important; color: #fde68a !important;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.9) !important; cursor: pointer !important;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease !important;
+      box-shadow: 0 18px 30px rgba(0,0,0,0.8), inset 0 -10px 20px rgba(0,0,0,0.65), inset 0 4px 10px rgba(251,191,36,0.4) !important;
+      z-index: 10 !important; user-select: none !important;
     }
-    .btn-shake { background: #f59e0b; color: #0f172a; }
-    .btn-open { background: #22c55e; color: #0f172a; }
-    .btn-clear { background: #64748b; color: #fff; }
-    .ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  </style>
+    .lid::before { content: ''; position: absolute; inset: 14px 22px; border-radius: 50%; border: 2px solid rgba(251,191,36,0.45); pointer-events: none; }
+    .lid::after {
+      content: ''; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 44px; height: 26px;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 60%, #92400e 100%);
+      border-radius: 50%; border: 2px solid #fef3c7; box-shadow: 0 5px 10px rgba(0,0,0,0.65);
+    }
+    .lid.hidden { transform: translateY(-130px) rotate(-8deg) scale(0.88) !important; opacity: 0 !important; pointer-events: none !important; }
+    .shake { animation: shakeAnim 0.45s ease-in-out infinite !important; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-14px, -10px) rotate(-6deg); }
+      40% { transform: translate(14px, -14px) rotate(6deg); }
+      60% { transform: translate(-12px, -6px) rotate(-4deg); }
+      80% { transform: translate(12px, -10px) rotate(4deg); }
+    }
+    /* ปรับขนาดให้พอดีหน้าจอมือถือ ไม่ต้องเลื่อนขึ้นลง */
+    @media (max-width: 600px) {
+      body { padding: 6px !important; }
+      .container { padding: 10px !important; }
+      .header-bar { padding: 6px 8px !important; font-size: 0.85rem !important; margin-bottom: 6px !important; }
+      .bowl-wrapper { margin: 8px 0 8px !important; }
+      .bowl-area { width: 210px !important; height: 112px !important; border-width: 4px !important; gap: 8px !important; }
+      .lid { width: 214px !important; height: 122px !important; top: -14px !important; left: -6px !important; padding-bottom: 14px !important; font-size: 0.9rem !important; }
+      .dice { width: 42px !important; height: 42px !important; font-size: 1.55rem !important; border-radius: 10px !important; }
+      #resultSummary { font-size: 0.9rem !important; margin-bottom: 8px !important; }
+      .bet-grid { gap: 6px !important; margin-bottom: 10px !important; }
+      .bet-spot { padding: 7px 4px !important; border-radius: 8px !important; }
+      .bet-title { font-size: 0.9rem !important; margin-bottom: 2px !important; }
+      .bet-payout { font-size: 0.72rem !important; margin-bottom: 3px !important; }
+      .bet-amount { font-size: 0.82rem !important; }
+      .chip-bar { gap: 5px !important; margin-bottom: 10px !important; flex-wrap: nowrap !important; }
+      .chip { padding: 6px 8px !important; font-size: 0.82rem !important; flex: 1 !important; text-align: center !important; }
+      .action-bar { gap: 6px !important; }
+      .action-btn { padding: 10px 6px !important; font-size: 0.9rem !important; }
+    }
+</style>
 </head>
 <body>
 
-  <div class="game-card">
-    <!-- แถบเครดิตสีขาว -->
-    <div class="credit-bar">
-      <span>💰 เครดิตคงเหลือของฉัน</span>
-      <span class="credit-val">₩<span id="playerBalance">0</span></span>
+  <div class="header">
+    <div>
+     👤 <b id="hiloUserLabel" class="gold">-</b> | เครดิต: <span id="playerBalance" class="gold">0</span> ฿
+    <a href="36-game.html" class="topup-btn" style="text-decoration:none; margin-left:6px;">🏠 กลับหน้าเกม 36 ตัว</a>
+    </div>
+    <div>ยอดแทงรอบนี้: <span id="currentTotalBet" class="gold">0</span></div>
+    <div>รอบที่: <span id="roundCount" class="gold">0</span></div>
+    <div id="adminHiloBankBox" style="display:none; margin-top:4px; padding:4px 10px; background:rgba(16,185,129,0.18); border:1px solid #10b981; border-radius:8px; color:#34d399; font-weight:bold; font-size:0.9rem;">
+      💰 กำไรสะสมเจ้ามือ: <span id="adminDealerProfitVal">0</span> ฿
     </div>
+  </div>
 
-    <!-- ชื่อโต๊ะและปุ่มออก -->
-    <div class="room-header">
-      <div class="room-title">ไฮโลพื้นบ้าน (1-6 / สูง-ต่ำ)</div>
-      <button class="btn-exit" onclick="exitGame()">ออกจากห้อง</button>
-    </div>
-
-    <!-- แถบสถานะ -->
-    <div class="status-strip">
-      <span>ผู้เล่น: <b id="playerName">ผู้เล่น</b></span>
-      <span>แทงรอบนี้: <b id="totalBet">0</b> | รอบ: <b id="roundNum">0</b></span>
-    </div>
-
-    <!-- กระดานสีเขียว -->
-    <div class="felt-board">
-      <div class="dice-row">
-        <div class="die-box" id="die1">?</div>
-        <div class="die-box" id="die2">?</div>
-        <div class="die-box" id="die3">?</div>
-      </div>
-      <div class="result-text" id="resultSummary">กด "1. เขย่าถ้วย" เพื่อเริ่มรอบใหม่</div>
-
-      <div class="board-layout">
-        <!-- ต่ำ -->
-        <div class="side-spot spot-low" id="spot-low" onclick="placeBet('low')">
-          <div class="spot-title">ต่ำ (4-10)</div>
-          <div class="spot-sub">จ่าย 1 เท่า</div>
-          <div class="bet-badge empty" id="bet-low">0</div>
-        </div>
-
-        <!-- ตรงกลาง 1-6 และ 11 ไฮโล -->
-        <div class="center-grid">
-          <div class="num-spot" id="spot-num1" onclick="placeBet('num1')">
-            <div class="spot-title">1 เอี่ยว</div>
-            <div class="spot-sub">จ่าย 1 เท่า</div>
-            <div class="bet-badge empty" id="bet-num1">0</div>
+  <div class="container">
+    <div style="text-align:center;">
+      <div id="statusText" style="font-size:1.1rem; margin-bottom:8px; color:#fde047;">กด "1. เขย่าถ้วย" เพื่อเริ่มรอบใหม่</div>
+      
+          <div class="bowl-wrapper" style="display:flex; justify-content:center; margin:26px 0 20px; perspective:800px;">
+        <div class="bowl-area" id="bowlArea" style="position:relative; width:270px; height:155px; background:radial-gradient(ellipse at center, #f8fafc 0%, #cbd5e1 65%, #94a3b8 100%); border-radius:50%; border:6px solid #d4af37; display:flex; justify-content:center; align-items:center; gap:12px; box-shadow:0 14px 28px rgba(0,0,0,0.75), inset 0 6px 16px rgba(0,0,0,0.45), 0 0 0 3px #78350f;">
+          <div class="lid" id="bowlLid" onclick="openBowl()" style="position:absolute; top:-22px; left:-8px; width:274px; height:168px; background:radial-gradient(circle at 35% 28%, rgba(255,255,255,0.28) 0%, transparent 45%), radial-gradient(circle at 50% 40%, #991b1b 0%, #7f1d1d 55%, #450a0a 100%); border-radius:50% 50% 48% 48% / 58% 58% 42% 42%; border:5px solid #f59e0b; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:24px; font-weight:bold; font-size:1.05rem; color:#fde68a; text-shadow:0 2px 4px rgba(0,0,0,0.9); cursor:pointer; transition:all 0.5s ease; box-shadow:0 18px 30px rgba(0,0,0,0.8), inset 0 -10px 20px rgba(0,0,0,0.65); z-index:10;">
+            <div style="width:44px; height:24px; background:radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 60%, #92400e 100%); border-radius:50%; border:2px solid #fef3c7; box-shadow:0 5px 10px rgba(0,0,0,0.65); margin-bottom:auto; margin-top:12px;"></div>
+            <span>คลิกเพื่อเปิดถ้วย</span>
           </div>
-          <div class="num-spot" id="spot-num2" onclick="placeBet('num2')">
-            <div class="spot-title">2 โท</div>
-            <div class="spot-sub">จ่าย 1 เท่า</div>
-            <div class="bet-badge empty" id="bet-num2">0</div>
-          </div>
-          <div class="num-spot" id="spot-num3" onclick="placeBet('num3')">
-            <div class="spot-title">3 สาม</div>
-            <div class="spot-sub">จ่าย 1 เท่า</div>
-            <div class="bet-badge empty" id="bet-num3">0</div>
-          </div>
-          <div class="num-spot" id="spot-num4" onclick="placeBet('num4')">
-            <div class="spot-title">4 สี่</div>
-            <div class="spot-sub">จ่าย 1 เท่า</div>
-            <div class="bet-badge empty" id="bet-num4">0</div>
-          </div>
-          <div class="num-spot" id="spot-num5" onclick="placeBet('num5')">
-            <div class="spot-title">5 ห้า</div>
-            <div class="spot-sub">จ่าย 1 เท่า</div>
-            <div class="bet-badge empty" id="bet-num5">0</div>
-          </div>
-          <div class="num-spot" id="spot-num6" onclick="placeBet('num6')">
-            <div class="spot-title">6 หก</div>
-            <div class="spot-sub">จ่าย 1 เท่า</div>
-            <div class="bet-badge empty" id="bet-num6">0</div>
-          </div>
-          <div class="num-spot spot-11" id="spot-eleven" onclick="placeBet('eleven')">
-            <div class="spot-title">11 ไฮโล (จ่าย 5 เท่า)</div>
-            <div class="bet-badge empty" id="bet-eleven">0</div>
-          </div>
-        </div>
-
-        <!-- สูง -->
-        <div class="side-spot spot-high" id="spot-high" onclick="placeBet('high')">
-          <div class="spot-title">สูง (12-17)</div>
-          <div class="spot-sub">จ่าย 1 เท่า</div>
-          <div class="bet-badge empty" id="bet-high">0</div>
+          <div class="dice" id="d1" style="width:54px; height:54px; background:#ffffff; color:#0f172a; font-size:1.95rem; font-weight:900; border-radius:13px; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 10px rgba(0,0,0,0.45);">?</div>
+          <div class="dice" id="d2" style="width:54px; height:54px; background:#ffffff; color:#0f172a; font-size:1.95rem; font-weight:900; border-radius:13px; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 10px rgba(0,0,0,0.45);">?</div>
+          <div class="dice" id="d3" style="width:54px; height:54px; background:#ffffff; color:#0f172a; font-size:1.95rem; font-weight:900; border-radius:13px; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 10px rgba(0,0,0,0.45);">?</div>
         </div>
       </div>
 
-      <!-- ชิป 4 เหรียญ -->
-      <div class="chips-row">
-        <button class="chip-btn chip-10 active" onclick="selectChip(10, this)">10</button>
-        <button class="chip-btn chip-50" onclick="selectChip(50, this)">50</button>
-        <button class="chip-btn chip-100" onclick="selectChip(100, this)">100</button>
-              <button class="chip-btn chip-500" onclick="selectChip(500, this)">500</button>
-      </div>
-    </div>
+      <div id="resultSummary" class="gold" style="min-height:24px;"></div>
+    </div>
 
-    <!-- ปุ่มควบคุมด้านล่าง -->
-    <div class="bottom-controls">
-      <button class="ctrl-btn btn-shake" id="btnShake" onclick="shakeBowl()">1. เขย่าถ้วย</button>
-      <button class="ctrl-btn btn-open" id="btnOpen" onclick="openBowl()" disabled>2. เปิดถ้วย</button>
-      <button class="ctrl-btn btn-clear" id="btnClear" onclick="clearBets()" disabled>ล้าง</button>
-    </div>
-  </div>
+    <div class="board" id="betBoard">
+      <div class="bet-spot" data-type="low" onclick="placeBet('low')">
+        <div class="bet-title">ต่ำ (4 - 10)</div>
+        <div class="bet-sub">จ่าย 1 เท่า (ไม่รวมตอง)</div>
+        <div class="bet-amount">เดิมพัน: <span id="bet-low">0</span></div>
+      </div>
+      <div class="bet-spot" data-type="eleven" onclick="placeBet('eleven')">
+        <div class="bet-title">11 ไฮโล</div>
+        <div class="bet-sub">จ่าย 5 เท่า</div>
+        <div class="bet-amount">เดิมพัน: <span id="bet-eleven">0</span></div>
+      </div>
+      <div class="bet-spot" data-type="high" onclick="placeBet('high')">
+        <div class="bet-title">สูง (12 - 17)</div>
+        <div class="bet-sub">จ่าย 1 เท่า (ไม่รวมตอง)</div>
+        <div class="bet-amount">เดิมพัน: <span id="bet-high">0</span></div>
+      </div>
+      <div class="bet-spot" data-type="num1" onclick="placeBet('num1')">
+        <div class="bet-title" style="color:#f87171;">เต็ง 1</div>
+        <div class="bet-sub">จ่าย 1 เท่า</div>
+        <div class="bet-amount">เดิมพัน: <span id="bet-num1">0</span></div>
+      </div>
+      <div class="bet-spot" data-type="num2" onclick="placeBet('num2')">
+        <div class="bet-title">เต็ง 2</div>
+        <div class="bet-sub">จ่าย 1 เท่า</div>
+        <div class="bet-amount">เดิมพัน: <span id="bet-num2">0</span></div>
+      </div>
+      <div class="bet-spot" data-type="num3" onclick="placeBet('num3')">
+        <div class="bet-title">เต็ง 3</div>
+        <div class="bet-sub">จ่าย 1 เท่า</div>
+        <div class="bet-amount">เดิมพัน: <span id="bet-num3">0</span></div>
+      </div>
+      <div class="bet-spot" data-type="num4" onclick="placeBet('num4')">
+        <div class="bet-title" style="color:#f87171;">เต็ง 4</div>
+        <div class="bet-sub">จ่าย 1 เท่า</div>
+        <div class="bet-amount">เดิมพัน: <span id="bet-num4">0</span></div>
+      </div>
+      <div class="bet-spot" data-type="num5" onclick="placeBet('num5')">
+        <div class="bet-title">เต็ง 5</div>
+        <div class="bet-sub">จ่าย 1 เท่า</div>
+        <div class="bet-amount">เดิมพัน: <span id="bet-num5">0</span></div>
+      </div>
+      <div class="bet-spot" data-type="num6" onclick="placeBet('num6')">
+        <div class="bet-title">เต็ง 6</div>
+        <div class="bet-sub">จ่าย 1 เท่า</div>
+        <div class="bet-amount">เดิมพัน: <span id="bet-num6">0</span></div>
+      </div>
+    </div>
 
-  <script>
-    const STORAGE_KEY = 'hilo_standard_rng_v1';
-    let state = { playerBalance: 0, roundCount: 0 };
-    let currentChip = 10;
-    let gamePhase = 'IDLE';
-    let pendingDice = [];
-    let bets = { low: 0, eleven: 0, high: 0, num1: 0, num2: 0, num3: 0, num4: 0, num5: 0, num6: 0 };
+    <div class="chip-row">
+      <button class="chip-btn selected" onclick="selectChip(10, this)">10</button>
+      <button class="chip-btn" onclick="selectChip(20, this)">20</button>
+      <button class="chip-btn" onclick="selectChip(30, this)">30</button>
+      <button class="chip-btn" onclick="selectChip(50, this)">50</button>
+      <button class="chip-btn" onclick="selectChip(100, this)">100</button>
+      <button class="chip-btn" onclick="selectChip(200, this)">200</button>
+    </div>
 
-    function loadState() {
-      try {
-        const sso = JSON.parse(localStorage.getItem('krock_sso_user') || 'null');
-        const activeUser = localStorage.getItem('krock_active_user');
-        if (sso && sso.username) {
-          document.getElementById('playerName').textContent = sso.username;
-          if (typeof sso.credit === 'number') state.playerBalance = sso.credit;
-        } else if (activeUser) {
-          document.getElementById('playerName').textContent = activeUser;
-        }
-      } catch (e) {}
-    }
+    <div class="controls">
+      <button class="shake-btn" id="btnShake" onclick="shakeBowl()">1. เขย่าถ้วย</button>
+      <button class="open-btn" id="btnOpen" onclick="openBowl()" disabled>2. เปิดถ้วย</button>
+      <button class="clear-btn" id="btnClear" onclick="clearBets()" disabled>ล้างเดิมพัน</button>
+    </div>
+  </div>
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        const sso = JSON.parse(localStorage.getItem('krock_sso_user') || 'null');
-        if (sso) {
-          sso.credit = state.playerBalance;
-          localStorage.setItem('krock_sso_user', JSON.stringify(sso));
-        }
-        const activeUser = localStorage.getItem('krock_active_user');
-        const db36 = JSON.parse(localStorage.getItem('mangkorn36_db') || '{}');
-        if (activeUser && db36.users && db36.users[activeUser]) {
-          db36.users[activeUser].credit = state.playerBalance;
-          localStorage.setItem('mangkorn36_db', JSON.stringify(db36));
-        }
-      } catch (e) {}
-    }
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span class="gold">ตารางสรุปผลและสถิติย้อนหลัง (Standard RNG)</span>
+      <button class="clear-btn" style="padding:5px 10px; font-size:0.8rem;" onclick="resetHistory()">ล้างสถิติ</button>
+    </div>
+    <div class="stats-summary">
+      <div class="stat-pill">ออกสูง: <strong id="statHigh" class="red">0</strong></div>
+      <div class="stat-pill">ออกต่ำ: <strong id="statLow" style="color:#60a5fa;">0</strong></div>
+      <div class="stat-pill">11 ไฮโล: <strong id="stat11" class="gold">0</strong></div>
+      <div class="stat-pill">ออกตอง: <strong id="statTriple" class="green">0</strong></div>
+    </div>
+    <div class="log-box">
+      <table>
+        <thead>
+          <tr>
+            <th>รอบ</th>
+            <th>ลูกเต๋า</th>
+            <th>แต้มรวม</th>
+            <th>ผลลัพธ์</th>
+            <th>ยอดแทง</th>
+            <th>ได้รับคืน</th>
+            <th>สุทธิ</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="7" style="color:#94a3b8;">ยังไม่มีประวัติการเล่น</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-    function updateUI() {
-      document.getElementById('playerBalance').textContent = state.playerBalance.toLocaleString();
-      document.getElementById('roundNum').textContent = state.roundCount;
-      let total = 0;
-      for (const k in bets) {
-        total += bets[k];
-        const el = document.getElementById('bet-' + k);
-        if (el) {
-          el.textContent = bets[k];
-          el.classList.toggle('empty', bets[k] === 0);
+<script>
+  const STORAGE_KEY = 'hilo_standard_rng_v1';
+
+  let state = {
+    playerBalance: 0,
+    roundCount: 0,
+    stats: { high: 0, low: 0, eleven: 0, triple: 0 },
+     history: [],
+  dealerProfit: 0
+};
+
+
+  let currentChip = 10;
+  let gamePhase = 'IDLE'; // IDLE | BETTING
+  let pendingDice = [];
+
+  let bets = {
+    low: 0, eleven: 0, high: 0,
+    num1: 0, num2: 0, num3: 0, num4: 0, num5: 0, num6: 0
+  };
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.playerBalance === 'number') state.playerBalance = parsed.playerBalance;
+        if (typeof parsed.roundCount === 'number') state.roundCount = parsed.roundCount;
+        if (parsed.stats) state.stats = { ...state.stats, ...parsed.stats };
+        if (Array.isArray(parsed.history)) state.history = parsed.history;
+        if (typeof parsed.dealerProfit === 'number') state.dealerProfit = parsed.dealerProfit;
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function topUpCredit() {
+    state.playerBalance += 1000;
+    saveState();
+    updateUI();
+  }
+
+  function resetHistory() {
+    if (!confirm('ต้องการล้างสถิติย้อนหลังทั้งหมดหรือไม่?')) return;
+    state.roundCount = 0;
+    state.stats = { high: 0, low: 0, eleven: 0, triple: 0 };
+    state.history = [];
+    saveState();
+    renderHistory();
+    updateUI();
+  }
+
+  function selectChip(amount, btn) {
+    currentChip = amount;
+    document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function getTotalBet() {
+    let total = 0;
+    for (let k in bets) total += bets[k];
+    return total;
+  }
+
+  function placeBet(type) {
+    if (gamePhase !== 'BETTING') {
+      alert('กรุณากดปุ่ม "1. เขย่าถ้วย" ก่อนวางเดิมพันครับ');
+      return;
+    }
+    if (state.playerBalance < currentChip) {
+      alert('เครดิตผู้เล่นไม่เพียงพอ (สามารถกดปุ่ม + เติม 1,000 ด้านบนได้)');
+      return;
+    }
+    state.playerBalance -= currentChip;
+    bets[type] += currentChip;
+    updateUI();
+  }
+
+  function clearBets() {
+    if (gamePhase !== 'BETTING') return;
+    state.playerBalance += getTotalBet();
+    for (let key in bets) bets[key] = 0;
+    updateUI();
+  }
+
+  function randomDiceSet() {
+    return [
+      Math.floor(Math.random() * 6) + 1,
+      Math.floor(Math.random() * 6) + 1,
+      Math.floor(Math.random() * 6) + 1
+    ];
+  }
+
+  function shakeBowl() {
+    const lid = document.getElementById('bowlLid');
+    const bowl = document.getElementById('bowlArea');
+
+    lid.classList.remove('hidden');
+    lid.style.transform = 'translateY(0) rotate(0deg) scale(1)';
+  lid.style.opacity = '1';
+  lid.style.pointerEvents = 'auto';
+    bowl.classList.remove('shake');
+    void bowl.offsetWidth;
+    bowl.classList.add('shake');
+
+    // สุ่มลูกเต๋า 3 ลูกตามมาตรฐานอิสระ
+    pendingDice = randomDiceSet();
+    gamePhase = 'BETTING';
+
+    document.getElementById('statusText').innerText = 'เลือกชิปและวางเดิมพันบนกระดาน จากนั้นกดเปิดถ้วย!';
+    document.getElementById('resultSummary').innerText = '';
+    updateUI();
+  }
+
+  function evaluateOutcome(dice, currentBets) {
+    const sum = dice[0] + dice[1] + dice[2];
+    const isTriple = (dice[0] === dice[1] && dice[1] === dice[2]);
+    let playerWinTotal = 0;
+    let totalBetPlaced = getTotalBet();
+
+    if (!isTriple) {
+      if (sum >= 4 && sum <= 10 && currentBets.low > 0) {
+        playerWinTotal += currentBets.low * 2;
+      }
+      if (sum >= 12 && sum <= 17 && currentBets.high > 0) {
+        playerWinTotal += currentBets.high * 2;
+      }
+      if (sum === 11 && currentBets.eleven > 0) {
+        playerWinTotal += currentBets.eleven * 6;
+      }
+    }
+
+    for (let n = 1; n <= 6; n++) {
+      const betVal = currentBets['num' + n];
+      if (betVal > 0) {
+        let matchCount = dice.filter(d => d === n).length;
+        if (matchCount > 0) {
+          playerWinTotal += betVal + (betVal * matchCount);
+        }
+      }
+    }
+
+    return {
+      sum,
+      isTriple,
+      playerWinTotal,
+      totalBetPlaced,
+      net: playerWinTotal - totalBetPlaced
+    };
+  }
+
+  function openBowl() {
+    if (gamePhase !== 'BETTING') return;
+
+    state.roundCount++;
+    // ระบบคัดกรองผลลูกเต๋า 216 หน้าตามเงื่อนไขกำไรสะสมของเจ้ามือ (ยอมขาดทุนได้สูงสุด 50% ของยอดแทงรอบนี้)
+  const totalBetNow = getTotalBet();
+  const currentDealerBank = state.dealerProfit || 0;
+  const maxAllowedLoss = Math.min(totalBetNow * 2.0, Math.max(0, currentDealerBank*0.6));
+  const maxAllowedPayout = totalBetNow + maxAllowedLoss;
+
+   let profitDice = [];       // กลุ่มที่เจ้ามือได้กำไรสุทธิ (จ่ายคืนน้อยกว่ายอดแทงรอบนี้)
+  let within50LossDice = []; // กลุ่มที่ลูกค้าถูกเต็มๆ แต่เจ้ามือขาดทุนไม่เกิน 50% (ดึงกำไรสะสมมาจ่าย)
+
+  for (let d1 = 1; d1 <= 6; d1++) {
+    for (let d2 = 1; d2 <= 6; d2++) {
+      for (let d3 = 1; d3 <= 6; d3++) {
+        const testDice = [d1, d2, d3];
+        const res = evaluateOutcome(testDice, bets);
+        if (res.playerWinTotal < totalBetNow) {
+          profitDice.push(testDice);
+        } else if (res.playerWinTotal <= maxAllowedPayout) {
+          within50LossDice.push(testDice);
         }
       }
-      document.getElementById('totalBet').textContent = total.toLocaleString();
+    }
+  }
+
+  let selectedPool = [];
+  // โอกาส 68% ที่จะปล่อยรางวัลใหญ่ให้ลูกค้า (ยอมขาดทุนได้สูงสุด 68% จากกำไรสะสมของเจ้ามือ)
+  if (within50LossDice.length > 0 && Math.random() < 0.68) {
+    selectedPool = within50LossDice;
+  } else if (profitDice.length > 0) {
+    // รอบทั่วไป สุ่มจากกลุ่มที่เจ้ามือได้กำไร (มีทั้งหน้ากินรวบและหน้าที่ลูกค้าถูกบางช่องแต่เจ้ามือยังกำไร)
+    selectedPool = profitDice;
+  } else {
+    selectedPool = [pendingDice];
+  }
+
+  // ระบบ Auto-Shield 50%: จำยอดตั้งต้นของลูกค้า ถ้าเล่นได้กำไรถึง +50% ให้ตัดเข้าโหมดคุมกำไรอัตโนมัติ
+  let effectiveMode = window.hiloGameMode || 'formula';
+  const curUser = localStorage.getItem('krock_active_user');
+  if (curUser && curUser !== 'admin') {
+    const baseKey = 'krock_hilo_base_' + curUser;
+    const currentTotalCap = Number(state.playerBalance || 0) + Number(totalBetNow || 0);
+    let savedBase = Number(localStorage.getItem(baseKey));
+    if (!savedBase || savedBase <= 0) {
+      savedBase = currentTotalCap;
+      localStorage.setItem(baseKey, savedBase);
+    }
+    // ถ้าลูกค้าเล่นได้กำไรสะสม >= 50% ของทุนตั้งต้น (เช่น 1,000 -> 1,500) บังคับใช้สูตรคุมกำไรทันที
+    if (effectiveMode === 'random' && currentTotalCap >= savedBase * 1.5) {
+      effectiveMode = 'formula';
+    }
+  }
+  const dice = (effectiveMode === 'random') ? pendingDice : selectedPool[Math.floor(Math.random() * selectedPool.length)];
+  const evalData = evaluateOutcome(dice, bets);
+
+  // อัปเดตยอดกำไรสะสมของเจ้ามือ (ยอดรับรอบนี้ - ยอดจ่ายรางวัลรอบนี้)
+  state.dealerProfit = currentDealerBank + (totalBetNow - evalData.playerWinTotal);
+    const bankValEl = document.getElementById('adminDealerProfitVal');
+  if (bankValEl) bankValEl.textContent = state.dealerProfit.toLocaleString();
+    // แสดงหน้าลูกเต๋า
+    dice.forEach((val, idx) => {
+      const el = document.getElementById('d' + (idx + 1));
+      el.innerText = val;
+      el.className = (val === 1 || val === 4) ? 'dice red-dot' : 'dice';
+    });
+
+    // เปิดฝาถ้วย
+    document.getElementById('bowlLid').classList.add('hidden');
+   const lidOpenEl = document.getElementById('bowlLid');
+  lidOpenEl.style.transform = 'translateY(-130px) rotate(-8deg) scale(0.88)';
+  lidOpenEl.style.opacity = '0';
+  lidOpenEl.style.pointerEvents = 'none';
+
+    // อัปเดตเครดิตผู้เล่น
+    state.playerBalance += evalData.playerWinTotal;
+
+    // ระบุประเภทผลลัพธ์และอัปเดตสถิติ
+    let labelType = '';
+    if (evalData.isTriple) {
+      labelType = 'ตอง ' + dice[0];
+      state.stats.triple++;
+    } else if (evalData.sum === 11) {
+      labelType = '11 ไฮโล';
+      state.stats.eleven++;
+    } else if (evalData.sum <= 10) {
+      labelType = 'ต่ำ';
+      state.stats.low++;
+    } else {
+      labelType = 'สูง';
+      state.stats.high++;
+    }
+
+    // บันทึกประวัติ (เก็บสูงสุด 30 รอบล่าสุด)
+    state.history.unshift({
+      round: state.roundCount,
+      user: activeHiloUser || 'guest',
+    time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+      dice: [...dice],
+      sum: evalData.sum,
+      label: labelType,
+      bet: evalData.totalBetPlaced,
+      win: evalData.playerWinTotal,
+      net: evalData.net
+    });
+    if (state.history.length > 30) state.history.pop();
+
+    // รีเซ็ตกระดานเดิมพัน
+    for (let k in bets) bets[k] = 0;
+    gamePhase = 'IDLE';
+
+    document.getElementById('resultSummary').innerText =
+      `ออก [${dice.join('-')}] รวม ${evalData.sum} (${labelType}) | แทง ${evalData.totalBetPlaced.toLocaleString()} รับคืน ${evalData.playerWinTotal.toLocaleString()}`;
+    document.getElementById('statusText').innerText = 'กด "1. เขย่าถ้วย" เพื่อเล่นรอบถัดไป';
+
+    saveState();
+    renderHistory();
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('playerBalance').innerText = state.playerBalance.toLocaleString();
+    const totalBet = getTotalBet();
+    document.getElementById('currentTotalBet').innerText = totalBet.toLocaleString();
+    document.getElementById('roundCount').innerText = state.roundCount;
+
+    document.getElementById('statHigh').innerText = state.stats.high;
+    document.getElementById('statLow').innerText = state.stats.low;
+    document.getElementById('stat11').innerText = state.stats.eleven;
+    document.getElementById('statTriple').innerText = state.stats.triple;
+
+    document.getElementById('btnShake').disabled = (gamePhase === 'BETTING');
+    document.getElementById('btnOpen').disabled = (gamePhase !== 'BETTING');
+    document.getElementById('btnClear').disabled = (gamePhase !== 'BETTING' || totalBet === 0);
+
+    for (let key in bets) {
+      const betEl = document.getElementById('bet-' + key);
+      if (betEl) betEl.innerText = bets[key].toLocaleString();
+      const spot = document.querySelector(`[data-type="${key}"]`);
+      if (spot) {
+        if (bets[key] > 0) spot.classList.add('active');
+        else spot.classList.remove('active');
+      }
+    }
+  }
+
+  function renderHistory() {
+    const tbody = document.getElementById('historyBody');
+    if (state.history.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="color:#94a3b8;">ยังไม่มีประวัติการเล่น</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = state.history.map(item => {
+      const diceHtml = item.dice.map(d =>
+        (d === 1 || d === 4) ? `<span class="red">${d}</span>` : d
+      ).join('-');
+      const netClass = item.net > 0 ? 'green' : (item.net < 0 ? 'red' : '');
+      const netPrefix = item.net > 0 ? '+' : '';
+      return `
+        <tr>
+          <td>#${item.round}</td>
+          <td><strong>${diceHtml}</strong></td>
+          <td>${item.sum}</td>
+          <td>${item.label}</td>
+          <td>${item.bet.toLocaleString()}</td>
+          <td>${item.win.toLocaleString()}</td>
+          <td class="${netClass}">${netPrefix}${item.net.toLocaleString()}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  loadState();
+  renderHistory();
+ try {
+  const uName = localStorage.getItem('krock_active_user');
+  const g36Local = JSON.parse(localStorage.getItem('game36_v6_data') || '{}');
+  if (uName && g36Local.users && g36Local.users[uName]) {
+    state.playerBalance = Number(g36Local.users[uName].credit || 0);
+  }
+} catch (e) {}
+  updateUI();
+// เชื่อมต่อกระเป๋าเครดิต บัญชีผู้ใช้ และกองกลางเจ้ามือร่วมกันทุกเครื่องผ่าน Firebase
+const HILO_FB_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/game36_data.json';
+const HILO_BANK_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/hilo_bank.json';
+const activeHiloUser = localStorage.getItem('krock_active_user');
+
+// ถ้ายังไม่ได้ล็อกอิน ให้เด้งกลับไปหน้าล็อกอินของ 36-game.html ทันที
+if (!activeHiloUser) {
+  alert('กรุณาเข้าสู่ระบบที่หน้าหลักก่อนเข้าเล่นเกมไฮโลครับ');
+  window.location.href = '36-game.html';
+} else {
+  const userLabelEl = document.getElementById('hiloUserLabel');
+  if (userLabelEl) userLabelEl.textContent = activeHiloUser;
+}
+
+// สร้างกล่องตารางประวัติลูกค้าทุกคนสำหรับแอดมิน (ซ่อนไว้เมื่อไม่ใช่ admin)
+if (activeHiloUser === 'admin') {
+  const adminBox = document.getElementById('adminHiloBankBox');
+  if (adminBox) adminBox.style.display = 'inline-block';
+  if (adminBox && !document.getElementById('btnToggleHiloMode')) {
+    const modeBtn = document.createElement('button');
+    modeBtn.id = 'btnToggleHiloMode';
+    modeBtn.style.cssText = 'margin-left:10px; padding:3px 9px; border-radius:6px; border:1px solid #fbbf24; background:#065f46; color:#fde68a; font-weight:bold; font-size:0.8rem; cursor:pointer;';
+    modeBtn.textContent = '🛡️ โหมด: คุมกำไรตามสูตร';
+     modeBtn.onclick = function() { if (window.toggleHiloGameMode) window.toggleHiloGameMode(); };
+    adminBox.appendChild(modeBtn);
+  }
+   const oldStatsTable = document.getElementById('historyBody');
+  if (oldStatsTable && oldStatsTable.closest('.container')) {
+    oldStatsTable.closest('.container').style.display = 'none';
+  }
+
+  const containerEl = document.querySelector('.container');
+  if (containerEl && !document.getElementById('adminAllUsersHiloLog')) {
+    const adminLogDiv = document.createElement('div');
+    adminLogDiv.id = 'adminAllUsersHiloLog';
+    adminLogDiv.style.cssText = 'margin-top:20px; background:rgba(6,78,59,0.55); border:1px solid #10b981; border-radius:12px; padding:14px;';
+    adminLogDiv.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="color:#34d399; font-size:1rem;">👑 บันทึกการเล่นลูกค้าทุกคน (รวมทุกเครื่อง)</strong>
+        <button onclick="clearCloudHiloLogs()" style="background:#991b1b; color:#fff; border:none; border-radius:6px; padding:4px 10px; font-size:0.8rem; cursor:pointer;">ล้างประวัติรวม</button>
+      </div>
+      <div style="max-height:240px; overflow-y:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:center;">
+          <thead>
+            <tr style="background:#064e3b; color:#fde68a;">
+              <th style="padding:6px;">เวลา</th>
+              <th style="padding:6px;">ยูสเซอร์</th>
+              <th style="padding:6px;">ผลเต๋า</th>
+              <th style="padding:6px;">แทง</th>
+              <th style="padding:6px;">จ่ายคืน</th>
+              <th style="padding:6px;">เจ้ามือ +/-</th>
+            </tr>
+          </thead>
+          <tbody id="adminHiloAllLogsBody">
+            <tr><td colspan="6" style="padding:10px; color:#94a3b8;">กำลังโหลดข้อมูลจาก Firebase...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+    containerEl.appendChild(adminLogDiv);
+  }
+}
+
+let lastSyncedCredit = null;
+let lastSyncedBank = null;
+let lastSyncedRoundCount = state.roundCount || 0;
+
+// ฟังก์ชันวาดตารางประวัติรวมให้แอดมินดู
+function renderAdminCloudLogs(logs) {
+  const tbody = document.getElementById('adminHiloAllLogsBody');
+  if (!tbody) return;
+  if (!logs || logs.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="padding:10px; color:#94a3b8;">ยังไม่มีรายการเล่นบน Cloud</td></tr>';
+    return;
+  }
+  tbody.innerHTML = logs.map(item => {
+    const houseNet = Number(item.bet || 0) - Number(item.win || 0);
+    const color = houseNet > 0 ? '#34d399' : (houseNet < 0 ? '#f87171' : '#cbd5e1');
+    const sign = houseNet > 0 ? '+' : '';
+    return `
+      <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+        <td style="padding:5px;">${item.time || '-'}</td>
+        <td style="padding:5px; font-weight:bold; color:#fbbf24;">${item.user || '-'}</td>
+        <td style="padding:5px;">${(item.dice || []).join('-')} (${item.label || ''})</td>
+        <td style="padding:5px;">${Number(item.bet || 0).toLocaleString()}</td>
+        <td style="padding:5px;">${Number(item.win || 0).toLocaleString()}</td>
+        <td style="padding:5px; font-weight:bold; color:${color};">${sign}${houseNet.toLocaleString()}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ฟังก์ชันล้างประวัติรวมสำหรับแอดมิน (ยังคงยอดกำไรสะสมไว้)
+window.clearCloudHiloLogs = async function() {
+  if (!confirm('ต้องการล้างตารางประวัติการเล่นรวมทั้งหมดใช่หรือไม่? (ยอดกำไรสะสมจะยังคงอยู่)')) return;
+  try {
+    const res = await fetch(HILO_BANK_URL);
+    const bankData = (await res.json()) || {};
+    bankData.logs = [];
+    await fetch(HILO_BANK_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bankData)
+    });
+    renderAdminCloudLogs([]);
+  } catch (e) { console.error(e); }
+};
+window.hiloGameMode = 'formula'; // ค่าเริ่มต้น: คุมกำไรตามสูตร
+function updateModeBtnUI() {
+  const btn = document.getElementById('btnToggleHiloMode');
+  if (!btn) return;
+  if (window.hiloGameMode === 'random') {
+    btn.textContent = '🎲 โหมด: สุ่มอิสระ 100%';
+    btn.style.background = '#991b1b';
+    btn.style.color = '#ffffff';
+  } else {
+    btn.textContent = '🛡️ โหมด: คุมกำไรตามสูตร';
+    btn.style.background = '#065f46';
+    btn.style.color = '#fde68a';
+  }
+}
+
+window.toggleHiloGameMode = async function() {
+  window.hiloGameMode = (window.hiloGameMode === 'random') ? 'formula' : 'random';
+  updateModeBtnUI();
+  try {
+    const res = await fetch(HILO_BANK_URL);
+    const bankData = (await res.json()) || { dealerProfit: 0, logs: [] };
+    bankData.gameMode = window.hiloGameMode;
+    await fetch(HILO_BANK_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bankData)
+    });
+  } catch (e) { console.error(e); }
+};
+// ดึงเครดิตจริง + ยอดกองกลางเจ้ามือรวมจาก Firebase
+async function syncHiloAllFromCloud() {
+  if (!activeHiloUser) return;
+  try {
+    // 1. ซิงค์เครดิตลูกค้า
+    const res = await fetch(HILO_FB_URL);
+    const cloudData = await res.json();
+    if (cloudData && cloudData.users && cloudData.users[activeHiloUser]) {
+      const realCredit = Number(cloudData.users[activeHiloUser].credit || 0);
+      if (state.playerBalance !== realCredit) {
+        state.playerBalance = realCredit;
+        lastSyncedCredit = realCredit;
+        if (typeof updateUI === 'function') updateUI();
+      } else if (lastSyncedCredit === null) {
+        lastSyncedCredit = realCredit;
+      }
     }
 
-    function selectChip(val, btn) {
-      currentChip = val;
-      document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    // 2. ซิงค์กองกลางเจ้ามือและประวัติรวม
+    const bankRes = await fetch(HILO_BANK_URL);
+    const bankData = await bankRes.json();
+    if (bankData && typeof bankData.dealerProfit === 'number') {
+        if (bankData.gameMode && window.hiloGameMode !== bankData.gameMode) {
+        window.hiloGameMode = bankData.gameMode;
+        updateModeBtnUI();
+      }
+      if (state.dealerProfit !== bankData.dealerProfit) {
+        state.dealerProfit = bankData.dealerProfit;
+        lastSyncedBank = bankData.dealerProfit;
+        const bankValEl = document.getElementById('adminDealerProfitVal');
+        if (bankValEl) bankValEl.textContent = state.dealerProfit.toLocaleString();
+      } else if (lastSyncedBank === null) {
+        lastSyncedBank = bankData.dealerProfit;
+      }
+      if (activeHiloUser === 'admin') {
+        renderAdminCloudLogs(bankData.logs || []);
+      }
+    } else if (lastSyncedBank === null) {
+      lastSyncedBank = state.dealerProfit || 0;
     }
+  } catch (e) {
+    console.error('Hilo Sync Error:', e);
+  }
+}
 
-    function clearGlow() {
-      document.querySelectorAll('.side-spot, .num-spot').forEach(el => el.classList.remove('win-glow'));
-    }
-
-    function shakeBowl() {
-      if (gamePhase === 'BETTING') return;
-      clearGlow();
-      for (const k in bets) bets[k] = 0;
-      pendingDice = [
-        Math.floor(Math.random() * 6) + 1,
-        Math.floor(Math.random() * 6) + 1,
-        Math.floor(Math.random() * 6) + 1
-      ];
-      const diceEls = [document.getElementById('die1'), document.getElementById('die2'), document.getElementById('die3')];
-      diceEls.forEach(d => {
-        d.textContent = '?';
-        d.className = 'die-box shaking';
+// บันทึกเครดิต + ยอดกองกลาง + ประวัติรอบล่าสุดขึ้น Firebase
+async function pushHiloAllToCloud(newBalance, latestRoundItem) {
+  if (!activeHiloUser) return;
+  try {
+    // 1. อัปเดตเครดิตลูกค้า
+    const res = await fetch(HILO_FB_URL);
+    const cloudData = await res.json();
+    if (cloudData && cloudData.users && cloudData.users[activeHiloUser]) {
+      cloudData.users[activeHiloUser].credit = Number(newBalance);
+      await fetch(HILO_FB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cloudData)
       });
-      document.getElementById('resultSummary').textContent = 'กำลังเขย่าลูกเต๋า...';
-      document.getElementById('btnShake').disabled = true;
-
-      setTimeout(() => {
-        diceEls.forEach(d => d.classList.remove('shaking'));
-        gamePhase = 'BETTING';
-        document.getElementById('resultSummary').textContent = 'เขย่าแล้ว! เชิญวางเดิมพันได้เลย';
-        document.getElementById('btnOpen').disabled = false;
-        document.getElementById('btnClear').disabled = false;
-        updateUI();
-      }, 650);
+      lastSyncedCredit = Number(newBalance);
     }
 
-    function placeBet(key) {
-      if (gamePhase !== 'BETTING') {
-        document.getElementById('resultSummary').textContent = '⚠️ กรุณากด "1. เขย่าถ้วย" ก่อนวางเดิมพัน';
-        return;
-      }
-      if (state.playerBalance < currentChip) {
-        document.getElementById('resultSummary').textContent = '⚠️ เครดิตไม่เพียงพอ';
-        return;
-      }
-      state.playerBalance -= currentChip;
-      bets[key] += currentChip;
-      saveState();
-      updateUI();
+    // 2. อัปเดตกองกลางเจ้ามือ + เพิ่มประวัติรอบล่าสุดขึ้น Cloud
+    const bankRes = await fetch(HILO_BANK_URL);
+    const bankData = (await bankRes.json()) || { dealerProfit: 0, logs: [] };
+    bankData.dealerProfit = Number(state.dealerProfit || 0);
+    if (!Array.isArray(bankData.logs)) bankData.logs = [];
+    if (latestRoundItem) {
+      bankData.logs.unshift(latestRoundItem);
+      if (bankData.logs.length > 50) bankData.logs.pop();
+    }
+    await fetch(HILO_BANK_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bankData)
+    });
+    lastSyncedBank = bankData.dealerProfit;
+    if (activeHiloUser === 'admin') renderAdminCloudLogs(bankData.logs);
+  } catch (e) {
+    console.error('Hilo Save Error:', e);
+  }
+}
+
+// ตรวจจับการเปลี่ยนแปลงทุกรอบและซิงค์ขึ้น Cloud อัตโนมัติ
+syncHiloAllFromCloud();
+setInterval(function() {
+  const isRoundChanged = (state.roundCount || 0) > lastSyncedRoundCount;
+  if ((lastSyncedCredit !== null && state.playerBalance !== lastSyncedCredit) || isRoundChanged) {
+    const updatedBal = state.playerBalance;
+    const latestItem = isRoundChanged && state.history && state.history[0] ? state.history[0] : null;
+    lastSyncedCredit = updatedBal;
+    lastSyncedRoundCount = state.roundCount || lastSyncedRoundCount;
+    pushHiloAllToCloud(updatedBal, latestItem);
+  } else {
+    syncHiloAllFromCloud();
+  }
+}, 2000);
+</script>
+ <style>
+  @media (max-width: 600px) {
+    body { padding: 6px !important; }
+    .container { padding: 10px !important; margin-bottom: 10px !important; }
+    .header { padding: 6px 8px !important; font-size: 0.85rem !important; margin-bottom: 6px !important; }
+    
+    /* ย่อขนาดชุดถ้วยไฮโล 3D และลูกเต๋าให้พอดีจอมือถือ */
+    .bowl-wrapper { margin: 8px 0 8px !important; }
+    #bowlArea {
+      width: 205px !important;
+      height: 110px !important;
+      border-width: 4px !important;
+      gap: 8px !important;
+    }
+    #bowlLid {
+      width: 209px !important;
+      height: 120px !important;
+      top: -14px !important;
+      left: -6px !important;
+      padding-bottom: 14px !important;
+      font-size: 0.9rem !important;
+    }
+    #bowlLid > div {
+      width: 34px !important;
+      height: 18px !important;
+      margin-top: 6px !important;
+    }
+    .dice {
+      width: 42px !important;
+      height: 42px !important;
+      font-size: 1.55rem !important;
+      border-radius: 10px !important;
     }
 
-    function clearBets() {
-      if (gamePhase !== 'BETTING') return;
-      let refund = 0;
-      for (const k in bets) {
-        refund += bets[k];
-        bets[k] = 0;
+    /* ย่อกระดานแทง 9 ช่อง, ชิป 10-200 และปุ่มเขย่า/เปิดถ้วย */
+    #resultSummary { font-size: 0.9rem !important; margin-bottom: 8px !important; min-height: 20px !important; }
+    .board { gap: 6px !important; margin-bottom: 10px !important; }
+    .bet-spot { padding: 7px 4px !important; border-radius: 8px !important; }
+    .bet-title { font-size: 0.9rem !important; margin-bottom: 2px !important; }
+    .bet-sub { font-size: 0.72rem !important; margin-bottom: 3px !important; }
+    .bet-amount { font-size: 0.82rem !important; }
+    .chips { gap: 4px !important; margin-bottom: 10px !important; flex-wrap: nowrap !important; }
+    .chip { padding: 6px 4px !important; font-size: 0.82rem !important; flex: 1 !important; text-align: center !important; }
+    .controls { gap: 6px !important; }
+    .btn { padding: 10px 6px !important; font-size: 0.9rem !important; }
+  }
+  /* ย่อสัดส่วนทั้งหน้าให้พอดี 1 หน้าจอมือถือ (ระบบแอดมินและสุ่ม 100% อยู่ครบ) */
+html, body {
+  margin: 0 !important;
+  padding: 2px !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: #14532d !important;
+}
+body > div, body > main, .container, .game-container {
+  transform: scale(0.62) !important;
+  transform-origin: top center !important;
+  width: 158% !important;
+  max-width: 580px !important;
+  margin: 0 auto !important;
+  flex-shrink: 0 !important;
+}
+/* ซ่อนตารางประวัติและปุ่มกลับหน้าที่เกินกรอบล่างเพื่อให้จบใน 1 จอ */
+table, .history-box, a[href*="36-game"] {
+  display: none !important;
+}
+</style>
+ <script>
+  // ป้องกันการคลิกขวาและเปิด F12 เฉพาะฝั่งลูกค้าทั่วไป (แอดมินยังเปิดเช็กได้ปกติ)
+  if (localStorage.getItem('krock_active_user') !== 'admin') {
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+    });
+    document.addEventListener('keydown', function(e) {
+      // บล็อกปุ่ม F12
+      if (e.key === 'F12' || e.keyCode === 123) {
+        e.preventDefault();
+        return false;
       }
-      state.playerBalance += refund;
-      saveState();
-      updateUI();
-    }
-
-    function openBowl() {
-      if (gamePhase !== 'BETTING') return;
-      gamePhase = 'IDLE';
-      state.roundCount++;
-
-      const [d1, d2, d3] = pendingDice;
-      const sum = d1 + d2 + d3;
-      const isTriple = (d1 === d2 && d2 === d3);
-
-      [d1, d2, d3].forEach((val, idx) => {
-        const el = document.getElementById('die' + (idx + 1));
-        el.textContent = val;
-        el.className = 'die-box open' + (val === 1 || val === 4 ? ' red-dot' : '');
-      });
-
-      let winTotal = 0;
-      if (!isTriple) {
-        if (sum >= 4 && sum <= 10) {
-          document.getElementById('spot-low').classList.add('win-glow');
-          if (bets.low > 0) winTotal += bets.low * 2;
-        } else if (sum === 11) {
-          document.getElementById('spot-eleven').classList.add('win-glow');
-          if (bets.eleven > 0) winTotal += bets.eleven * 6;
-        } else if (sum >= 12 && sum <= 17) {
-          document.getElementById('spot-high').classList.add('win-glow');
-          if (bets.high > 0) winTotal += bets.high * 2;
-        }
+      // บล็อก Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C (Inspect / Console)
+      if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) {
+        e.preventDefault();
+        return false;
       }
-
-      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-      [d1, d2, d3].forEach(v => counts[v]++);
-      for (let n = 1; n <= 6; n++) {
-        if (counts[n] > 0) {
-          document.getElementById('spot-num' + n).classList.add('win-glow');
-          const b = bets['num' + n];
-          if (b > 0) winTotal += b + (b * counts[n]);
-        }
+      // บล็อก Ctrl+U (View Source)
+      if (e.ctrlKey && (e.key === 'U' || e.key === 'u')) {
+        e.preventDefault();
+        return false;
       }
-
-      state.playerBalance += winTotal;
-      saveState();
-
-      const label = isTriple ? `ตอง ${d1}! (เจ้ากินสูง-ต่ำ)` : (sum === 11 ? '11 ไฮโล!' : (sum <= 10 ? `แต้มรวม ${sum} (ต่ำ)` : `แต้มรวม ${sum} (สูง)`));
-      document.getElementById('resultSummary').textContent = winTotal > 0 ? `${label} | ชนะรับ ₩${winTotal.toLocaleString()}!` : `${label}`;
-
-      document.getElementById('btnShake').disabled = false;
-      document.getElementById('btnOpen').disabled = true;
-      document.getElementById('btnClear').disabled = true;
-      updateUI();
-    }
-
-    function exitGame() {
-      saveState();
-      if (window.parent && window.parent !== window && typeof window.parent.closeExtGame === 'function') {
-        window.parent.closeExtGame();
-      } else {
-        window.location.href = 'game2.html';
-      }
-    }
-
-    loadState();
-    updateUI();
-  </script>
+    });
+  }
+</script>
 </body>
 </html>

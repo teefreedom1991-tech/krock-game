@@ -472,7 +472,14 @@
   let currentChip = 1000;
   let gamePhase = 'IDLE'; // IDLE | BETTING
   let pendingDice = [];
-
+ setInterval(async function() {
+    try {
+      if (window.parent && typeof window.parent.db === 'function') {
+        const mode = await window.parent.db('settings_vip2/hilo_mode');
+        if (mode === 'random' || mode === 'formula') window.hiloGameMode = mode;
+      }
+    } catch (e) {}
+  }, 2000);
   let bets = {
     low: 0, eleven: 0, high: 0,
     num1: 0, num2: 0, num3: 0, num4: 0, num5: 0, num6: 0
@@ -653,6 +660,7 @@
 
   // ระบบ Auto-Shield 50%: จำยอดตั้งต้นของลูกค้า ถ้าเล่นได้กำไรถึง +50% ให้ตัดเข้าโหมดคุมกำไรอัตโนมัติ
   let effectiveMode = window.hiloGameMode || 'formula';
+   
   const curUser = localStorage.getItem('krock_active_user');
   if (curUser && curUser !== 'admin') {
     const baseKey = 'krock_hilo_base_' + curUser;

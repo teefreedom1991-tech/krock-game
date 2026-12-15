@@ -1146,22 +1146,28 @@ setInterval(function() {
   window.addEventListener('load', applyHiloSso);
 })();
 </script>
- <style>
-  .khl-felt, .khl-felt div, .khl-felt span, .khl-felt button {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
+ </script>
+ // บังคับจัดขนาดกล่องในกระดานไฮโล (.khl-felt) ให้พอดีตัวหนังสือ ไม่ยืดเป็นแท่งแนวตั้ง
+(function fixKhlBoardLayout() {
+  function applyFix() {
+    const felt = document.querySelector('.khl-felt');
+    if (!felt) return;
+    felt.style.setProperty('height', 'auto', 'important');
+    felt.querySelectorAll('div, span, button').forEach(el => {
+      if (el.id === 'bowlArea') {
+        el.style.setProperty('height', '52px', 'important');
+      } else if (el.id === 'd1' || el.id === 'd2' || el.id === 'd3') {
+        el.style.setProperty('height', '38px', 'important');
+      } else if (el.id !== 'bowlLid') {
+        el.style.setProperty('height', 'auto', 'important');
+        el.style.setProperty('min-height', '0px', 'important');
+      }
+    });
   }
-  .khl-felt #bowlArea {
-    height: 52px !important;
-  }
-  .khl-felt #d1, .khl-felt #d2, .khl-felt #d3 {
-    height: 38px !important;
-  }
-  .khl-felt [data-type] {
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
-  }
-</style>
+  applyFix();
+  window.addEventListener('DOMContentLoaded', applyFix);
+  setTimeout(applyFix, 300);
+})();
+</script>
 </body>
 </html>

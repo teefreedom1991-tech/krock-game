@@ -1170,16 +1170,20 @@ setInterval(function() {
 </script>
 
 </script>
- <script>
+<script>
   setInterval(function() {
     var b = document.getElementById('hl-clone-board');
     if (b) {
-      b.style.setProperty('transform', 'scale(0.82)', 'important');
+      b.style.setProperty('transform', 'scale(0.85)', 'important');
       b.style.setProperty('transform-origin', 'top center', 'important');
-      b.querySelectorAll('table, tr, td').forEach(function(el) {
-        el.style.setProperty('height', 'auto', 'important');
-        el.style.setProperty('padding-top', '2px', 'important');
-        el.style.setProperty('padding-bottom', '2px', 'important');
+      b.querySelectorAll('table, tr, td, b, small, span, div').forEach(function(el) {
+        if (el.id !== 'bowlArea' && el.id !== 'bowlLid' && el.id !== 'd1' && el.id !== 'd2' && el.id !== 'd3') {
+          el.style.setProperty('height', 'auto', 'important');
+          el.style.setProperty('min-height', '0px', 'important');
+          el.style.setProperty('margin', '0px', 'important');
+          el.style.setProperty('line-height', '1.15', 'important');
+          el.style.setProperty('padding', el.tagName === 'TD' ? '5px 2px' : '0px', 'important');
+        }
       });
     }
   }, 300);

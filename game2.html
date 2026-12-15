@@ -1060,6 +1060,13 @@ window.addEventListener('DOMContentLoaded', function() {
               vertical-align: middle !important;
               line-height: 1.2 !important;
               border-bottom: 1px solid rgba(255,255,255,0.15) !important;
+               #hl-clone-board, #hl-clone-board * { height: auto !important; min-height: 0 !important; max-height: none !important; line-height: 1.15 !important; }
+  #hl-clone-board #bowlArea { height: 44px !important; width: 148px !important; }
+  #hl-clone-board #d1, #hl-clone-board #d2, #hl-clone-board #d3 { height: 38px !important; width: 38px !important; }
+  #hl-clone-board > div:nth-of-type(4) { display: flex !important; flex-direction: row !important; gap: 5px !important; align-items: stretch !important; }
+  #hl-clone-board [data-type="low"], #hl-clone-board [data-type="high"] { flex: 1.2 !important; padding: 8px 2px !important; }
+  #hl-clone-board > div:nth-of-type(4) > div { flex: 2.5 !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
+  #hl-clone-board > div:nth-of-type(4) > div > div { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 4px !important; }
             }
           `;
           doc.head.appendChild(st);

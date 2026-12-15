@@ -1031,16 +1031,34 @@ window.addEventListener('DOMContentLoaded', function() {
       }
     };
 
-    // สั่งจากหน้าหลักเจาะเข้าไปซ่อนปุ่ม ออกจากระบบ และ เช็กกำไรไฮโล ในกรอบแอดมินทันที
+    // สั่งจากหน้าหลักเจาะเข้าไปซ่อนปุ่มที่ไม่ใช้ + จัดตารางประวัติไฮโลให้เรียงชิดติดกัน
     setInterval(function() {
       try {
         const frame = document.getElementById('adm-ext-frame');
         const doc = frame && (frame.contentDocument || frame.contentWindow?.document);
         if (!doc || !doc.body) return;
+
+        // 1. ซ่อนปุ่ม ออกจากระบบ และ เช็กกำไรไฮโล
         doc.querySelectorAll('button, a').forEach(el => {
           const txt = el.textContent.trim();
           if (txt === 'ออกจากระบบ' || txt.includes('เช็กกำไรไฮโล') || txt.includes('ติดต่อแอดมิน')) {
             el.style.setProperty('display', 'none', 'important');
+          }
+        });
+
+        // 2. จัดแถวตารางบันทึกการเล่นไฮโลให้เรียงชิดติดกัน ไม่ยืดห่าง
+        doc.querySelectorAll('table').forEach(tbl => {
+          if (tbl.textContent.includes('ยูสเซอร์') && tbl.textContent.includes('เจ้ามือ')) {
+            tbl.style.setProperty('height', 'auto', 'important');
+            tbl.style.setProperty('border-collapse', 'collapse', 'important');
+            tbl.querySelectorAll('tr').forEach(tr => {
+              tr.style.setProperty('height', 'auto', 'important');
+            });
+            tbl.querySelectorAll('th, td').forEach(cell => {
+              cell.style.setProperty('padding', '5px 4px', 'important');
+              cell.style.setProperty('vertical-align', 'middle', 'important');
+              cell.style.setProperty('border-bottom', '1px solid rgba(255,255,255,0.12)', 'important');
+            });
           }
         });
       } catch (e) {}

@@ -182,8 +182,6 @@
     <div class="user-info">
       <span id="navUsername" style="font-weight:bold;"></span>
       <div id="navCreditBox" class="credit-box">เครดิต: <span id="navCredit">0</span> ฿</div>
-       <a id="navDepositBtn" href="https://lin.ee/RGCE9i3r/?" target="_blank" class="btn btn-success btn-sm" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">💬 ติดต่อแอดมิน (LINE)</a>
-      <button class="btn btn-outline btn-sm" onclick="logout()">ออกจากระบบ</button>
     </div>
   </nav>
 
@@ -1467,16 +1465,24 @@ function syncFromFirebase() {
       if (isAutoDrawingLock) return;
       if (!cloudData || typeof cloudData !== 'object') return;
 
-      const localRaw = localStorage.getItem(STORAGE_KEY);
-      const cloudStr = JSON.stringify(cloudData);
-
-      // อัปเดตหน้าจอเฉพาะเมื่อข้อมูลบน Firebase มีการเปลี่ยนแปลง (เช่น มีบิลใหม่, เติมเครดิต, หรือออกรางวัล)
-      if (localRaw !== cloudStr) {
-        localStorage.setItem(STORAGE_KEY, cloudStr);
-        if (typeof renderAll === 'function') {
-          renderAll();
+     const localRaw = localStorage.getItem(STORAGE_KEY);
+        const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+        if (sso && sso.username && sso.credit !== undefined) {
+          if (!cloudData.users) cloudData.users = {};
+          const localSt = JSON.parse(localRaw || '{}');
+          const curBal = (localSt.users && localSt.users[sso.username] && localSt.users[sso.username].credit !== undefined)
+            ? Number(localSt.users[sso.username].credit)
+            : Number(sso.credit);
+          cloudData.users[sso.username] = Object.assign({ password: 'sso', role: 'player' }, cloudData.users[sso.username] || {}, { credit: curBal });
         }
-      }
+        const cloudStr = JSON.stringify(cloudData);
+
+        if (localRaw !== cloudStr) {
+          localStorage.setItem(STORAGE_KEY, cloudStr);
+          if (typeof renderAll === 'function') {
+            renderAll();
+          }
+        }
     })
     .catch(function(err) {
       hasSyncedFirebaseOnce = true;

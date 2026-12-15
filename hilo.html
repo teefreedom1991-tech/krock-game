@@ -304,26 +304,30 @@
       60% { transform: translate(-12px, -6px) rotate(-4deg); }
       80% { transform: translate(12px, -10px) rotate(4deg); }
     }
-    /* บังคับขนาดกะทัดรัดตรงกลางหน้าจอ เล่นจบใน 1 หน้าจอมือถือ */
+     /* ย่อสัดส่วนทั้งหน้าให้สั้นพอดีกรอบ 1 หน้าจอมือถือ 100% */
     html, body {
-      background: #0f172a !important;
+      background: #14532d !important;
       margin: 0 !important;
-      padding: 6px !important;
-      min-height: 100vh !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
+      padding: 4px !important;
       overflow: hidden !important;
-      box-sizing: border-box !important;
+      zoom: 0.62 !important;
     }
     .header {
-      width: 100% !important;
-      max-width: 375px !important;
+      margin-bottom: 4px !important;
       padding: 4px 8px !important;
-      font-size: 0.72rem !important;
-      margin: 0 auto 4px !important;
-      box-sizing: border-box !important;
+    }
+    .bowl-wrapper {
+      margin: 2px 0 !important;
+    }
+    .bet-grid {
+      gap: 4px !important;
+      margin-bottom: 6px !important;
+    }
+    .bet-spot {
+      padding: 4px 2px !important;
+    }
+    .chip-bar {
+      margin-bottom: 6px !important;
     }
     .container, .board, .game-box {
       width: 100% !important;

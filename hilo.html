@@ -101,10 +101,10 @@
     /* ฝาครอบถ้วยไฮโลทรงโดม 3D */
     .lid {
       position: absolute;
-      top: -22px;
-      left: -8px;
-      width: 274px;
-      height: 168px;
+      top: -12px;
+      left: -5px;
+      width: 158px;
+      height: 96px;
       background:
         radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.28) 0%, transparent 45%),
         radial-gradient(circle at 50% 40%, #991b1b 0%, #7f1d1d 55%, #450a0a 100%);
@@ -114,9 +114,9 @@
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      padding-bottom: 24px;
+      padding-bottom: 12px;
       font-weight: bold;
-      font-size: 1.05rem;
+      font-size: 0.75rem;
       color: #fde68a;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
       cursor: pointer;
@@ -132,7 +132,7 @@
     .lid::before {
       content: '';
       position: absolute;
-      inset: 14px 22px;
+      inset: 8px 12px;
       border-radius: 50%;
       border: 2px solid rgba(251, 191, 36, 0.45);
       pointer-events: none;
@@ -141,18 +141,18 @@
     .lid::after {
       content: '';
       position: absolute;
-      top: 14px;
+      top: 8px;
       left: 50%;
       transform: translateX(-50%);
-      width: 44px;
-      height: 26px;
+      width: 26px;
+      height: 15px;
       background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 60%, #92400e 100%);
       border-radius: 50%;
       border: 2px solid #fef3c7;
       box-shadow: 0 5px 10px rgba(0, 0, 0, 0.65);
     }
     .lid.hidden {
-      transform: translateY(-130px) rotate(-8deg) scale(0.88);
+      transform: translateY(-78px) rotate(-8deg) scale(0.88);
       opacity: 0;
       pointer-events: none;
     }
@@ -172,14 +172,14 @@
   .board {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 15px;
+    gap: 5x;
+    margin-top: 6px;
   }
   .bet-spot {
     background: #115232;
     border: 2px solid #d4af37;
     border-radius: 8px;
-    padding: 14px 10px;
+    padding: 5px 4px;
     text-align: center;
     cursor: pointer;
     transition: 0.2s;
@@ -187,28 +187,28 @@
   }
   .bet-spot:hover { background: #176b41; }
   .bet-spot.active { background: #1e824c; box-shadow: 0 0 10px #ffd700; }
-  .bet-title { font-size: 1.05rem; font-weight: bold; margin-bottom: 4px; }
-  .bet-sub { font-size: 0.8rem; color: #cbd5e1; margin-bottom: 6px; }
-  .bet-amount { font-size: 0.95rem; color: #ffd700; font-weight: bold; }
+  .bet-title { font-size: 0.85rem; font-weight: bold; margin-bottom: 1px; }
+  .bet-sub { font-size: 0.68rem; color: #cbd5e1; margin-bottom: 2px; }
+  .bet-amount { font-size: 0.78em; color: #ffd700; font-weight: bold; }
 
   /* ปุ่มควบคุมและชิป */
   .chip-row {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
-    margin-top: 18px;
+    gap: 4px;
+    margin-top: 6px;
   }
   .controls {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px;
-    margin-top: 14px;
+    gap: 6px;
+    margin-top: 6px;
   }
   button {
-    padding: 10px 16px;
-    font-size: 0.95rem;
+    padding: 6px 10px;
+    font-size: 0.82rem;
     font-weight: bold;
     border: none;
     border-radius: 8px;
@@ -216,11 +216,11 @@
     transition: 0.2s;
   }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .chip-btn { background: #d4af37; color: #072918; min-width: 56px; }
+  .chip-btn { background: #d4af37; color: #072918; min-width: 44px; }
   .chip-btn.selected { background: #fff; color: #072918; outline: 3px solid #ffd700; transform: scale(1.06); }
-  .shake-btn { background: #eab308; color: #072918; font-size: 1.05rem; padding: 12px 22px; }
+  .shake-btn { background: #eab308; color: #072918; font-size: 0.88rem; padding: 8px 14px; }
   .shake-btn:hover:not(:disabled) { background: #ca8a04; }
-  .open-btn { background: #22c55e; color: #fff; font-size: 1.05rem; padding: 12px 22px; }
+  .open-btn { background: #22c55e; color: #fff; font-size: 0.88rem; padding: 8px 14px; }
   .open-btn:hover:not(:disabled) { background: #16a34a; }
   .clear-btn { background: #ef4444; color: #fff; }
   .clear-btn:hover:not(:disabled) { background: #dc2626; }

@@ -1660,14 +1660,16 @@ setInterval(updateAdminCountdownAndHistory, 1000);
 
       if (!initialSynced && u && !isNaN(credit) && typeof loadState === 'function') {
         initialSynced = true;
-        const st = loadState();
-        if (st && st.users && st.users[u]) {
-          st.users[u].credit = credit;
-          lastPushedCredit = credit;
-          if (typeof saveState === 'function') saveState(st);
-          if (typeof pushGame36ToCloud === 'function') pushGame36ToCloud(st);
-          if (typeof renderAll === 'function') renderAll();
-        }
+        const st = loadState();
+      if (st) {
+        if (!st.users) st.users = {};
+        if (!st.users[u]) st.users[u] = { password: 'sso', role: 'player', credit: 0 };
+        st.users[u].credit = credit;
+        lastPushedCredit = credit;
+        if (typeof saveState === 'function') saveState(st);
+        if (typeof pushGame36ToCloud === 'function') pushGame36ToCloud(st);
+        if (typeof renderAll === 'function') renderAll();
+      }
       }
 
       setInterval(function() {

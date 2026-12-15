@@ -1629,17 +1629,15 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       sso.credit = newCredit;
       localStorage.setItem('krock_sso_user', JSON.stringify(sso));
 
-       // อัปเดตยอดเครดิตขึ้น Firebase ของ game2.html โดยตรง
-      if (window.parent && typeof window.parent.db === 'function') {
-        window.parent.db('users_vip2/' + username + '/bal', newCredit);
-      } else {
-        const fbUrl = `https://firebasedatabase.app{encodeURIComponent(username)}/bal.json`;
-        fetch(fbUrl, { method: 'PUT', body: JSON.stringify(newCredit) }).catch(() => {});
-      }
+        // อัปเดตยอดเครดิตขึ้น Firebase ของ game2.html โดยตรง
+        if (window.parent && typeof window.parent.db === 'function') {
+          window.parent.db('users/' + username + '/bal', 'PUT', newCredit);
+        }
         const parentBal = window.parent.document.getElementById('l-bal');
         if (parentBal) parentBal.textContent = newCredit.toLocaleString();
-        if (window.parent.me) window.parent.me.bal = newCredit;
-      }
+        if (window.parent.state && window.parent.state.users && window.parent.state.users[username]) {
+          window.parent.state.users[username].bal = newCredit;
+        }
     } catch (e) {}
   }
 

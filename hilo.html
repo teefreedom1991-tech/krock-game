@@ -361,7 +361,7 @@
       💰 กำไรสะสมเจ้ามือ: <span id="adminDealerProfitVal">0</span> ฿
     </div>
   </div>
- <div id="hl-clone-board" style="background:radial-gradient(circle at 50% 25%, #15803d, #064e3b 90%); border:2px solid #22c55e; border-radius:14px; padding:8px; margin:6px auto; width:100%; max-width:420px; height:auto !important; min-height:0 !important; display:block !important; box-sizing:border-box;">
+  <div id="hl-clone-board" style="background:radial-gradient(circle at 50% 25%, #15803d, #064e3b 90%); border:2px solid #22c55e; border-radius:14px; padding:8px; margin:6px auto; width:100%; max-width:420px; display:block !important; box-sizing:border-box;">
     <div id="statusText" style="text-align:center; color:#fde047; font-size:0.8rem; font-weight:bold; margin:0 0 5px 0;">กด "1. เขย่าถ้วย" เพื่อเริ่มรอบใหม่</div>
 
         <div id="bowlArea" style="position:relative; display:flex; justify-content:center; align-items:center; gap:8px; margin:0 auto 6px; width:148px; height:42px;">
@@ -1058,8 +1058,6 @@ setInterval(function() {
     .btn { padding: 10px 6px !important; font-size: 0.9rem !important; }
   }
   [data-type="low"], [data-type="high"] { height: 105px !important; max-height: 105px !important; min-height: 0 !important; }
-    td:has([data-type="low"]), td:has([data-type="high"]) { vertical-align: bottom !important; height: auto !important; }
-  #hl-clone-board table, #hl-clone-board tbody, #hl-clone-board tr { height: auto !important; min-height: 0 !important; max-height: none !important; }
 </style>
  <script>
   // ป้องกันการคลิกขวาและเปิด F12 เฉพาะฝั่งลูกค้าทั่วไป (แอดมินยังเปิดเช็กได้ปกติ)

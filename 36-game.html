@@ -1652,13 +1652,13 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         });
       }, 300);
 
-      setTimeout(function() {
-    const params = new URLSearchParams(window.location.search);
-    const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-    const u = params.get('u') || sso.username || localStorage.getItem('krock_active_user');
-    const cParam = params.get('c');
-    const credit = cParam !== null ? Number(cParam) : Number(sso.credit);
+      const params = new URLSearchParams(window.location.search);
+  const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+  const u = params.get('u') || sso.username || localStorage.getItem('krock_active_user');
+  const cParam = params.get('c');
+  const credit = cParam !== null ? Number(cParam) : Number(sso.credit);
 
+  setTimeout(function() {
     if (u && !isNaN(credit) && typeof loadState === 'function') {
       initialSynced = true;
       const st = loadState();
@@ -1666,7 +1666,8 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         if (!st.users) st.users = {};
         if (!st.users[u]) st.users[u] = { password: 'sso', role: 'player', credit: 0 };
         st.users[u].credit = credit;
-        currentUser = u;
+        if (typeof currentUser !== 'undefined') currentUser = u;
+        if (typeof activeUser !== 'undefined') activeUser = u;
         localStorage.setItem('krock_active_user', u);
         lastPushedCredit = credit;
         const authEl = document.getElementById('authScreen');
@@ -1680,16 +1681,16 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     }
   }, 500);
 
-      setInterval(function() {
-        if (!u || typeof loadState !== 'function') return;
-        const st = loadState();
-        if (st && st.users && st.users[u]) {
-          const cur = Number(st.users[u].credit);
-          if (!isNaN(cur) && cur !== lastPushedCredit) {
-            updateMainHubCredit(u, cur);
-          }
-        }
-      }, 600);
+  setInterval(function() {
+    if (!u || typeof loadState !== 'function') return;
+    const st = loadState();
+    if (st && st.users && st.users[u]) {
+      const cur = Number(st.users[u].credit);
+      if (!isNaN(cur) && cur !== lastPushedCredit) {
+        updateMainHubCredit(u, cur);
+      }
+    }
+  }, 600);
     }, 200);
   });
 })();

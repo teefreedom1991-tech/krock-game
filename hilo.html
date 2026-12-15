@@ -1162,19 +1162,23 @@ setInterval(function() {
     felt.style.setProperty('height', 'auto', 'important');
     felt.style.setProperty('min-height', '0px', 'important');
     felt.style.setProperty('display', 'block', 'important');
-   felt.querySelectorAll('div').forEach(el => {
-      const t = el.getAttribute('data-type');
-      if (t === 'low' || t === 'high') {
-        el.style.setProperty('height', '112px', 'important');
-        el.style.setProperty('max-height', '112px', 'important');
-      } else if (t && t.startsWith('num')) {
-        el.style.setProperty('height', '40px', 'important');
-        el.style.setProperty('max-height', '40px', 'important');
-      } else if (t === 'eleven') {
-        el.style.setProperty('height', '26px', 'important');
-        el.style.setProperty('max-height', '26px', 'important');
-      } else if (el.id !== 'bowlArea' && el.id !== 'bowlLid' && el.id !== 'd1' && el.id !== 'd2' && el.id !== 'd3') {
-        el.style.setProperty('height', 'auto', 'important');
+felt.querySelectorAll('table, tr, td, span').forEach(el => {
+      el.style.setProperty('line-height', '1.15', 'important');
+      if (el.tagName === 'TD') {
+        const t = el.getAttribute('data-type');
+        if (t === 'low' || t === 'high') {
+          el.style.setProperty('height', '96px', 'important');
+          el.style.setProperty('padding', '4px 2px', 'important');
+        } else if (t && t.startsWith('num')) {
+          el.style.setProperty('height', '34px', 'important');
+          el.style.setProperty('padding', '3px 1px', 'important');
+        } else if (t === 'eleven') {
+          el.style.setProperty('height', '24px', 'important');
+          el.style.setProperty('padding', '2px 6px', 'important');
+        } else {
+          el.style.setProperty('height', 'auto', 'important');
+          el.style.setProperty('padding', '0px', 'important');
+        }
       }
     });
   }

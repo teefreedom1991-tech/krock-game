@@ -1146,14 +1146,22 @@ setInterval(function() {
   window.addEventListener('load', applyHiloSso);
 })();
 </script>
- </script>
  // บังคับจัดขนาดกล่องในกระดานไฮโล (.khl-felt) ให้พอดีตัวหนังสือ ไม่ยืดเป็นแท่งแนวตั้ง
 (function fixKhlBoardLayout() {
-  function applyFix() {
+ function applyFix() {
+    document.documentElement.style.setProperty('height', 'auto', 'important');
+    document.body.style.setProperty('height', 'auto', 'important');
+    document.body.style.setProperty('min-height', '0px', 'important');
+    document.body.style.setProperty('display', 'block', 'important');
+
     const felt = document.querySelector('.khl-felt');
     if (!felt) return;
     felt.style.setProperty('height', 'auto', 'important');
+    felt.style.setProperty('min-height', '0px', 'important');
+    felt.style.setProperty('display', 'block', 'important');
+
     felt.querySelectorAll('div, span, button').forEach(el => {
+      el.style.setProperty('flex', 'none', 'important');
       if (el.id === 'bowlArea') {
         el.style.setProperty('height', '52px', 'important');
       } else if (el.id === 'd1' || el.id === 'd2' || el.id === 'd3') {

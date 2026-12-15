@@ -840,12 +840,14 @@ async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===
 async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DELETE');loadAdmin();}}
 </script>
  <!-- หน้าต่างเปิดเกมแยก (ไฮโล / มังกร 36 ตัว) ซ้อนในหน้าหลักโดยไม่เด้งออกจากระบบ -->
-<div id="ext-game-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:#0f172a; flex-direction:column;">
-  <div style="background:#1e293b; color:#fff; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155;">
-    <span id="ext-game-title" style="font-weight:bold; font-size:14px;">🎮 กำลังเล่นเกม</span>
-    <button onclick="closeExtGame()" style="background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">🏠 กลับหน้ารวมเกม</button>
+<div id="ext-game-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.75); align-items:center; justify-content:center; padding:10px;">
+  <div style="width:100%; max-width:390px; height:560px; max-height:92vh; background:#0f172a; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(0,0,0,0.6); border:2px solid #334155;">
+    <div style="background:#1e293b; color:#fff; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155;">
+      <span id="ext-game-title" style="font-weight:bold; font-size:14px;">กำลังโหลดเกม...</span>
+      <button onclick="closeExtGame()" style="background:#ef4444; color:#fff; border:none; padding:4px 12px; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;">✕ ปิดเกม</button>
+    </div>
+    <iframe id="ext-game-frame" src="" style="flex:1; width:100%; border:none; background:#14532d;"></iframe>
   </div>
-  <iframe id="ext-game-frame" src="" style="flex:1; width:100%; border:none; background:#fff;"></iframe>
 </div>
 
 <script>

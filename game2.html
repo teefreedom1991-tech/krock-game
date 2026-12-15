@@ -480,25 +480,22 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
     <button type="button" id="btn-toggle-lotto" class="btn gray" onclick="toggleLottoStatus()">สลับสถานะ</button>
   </div>
 </div>
-   <div style="background:#1e293b;border:2px solid #10b981;border-radius:8px;padding:12px;margin-top:15px;">
-      <h4 style="margin:0 0 10px 0;color:#6ee7b7;">🎛️ ควบคุมการออกรางวัล (ไฮโล &amp; มังกร 36 ตัว)</h4>
+  <div style="background:#1e293b;border:2px solid #10b981;border-radius:8px;padding:12px;margin-top:15px;">
+      <h4 style="margin:0 0 10px 0;color:#6ee7b7;">🎛️ ควบคุมระบบออกรางวัล (สุ่ม vs คุมกำไร %)</h4>
       
       <div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #334155;">
-        <div style="font-size:13px;color:#fcd34d;margin-bottom:6px;font-weight:bold;">🎲 เกมไฮโล: <span id="adm-hilo-status" style="color:#34d399;">สุ่มอัตโนมัติ</span></div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button type="button" class="btn green" style="padding:5px 8px;font-size:12px;" onclick="setGameMode('hilo','random','สุ่มอัตโนมัติ')">สุ่มปกติ</button>
-          <button type="button" class="btn blue" style="padding:5px 8px;font-size:12px;" onclick="setGameMode('hilo','high','ล็อกออก สูง (12-17)')">ล็อกออก สูง</button>
-          <button type="button" class="btn red" style="padding:5px 8px;font-size:12px;" onclick="setGameMode('hilo','low','ล็อกออก ต่ำ (4-10)')">ล็อกออก ต่ำ</button>
-          <button type="button" class="btn" style="background:#d97706;color:#fff;padding:5px 8px;font-size:12px;" onclick="setGameMode('hilo','11','ล็อกออก 11 ไฮโล')">ล็อก 11 ไฮโล</button>
+        <div style="font-size:13px;color:#fcd34d;margin-bottom:6px;font-weight:bold;">🎲 เกมไฮโล: <span id="adm-hilo-status" style="color:#34d399;">สุ่มปกติ</span></div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn green" style="flex:1;padding:8px;font-size:13px;" onclick="setGameMode('hilo','random','สุ่มปกติ')">🟢 สุ่มปกติ</button>
+          <button type="button" class="btn red" style="flex:1;padding:8px;font-size:13px;" onclick="setGameMode('hilo','formula','คุมกำไร (ตามสูตร %)')">🔴 คุมกำไร (ตามสูตร %)</button>
         </div>
       </div>
 
       <div>
-        <div style="font-size:13px;color:#fcd34d;margin-bottom:6px;font-weight:bold;">🐉 มังกร 36 ตัว: <span id="adm-36-status" style="color:#34d399;">สุ่มอัตโนมัติ</span></div>
-        <div style="display:flex;gap:5px;align-items:center;">
-          <button type="button" class="btn green" style="padding:5px 10px;font-size:12px;" onclick="setGameMode('g36','random','สุ่มอัตโนมัติ')">สุ่มปกติ</button>
-          <input type="number" id="adm-36-num" min="1" max="36" placeholder="เบอร์ 1-36" style="width:95px;padding:5px;margin:0;text-align:center;">
-          <button type="button" class="btn red" style="padding:5px 10px;font-size:12px;" onclick="lock36Animal()">ล็อกตัวออก</button>
+        <div style="font-size:13px;color:#fcd34d;margin-bottom:6px;font-weight:bold;">🐉 มังกร 36 ตัว: <span id="adm-36-status" style="color:#34d399;">สุ่มปกติ</span></div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn green" style="flex:1;padding:8px;font-size:13px;" onclick="setGameMode('g36','random','สุ่มปกติ')">🟢 สุ่มปกติ</button>
+          <button type="button" class="btn red" style="flex:1;padding:8px;font-size:13px;" onclick="setGameMode('g36','formula','คุมกำไร (ตามสูตร %)')">🔴 คุมกำไร (ตามสูตร %)</button>
         </div>
       </div>
     </div>

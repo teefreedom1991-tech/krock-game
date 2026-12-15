@@ -890,7 +890,7 @@ function closeExtGame() {
       if (balEl) balEl.innerText = newCredit.toLocaleString();
       if (typeof me !== 'undefined' && me && me.name && typeof state !== 'undefined' && state.users && state.users[me.name]) {
         state.users[me.name].bal = newCredit;
-        if (typeof db === 'function') db('users/' + me.name + '/bal', 'PUT', newCredit);
+         if (typeof db === 'function') db('users_vip2/' + me.name + '/bal', 'PUT', newCredit);
         if (typeof renderUI === 'function') renderUI();
       }
     }

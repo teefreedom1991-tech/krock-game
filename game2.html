@@ -903,7 +903,7 @@ document.addEventListener('click', function(e) {
     e.preventDefault();
     const url = link.getAttribute('href');
     const title = url === '36-game.html' ? '🐲 มังกร 36 ตัว' : '🎲 เกมไฮโล';
-    openExtGame(url, title);
+    openExtGame(url + '?v=' + Date.now(), title);
   }
 });
 // จัดเรียงปุ่มเกมทั้งหมด 6 ปุ่ม แบ่งซ้าย 3 ปุ่ม / ขวา 3 ปุ่ม เท่ากันเป๊ะ

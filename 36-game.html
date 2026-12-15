@@ -1641,8 +1641,11 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     setTimeout(function() {
       const depBtn = document.getElementById('navDepositBtn');
       if (depBtn) depBtn.style.display = 'none';
-      document.querySelectorAll('button').forEach(b => {
-        if (b.textContent.trim() === 'ออกจากระบบ') b.style.display = 'none';
+      document.querySelectorAll('button, a').forEach(el => {
+        const txt = el.textContent.trim();
+        if (txt === 'ออกจากระบบ' || txt.includes('เช็กกำไรไฮโล')) {
+          el.style.display = 'none';
+        }
       });
 
       const params = new URLSearchParams(window.location.search);

@@ -408,18 +408,18 @@
       </div>
     </div>
 
-   <div class="chip-row">
-  <button class="chip-btn selected" onclick="selectChip(1000, this)">1,000</button>
-  <button class="chip-btn" onclick="selectChip(5000, this)">5,000</button>
-  <button class="chip-btn" onclick="selectChip(10000, this)">10,000</button>
-  <button class="chip-btn" onclick="selectChip(50000, this)">50,000</button>
+<div class="chip-row" style="display:grid !important; grid-template-columns: repeat(4, 1fr) !important; gap:4px !important; margin-bottom:6px !important;">
+  <button class="chip-btn selected" onclick="selectChip(1000, this)" style="width:100% !important; min-width:0 !important; padding:6px 2px !important; font-size:0.8rem !important;">1,000</button>
+  <button class="chip-btn" onclick="selectChip(5000, this)" style="width:100% !important; min-width:0 !important; padding:6px 2px !important; font-size:0.8rem !important;">5,000</button>
+  <button class="chip-btn" onclick="selectChip(10000, this)" style="width:100% !important; min-width:0 !important; padding:6px 2px !important; font-size:0.8rem !important;">10,000</button>
+  <button class="chip-btn" onclick="selectChip(50000, this)" style="width:100% !important; min-width:0 !important; padding:6px 2px !important; font-size:0.8rem !important;">50,000</button>
 </div>
 
-    <div class="controls">
-      <button class="shake-btn" id="btnShake" onclick="shakeBowl()">1. เขย่าถ้วย</button>
-      <button class="open-btn" id="btnOpen" onclick="openBowl()" disabled>2. เปิดถ้วย</button>
-      <button class="clear-btn" id="btnClear" onclick="clearBets()" disabled>ล้างเดิมพัน</button>
-    </div>
+<div class="controls" style="display:grid !important; grid-template-columns: repeat(3, 1fr) !important; gap:4px !important;">
+  <button class="shake-btn" id="btnShake" onclick="shakeBowl()" style="width:100% !important; min-width:0 !important; padding:8px 2px !important; font-size:0.78rem !important;">1. เขย่าถ้วย</button>
+  <button class="open-btn" id="btnOpen" onclick="openBowl()" disabled style="width:100% !important; min-width:0 !important; padding:8px 2px !important; font-size:0.78rem !important;">2. เปิดถ้วย</button>
+  <button class="clear-btn" id="btnClear" onclick="clearBets()" disabled style="width:100% !important; min-width:0 !important; padding:8px 2px !important; font-size:0.78rem !important;">ล้างเดิมพัน</button>
+</div>
   </div>
 
   <div class="container">

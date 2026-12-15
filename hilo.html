@@ -469,7 +469,7 @@
 };
 
 
-  let currentChip = 10;
+  let currentChip = 1000;
   let gamePhase = 'IDLE'; // IDLE | BETTING
   let pendingDice = [];
 
@@ -532,7 +532,7 @@
       return;
     }
     if (state.playerBalance < currentChip) {
-      alert('เครดิตผู้เล่นไม่เพียงพอ (สามารถกดปุ่ม + เติม 1,000 ด้านบนได้)');
+      alert('เครดิตผู้เล่นไม่เพียงพอ');
       return;
     }
     state.playerBalance -= currentChip;

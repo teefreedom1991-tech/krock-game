@@ -785,10 +785,18 @@
 
   loadState();
   renderHistory();
- try {
-  const uName = localStorage.getItem('krock_active_user');
+try {
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlCredit = urlParams.get('c');
+  const ssoUser = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+  const uName = urlParams.get('u') || localStorage.getItem('krock_active_user');
   const g36Local = JSON.parse(localStorage.getItem('game36_v6_data') || '{}');
-  if (uName && g36Local.users && g36Local.users[uName]) {
+
+  if (urlCredit !== null && urlCredit !== '') {
+    state.playerBalance = Number(urlCredit) || 0;
+  } else if (ssoUser && ssoUser.username === uName && ssoUser.credit !== undefined) {
+    state.playerBalance = Number(ssoUser.credit) || 0;
+  } else if (uName && g36Local.users && g36Local.users[uName]) {
     state.playerBalance = Number(g36Local.users[uName].credit || 0);
   }
 } catch (e) {}
@@ -936,16 +944,26 @@ async function syncHiloAllFromCloud() {
     // 1. ซิงค์เครดิตลูกค้า
     const res = await fetch(HILO_FB_URL);
     const cloudData = await res.json();
-    if (cloudData && cloudData.users && cloudData.users[activeHiloUser]) {
-      const realCredit = Number(cloudData.users[activeHiloUser].credit || 0);
-      if (state.playerBalance !== realCredit) {
-        state.playerBalance = realCredit;
-        lastSyncedCredit = realCredit;
-        if (typeof updateUI === 'function') updateUI();
-      } else if (lastSyncedCredit === null) {
-        lastSyncedCredit = realCredit;
-      }
-    }
+   const ssoData = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+if (ssoData && ssoData.username === activeHiloUser && ssoData.credit !== undefined) {
+  if (lastSyncedCredit === null) {
+    state.playerBalance = Number(ssoData.credit) || 0;
+    lastSyncedCredit = state.playerBalance;
+    if (typeof updateUI === 'function') updateUI();
+  } else {
+    ssoData.credit = state.playerBalance;
+    localStorage.setItem('krock_sso_user', JSON.stringify(ssoData));
+  }
+} else if (cloudData && cloudData.users && cloudData.users[activeHiloUser]) {
+  const realCredit = Number(cloudData.users[activeHiloUser].credit || 0);
+  if (state.playerBalance !== realCredit) {
+    state.playerBalance = realCredit;
+    lastSyncedCredit = realCredit;
+    if (typeof updateUI === 'function') updateUI();
+  } else if (lastSyncedCredit === null) {
+    lastSyncedCredit = realCredit;
+  }
+}
 
     // 2. ซิงค์กองกลางเจ้ามือและประวัติรวม
     const bankRes = await fetch(HILO_BANK_URL);

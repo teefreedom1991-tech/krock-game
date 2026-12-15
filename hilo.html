@@ -344,17 +344,17 @@
     <div style="text-align:center;">
       <div id="statusText" style="font-size:1.1rem; margin-bottom:8px; color:#fde047;">กด "1. เขย่าถ้วย" เพื่อเริ่มรอบใหม่</div>
       
-          <div class="bowl-wrapper" style="display:flex; justify-content:center; margin:26px 0 20px; perspective:800px;">
-        <div class="bowl-area" id="bowlArea" style="position:relative; width:270px; height:155px; background:radial-gradient(ellipse at center, #f8fafc 0%, #cbd5e1 65%, #94a3b8 100%); border-radius:50%; border:6px solid #d4af37; display:flex; justify-content:center; align-items:center; gap:12px; box-shadow:0 14px 28px rgba(0,0,0,0.75), inset 0 6px 16px rgba(0,0,0,0.45), 0 0 0 3px #78350f;">
-          <div class="lid" id="bowlLid" onclick="openBowl()" style="position:absolute; top:-22px; left:-8px; width:274px; height:168px; background:radial-gradient(circle at 35% 28%, rgba(255,255,255,0.28) 0%, transparent 45%), radial-gradient(circle at 50% 40%, #991b1b 0%, #7f1d1d 55%, #450a0a 100%); border-radius:50% 50% 48% 48% / 58% 58% 42% 42%; border:5px solid #f59e0b; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:24px; font-weight:bold; font-size:1.05rem; color:#fde68a; text-shadow:0 2px 4px rgba(0,0,0,0.9); cursor:pointer; transition:all 0.5s ease; box-shadow:0 18px 30px rgba(0,0,0,0.8), inset 0 -10px 20px rgba(0,0,0,0.65); z-index:10;">
-            <div style="width:44px; height:24px; background:radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 60%, #92400e 100%); border-radius:50%; border:2px solid #fef3c7; box-shadow:0 5px 10px rgba(0,0,0,0.65); margin-bottom:auto; margin-top:12px;"></div>
-            <span>คลิกเพื่อเปิดถ้วย</span>
+             <div class="bowl-wrapper" style="display:flex; justify-content:center; margin:6px 0 6px; perspective:800px;">
+          <div class="bowl-area" id="bowlArea" style="position:relative; width:140px; height:72px; background:radial-gradient(ellipse at center, #1e293b 0%, #0f172a 100%); border:3px solid #f59e0b; border-radius:50%; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:inset 0 4px 10px rgba(0,0,0,0.8), 0 6px 12px rgba(0,0,0,0.6);">
+            <div class="lid" id="bowlLid" onclick="openBowl()" style="position:absolute; top:-10px; left:-4px; width:144px; height:80px; background:radial-gradient(circle at 35% 30%, #ef4444 0%, #991b1b 70%, #450a0a 100%); border:3px solid #f59e0b; border-radius:50% 50% 45% 45%; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; z-index:10; box-shadow:0 8px 16px rgba(0,0,0,0.7); transition:all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);">
+              <div style="width:24px; height:12px; background:radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 60%, #92400e 100%); border-radius:50%; margin-bottom:2px; box-shadow:0 2px 4px rgba(0,0,0,0.5);"></div>
+              <span style="color:#fff; font-weight:bold; font-size:11px; text-shadow:0 1px 3px rgba(0,0,0,0.8);">คลิกเพื่อเปิดถ้วย</span>
+            </div>
+            <div class="dice" id="d1" style="width:28px; height:28px; background:#ffffff; color:#0f172a; font-size:1.1rem; font-weight:bold; border-radius:6px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 5px rgba(0,0,0,0.5);">?</div>
+            <div class="dice" id="d2" style="width:28px; height:28px; background:#ffffff; color:#0f172a; font-size:1.1rem; font-weight:bold; border-radius:6px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 5px rgba(0,0,0,0.5);">?</div>
+            <div class="dice" id="d3" style="width:28px; height:28px; background:#ffffff; color:#0f172a; font-size:1.1rem; font-weight:bold; border-radius:6px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 5px rgba(0,0,0,0.5);">?</div>
           </div>
-          <div class="dice" id="d1" style="width:54px; height:54px; background:#ffffff; color:#0f172a; font-size:1.95rem; font-weight:900; border-radius:13px; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 10px rgba(0,0,0,0.45);">?</div>
-          <div class="dice" id="d2" style="width:54px; height:54px; background:#ffffff; color:#0f172a; font-size:1.95rem; font-weight:900; border-radius:13px; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 10px rgba(0,0,0,0.45);">?</div>
-          <div class="dice" id="d3" style="width:54px; height:54px; background:#ffffff; color:#0f172a; font-size:1.95rem; font-weight:900; border-radius:13px; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 10px rgba(0,0,0,0.45);">?</div>
         </div>
-      </div>
 
       <div id="resultSummary" class="gold" style="min-height:24px;"></div>
     </div>

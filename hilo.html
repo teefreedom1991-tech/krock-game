@@ -348,71 +348,71 @@
     </div>
   </div>
 
- <div class="khl-felt" style="background:radial-gradient(circle at 50% 30%, #15803d, #064e3b 90%); border:2px solid #22c55e; border-radius:16px; padding:10px 8px; margin:6px auto; max-width:480px; box-shadow:0 8px 20px rgba(0,0,0,0.45); box-sizing:border-box;">
-    <div id="statusText" style="text-align:center; font-size:0.84rem; margin-bottom:4px; color:#fde047; font-weight:bold;">กด "1. เขย่าถ้วย" เพื่อเริ่มรอบใหม่</div>
+<div class="khl-felt" style="background:radial-gradient(circle at 50% 30%, #15803d, #064e3b 90%); border:2px solid #22c55e; border-radius:14px; padding:6px 6px; margin:4px auto; max-width:460px; box-shadow:0 6px 16px rgba(0,0,0,0.45); box-sizing:border-box;">
+    <div id="statusText" style="text-align:center; font-size:0.78rem; margin:0 0 3px 0; color:#fde047; font-weight:bold; line-height:1.1;">กด "1. เขย่าถ้วย" เพื่อเริ่มรอบใหม่</div>
 
-    <div id="bowlArea" style="position:relative; width:160px; height:52px; margin:4px auto 6px; background:#042f2e; border:2px solid #34d399; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box;">
-      <div id="bowlLid" onclick="openBowl()" style="position:absolute; inset:-3px; border-radius:12px; background:linear-gradient(135deg, #d97706, #92400e); border:2px solid #fde047; display:flex; align-items:center; justify-content:center; color:#fef08a; font-weight:bold; font-size:0.82rem; cursor:pointer; z-index:10;">🏺 กดเปิดถ้วย</div>
-      <div id="d1" style="width:38px; height:38px; background:#1e1b2e; color:#fb7185; border:1.5px solid #6d28d9; border-radius:9px; font-size:1.3rem; font-weight:bold; display:flex; align-items:center; justify-content:center;">?</div>
-      <div id="d2" style="width:38px; height:38px; background:#1e1b2e; color:#fb7185; border:1.5px solid #6d28d9; border-radius:9px; font-size:1.3rem; font-weight:bold; display:flex; align-items:center; justify-content:center;">?</div>
-      <div id="d3" style="width:38px; height:38px; background:#1e1b2e; color:#fb7185; border:1.5px solid #6d28d9; border-radius:9px; font-size:1.3rem; font-weight:bold; display:flex; align-items:center; justify-content:center;">?</div>
+    <div id="bowlArea" style="position:relative; width:140px; height:40px; margin:0 auto 3px; background:#042f2e; border:2px solid #34d399; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box;">
+      <div id="bowlLid" onclick="openBowl()" style="position:absolute; inset:-2px; border-radius:10px; background:linear-gradient(135deg, #d97706, #92400e); border:2px solid #fde047; display:flex; align-items:center; justify-content:center; color:#fef08a; font-weight:bold; font-size:0.76rem; cursor:pointer; z-index:10;">🏺 กดเปิดถ้วย</div>
+      <div id="d1" style="width:30px; height:30px; background:#1e1b2e; color:#fb7185; border:1.5px solid #6d28d9; border-radius:7px; font-size:1.1rem; font-weight:bold; display:flex; align-items:center; justify-content:center;">?</div>
+      <div id="d2" style="width:30px; height:30px; background:#1e1b2e; color:#fb7185; border:1.5px solid #6d28d9; border-radius:7px; font-size:1.1rem; font-weight:bold; display:flex; align-items:center; justify-content:center;">?</div>
+      <div id="d3" style="width:30px; height:30px; background:#1e1b2e; color:#fb7185; border:1.5px solid #6d28d9; border-radius:7px; font-size:1.1rem; font-weight:bold; display:flex; align-items:center; justify-content:center;">?</div>
     </div>
 
-    <div id="resultSummary" style="text-align:center; color:#fde047; font-size:0.8rem; font-weight:bold; min-height:16px; margin-bottom:4px;"></div>
+    <div id="resultSummary" style="text-align:center; color:#fde047; font-size:0.74rem; font-weight:bold; margin:0 0 3px 0; line-height:1.1;"></div>
 
-        <table style="width:100%; height:auto !important; border-collapse:separate; border-spacing:3px; table-layout:fixed; margin:0;">
+    <table style="width:100%; height:auto !important; border-collapse:separate; border-spacing:3px; table-layout:fixed; margin:0;">
       <tr style="height:auto !important;">
-        <!-- ซ้าย: ต่ำ (4-10) -->
-        <td data-type="low" onclick="placeBet('low')" style="width:23%; height:76px !important; vertical-align:middle; background:linear-gradient(180deg, #0284c7, #0369a1); border:2px solid #bae6fd; border-radius:8px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.1 !important;">
-          <span style="display:block; color:#fff; font-weight:bold; font-size:0.78rem; line-height:1.1;">ต่ำ<br>(4-10)</span>
-          <span style="display:block; color:#e2e8f0; font-size:0.6rem; margin:2px 0;">จ่าย 1 เท่า</span>
-          <span id="bet-low" style="display:inline-block; background:rgba(0,0,0,0.35); color:#fde047; font-weight:bold; font-size:0.72rem; padding:0px 5px; border-radius:4px;">0</span>
+        <!-- ซ้าย: ต่ำ (4-10) สั้นกระชับ -->
+        <td data-type="low" onclick="placeBet('low')" style="width:23%; height:56px !important; vertical-align:middle; background:linear-gradient(180deg, #0284c7, #0369a1); border:2px solid #bae6fd; border-radius:8px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+          <b style="display:block; color:#fff; font-size:0.76rem; line-height:1.05;">ต่ำ (4-10)</b>
+          <small style="display:block; color:#e2e8f0; font-size:0.58rem; margin:1px 0;">จ่าย 1 เท่า</small>
+          <b id="bet-low" style="display:inline-block; background:rgba(0,0,0,0.35); color:#fde047; font-size:0.7rem; padding:0px 5px; border-radius:4px;">0</b>
         </td>
 
-        <!-- กลาง: 1-6 + 11 ไฮโล -->
+        <!-- กลาง: 1-6 + 11 ไฮโล สั้นกระชับ -->
         <td style="width:54%; height:auto !important; vertical-align:middle; padding:0 !important;">
           <table style="width:100%; height:auto !important; border-collapse:separate; border-spacing:2px; table-layout:fixed; margin:0;">
             <tr style="height:auto !important;">
-              <td data-type="num1" onclick="placeBet('num1')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">1 เอี่ยว</span>
-                <span id="bet-num1" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
+              <td data-type="num1" onclick="placeBet('num1')" style="height:20px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:5px; padding:1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <b style="display:block; color:#fff; font-size:0.68rem; white-space:nowrap;">1 เอี่ยว</b>
+                <b id="bet-num1" style="display:block; color:#fde047; font-size:0.66rem;">0</b>
               </td>
-              <td data-type="num2" onclick="placeBet('num2')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">2 โท</span>
-                <span id="bet-num2" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
+              <td data-type="num2" onclick="placeBet('num2')" style="height:20px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:5px; padding:1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <b style="display:block; color:#fff; font-size:0.68rem; white-space:nowrap;">2 โท</b>
+                <b id="bet-num2" style="display:block; color:#fde047; font-size:0.66rem;">0</b>
               </td>
-              <td data-type="num3" onclick="placeBet('num3')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">3 สาม</span>
-                <span id="bet-num3" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
-              </td>
-            </tr>
-            <tr style="height:auto !important;">
-              <td data-type="num4" onclick="placeBet('num4')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">4 สี่</span>
-                <span id="bet-num4" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
-              </td>
-              <td data-type="num5" onclick="placeBet('num5')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">5 ห้า</span>
-                <span id="bet-num5" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
-              </td>
-              <td data-type="num6" onclick="placeBet('num6')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">6 หก</span>
-                <span id="bet-num6" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
+              <td data-type="num3" onclick="placeBet('num3')" style="height:20px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:5px; padding:1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <b style="display:block; color:#fff; font-size:0.68rem; white-space:nowrap;">3 สาม</b>
+                <b id="bet-num3" style="display:block; color:#fde047; font-size:0.66rem;">0</b>
               </td>
             </tr>
             <tr style="height:auto !important;">
-              <td colspan="3" data-type="eleven" onclick="placeBet('eleven')" style="height:20px !important; background:#064e3b; border:1.5px solid #fbbf24; border-radius:6px; padding:1px 6px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
-                <span style="color:#fde047; font-weight:bold; font-size:0.7rem;">11 ไฮโล (x5) : <b id="bet-eleven">0</b></span>
+              <td data-type="num4" onclick="placeBet('num4')" style="height:20px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:5px; padding:1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <b style="display:block; color:#fff; font-size:0.68rem; white-space:nowrap;">4 สี่</b>
+                <b id="bet-num4" style="display:block; color:#fde047; font-size:0.66rem;">0</b>
+              </td>
+              <td data-type="num5" onclick="placeBet('num5')" style="height:20px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:5px; padding:1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <b style="display:block; color:#fff; font-size:0.68rem; white-space:nowrap;">5 ห้า</b>
+                <b id="bet-num5" style="display:block; color:#fde047; font-size:0.66rem;">0</b>
+              </td>
+              <td data-type="num6" onclick="placeBet('num6')" style="height:20px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:5px; padding:1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <b style="display:block; color:#fff; font-size:0.68rem; white-space:nowrap;">6 หก</b>
+                <b id="bet-num6" style="display:block; color:#fde047; font-size:0.66rem;">0</b>
+              </td>
+            </tr>
+            <tr style="height:auto !important;">
+              <td colspan="3" data-type="eleven" onclick="placeBet('eleven')" style="height:18px !important; background:#064e3b; border:1.5px solid #fbbf24; border-radius:5px; padding:1px 4px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <b style="color:#fde047; font-size:0.68rem;">11 ไฮโล (x5) : <span id="bet-eleven">0</span></b>
               </td>
             </tr>
           </table>
         </td>
 
-        <!-- ขวา: สูง (12-17) -->
-        <td data-type="high" onclick="placeBet('high')" style="width:23%; height:76px !important; vertical-align:middle; background:linear-gradient(180deg, #dc2626, #b91c1c); border:2px solid #fecaca; border-radius:8px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.1 !important;">
-          <span style="display:block; color:#fff; font-weight:bold; font-size:0.78rem; line-height:1.1;">สูง<br>(12-17)</span>
-          <span style="display:block; color:#e2e8f0; font-size:0.6rem; margin:2px 0;">จ่าย 1 เท่า</span>
-          <span id="bet-high" style="display:inline-block; background:rgba(0,0,0,0.35); color:#fde047; font-weight:bold; font-size:0.72rem; padding:0px 5px; border-radius:4px;">0</span>
+        <!-- ขวา: สูง (12-17) สั้นกระชับ -->
+        <td data-type="high" onclick="placeBet('high')" style="width:23%; height:56px !important; vertical-align:middle; background:linear-gradient(180deg, #dc2626, #b91c1c); border:2px solid #fecaca; border-radius:8px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+          <b style="display:block; color:#fff; font-size:0.76rem; line-height:1.05;">สูง (12-17)</b>
+          <small style="display:block; color:#e2e8f0; font-size:0.58rem; margin:1px 0;">จ่าย 1 เท่า</small>
+          <b id="bet-high" style="display:inline-block; background:rgba(0,0,0,0.35); color:#fde047; font-size:0.7rem; padding:0px 5px; border-radius:4px;">0</b>
         </td>
       </tr>
     </table>

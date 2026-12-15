@@ -360,74 +360,77 @@
 
     <div id="resultSummary" style="text-align:center; color:#fde047; font-size:0.8rem; font-weight:bold; min-height:16px; margin-bottom:4px;"></div>
 
-     <table style="width:100%; border-collapse:separate; border-spacing:4px; table-layout:fixed; margin:0;">
-      <tr>
+        <table style="width:100%; height:auto !important; border-collapse:separate; border-spacing:3px; table-layout:fixed; margin:0;">
+      <tr style="height:auto !important;">
         <!-- ซ้าย: ต่ำ (4-10) -->
-        <td data-type="low" onclick="placeBet('low')" style="width:24%; height:105px; vertical-align:middle; background:linear-gradient(180deg, #0284c7, #0369a1); border:2px solid #bae6fd; border-radius:9px; padding:4px 2px; text-align:center; cursor:pointer;">
-          <span style="display:block; color:#fff; font-weight:bold; font-size:0.84rem; line-height:1.15;">ต่ำ<br>(4-10)</span>
-          <span style="display:block; color:#e2e8f0; font-size:0.64rem; margin:3px 0;">จ่าย 1 เท่า</span>
-          <span id="bet-low" style="display:inline-block; background:rgba(0,0,0,0.35); color:#fde047; font-weight:bold; font-size:0.75rem; padding:1px 6px; border-radius:5px;">0</span>
+        <td data-type="low" onclick="placeBet('low')" style="width:23%; height:76px !important; vertical-align:middle; background:linear-gradient(180deg, #0284c7, #0369a1); border:2px solid #bae6fd; border-radius:8px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.1 !important;">
+          <span style="display:block; color:#fff; font-weight:bold; font-size:0.78rem; line-height:1.1;">ต่ำ<br>(4-10)</span>
+          <span style="display:block; color:#e2e8f0; font-size:0.6rem; margin:2px 0;">จ่าย 1 เท่า</span>
+          <span id="bet-low" style="display:inline-block; background:rgba(0,0,0,0.35); color:#fde047; font-weight:bold; font-size:0.72rem; padding:0px 5px; border-radius:4px;">0</span>
         </td>
 
         <!-- กลาง: 1-6 + 11 ไฮโล -->
-        <td style="width:52%; vertical-align:middle; padding:0;">
-          <table style="width:100%; border-collapse:separate; border-spacing:3px; table-layout:fixed; margin:0;">
-            <tr>
-              <td data-type="num1" onclick="placeBet('num1')" style="height:36px; background:#14532d; border:1.5px solid #4ade80; border-radius:7px; padding:3px 1px; text-align:center; cursor:pointer;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.74rem; white-space:nowrap;">1 เอี่ยว</span>
-                <span id="bet-num1" style="display:block; color:#fde047; font-weight:bold; font-size:0.72rem;">0</span>
+        <td style="width:54%; height:auto !important; vertical-align:middle; padding:0 !important;">
+          <table style="width:100%; height:auto !important; border-collapse:separate; border-spacing:2px; table-layout:fixed; margin:0;">
+            <tr style="height:auto !important;">
+              <td data-type="num1" onclick="placeBet('num1')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">1 เอี่ยว</span>
+                <span id="bet-num1" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
               </td>
-              <td data-type="num2" onclick="placeBet('num2')" style="height:36px; background:#14532d; border:1.5px solid #4ade80; border-radius:7px; padding:3px 1px; text-align:center; cursor:pointer;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.74rem; white-space:nowrap;">2 โท</span>
-                <span id="bet-num2" style="display:block; color:#fde047; font-weight:bold; font-size:0.72rem;">0</span>
+              <td data-type="num2" onclick="placeBet('num2')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">2 โท</span>
+                <span id="bet-num2" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
               </td>
-              <td data-type="num3" onclick="placeBet('num3')" style="height:36px; background:#14532d; border:1.5px solid #4ade80; border-radius:7px; padding:3px 1px; text-align:center; cursor:pointer;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.74rem; white-space:nowrap;">3 สาม</span>
-                <span id="bet-num3" style="display:block; color:#fde047; font-weight:bold; font-size:0.72rem;">0</span>
-              </td>
-            </tr>
-            <tr>
-              <td data-type="num4" onclick="placeBet('num4')" style="height:36px; background:#14532d; border:1.5px solid #4ade80; border-radius:7px; padding:3px 1px; text-align:center; cursor:pointer;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.74rem; white-space:nowrap;">4 สี่</span>
-                <span id="bet-num4" style="display:block; color:#fde047; font-weight:bold; font-size:0.72rem;">0</span>
-              </td>
-              <td data-type="num5" onclick="placeBet('num5')" style="height:36px; background:#14532d; border:1.5px solid #4ade80; border-radius:7px; padding:3px 1px; text-align:center; cursor:pointer;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.74rem; white-space:nowrap;">5 ห้า</span>
-                <span id="bet-num5" style="display:block; color:#fde047; font-weight:bold; font-size:0.72rem;">0</span>
-              </td>
-              <td data-type="num6" onclick="placeBet('num6')" style="height:36px; background:#14532d; border:1.5px solid #4ade80; border-radius:7px; padding:3px 1px; text-align:center; cursor:pointer;">
-                <span style="display:block; color:#fff; font-weight:bold; font-size:0.74rem; white-space:nowrap;">6 หก</span>
-                <span id="bet-num6" style="display:block; color:#fde047; font-weight:bold; font-size:0.72rem;">0</span>
+              <td data-type="num3" onclick="placeBet('num3')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">3 สาม</span>
+                <span id="bet-num3" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
               </td>
             </tr>
-            <tr>
-              <td colspan="3" data-type="eleven" onclick="placeBet('eleven')" style="height:24px; background:#064e3b; border:1.5px solid #fbbf24; border-radius:7px; padding:2px 8px; text-align:center; cursor:pointer;">
-                <span style="color:#fde047; font-weight:bold; font-size:0.74rem;">11 ไฮโล (x5) : <b id="bet-eleven">0</b></span>
+            <tr style="height:auto !important;">
+              <td data-type="num4" onclick="placeBet('num4')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">4 สี่</span>
+                <span id="bet-num4" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
+              </td>
+              <td data-type="num5" onclick="placeBet('num5')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">5 ห้า</span>
+                <span id="bet-num5" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
+              </td>
+              <td data-type="num6" onclick="placeBet('num6')" style="height:26px !important; background:#14532d; border:1.5px solid #4ade80; border-radius:6px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <span style="display:block; color:#fff; font-weight:bold; font-size:0.7rem; white-space:nowrap;">6 หก</span>
+                <span id="bet-num6" style="display:block; color:#fde047; font-weight:bold; font-size:0.68rem;">0</span>
+              </td>
+            </tr>
+            <tr style="height:auto !important;">
+              <td colspan="3" data-type="eleven" onclick="placeBet('eleven')" style="height:20px !important; background:#064e3b; border:1.5px solid #fbbf24; border-radius:6px; padding:1px 6px !important; text-align:center; cursor:pointer; line-height:1.05 !important;">
+                <span style="color:#fde047; font-weight:bold; font-size:0.7rem;">11 ไฮโล (x5) : <b id="bet-eleven">0</b></span>
               </td>
             </tr>
           </table>
         </td>
 
         <!-- ขวา: สูง (12-17) -->
-        <td data-type="high" onclick="placeBet('high')" style="width:24%; height:105px; vertical-align:middle; background:linear-gradient(180deg, #dc2626, #b91c1c); border:2px solid #fecaca; border-radius:9px; padding:4px 2px; text-align:center; cursor:pointer;">
-          <span style="display:block; color:#fff; font-weight:bold; font-size:0.84rem; line-height:1.15;">สูง<br>(12-17)</span>
-          <span style="display:block; color:#e2e8f0; font-size:0.64rem; margin:3px 0;">จ่าย 1 เท่า</span>
-          <span id="bet-high" style="display:inline-block; background:rgba(0,0,0,0.35); color:#fde047; font-weight:bold; font-size:0.75rem; padding:1px 6px; border-radius:5px;">0</span>
+        <td data-type="high" onclick="placeBet('high')" style="width:23%; height:76px !important; vertical-align:middle; background:linear-gradient(180deg, #dc2626, #b91c1c); border:2px solid #fecaca; border-radius:8px; padding:2px 1px !important; text-align:center; cursor:pointer; line-height:1.1 !important;">
+          <span style="display:block; color:#fff; font-weight:bold; font-size:0.78rem; line-height:1.1;">สูง<br>(12-17)</span>
+          <span style="display:block; color:#e2e8f0; font-size:0.6rem; margin:2px 0;">จ่าย 1 เท่า</span>
+          <span id="bet-high" style="display:inline-block; background:rgba(0,0,0,0.35); color:#fde047; font-weight:bold; font-size:0.72rem; padding:0px 5px; border-radius:4px;">0</span>
         </td>
       </tr>
     </table>
 
-    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:8px;">
-      <button class="chip-btn selected" onclick="selectChip(1000, this)" style="background:#2563eb; color:#fff; border:2px solid #fde047; border-radius:999px; padding:6px 2px; font-size:0.8rem; font-weight:bold; margin:0;">1,000</button>
-      <button class="chip-btn" onclick="selectChip(5000, this)" style="background:#10b981; color:#0f172a; border:2px solid transparent; border-radius:999px; padding:6px 2px; font-size:0.8rem; font-weight:bold; margin:0;">5,000</button>
-      <button class="chip-btn" onclick="selectChip(10000, this)" style="background:#dc2626; color:#fff; border:2px solid transparent; border-radius:999px; padding:6px 2px; font-size:0.8rem; font-weight:bold; margin:0;">10,000</button>
-      <button class="chip-btn" onclick="selectChip(50000, this)" style="background:#7c3aed; color:#fff; border:2px solid transparent; border-radius:999px; padding:6px 2px; font-size:0.8rem; font-weight:bold; margin:0;">50,000</button>
+    <!-- แถบชิปวงรี 4 ราคา เรียงแถวเดียว -->
+    <div style="display:flex; justify-content:space-between; gap:4px; margin-top:6px;">
+      <button class="chip-btn selected" onclick="selectChip(1000, this)" style="flex:1; min-width:0; background:#2563eb; color:#fff; border:2px solid #fde047; border-radius:999px; padding:5px 0; font-size:0.74rem; font-weight:bold; margin:0;">1,000</button>
+      <button class="chip-btn" onclick="selectChip(5000, this)" style="flex:1; min-width:0; background:#10b981; color:#0f172a; border:2px solid transparent; border-radius:999px; padding:5px 0; font-size:0.74rem; font-weight:bold; margin:0;">5,000</button>
+      <button class="chip-btn" onclick="selectChip(10000, this)" style="flex:1; min-width:0; background:#dc2626; color:#fff; border:2px solid transparent; border-radius:999px; padding:5px 0; font-size:0.74rem; font-weight:bold; margin:0;">10,000</button>
+      <button class="chip-btn" onclick="selectChip(50000, this)" style="flex:1; min-width:0; background:#7c3aed; color:#fff; border:2px solid transparent; border-radius:999px; padding:5px 0; font-size:0.74rem; font-weight:bold; margin:0;">50,000</button>
     </div>
 
-    <div style="display:grid; grid-template-columns:1.2fr 1.2fr 0.9fr; gap:5px; margin-top:8px;">
-      <button class="shake-btn" id="btnShake" onclick="shakeBowl()" style="padding:8px 4px; font-size:0.82rem; border-radius:9px; margin:0;">1. เขย่าถ้วย</button>
-      <button class="open-btn" id="btnOpen" onclick="openBowl()" disabled style="padding:8px 4px; font-size:0.82rem; border-radius:9px; margin:0;">2. เปิดถ้วย</button>
-      <button class="clear-btn" id="btnClear" onclick="clearBets()" disabled style="padding:8px 4px; font-size:0.82rem; border-radius:9px; margin:0;">ล้างเดิมพัน</button>
+    <!-- ปุ่มควบคุม 3 ปุ่มเรียงแถวเดียว -->
+    <div style="display:flex; justify-content:space-between; gap:4px; margin-top:6px;">
+      <button class="shake-btn" id="btnShake" onclick="shakeBowl()" style="flex:1.2; min-width:0; padding:7px 2px; font-size:0.78rem; border-radius:8px; margin:0;">1. เขย่าถ้วย</button>
+      <button class="open-btn" id="btnOpen" onclick="openBowl()" disabled style="flex:1.2; min-width:0; padding:7px 2px; font-size:0.78rem; border-radius:8px; margin:0;">2. เปิดถ้วย</button>
+      <button class="clear-btn" id="btnClear" onclick="clearBets()" disabled style="flex:0.9; min-width:0; padding:7px 2px; font-size:0.76rem; border-radius:8px; margin:0;">ล้างเดิมพัน</button>
+    </div>
     </div>
   </div>
   </div>

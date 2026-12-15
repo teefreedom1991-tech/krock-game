@@ -348,89 +348,95 @@
     </div>
   </div>
 
-  <div class="container">
-    <div style="text-align:center;">
-      <div id="statusText" style="font-size:1.1rem; margin-bottom:8px; color:#fde047;">กด "1. เขย่าถ้วย" เพื่อเริ่มรอบใหม่</div>
-      
-          <div class="bowl-wrapper" style="display:flex; justify-content:center; margin:26px 0 20px; perspective:800px;">
-        <div class="bowl-area" id="bowlArea" style="position:relative; width:270px; height:155px; background:radial-gradient(ellipse at center, #f8fafc 0%, #cbd5e1 65%, #94a3b8 100%); border-radius:50%; border:6px solid #d4af37; display:flex; justify-content:center; align-items:center; gap:12px; box-shadow:0 14px 28px rgba(0,0,0,0.75), inset 0 6px 16px rgba(0,0,0,0.45), 0 0 0 3px #78350f;">
-          <div class="lid" id="bowlLid" onclick="openBowl()" style="position:absolute; top:-22px; left:-8px; width:274px; height:168px; background:radial-gradient(circle at 35% 28%, rgba(255,255,255,0.28) 0%, transparent 45%), radial-gradient(circle at 50% 40%, #991b1b 0%, #7f1d1d 55%, #450a0a 100%); border-radius:50% 50% 48% 48% / 58% 58% 42% 42%; border:5px solid #f59e0b; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:24px; font-weight:bold; font-size:1.05rem; color:#fde68a; text-shadow:0 2px 4px rgba(0,0,0,0.9); cursor:pointer; transition:all 0.5s ease; box-shadow:0 18px 30px rgba(0,0,0,0.8), inset 0 -10px 20px rgba(0,0,0,0.65); z-index:10;">
-            <div style="width:44px; height:24px; background:radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 60%, #92400e 100%); border-radius:50%; border:2px solid #fef3c7; box-shadow:0 5px 10px rgba(0,0,0,0.65); margin-bottom:auto; margin-top:12px;"></div>
-            <span>คลิกเพื่อเปิดถ้วย</span>
+   <div class="container" style="background:#0d5c36; border:2px solid #16a34a; border-radius:16px; padding:10px 8px; box-shadow:0 8px 20px rgba(0,0,0,0.5);">
+    <div style="text-align:center;">
+      <div id="statusText" style="font-size:0.88rem; margin-bottom:6px; color:#fde047; font-weight:bold;">กด "1. เขย่าถ้วย" เพื่อเริ่มรอบใหม่</div>
+
+      <!-- โซนลูกเต๋า 3 ลูก + ถ้วยขนาดกะทัดรัด -->
+      <div class="bowl-wrapper" style="display:flex; justify-content:center; margin:4px 0 8px; perspective:800px;">
+        <div class="bowl-area" id="bowlArea" style="position:relative; width:165px; height:58px; background:#073b22; border:2px solid #15803d; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px;">
+          <div class="lid" id="bowlLid" onclick="openBowl()" style="position:absolute; inset:-4px; border-radius:14px; background:radial-gradient(circle at 50% 35%, #b45309, #78350f 70%, #451a03 100%); border:2px solid #fbbf24; display:flex; align-items:center; justify-content:center; color:#fef08a; font-weight:bold; font-size:0.82rem; cursor:pointer; z-index:10;">
+            🏺 กดเปิดถ้วย
           </div>
-          <div class="dice" id="d1" style="width:54px; height:54px; background:#ffffff; color:#0f172a; font-size:1.95rem; font-weight:900; border-radius:13px; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 10px rgba(0,0,0,0.45);">?</div>
-          <div class="dice" id="d2" style="width:54px; height:54px; background:#ffffff; color:#0f172a; font-size:1.95rem; font-weight:900; border-radius:13px; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 10px rgba(0,0,0,0.45);">?</div>
-          <div class="dice" id="d3" style="width:54px; height:54px; background:#ffffff; color:#0f172a; font-size:1.95rem; font-weight:900; border-radius:13px; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 10px rgba(0,0,0,0.45);">?</div>
+          <div class="dice" id="d1" style="width:40px; height:40px; background:#1e1b2e; color:#f43f5e; border:1.5px solid #4c1d95; border-radius:10px; font-size:1.35rem; font-weight:bold; display:flex; align-items:center; justify-content:center;">?</div>
+          <div class="dice" id="d2" style="width:40px; height:40px; background:#1e1b2e; color:#f43f5e; border:1.5px solid #4c1d95; border-radius:10px; font-size:1.35rem; font-weight:bold; display:flex; align-items:center; justify-content:center;">?</div>
+          <div class="dice" id="d3" style="width:40px; height:40px; background:#1e1b2e; color:#f43f5e; border:1.5px solid #4c1d95; border-radius:10px; font-size:1.35rem; font-weight:bold; display:flex; align-items:center; justify-content:center;">?</div>
         </div>
       </div>
 
-      <div id="resultSummary" class="gold" style="min-height:24px;"></div>
-    </div>
+      <div id="resultSummary" style="color:#fde047; font-size:0.82rem; font-weight:bold; min-height:18px; margin-bottom:4px;"></div>
+    </div>
 
-    <div class="board" id="betBoard">
-      <div class="bet-spot" data-type="low" onclick="placeBet('low')">
-        <div class="bet-title">ต่ำ (4 - 10)</div>
-        <div class="bet-sub">จ่าย 1 เท่า (ไม่รวมตอง)</div>
-        <div class="bet-amount">เดิมพัน: <span id="bet-low">0</span></div>
-      </div>
-      <div class="bet-spot" data-type="eleven" onclick="placeBet('eleven')">
-        <div class="bet-title">11 ไฮโล</div>
-        <div class="bet-sub">จ่าย 5 เท่า</div>
-        <div class="bet-amount">เดิมพัน: <span id="bet-eleven">0</span></div>
-      </div>
-      <div class="bet-spot" data-type="high" onclick="placeBet('high')">
-        <div class="bet-title">สูง (12 - 17)</div>
-        <div class="bet-sub">จ่าย 1 เท่า (ไม่รวมตอง)</div>
-        <div class="bet-amount">เดิมพัน: <span id="bet-high">0</span></div>
-      </div>
-      <div class="bet-spot" data-type="num1" onclick="placeBet('num1')">
-        <div class="bet-title" style="color:#f87171;">เต็ง 1</div>
-        <div class="bet-sub">จ่าย 1 เท่า</div>
-        <div class="bet-amount">เดิมพัน: <span id="bet-num1">0</span></div>
-      </div>
-      <div class="bet-spot" data-type="num2" onclick="placeBet('num2')">
-        <div class="bet-title">เต็ง 2</div>
-        <div class="bet-sub">จ่าย 1 เท่า</div>
-        <div class="bet-amount">เดิมพัน: <span id="bet-num2">0</span></div>
-      </div>
-      <div class="bet-spot" data-type="num3" onclick="placeBet('num3')">
-        <div class="bet-title">เต็ง 3</div>
-        <div class="bet-sub">จ่าย 1 เท่า</div>
-        <div class="bet-amount">เดิมพัน: <span id="bet-num3">0</span></div>
-      </div>
-      <div class="bet-spot" data-type="num4" onclick="placeBet('num4')">
-        <div class="bet-title" style="color:#f87171;">เต็ง 4</div>
-        <div class="bet-sub">จ่าย 1 เท่า</div>
-        <div class="bet-amount">เดิมพัน: <span id="bet-num4">0</span></div>
-      </div>
-      <div class="bet-spot" data-type="num5" onclick="placeBet('num5')">
-        <div class="bet-title">เต็ง 5</div>
-        <div class="bet-sub">จ่าย 1 เท่า</div>
-        <div class="bet-amount">เดิมพัน: <span id="bet-num5">0</span></div>
-      </div>
-      <div class="bet-spot" data-type="num6" onclick="placeBet('num6')">
-        <div class="bet-title">เต็ง 6</div>
-        <div class="bet-sub">จ่าย 1 เท่า</div>
-        <div class="bet-amount">เดิมพัน: <span id="bet-num6">0</span></div>
-      </div>
-    </div>
+    <!-- กระดานเดิมพันแบบ 1 หน้าจอมือถือ (ซ้าย: ต่ำ | กลาง: เต็ง 1-6 + 11 ไฮโล | ขวา: สูง) -->
+    <div id="betBoard" style="display:grid; grid-template-columns:1fr 2.4fr 1fr; gap:5px; align-items:stretch;">
+      
+      <!-- ฝั่งซ้าย: ต่ำ (4-10) สีน้ำเงิน -->
+      <div class="bet-spot" data-type="low" onclick="placeBet('low')" style="background:linear-gradient(180deg,#0284c7,#0369a1); border:2px solid #bae6fd; border-radius:10px; padding:6px 3px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+        <div class="bet-title" style="color:#fff; font-size:0.9rem; font-weight:bold; line-height:1.15;">ต่ำ (4-10)</div>
+        <div class="bet-sub" style="color:#e0f2fe; font-size:0.68rem; margin:3px 0;">จ่าย 1 เท่า</div>
+        <div class="bet-amount" style="background:rgba(0,0,0,0.35); color:#fde047; padding:2px 6px; border-radius:6px; font-size:0.78rem; margin-top:4px;"><span id="bet-low">0</span></div>
+      </div>
 
-    <div class="chip-row">
-      <button class="chip-btn selected" onclick="selectChip(10, this)">10</button>
-      <button class="chip-btn" onclick="selectChip(20, this)">20</button>
-      <button class="chip-btn" onclick="selectChip(30, this)">30</button>
-      <button class="chip-btn" onclick="selectChip(50, this)">50</button>
-      <button class="chip-btn" onclick="selectChip(100, this)">100</button>
-      <button class="chip-btn" onclick="selectChip(200, this)">200</button>
-    </div>
+      <!-- ตรงกลาง: เต็ง 1-6 (2 แถว) + 11 ไฮโล -->
+      <div style="display:flex; flex-direction:column; gap:5px;">
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px;">
+          <div class="bet-spot" data-type="num1" onclick="placeBet('num1')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
+            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">1 เอี่ยว</div>
+            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num1">0</span></div>
+          </div>
+          <div class="bet-spot" data-type="num2" onclick="placeBet('num2')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
+            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">2 โท</div>
+            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num2">0</span></div>
+          </div>
+          <div class="bet-spot" data-type="num3" onclick="placeBet('num3')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
+            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">3 สาม</div>
+            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num3">0</span></div>
+          </div>
+          <div class="bet-spot" data-type="num4" onclick="placeBet('num4')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
+            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">4 สี่</div>
+            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num4">0</span></div>
+          </div>
+          <div class="bet-spot" data-type="num5" onclick="placeBet('num5')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
+            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">5 ห้า</div>
+            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num5">0</span></div>
+          </div>
+          <div class="bet-spot" data-type="num6" onclick="placeBet('num6')" style="background:#147a48; border:1.5px solid #4ade80; border-radius:8px; padding:5px 2px; text-align:center;">
+            <div class="bet-title" style="color:#fff; font-size:0.8rem; margin:0;">6 หก</div>
+            <div class="bet-amount" style="color:#fde047; font-size:0.75rem;"><span id="bet-num6">0</span></div>
+          </div>
+        </div>
 
-    <div class="controls">
-      <button class="shake-btn" id="btnShake" onclick="shakeBowl()">1. เขย่าถ้วย</button>
-      <button class="open-btn" id="btnOpen" onclick="openBowl()" disabled>2. เปิดถ้วย</button>
-      <button class="clear-btn" id="btnClear" onclick="clearBets()" disabled>ล้างเดิมพัน</button>
-    </div>
-  </div>
+        <!-- แถบ 11 ไฮโล ด้านล่างช่องเต็ง -->
+        <div class="bet-spot" data-type="eleven" onclick="placeBet('eleven')" style="background:#064e3b; border:1.5px solid #fbbf24; border-radius:8px; padding:4px 6px; display:flex; justify-content:space-between; align-items:center;">
+          <span class="bet-title" style="color:#fde047; font-size:0.78rem; margin:0;">11 ไฮโล <small style="color:#cbd5e1; font-weight:normal;">(x5)</small></span>
+          <span class="bet-amount" style="color:#fde047; font-size:0.78rem;"><span id="bet-eleven">0</span></span>
+        </div>
+      </div>
 
+      <!-- ฝั่งขวา: สูง (12-17) สีแดง -->
+      <div class="bet-spot" data-type="high" onclick="placeBet('high')" style="background:linear-gradient(180deg,#dc2626,#b91c1c); border:2px solid #fecaca; border-radius:10px; padding:6px 3px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+        <div class="bet-title" style="color:#fff; font-size:0.9rem; font-weight:bold; line-height:1.15;">สูง (12-17)</div>
+        <div class="bet-sub" style="color:#fee2e2; font-size:0.68rem; margin:3px 0;">จ่าย 1 เท่า</div>
+        <div class="bet-amount" style="background:rgba(0,0,0,0.35); color:#fde047; padding:2px 6px; border-radius:6px; font-size:0.78rem; margin-top:4px;"><span id="bet-high">0</span></div>
+      </div>
+    </div>
+
+    <!-- แถบชิปวงรีด้านล่าง -->
+     <!-- แถบชิปวงรี 4 ราคา (1,000 / 5,000 / 10,000 / 50,000) -->
+    <div class="chip-row" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:8px;">
+      <button class="chip-btn selected" onclick="selectChip(1000, this)" style="background:#2563eb; color:#fff; border:2px solid #fde047; border-radius:999px; padding:6px 4px; font-size:0.82rem; font-weight:bold;">1,000</button>
+      <button class="chip-btn" onclick="selectChip(5000, this)" style="background:#10b981; color:#0f172a; border:2px solid transparent; border-radius:999px; padding:6px 4px; font-size:0.82rem; font-weight:bold;">5,000</button>
+      <button class="chip-btn" onclick="selectChip(10000, this)" style="background:#dc2626; color:#fff; border:2px solid transparent; border-radius:999px; padding:6px 4px; font-size:0.82rem; font-weight:bold;">10,000</button>
+      <button class="chip-btn" onclick="selectChip(50000, this)" style="background:#7c3aed; color:#fff; border:2px solid transparent; border-radius:999px; padding:6px 4px; font-size:0.82rem; font-weight:bold;">50,000</button>
+    </div>
+
+    <!-- ปุ่มควบคุม เขย่า / เปิดถ้วย / ล้างเดิมพัน -->
+    <div class="controls" style="display:grid; grid-template-columns:1.2fr 1.2fr 0.9fr; gap:5px; margin-top:8px;">
+      <button class="shake-btn" id="btnShake" onclick="shakeBowl()" style="padding:8px 4px; font-size:0.84rem; border-radius:10px;">1. เขย่าถ้วย</button>
+      <button class="open-btn" id="btnOpen" onclick="openBowl()" disabled style="padding:8px 4px; font-size:0.84rem; border-radius:10px;">2. เปิดถ้วย</button>
+      <button class="clear-btn" id="btnClear" onclick="clearBets()" disabled style="padding:8px 4px; font-size:0.8rem; border-radius:10px;">ล้างเดิมพัน</button>
+    </div>
+  </div>
   <div class="container">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <span class="gold">ตารางสรุปผลและสถิติย้อนหลัง (Standard RNG)</span>

@@ -187,25 +187,23 @@
 
   <!-- PLAYER VIEW -->
   <div id="playerView" class="container hidden">
-      <table style="width:100%; border-collapse:separate; border-spacing:6px; margin:0 0 10px 0;">
+       <table style="width:100%; border-collapse:separate; border-spacing:4px; margin:0 0 8px 0;">
       <tr>
-        <td style="width:50%; padding:0;">
-          <button class="sub-tab active" id="pTabPlay" onclick="switchPlayerTab('play')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.75rem !important; white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; display:block !important; box-sizing:border-box !important;">🎱 กระดานทายผล & ส่งโพย</button>
+        <td style="width:34%; padding:0;">
+          <button class="sub-tab active" id="pTabPlay" onclick="switchPlayerTab('play')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 2px !important; font-size:0.72rem !important; white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; display:block !important; box-sizing:border-box !important;">🎱 กระดานทายผล</button>
         </td>
-        <td style="width:50%; padding:0;">
-          <a href="hilo.html" class="sub-tab" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.75rem !important; display:block !important; text-align:center !important; box-sizing:border-box !important; white-space:nowrap !important; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border-color:#f59e0b;">🎲 เล่นเกมไฮโล</a>
+        <td style="width:33%; padding:0;">
+          <button class="sub-tab" id="pTabBets" onclick="switchPlayerTab('bets')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 2px !important; font-size:0.72rem !important; white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; display:block !important; box-sizing:border-box !important;">📜 ประวัติโพย</button>
         </td>
-      </tr>
-      <tr>
-        <td style="width:50%; padding:0;">
-          <button class="sub-tab" id="pTabBets" onclick="switchPlayerTab('bets')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.75rem !important; white-space:nowrap !important; display:block !important; box-sizing:border-box !important;">📜 ประวัติโพยของฉัน</button>
-        </td>
-        <td style="width:50%; padding:0;">
-          <button class="sub-tab" id="pTabCredit" onclick="switchPlayerTab('credit')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.75rem !important; white-space:nowrap !important; display:block !important; box-sizing:border-box !important;">💳 ประวัติเติม/หักเครดิต</button>
+        <td style="width:33%; padding:0;">
+          <button class="sub-tab" id="pTabCredit" onclick="switchPlayerTab('credit')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 2px !important; font-size:0.72rem !important; white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; display:block !important; box-sizing:border-box !important;">💳 ประวัติเครดิต</button>
         </td>
       </tr>
     </table>
-
+    <div style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+      <span style="font-size:0.88rem; color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.)</span>
+      <b id="dailyCountdownTimer" class="text-primary" style="font-size:1.05rem; letter-spacing:1px;">00:00:00</b>
+    </div>
     <!-- Latest Result Banner -->
     <div class="result-banner">
       <div style="font-size:0.85rem; color:var(--muted);">ผลรางวัลงวดล่าสุด (<span id="lastRoundLabel">ยังไม่ออกผล</span>)</div>
@@ -222,10 +220,7 @@
         <span style="color: #64748b; font-size: 12px;">ยังไม่มีประวัติการออกรางวัล</span>
       </div>
     </div>
-<div style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-      <span style="font-size:0.88rem; color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.)</span>
-      <b id="dailyCountdownTimer" class="text-primary" style="font-size:1.05rem; letter-spacing:1px;">00:00:00</b>
-    </div>
+
     <!-- Player Subtab 1: Play -->
     <div id="playerPlaySection" class="grid-main">
       <div class="panel">

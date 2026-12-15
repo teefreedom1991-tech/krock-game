@@ -1031,45 +1031,20 @@ window.addEventListener('DOMContentLoaded', function() {
          frame.style.height = '380px';
       }
     };
-
-      // สั่งจากหน้าหลักเจาะเข้าไปซ่อนปุ่มที่ไม่ใช้ + ฝัง CSS จัดตารางประวัติไฮโลให้ชิดกัน (ไม่กระพริบ)
-    setInterval(function() {
-      try {
-        const frame = document.getElementById('adm-ext-frame');
-        const doc = frame && (frame.contentDocument || frame.contentWindow?.document);
-        if (!doc || !doc.body) return;
-
-        // 1. ซ่อนปุ่มที่ไม่ใช้
-        doc.querySelectorAll('button, a').forEach(el => {
-          const txt = el.textContent.trim();
-          if ((txt === 'ออกจากระบบ' || txt.includes('เช็กกำไรไฮโล') || txt.includes('ติดต่อแอดมิน')) && el.style.display !== 'none') {
-            el.style.setProperty('display', 'none', 'important');
-          }
-        });
-
-        // 2. ฝัง <style> ครั้งเดียวเพื่อจัดตารางประวัติไฮโลให้ชิดกัน (ไม่มีอาการกระพริบ)
-        if (!doc.getElementById('fix-hilo-table-style')) {
-          const st = doc.createElement('style');
-          st.id = 'fix-hilo-table-style';
-          st.textContent = `
-            table { height: auto !important; border-collapse: collapse !important; }
-            tbody { height: auto !important; vertical-align: top !important; }
-            tr { height: auto !important; }
-            th, td {
-              height: auto !important;
-              padding: 6px 4px !important;
-              vertical-align: middle !important;
-              line-height: 1.2 !important;
-              border-bottom: 1px solid rgba(255,255,255,0.15) !important;
-            #hl-clone-board > table { margin-top: -105px !important; position: relative !important; z-index: 5 !important; }
-            }
-          `;
-          doc.head.appendChild(st);
+setInterval(function() {
+    try {
+      const frame = document.getElementById('adm-ext-frame');
+      const doc = frame && (frame.contentDocument || frame.contentWindow.document);
+      if (!doc || !doc.body) return;
+      doc.querySelectorAll('button, a').forEach(el => {
+        const txt = el.textContent.trim();
+        if (txt === 'ออกจากระบบ' || txt.includes('เช็กกำไรไฮโล') || txt.includes('ตัดยอดแอดมิน')) {
+          el.style.setProperty('display', 'none', 'important');
         }
-      } catch (e) {}
-    }, 500);
-     }, 200);
-});
+      });
+    } catch (e) {}
+  }, 500);
+   
 </script>
 </body>
 </html>

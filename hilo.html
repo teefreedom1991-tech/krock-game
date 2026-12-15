@@ -1074,25 +1074,25 @@ setInterval(function() {
     .controls { gap: 6px !important; }
     .btn { padding: 10px 6px !important; font-size: 0.9rem !important; }
   }
-  /* บีบทั้งหน้าเว็บให้ย่อลงมาอยู่ในกรอบ 1 หน้าจอ 100% */
+/* ย่อขนาดฝาครอบ ช่องแทง และปุ่มทั้งหมดให้พอดี 1 หน้าจอมือถือ 100% */
 html {
-  transform: scale(0.55) !important;
+  transform: scale(0.46) !important;
   transform-origin: top center !important;
-  width: 180% !important;
-  margin-left: -40% !important;
+  width: 215% !important;
+  margin-left: -57.5% !important;
   overflow: hidden !important;
 }
 body {
   background: #14532d !important;
   margin: 0 !important;
-  padding: 4px !important;
+  padding: 2px !important;
   overflow: hidden !important;
 }
+.bowl-wrapper { margin: 2px 0 !important; }
+.bet-grid { gap: 4px !important; margin-bottom: 6px !important; }
+.bet-spot { padding: 4px 2px !important; }
+.chips { margin-bottom: 6px !important; }
 /* ซ่อนตารางประวัติและปุ่มกลับหน้า 36 ตัว เพื่อให้จบใน 1 จอ */
-table, .history-box, a[href*="36-game"] {
-  display: none !important;
-}
-/* ซ่อนตารางประวัติและปุ่มกลับหน้าที่เกินกรอบล่างเพื่อให้จบใน 1 จอ */
 table, .history-box, a[href*="36-game"] {
   display: none !important;
 }

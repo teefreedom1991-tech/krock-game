@@ -319,6 +319,8 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
 <button id="snd-btn" class="sound-btn" onclick="toggleSnd()">🔊 เสียง</button>
 <div id="nav-r" class="hide" style="display:flex; align-items:center; gap:6px;">
 <span id="nav-t" style="font-size:13px; font-weight:600;"></span>
+  <a href="36-game.html" onclick="localStorage.setItem('krock_active_user', document.getElementById('nav-t').textContent.trim())" style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; font-size:12px; border-radius:8px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; font-weight:bold; text-decoration:none;">🐲 มังกร 36 ตัว</a>
+        <a href="hilo.html" onclick="localStorage.setItem('krock_active_user', document.getElementById('nav-t').textContent.trim())" style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; font-size:12px; border-radius:8px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; font-weight:bold; text-decoration:none;">🎲 ไฮโล</a>
 <button id="btn-adm-pass" class="btn gray hide" style="padding:4px 10px; font-size:12px;" onclick="chgAdminPass()">🔑 เปลี่ยนรหัส</button>
 <button class="btn red" style="padding:4px 10px; font-size:12px;" onclick="logout()">ออก</button>
 </div>
@@ -816,7 +818,7 @@ async function delBill(k){
     if(uname && amt > 0){
       let u = await db('users_vip2/' + uname);
       if(u){
-        await db('users_vip2/' + uname + '/bal', 'PUT', Number(u.bal || 0) + amt);
+       await db('users_vip2/' + uname + '/bal', 'PUT', Number(u.bal || 0) + amt);
       }
     }
   }
@@ -836,6 +838,134 @@ async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใ
 
 async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===false)?true:false;await db("users_vip2/"+k,'PUT',u);alert(u.on?'✅ เปิดใช้งานบัญชี '+k+' แล้ว':'⛔ ระงับการใช้งานบัญชี '+k+' แล้ว');loadAdmin();}
 async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DELETE');loadAdmin();}}
+</script>
+ <!-- หน้าต่างเปิดเกมแยก (ไฮโล / มังกร 36 ตัว) ซ้อนในหน้าหลักโดยไม่เด้งออกจากระบบ -->
+<div id="ext-game-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:#0f172a; flex-direction:column;">
+  <div style="background:#1e293b; color:#fff; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155;">
+    <span id="ext-game-title" style="font-weight:bold; font-size:14px;">🎮 กำลังเล่นเกม</span>
+    <button onclick="closeExtGame()" style="background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">🏠 กลับหน้ารวมเกม</button>
+  </div>
+  <iframe id="ext-game-frame" src="" style="flex:1; width:100%; border:none; background:#fff;"></iframe>
+</div>
+
+<script>
+function openExtGame(url, title) {
+  const u = (typeof me !== 'undefined' && me && me.name) || document.getElementById('nav-t')?.textContent.trim() || '000';
+  const balText = document.getElementById('l-bal')?.textContent || '0';
+  const credit = Number(balText.replace(/[^0-9.-]/g, '')) || 0;
+
+  // บันทึกชื่อผู้ใช้และยอดเครดิตให้ทั้ง 36-game.html และ hilo.html อ่านได้ทันที
+  localStorage.setItem('krock_active_user', u);
+  localStorage.setItem('krock_sso_user', JSON.stringify({ username: u, password: '123', credit: credit }));
+  try {
+    const db36 = JSON.parse(localStorage.getItem('mangkorn36_db') || '{}');
+    if (db36.users && db36.users[u]) {
+      db36.users[u].credit = credit;
+      localStorage.setItem('mangkorn36_db', JSON.stringify(db36));
+    }
+  } catch (e) {}
+
+  const modal = document.getElementById('ext-game-modal');
+  const frame = document.getElementById('ext-game-frame');
+  const label = document.getElementById('ext-game-title');
+  if (label) label.textContent = title;
+  if (frame) frame.src = url + '?u=' + encodeURIComponent(u) + '&c=' + credit;
+  if (modal) modal.style.display = 'flex';
+}
+function closeExtGame() {
+  const modal = document.getElementById('ext-game-modal');
+  const frame = document.getElementById('ext-game-frame');
+  if (frame) frame.src = '';
+  if (modal) modal.style.display = 'none';
+}
+// ดักจับปุ่ม มังกร 36 ตัว และ เกมไฮโล ให้เปิดซ้อนในหน้าหลักทันที
+document.addEventListener('click', function(e) {
+  const link = e.target.closest('a[href="36-game.html"], a[href="hilo.html"]');
+  if (link) {
+    e.preventDefault();
+    const url = link.getAttribute('href');
+    const title = url === '36-game.html' ? '🐲 มังกร 36 ตัว' : '🎲 เกมไฮโล';
+    openExtGame(url, title);
+  }
+});
+// จัดเรียงปุ่มเกมทั้งหมด 6 ปุ่ม แบ่งซ้าย 3 ปุ่ม / ขวา 3 ปุ่ม เท่ากันเป๊ะ
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    const topMangkorn = document.querySelector('header a[href="36-game.html"], nav a[href="36-game.html"]');
+    const topHilo = document.querySelector('header a[href="hilo.html"], nav a[href="hilo.html"]');
+    const lobby = document.getElementById('v-lobby');
+    if (!lobby) return;
+
+    const btns = Array.from(lobby.querySelectorAll('button')).filter(b =>
+      ['เป่ายิ้งฉุบ', 'ป๊อกเด้ง', 'ไฮโล', 'เลข 2-3 ตัว'].some(t => b.textContent.includes(t))
+    );
+    if (btns.length >= 4) {
+      const oldBox = btns[0].parentElement;
+      const newGrid = document.createElement('div');
+      newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:8px !important; width:100% !important; margin-top:8px !important;';
+
+      const allSix = [...btns];
+      if (topMangkorn) {
+        topMangkorn.className = 'btn';
+        topMangkorn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; text-decoration:none !important; font-weight:bold !important;';
+        allSix.push(topMangkorn);
+      }
+      if (topHilo) {
+        topHilo.className = 'btn green';
+        topHilo.style.cssText = 'text-decoration:none !important; font-weight:bold !important;';
+        allSix.push(topHilo);
+      }
+
+      allSix.forEach(item => {
+        item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; height:42px !important; margin:0 !important; padding:0 8px !important; box-sizing:border-box !important; grid-column:auto !important;';
+        newGrid.appendChild(item);
+      });
+
+      oldBox.insertAdjacentElement('afterend', newGrid);
+    }
+  }, 150);
+});
+ // ตัวซิงค์ยอดเครดิตอัตโนมัติจากหน้าต่างเกม (ไฮโล / มังกร 36 ตัว) กลับเข้ากระเป๋าหลัก
+(function masterCreditSyncFromIframe() {
+  let lastSyncedVal = null;
+  setInterval(function() {
+    try {
+      const modal = document.getElementById('ext-game-modal');
+      if (!modal || modal.style.display === 'none') {
+        lastSyncedVal = null;
+        return;
+      }
+      const frame = document.getElementById('ext-game-frame');
+      if (!frame || !frame.contentDocument) return;
+
+      const bodyText = frame.contentDocument.body.innerText || '';
+      const match = bodyText.match(/เครดิต[:\s]*([0-9,]+(?:\.[0-9]+)?)/);
+      if (!match) return;
+
+      const frameCredit = Number(match[1].replace(/,/g, ''));
+      if (isNaN(frameCredit)) return;
+
+     
+
+      if (frameCredit !== lastSyncedVal) {
+        lastSyncedVal = frameCredit;
+            const navName = (document.getElementById('nav-t')?.textContent || '').trim();
+        const u = navName || localStorage.getItem('krock_active_user') || 'ooo';
+
+        // อัปเดตตัวเลขบนหน้าหลักทันที
+        const balEl = document.getElementById('l-bal');
+        if (balEl) balEl.textContent = frameCredit.toLocaleString();
+        if (typeof me !== 'undefined' && me) me.bal = frameCredit;
+        if (typeof state !== 'undefined' && state.users && state.users[u]) state.users[u].bal = frameCredit;
+
+        // บันทึกขึ้น Firebase ของ users_vip2 ให้ตรงชื่อยูสเซอร์จริงทันที
+          if (typeof db === 'function') {
+          db('users_vip2/' + u + '/bal', 'PUT', Number(frameCredit));
+        }
+      }
+    } catch (e) {}
+  }, 500);
+})();
 </script>
 </body>
 </html>

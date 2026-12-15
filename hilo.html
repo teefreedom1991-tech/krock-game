@@ -1075,10 +1075,10 @@ html, body { height: auto !important; padding: 4px !important; overflow-y: auto 
 .bet-title { font-size: 0.72rem !important; margin-bottom: 1px !important; }
 .bet-sub { font-size: 0.56rem !important; margin-bottom: 1px !important; line-height: 1.05 !important; }
 .bet-amount { font-size: 0.65rem !important; }
-.chips { gap: 3px !important; margin-bottom: 5px !important; flex-wrap: nowrap !important; }
-.chip { padding: 4px 2px !important; font-size: 0.68rem !important; flex: 1 !important; text-align: center !important; }
-.controls { gap: 4px !important; }
-.btn { padding: 6px 4px !important; font-size: 0.74rem !important; }
+.chip-row { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 4px !important; margin-bottom: 5px !important; }
+.chip-btn { width: 100% !important; min-width: 0 !important; padding: 6px 2px !important; font-size: 0.78rem !important; }
+.controls { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 4px !important; }
+.controls button { width: 100% !important; min-width: 0 !important; padding: 8px 2px !important; font-size: 0.76rem !important; }
 
 /* ซ่อนตารางประวัติและปุ่มกลับหน้า 36 ตัว เพื่อให้จบใน 1 จอ */
 a[href*="36-game"] { display: none !important; }

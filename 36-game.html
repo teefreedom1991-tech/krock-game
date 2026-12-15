@@ -1630,8 +1630,8 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       localStorage.setItem('krock_sso_user', JSON.stringify(sso));
 
         // อัปเดตยอดเครดิตขึ้น Firebase ของ game2.html โดยตรง
-        if (window.parent && typeof window.parent.db === 'function') {
-          window.parent.db('users/' + username + '/bal', 'PUT', newCredit);
+           if (window.parent && typeof window.parent.db === 'function') {
+          window.parent.db('users_vip2/' + username + '/bal', 'PUT', newCredit);
         }
         const parentBal = window.parent.document.getElementById('l-bal');
         if (parentBal) parentBal.textContent = newCredit.toLocaleString();

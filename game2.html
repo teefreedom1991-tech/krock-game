@@ -480,7 +480,7 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
     <button type="button" id="btn-toggle-lotto" class="btn gray" onclick="toggleLottoStatus()">สลับสถานะ</button>
   </div>
 </div>
-  <div style="background:#1e293b;border:2px solid #10b981;border-radius:8px;padding:12px;margin-top:15px;">
+   <div id="super-admin-control" style="background:#1e293b;border:2px solid #10b981;border-radius:8px;padding:12px;margin-top:15px;">
       <h4 style="margin:0 0 10px 0;color:#6ee7b7;">🎛️ ควบคุมระบบออกรางวัล (สุ่ม vs คุมกำไร %)</h4>
       
       <div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #334155;">
@@ -686,15 +686,28 @@ async function login(){
   fx('click');
   let u=document.getElementById('u-in').value.trim(),p=document.getElementById('p-in').value.trim();
   if(!u||!p)return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
-  if(u==='adminkr'){
-    if(p!=='888999')return alert('รหัสผ่าน Admin ไม่ถูกต้อง');
-    admTok='vip2_admin_token';
-    me={name:'admin'};
-    document.getElementById('nav-r').classList.remove('hide');
-    document.getElementById('nav-t').innerText='Admin VIP2';
-    document.getElementById('btn-adm-pass').classList.add('hide');
-    show('v-admin');loadAdmin();return;
-  }
+ if(u==='adminkr'){
+    if(p!=='888999')return alert('รหัสผ่าน Admin ไม่ถูกต้อง');
+    admTok='vip2_admin_token';
+    me={name:'admin'};
+    const ctrlBox = document.getElementById('super-admin-control');
+    if (ctrlBox) ctrlBox.style.display = 'block';
+    document.getElementById('nav-r').classList.remove('hide');
+    document.getElementById('nav-t').innerText='Admin VIP2';
+    document.getElementById('btn-adm-pass').classList.remove('hide');
+    show('v-admin');loadAdmin();return;
+  }
+  if(u==='staffkr'){
+    if(p!=='112233')return alert('รหัสผ่าน Staff ไม่ถูกต้อง');
+    admTok='vip2_staff_token';
+    me={name:'staff'};
+    const ctrlBox = document.getElementById('super-admin-control');
+    if (ctrlBox) ctrlBox.style.display = 'none';
+    document.getElementById('nav-r').classList.remove('hide');
+    document.getElementById('nav-t').innerText='Staff VIP2';
+    document.getElementById('btn-adm-pass').classList.add('hide');
+    show('v-admin');loadAdmin();return;
+  }
   let ud=await db('users_vip2/'+u);
   if(!ud||ud.pass!==p)return alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
   if(ud.on===false)return alert('บัญชีนี้ถูกระงับการใช้งาน');

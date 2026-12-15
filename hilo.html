@@ -304,24 +304,52 @@
       60% { transform: translate(-12px, -6px) rotate(-4deg); }
       80% { transform: translate(12px, -10px) rotate(4deg); }
     }
-     /* ย่อขนาดให้พอดี 1 หน้าจอ ทั้งในคอมพิวเตอร์และมือถือ */
-     body { padding: 2px !important; overflow-x: hidden; zoom: 0.78; }
-    .container { max-width: 440px !important; margin: 0 auto !important; padding: 6px !important; }
-    .header-bar { padding: 4px 8px !important; font-size: 0.78rem !important; margin-bottom: 4px !important; }
-    .bowl-wrapper { margin: 2px 0 4px !important; }
-    .bowl-area { width: 165px !important; height: 86px !important; border-width: 3px !important; gap: 6px !important; }
-    .lid { width: 170px !important; height: 94px !important; top: -10px !important; left: -5px !important; padding-bottom: 10px !important; font-size: 0.88rem !important; }
-    .dice { width: 32px !important; height: 32px !important; font-size: 1.2rem !important; border-radius: 8px !important; }
-    #resultSummary { font-size: 0.8rem !important; margin-bottom: 4px !important; }
-    .bet-grid { gap: 4px !important; margin-bottom: 6px !important; }
-    .bet-spot { padding: 4px 3px !important; border-radius: 6px !important; }
-    .bet-title { font-size: 0.82rem !important; margin-bottom: 1px !important; }
-    .bet-payout { font-size: 0.65rem !important; margin-bottom: 2px !important; line-height: 1.1 !important; }
-    .bet-amount { font-size: 0.75rem !important; }
-    .chip-bar { gap: 4px !important; margin-bottom: 6px !important; flex-wrap: nowrap !important; }
-    .chip { padding: 5px 4px !important; font-size: 0.75rem !important; flex: 1 !important; text-align: center !important; }
+    /* บังคับขนาดกะทัดรัดตรงกลางหน้าจอ เล่นจบใน 1 หน้าจอมือถือ */
+    html, body {
+      background: #0f172a !important;
+      margin: 0 !important;
+      padding: 6px !important;
+      min-height: 100vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+    .header {
+      width: 100% !important;
+      max-width: 375px !important;
+      padding: 4px 8px !important;
+      font-size: 0.72rem !important;
+      margin: 0 auto 4px !important;
+      box-sizing: border-box !important;
+    }
+    .container, .board, .game-box {
+      width: 100% !important;
+      max-width: 375px !important;
+      background: #14532d !important;
+      border: 2px solid #eab308 !important;
+      border-radius: 16px !important;
+      padding: 6px !important;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6) !important;
+      margin: 0 auto !important;
+      box-sizing: border-box !important;
+    }
+    .bowl-wrapper { margin: 2px 0 !important; }
+    .bowl-area { width: 140px !important; height: 70px !important; border-width: 3px !important; gap: 5px !important; }
+    .lid { width: 145px !important; height: 78px !important; top: -9px !important; left: -5px !important; padding-bottom: 8px !important; font-size: 0.78rem !important; }
+    .dice { width: 26px !important; height: 26px !important; font-size: 1rem !important; border-radius: 6px !important; }
+    #resultSummary { font-size: 0.74rem !important; margin-bottom: 4px !important; }
+    .bet-grid { gap: 4px !important; margin-bottom: 5px !important; }
+    .bet-spot { padding: 3px 2px !important; border-radius: 6px !important; }
+    .bet-title { font-size: 0.76rem !important; margin-bottom: 1px !important; }
+    .bet-payout { font-size: 0.58rem !important; margin-bottom: 1px !important; line-height: 1.05 !important; }
+    .bet-amount { font-size: 0.68rem !important; }
+    .chip-bar { gap: 3px !important; margin-bottom: 5px !important; flex-wrap: nowrap !important; }
+    .chip { padding: 4px 2px !important; font-size: 0.68rem !important; flex: 1 !important; text-align: center !important; }
     .action-bar { gap: 4px !important; }
-    .action-btn { padding: 7px 4px !important; font-size: 0.82rem !important; }
+    .action-btn { padding: 6px 4px !important; font-size: 0.75rem !important; }
 </style>
 </head>
 <body>

@@ -1074,26 +1074,23 @@ setInterval(function() {
     .controls { gap: 6px !important; }
     .btn { padding: 10px 6px !important; font-size: 0.9rem !important; }
   }
-  /* ย่อสัดส่วนทั้งหน้าให้พอดี 1 หน้าจอมือถือ (ระบบแอดมินและสุ่ม 100% อยู่ครบ) */
-html, body {
-  margin: 0 !important;
-  padding: 2px !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  background: #14532d !important;
-}
-body > div, body > main, .container, .game-container {
-  transform: scale(0.62) !important;
+  /* บีบทั้งหน้าเว็บให้ย่อลงมาอยู่ในกรอบ 1 หน้าจอ 100% */
+html {
+  transform: scale(0.55) !important;
   transform-origin: top center !important;
-  width: 158% !important;
-  max-width: 580px !important;
-  margin: 0 auto !important;
-  flex-shrink: 0 !important;
+  width: 180% !important;
+  margin-left: -40% !important;
+  overflow: hidden !important;
+}
+body {
+  background: #14532d !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  overflow: hidden !important;
+}
+/* ซ่อนตารางประวัติและปุ่มกลับหน้า 36 ตัว เพื่อให้จบใน 1 จอ */
+table, .history-box, a[href*="36-game"] {
+  display: none !important;
 }
 /* ซ่อนตารางประวัติและปุ่มกลับหน้าที่เกินกรอบล่างเพื่อให้จบใน 1 จอ */
 table, .history-box, a[href*="36-game"] {

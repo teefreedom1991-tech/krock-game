@@ -1160,19 +1160,19 @@ setInterval(function() {
     felt.style.setProperty('height', 'auto', 'important');
     felt.style.setProperty('min-height', '0px', 'important');
     felt.style.setProperty('display', 'block', 'important');
- felt.querySelectorAll('div, span, button').forEach(el => {
-      el.style.setProperty('flex', 'none', 'important');
-      el.style.setProperty('line-height', '1.2', 'important');
-      if (el.id === 'bowlArea') {
-        el.style.setProperty('height', '52px', 'important');
-      } else if (el.id === 'd1' || el.id === 'd2' || el.id === 'd3') {
-        el.style.setProperty('height', '38px', 'important');
-      } else if (el.id !== 'bowlLid') {
+   felt.querySelectorAll('div').forEach(el => {
+      const t = el.getAttribute('data-type');
+      if (t === 'low' || t === 'high') {
+        el.style.setProperty('height', '112px', 'important');
+        el.style.setProperty('max-height', '112px', 'important');
+      } else if (t && t.startsWith('num')) {
+        el.style.setProperty('height', '40px', 'important');
+        el.style.setProperty('max-height', '40px', 'important');
+      } else if (t === 'eleven') {
+        el.style.setProperty('height', '26px', 'important');
+        el.style.setProperty('max-height', '26px', 'important');
+      } else if (el.id !== 'bowlArea' && el.id !== 'bowlLid' && el.id !== 'd1' && el.id !== 'd2' && el.id !== 'd3') {
         el.style.setProperty('height', 'auto', 'important');
-        el.style.setProperty('min-height', '0px', 'important');
-        if (el.hasAttribute('data-type')) {
-          el.style.setProperty('padding', '6px 2px', 'important');
-        }
       }
     });
   }

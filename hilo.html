@@ -475,26 +475,38 @@
     num1: 0, num2: 0, num3: 0, num4: 0, num5: 0, num6: 0
   };
 
-  function loadState() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.playerBalance === 'number') state.playerBalance = parsed.playerBalance;
-        if (typeof parsed.roundCount === 'number') state.roundCount = parsed.roundCount;
-        if (parsed.stats) state.stats = { ...state.stats, ...parsed.stats };
-        if (Array.isArray(parsed.history)) state.history = parsed.history;
-        if (typeof parsed.dealerProfit === 'number') state.dealerProfit = parsed.dealerProfit;
-      }
-    } catch (e) {}
-  }
+   function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+        // ดึงยอดเงินล่าสุดจากหน้าหลัก (game2.html)
+        const sso = JSON.parse(localStorage.getItem('krock_sso_user') || 'null');
+        if (sso && typeof sso.credit === 'number') {
+          state.playerBalance = sso.credit;
+        }
+      } catch (e) {}
+    }
 
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
-  }
-
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        // อัปเดตยอดเงินกลับไปที่หน้าหลัก (game2.html) ทันทีที่ยอดเปลี่ยน
+        const sso = JSON.parse(localStorage.getItem('krock_sso_user') || 'null');
+        if (sso) {
+          sso.credit = state.playerBalance;
+          localStorage.setItem('krock_sso_user', JSON.stringify(sso));
+        }
+        const activeUser = localStorage.getItem('krock_active_user');
+        const db36 = JSON.parse(localStorage.getItem('mangkorn36_db') || '{}');
+        if (activeUser && db36.users && db36.users[activeUser]) {
+          db36.users[activeUser].credit = state.playerBalance;
+          localStorage.setItem('mangkorn36_db', JSON.stringify(db36));
+        }
+      } catch (e) {}
+    }
   function topUpCredit() {
     state.playerBalance += 1000;
     saveState();

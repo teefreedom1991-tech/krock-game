@@ -1027,7 +1027,7 @@ window.addEventListener('DOMContentLoaded', function() {
         extPanel.style.display = 'block';
         localStorage.setItem('krock_active_user', 'admin');
         localStorage.setItem('krock_sso_user', JSON.stringify({ username: 'admin', role: 'admin' }));
-        frame.src = 'hilo.html?u=admin&v=' + Date.now();
+         frame.style.height = '380px';
       }
     };
 

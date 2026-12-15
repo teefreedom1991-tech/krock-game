@@ -372,7 +372,7 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
             <button class="btn purple" style="flex:1;min-width:110px;" onclick="mkRoom('pok')">+ ป๊อกเด้ง</button>
             <button class="btn amber" style="flex:1;min-width:110px;" onclick="mkRoom('hilo')">+ ไฮโล</button>
             <button class="btn blue" style="flex:1;min-width:110px;" onclick="openLotto()">🔢 เลข 2-3 ตัว</button>
-            <button class="btn green" style="flex:1;min-width:110px;" onclick="openExtGame('hilo.html?v=13', '🎲 ไฮโล')">🎲 ไฮโล</button>
+            <button class="btn green" style="flex:1;min-width:110px;" onclick="openExtGame('hilo.html?v=16', '🎲 ไฮโล')">🎲 ไฮโล</button>
         </div>
     </div>
     <b>ห้องที่เปิดรอคู่แข่งอยู่ (อัปเดตสด):</b>
@@ -852,9 +852,9 @@ async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DEL
 
 <script>
 function openExtGame(url, title) {
-  const u = (typeof me !== 'undefined' && me && me.name) || document.getElementById('nav-t')?.textContent.trim() || '000';
-  const balText = document.getElementById('l-bal')?.textContent || '0';
-  const credit = Number(balText.replace(/[^0-9.-]/g, '')) || 0;
+ const u = (typeof me !== 'undefined' && me && (me.name || me.username)) || document.getElementById('nav-t')?.textContent.trim() || 'player';
+const balText = document.getElementById('l-bal')?.textContent || '0';
+const credit = (typeof me !== 'undefined' && me && (me.credit !== undefined || me.bal !== undefined)) ? Number(me.credit ?? me.bal) : (Number(balText.replace(/[^0-9.-]/g, '')) || 0);
 
   // บันทึกชื่อผู้ใช้และยอดเครดิตให้ทั้ง 36-game.html และ hilo.html อ่านได้ทันที
   localStorage.setItem('krock_active_user', u);
@@ -885,10 +885,11 @@ function closeExtGame() {
     const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
     if (sso && sso.credit !== undefined) {
       const newCredit = Number(sso.credit) || 0;
-      const balEl = document.getElementById('t-bal');
+       const balEl = document.getElementById('l-bal');
       if (balEl) balEl.textContent = newCredit.toLocaleString();
       if (typeof me !== 'undefined' && me) {
         me.credit = newCredit;
+        me.bal = newCredit;
         if (typeof save === 'function') save();
         if (typeof render === 'function') render();
       }

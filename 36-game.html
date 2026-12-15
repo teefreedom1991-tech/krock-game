@@ -187,12 +187,24 @@
 
   <!-- PLAYER VIEW -->
   <div id="playerView" class="container hidden">
-     <div class="sub-tabs" style="display:grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap:6px !important; width:100% !important;">
-      <button class="sub-tab active" id="pTabPlay" onclick="switchPlayerTab('play')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.78rem !important; white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis;">🎱 กระดานทายผล & ส่งโพย</button>
-      <a href="hilo.html" class="sub-tab" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.78rem !important; display:inline-flex; align-items:center; justify-content:center; gap:4px; box-sizing:border-box; white-space:nowrap !important; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border-color:#f59e0b;">🎲 เล่นเกมไฮโล</a>
-      <button class="sub-tab" id="pTabBets" onclick="switchPlayerTab('bets')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.78rem !important; white-space:nowrap !important;">📜 ประวัติโพยของฉัน</button>
-      <button class="sub-tab" id="pTabCredit" onclick="switchPlayerTab('credit')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.78rem !important; white-space:nowrap !important;">💳 ประวัติเติม/หักเครดิต</button>
-    </div>
+      <table style="width:100%; border-collapse:separate; border-spacing:6px; margin:0 0 10px 0;">
+      <tr>
+        <td style="width:50%; padding:0;">
+          <button class="sub-tab active" id="pTabPlay" onclick="switchPlayerTab('play')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.75rem !important; white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; display:block !important; box-sizing:border-box !important;">🎱 กระดานทายผล & ส่งโพย</button>
+        </td>
+        <td style="width:50%; padding:0;">
+          <a href="hilo.html" class="sub-tab" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.75rem !important; display:block !important; text-align:center !important; box-sizing:border-box !important; white-space:nowrap !important; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border-color:#f59e0b;">🎲 เล่นเกมไฮโล</a>
+        </td>
+      </tr>
+      <tr>
+        <td style="width:50%; padding:0;">
+          <button class="sub-tab" id="pTabBets" onclick="switchPlayerTab('bets')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.75rem !important; white-space:nowrap !important; display:block !important; box-sizing:border-box !important;">📜 ประวัติโพยของฉัน</button>
+        </td>
+        <td style="width:50%; padding:0;">
+          <button class="sub-tab" id="pTabCredit" onclick="switchPlayerTab('credit')" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:8px 4px !important; font-size:0.75rem !important; white-space:nowrap !important; display:block !important; box-sizing:border-box !important;">💳 ประวัติเติม/หักเครดิต</button>
+        </td>
+      </tr>
+    </table>
 
     <!-- Latest Result Banner -->
     <div class="result-banner">

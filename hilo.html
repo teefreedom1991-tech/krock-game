@@ -1075,10 +1075,10 @@ html, body { height: auto !important; padding: 4px !important; overflow-y: auto 
 .bet-title { font-size: 0.72rem !important; margin-bottom: 1px !important; }
 .bet-sub { font-size: 0.56rem !important; margin-bottom: 1px !important; line-height: 1.05 !important; }
 .bet-amount { font-size: 0.65rem !important; }
-.chip-row { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 4px !important; margin-bottom: 5px !important; }
-.chip-btn { width: 100% !important; min-width: 0 !important; padding: 6px 2px !important; font-size: 0.78rem !important; }
-.controls { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 4px !important; }
-.controls button { width: 100% !important; min-width: 0 !important; padding: 8px 2px !important; font-size: 0.76rem !important; }
+.chip-row { display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; gap: 4px !important; margin-bottom: 5px !important; width: 100% !important; }
+.chip-btn { flex: 1 1 0 !important; width: 25% !important; min-width: 0 !important; max-width: 25% !important; margin: 0 !important; padding: 6px 1px !important; font-size: 0.75rem !important; white-space: nowrap !important; }
+.controls { display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; gap: 4px !important; width: 100% !important; }
+.controls button { flex: 1 1 0 !important; width: 33.33% !important; min-width: 0 !important; max-width: 33.33% !important; margin: 0 !important; padding: 8px 1px !important; font-size: 0.74rem !important; white-space: nowrap !important; }
 
 /* ซ่อนตารางประวัติและปุ่มกลับหน้า 36 ตัว เพื่อให้จบใน 1 จอ */
 a[href*="36-game"] { display: none !important; }

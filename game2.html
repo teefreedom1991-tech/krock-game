@@ -1128,11 +1128,11 @@ window.addEventListener('DOMContentLoaded', function() {
     }
   };
 
-  const NH_BANK_URL = 'https://firebaseio.com';
+ const NH_BANK_URL = 'https://firebaseio.com';
   let nhState = { roundCount: 0, dealerProfit: 0, logs: [] };
   let nhChip = 1000;
   let nhPhase = 'IDLE';
-  let nhPendingDice =;
+  let nhPendingDice = [ ];
   let nhBets = { low: 0, eleven: 0, high: 0, num1: 0, num2: 0, num3: 0, num4: 0, num5: 0, num6: 0 };
 
   window.nhToggleRig = function() {

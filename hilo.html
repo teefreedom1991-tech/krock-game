@@ -320,26 +320,31 @@
     padding: 8px 6px !important;
     gap: 5px !important;
   }
-  #hl-clone-board section {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-  }
-  #hl-clone-board article {
+ #hl-clone-board div {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
     line-height: 1.15 !important;
   }
-  #hl-clone-board article[data-type="low"],
-  #hl-clone-board article[data-type="high"] {
+  #hl-clone-board #bowlArea {
+    height: 42px !important;
+    width: 146px !important;
+  }
+  #hl-clone-board #d1,
+  #hl-clone-board #d2,
+  #hl-clone-board #d3 {
+    height: 30px !important;
+    width: 30px !important;
+  }
+  #hl-clone-board [data-type="low"],
+  #hl-clone-board [data-type="high"] {
     flex: 1.25 !important;
     padding: 8px 2px !important;
   }
-  #hl-clone-board article[data-type^="num"] {
+  #hl-clone-board [data-type^="num"] {
     padding: 5px 1px !important;
   }
-  #hl-clone-board article[data-type="eleven"] {
+  #hl-clone-board [data-type="eleven"] {
     padding: 4px 6px !important;
   }
 </style>

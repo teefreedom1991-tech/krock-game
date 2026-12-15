@@ -1154,7 +1154,7 @@ setInterval(function() {
  <script>
  // บังคับจัดขนาดกล่องในกระดานไฮโล (.khl-felt) ให้พอดีตัวหนังสือ ไม่ยืดเป็นแท่งแนวตั้ง
 (function fixKhlBoardLayout() {
- function applyFix() {
+   function applyFix() {
     document.documentElement.style.setProperty('height', 'auto', 'important');
     document.body.style.setProperty('height', 'auto', 'important');
     document.body.style.setProperty('min-height', '0px', 'important');
@@ -1164,20 +1164,40 @@ setInterval(function() {
     if (!felt) return;
     felt.style.setProperty('height', 'auto', 'important');
     felt.style.setProperty('min-height', '0px', 'important');
-    felt.style.setProperty('display', 'block', 'important');
-felt.querySelectorAll('table, tr, td, span').forEach(el => {
-      el.style.setProperty('line-height', '1.15', 'important');
-      if (el.tagName === 'TD') {
+    felt.style.setProperty('padding', '6px 6px', 'important');
+
+    // บีบระยะห่างส่วนหัวและถ้วยด้านบนไม่ให้มีพื้นที่สีเขียวโล่งเกินไป
+    const st = document.getElementById('statusText');
+    if (st) st.style.setProperty('margin', '0 0 3px 0', 'important');
+    const bowl = document.getElementById('bowlArea');
+    if (bowl) {
+      bowl.style.setProperty('height', '44px', 'important');
+      bowl.style.setProperty('margin', '2px auto 3px', 'important');
+    }
+    const res = document.getElementById('resultSummary');
+    if (res) {
+      res.style.setProperty('min-height', '0px', 'important');
+      res.style.setProperty('margin', '0 0 3px 0', 'important');
+    }
+
+    // บีบความสูงของตารางและช่องเดิมพันให้กะทัดรัดเหมือนรูปต้นแบบ
+    felt.querySelectorAll('table, tr, td, span').forEach(el => {
+      el.style.setProperty('line-height', '1.1', 'important');
+      el.style.setProperty('margin-top', '0px', 'important');
+      el.style.setProperty('margin-bottom', '0px', 'important');
+      if (el.tagName === 'TABLE' || el.tagName === 'TR') {
+        el.style.setProperty('height', 'auto', 'important');
+      } else if (el.tagName === 'TD') {
         const t = el.getAttribute('data-type');
         if (t === 'low' || t === 'high') {
-          el.style.setProperty('height', '96px', 'important');
-          el.style.setProperty('padding', '4px 2px', 'important');
+          el.style.setProperty('height', '68px', 'important');
+          el.style.setProperty('padding', '2px 1px', 'important');
         } else if (t && t.startsWith('num')) {
-          el.style.setProperty('height', '34px', 'important');
-          el.style.setProperty('padding', '3px 1px', 'important');
-        } else if (t === 'eleven') {
           el.style.setProperty('height', '24px', 'important');
-          el.style.setProperty('padding', '2px 6px', 'important');
+          el.style.setProperty('padding', '2px 1px', 'important');
+        } else if (t === 'eleven') {
+          el.style.setProperty('height', '20px', 'important');
+          el.style.setProperty('padding', '1px 4px', 'important');
         } else {
           el.style.setProperty('height', 'auto', 'important');
           el.style.setProperty('padding', '0px', 'important');

@@ -1031,7 +1031,7 @@ setInterval(function() {
 </script>
  <style>
  /* บีบขนาด #bowlArea และ #bowlLid โดยตรงให้พอดี 1 หน้าจอ */
-body { padding: 4px !important; overflow: hidden !important; background: #14532d !important; }
+body { padding: 4px !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; background: #14532d !important; }
 .container { padding: 6px !important; margin-bottom: 4px !important; }
 .header { padding: 4px 6px !important; font-size: 0.72rem !important; margin-bottom: 4px !important; }
 
@@ -1066,7 +1066,7 @@ body { padding: 4px !important; overflow: hidden !important; background: #14532d
 .btn { padding: 6px 4px !important; font-size: 0.74rem !important; }
 
 /* ซ่อนตารางประวัติและปุ่มกลับหน้า 36 ตัว เพื่อให้จบใน 1 จอ */
-table, .history-box, a[href*="36-game"] { display: none !important; }
+a[href*="36-game"] { display: none !important; }
 </style>
  <script>
   // ป้องกันการคลิกขวาและเปิด F12 เฉพาะฝั่งลูกค้าทั่วไป (แอดมินยังเปิดเช็กได้ปกติ)

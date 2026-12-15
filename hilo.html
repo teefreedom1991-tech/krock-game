@@ -834,22 +834,18 @@ if (activeHiloUser === 'admin') {
         <strong style="color:#34d399; font-size:1rem;">👑 บันทึกการเล่นลูกค้าทุกคน (รวมทุกเครื่อง)</strong>
         <button onclick="clearCloudHiloLogs()" style="background:#991b1b; color:#fff; border:none; border-radius:6px; padding:4px 10px; font-size:0.8rem; cursor:pointer;">ล้างประวัติรวม</button>
       </div>
-      <div style="max-height:240px; overflow-y:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:center;">
-          <thead>
-            <tr style="background:#064e3b; color:#fde68a;">
-              <th style="padding:6px;">เวลา</th>
-              <th style="padding:6px;">ยูสเซอร์</th>
-              <th style="padding:6px;">ผลเต๋า</th>
-              <th style="padding:6px;">แทง</th>
-              <th style="padding:6px;">จ่ายคืน</th>
-              <th style="padding:6px;">เจ้ามือ +/-</th>
-            </tr>
-          </thead>
-          <tbody id="adminHiloAllLogsBody">
-            <tr><td colspan="6" style="padding:10px; color:#94a3b8;">กำลังโหลดข้อมูลจาก Firebase...</td></tr>
-          </tbody>
-        </table>
+       <div style="max-height:240px; overflow-y:auto; display:block !important;">
+        <div style="display:grid; grid-template-columns:1fr 1.1fr 1.3fr 1fr 0.9fr 1.1fr; background:#064e3b; color:#fde68a; font-weight:bold; font-size:0.78rem; padding:6px 4px; text-align:center; position:sticky; top:0;">
+          <div>เวลา</div>
+          <div>ยูสเซอร์</div>
+          <div>ผลเต๋า</div>
+          <div>แทง</div>
+          <div>จ่ายคืน</div>
+          <div>เจ้ามือ +/-</div>
+        </div>
+        <div id="adminHiloAllLogsBody" style="display:block !important;">
+          <div style="padding:10px; color:#94a3b8; text-align:center; font-size:0.82rem;">กำลังโหลดข้อมูลจาก Firebase...</div>
+        </div>
       </div>
     `;
     containerEl.appendChild(adminLogDiv);
@@ -864,27 +860,27 @@ let lastSyncedRoundCount = state.roundCount || 0;
 function renderAdminCloudLogs(logs) {
   const tbody = document.getElementById('adminHiloAllLogsBody');
   if (!tbody) return;
-  if (!logs || logs.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="padding:10px; color:#94a3b8;">ยังไม่มีรายการเล่นบน Cloud</td></tr>';
-    return;
-  }
-  tbody.innerHTML = logs.map(item => {
-    const houseNet = Number(item.bet || 0) - Number(item.win || 0);
-    const color = houseNet > 0 ? '#34d399' : (houseNet < 0 ? '#f87171' : '#cbd5e1');
-    const sign = houseNet > 0 ? '+' : '';
-    return `
-      <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
-        <td style="padding:5px;">${item.time || '-'}</td>
-        <td style="padding:5px; font-weight:bold; color:#fbbf24;">${item.user || '-'}</td>
-        <td style="padding:5px;">${(item.dice || []).join('-')} (${item.label || ''})</td>
-        <td style="padding:5px;">${Number(item.bet || 0).toLocaleString()}</td>
-        <td style="padding:5px;">${Number(item.win || 0).toLocaleString()}</td>
-        <td style="padding:5px; font-weight:bold; color:${color};">${sign}${houseNet.toLocaleString()}</td>
-      </tr>
-    `;
-  }).join('');
-}
+  if (!logs || logs.length === 0) {
+      tbody.innerHTML = '<div style="padding:10px; color:#94a3b8; text-align:center; font-size:0.82rem;">ยังไม่มีรายการเล่นบน Cloud</div>';
+      return;
+    }
 
+    tbody.innerHTML = logs.map(item => {
+      const houseNet = Number(item.bet || 0) - Number(item.win || 0);
+      const color = houseNet > 0 ? '#34d399' : (houseNet < 0 ? '#f87171' : '#cbd5e1');
+      const sign = houseNet > 0 ? '+' : '';
+      return `
+        <div style="display:grid; grid-template-columns:1fr 1.1fr 1.3fr 1fr 0.9fr 1.1fr; align-items:center; text-align:center; font-size:0.78rem; padding:5px 4px; border-bottom:1px solid rgba(255,255,255,0.1); margin:0;">
+          <div>${item.time || '-'}</div>
+          <div style="font-weight:bold; color:#fbbf24;">${item.user || '-'}</div>
+          <div>${(item.dice || []).join('-')} ${item.label || ''}</div>
+          <div>${Number(item.bet || 0).toLocaleString()}</div>
+          <div>${Number(item.win || 0).toLocaleString()}</div>
+          <div style="font-weight:bold; color:${color};">${sign}${houseNet.toLocaleString()}</div>
+        </div>
+      `;
+    }).join('');
+ }
 // ฟังก์ชันล้างประวัติรวมสำหรับแอดมิน (ยังคงยอดกำไรสะสมไว้)
 window.clearCloudHiloLogs = async function() {
   if (!confirm('ต้องการล้างตารางประวัติการเล่นรวมทั้งหมดใช่หรือไม่? (ยอดกำไรสะสมจะยังคงอยู่)')) return;

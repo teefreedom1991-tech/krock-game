@@ -852,9 +852,9 @@ async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DEL
 
 <script>
 function openExtGame(url, title) {
- const u = (typeof me !== 'undefined' && me && (me.name || me.username)) || document.getElementById('nav-t')?.textContent.trim() || 'player';
-const balText = document.getElementById('l-bal')?.textContent || '0';
-const credit = (typeof me !== 'undefined' && me && (me.credit !== undefined || me.bal !== undefined)) ? Number(me.credit ?? me.bal) : (Number(balText.replace(/[^0-9.-]/g, '')) || 0);
+const u = (typeof me !== 'undefined' && me && me.name) || document.getElementById('l-name')?.textContent.trim() || 'player';
+const uObj = (typeof state !== 'undefined' && state.users && state.users[u]) ? state.users[u] : null;
+const credit = uObj ? (Number(uObj.bal) || 0) : (Number((document.getElementById('l-bal')?.innerText || '0').replace(/[^0-9.-]/g, '')) || 0);
 
   // บันทึกชื่อผู้ใช้และยอดเครดิตให้ทั้ง 36-game.html และ hilo.html อ่านได้ทันที
   localStorage.setItem('krock_active_user', u);
@@ -885,13 +885,12 @@ function closeExtGame() {
     const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
     if (sso && sso.credit !== undefined) {
       const newCredit = Number(sso.credit) || 0;
-       const balEl = document.getElementById('l-bal');
-      if (balEl) balEl.textContent = newCredit.toLocaleString();
-      if (typeof me !== 'undefined' && me) {
-        me.credit = newCredit;
-        me.bal = newCredit;
-        if (typeof save === 'function') save();
-        if (typeof render === 'function') render();
+        const balEl = document.getElementById('l-bal');
+      if (balEl) balEl.innerText = newCredit.toLocaleString();
+      if (typeof me !== 'undefined' && me && me.name && typeof state !== 'undefined' && state.users && state.users[me.name]) {
+        state.users[me.name].bal = newCredit;
+        if (typeof db === 'function') db('users/' + me.name + '/bal', 'PUT', newCredit);
+        if (typeof renderUI === 'function') renderUI();
       }
     }
   } catch (e) {}

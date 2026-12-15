@@ -304,25 +304,25 @@
       60% { transform: translate(-12px, -6px) rotate(-4deg); }
       80% { transform: translate(12px, -10px) rotate(4deg); }
     }
-    /* ปรับขนาดให้พอดีหน้าจอมือถือ ไม่ต้องเลื่อนขึ้นลง */
-    @media (max-width: 600px) {
-      body { padding: 6px !important; }
-      .container { padding: 10px !important; }
-      .header-bar { padding: 6px 8px !important; font-size: 0.85rem !important; margin-bottom: 6px !important; }
-      .bowl-wrapper { margin: 8px 0 8px !important; }
-      .bowl-area { width: 210px !important; height: 112px !important; border-width: 4px !important; gap: 8px !important; }
-      .lid { width: 214px !important; height: 122px !important; top: -14px !important; left: -6px !important; padding-bottom: 14px !important; font-size: 0.9rem !important; }
-      .dice { width: 42px !important; height: 42px !important; font-size: 1.55rem !important; border-radius: 10px !important; }
-      #resultSummary { font-size: 0.9rem !important; margin-bottom: 8px !important; }
-      .bet-grid { gap: 6px !important; margin-bottom: 10px !important; }
-      .bet-spot { padding: 7px 4px !important; border-radius: 8px !important; }
-      .bet-title { font-size: 0.9rem !important; margin-bottom: 2px !important; }
-      .bet-payout { font-size: 0.72rem !important; margin-bottom: 3px !important; }
-      .bet-amount { font-size: 0.82rem !important; }
-      .chip-bar { gap: 5px !important; margin-bottom: 10px !important; flex-wrap: nowrap !important; }
-      .chip { padding: 6px 8px !important; font-size: 0.82rem !important; flex: 1 !important; text-align: center !important; }
-      .action-bar { gap: 6px !important; }
-      .action-btn { padding: 10px 6px !important; font-size: 0.9rem !important; }
+     /* ปรับขนาดให้พอดี 1 หน้าจอมือถือ ไม่ต้องเลื่อนขึ้นลง */
+    @media (max-width: 768px) {
+      body { padding: 2px !important; overflow-x: hidden; }
+      .container { padding: 6px !important; }
+      .header-bar { padding: 4px 6px !important; font-size: 0.78rem !important; margin-bottom: 4px !important; }
+      .bowl-wrapper { margin: 2px 0 4px !important; }
+      .bowl-area { width: 170px !important; height: 90px !important; border-width: 3px !important; gap: 6px !important; }
+      .lid { width: 174px !important; height: 98px !important; top: -11px !important; left: -5px !important; padding-bottom: 10px !important; font-size: 0.9rem !important; }
+      .dice { width: 34px !important; height: 34px !important; font-size: 1.25rem !important; border-radius: 8px !important; }
+      #resultSummary { font-size: 0.82rem !important; margin-bottom: 4px !important; }
+      .bet-grid { gap: 4px !important; margin-bottom: 6px !important; }
+      .bet-spot { padding: 4px 3px !important; border-radius: 6px !important; }
+      .bet-title { font-size: 0.85rem !important; margin-bottom: 1px !important; }
+      .bet-payout { font-size: 0.65rem !important; margin-bottom: 2px !important; line-height: 1.1 !important; }
+      .bet-amount { font-size: 0.75rem !important; }
+      .chip-bar { gap: 4px !important; margin-bottom: 6px !important; flex-wrap: nowrap !important; }
+      .chip { padding: 5px 4px !important; font-size: 0.75rem !important; flex: 1 !important; text-align: center !important; }
+      .action-bar { gap: 4px !important; }
+      .action-btn { padding: 7px 4px !important; font-size: 0.82rem !important; }
     }
 </style>
 </head>

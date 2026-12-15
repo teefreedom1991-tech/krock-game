@@ -241,19 +241,18 @@
             ยังไม่ได้เลือกตัวจากกระดาน
           </div>
           <div style="display:flex; gap:8px;">
-            <input type="number" id="betAmountInput" class="form-control" placeholder="จำนวนเงิน (฿)" min="1" value="10">
-            <button class="btn btn-primary" onclick="addToCart()">+ เพิ่มลงโพย</button>
-          </div>
-          <div class="quick-amounts">
-            <button class="chip" onclick="setBetAmount(10)">10 ฿</button>
-            <button class="chip" onclick="setBetAmount(20)">20 ฿</button>
-            <button class="chip" onclick="setBetAmount(50)">50 ฿</button>
-            <button class="chip" onclick="setBetAmount(100)">100 ฿</button>
-            <button class="chip" onclick="setBetAmount(500)">500 ฿</button>
-          </div>
-
-          <div class="table-wrap" style="margin-top:12px; max-height:240px; overflow-y:auto;">
-            <table>
+            <div style="display:flex; gap:8px;">
+            <input type="number" id="betAmountInput" class="form-control" placeholder="จำนวนเงิน (฿)" min="1" value="1000">
+            <button class="btn btn-primary" onclick="addToCart()">+ เพิ่มลงโพย</button>
+          </div>
+          <table style="width:100%; border-collapse:separate; border-spacing:4px; margin-top:6px;">
+            <tr>
+              <td style="width:25%; padding:0;"><button class="chip" onclick="setBetAmount(1000)" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:6px 0 !important; font-size:0.75rem !important; text-align:center !important;">1,000</button></td>
+              <td style="width:25%; padding:0;"><button class="chip" onclick="setBetAmount(5000)" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:6px 0 !important; font-size:0.75rem !important; text-align:center !important;">5,000</button></td>
+              <td style="width:25%; padding:0;"><button class="chip" onclick="setBetAmount(10000)" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:6px 0 !important; font-size:0.75rem !important; text-align:center !important;">10,000</button></td>
+              <td style="width:25%; padding:0;"><button class="chip" onclick="setBetAmount(50000)" style="width:100% !important; min-width:0 !important; margin:0 !important; padding:6px 0 !important; font-size:0.75rem !important; text-align:center !important;">50,000</button></td>
+            </tr>
+          </table>
               <thead>
                 <tr>
                   <th>ตัวที่เลือก</th>

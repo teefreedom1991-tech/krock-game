@@ -1031,40 +1031,41 @@ window.addEventListener('DOMContentLoaded', function() {
       }
     };
 
-    // สั่งจากหน้าหลักเจาะเข้าไปซ่อนปุ่มที่ไม่ใช้ + จัดตารางประวัติไฮโลให้เรียงชิดติดกัน
+      // สั่งจากหน้าหลักเจาะเข้าไปซ่อนปุ่มที่ไม่ใช้ + ฝัง CSS จัดตารางประวัติไฮโลให้ชิดกัน (ไม่กระพริบ)
     setInterval(function() {
       try {
         const frame = document.getElementById('adm-ext-frame');
         const doc = frame && (frame.contentDocument || frame.contentWindow?.document);
         if (!doc || !doc.body) return;
 
-        // 1. ซ่อนปุ่ม ออกจากระบบ และ เช็กกำไรไฮโล
+        // 1. ซ่อนปุ่มที่ไม่ใช้
         doc.querySelectorAll('button, a').forEach(el => {
           const txt = el.textContent.trim();
-          if (txt === 'ออกจากระบบ' || txt.includes('เช็กกำไรไฮโล') || txt.includes('ติดต่อแอดมิน')) {
+          if ((txt === 'ออกจากระบบ' || txt.includes('เช็กกำไรไฮโล') || txt.includes('ติดต่อแอดมิน')) && el.style.display !== 'none') {
             el.style.setProperty('display', 'none', 'important');
           }
         });
 
-        // 2. จัดแถวตารางบันทึกการเล่นไฮโลให้เรียงชิดติดกัน ไม่ยืดห่าง
-        doc.querySelectorAll('table').forEach(tbl => {
-          if (tbl.textContent.includes('ยูสเซอร์') && tbl.textContent.includes('เจ้ามือ')) {
-            tbl.style.setProperty('height', 'auto', 'important');
-            tbl.style.setProperty('border-collapse', 'collapse', 'important');
-            tbl.querySelectorAll('tr').forEach(tr => {
-              tr.style.setProperty('height', 'auto', 'important');
-            });
-            tbl.querySelectorAll('th, td').forEach(cell => {
-              cell.style.setProperty('padding', '5px 4px', 'important');
-              cell.style.setProperty('vertical-align', 'middle', 'important');
-              cell.style.setProperty('border-bottom', '1px solid rgba(255,255,255,0.12)', 'important');
-            });
-          }
-        });
+        // 2. ฝัง <style> ครั้งเดียวเพื่อจัดตารางประวัติไฮโลให้ชิดกัน (ไม่มีอาการกระพริบ)
+        if (!doc.getElementById('fix-hilo-table-style')) {
+          const st = doc.createElement('style');
+          st.id = 'fix-hilo-table-style';
+          st.textContent = `
+            table { height: auto !important; border-collapse: collapse !important; }
+            tbody { height: auto !important; vertical-align: top !important; }
+            tr { height: auto !important; }
+            th, td {
+              height: auto !important;
+              padding: 6px 4px !important;
+              vertical-align: middle !important;
+              line-height: 1.2 !important;
+              border-bottom: 1px solid rgba(255,255,255,0.15) !important;
+            }
+          `;
+          doc.head.appendChild(st);
+        }
       } catch (e) {}
-    }, 300);
-  }, 200);
-});
+    }, 500);
 </script>
 </body>
 </html>

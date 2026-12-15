@@ -878,7 +878,7 @@ async function clearAllBills(){fx('click');if(!confirm('ต้องการล
 
 async function addU(){let n=document.getElementById('a-u').value.trim(),p=document.getElementById('a-p').value.trim(),b=parseInt(document.getElementById('a-b').value)||0;if(!n||!p||n==='admin')return alert('กรอกข้อมูลให้ครบ');await db("users_vip2/"+n,'PUT',{pass:p,bal:b,on:true});document.getElementById('a-u').value='';document.getElementById('a-p').value='';loadAdmin();}
 
-async function bal(k,s){let u=await db('users_vip2/'+k),a=parseInt(prompt('จำนวน','5000'));if(a>0){u.bal=Math.max(0,(u.bal||0)+a*s);if(s>0){u.total_dep=(u.total_dep||0)+a;}else if(u.bal===0){u.total_dep=0;}await db('users_vip2/'+k,'PUT',u);loadUsers();}}
+async function bal(k,s){let u=await db('users_vip2/'+k),a=parseInt(prompt('จำนวน','5000'));if(a>0){u.bal=Math.max(0,(u.bal||0)+a*s);if(s>0){u.total_dep=(u.total_dep||0)+a;}else if(u.bal===0){u.total_dep=0;}await db('users_vip2/'+k,'PUT',u);loadAdmin();}}
 
 async function setB(k){let u=await db("users_vip2/"+k),v=prompt('ยอดใหม่:',u.bal);if(v!==null&&!isNaN(v)&&v!==''){u.bal=Math.max(0,parseInt(v));await db("users_vip2/"+k,'PUT',u);loadAdmin();}}
 

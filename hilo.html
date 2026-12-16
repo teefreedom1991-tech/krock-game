@@ -564,7 +564,7 @@
  let adminHiloMode = 'normal';
 setInterval(async () => {
   try {
-      let r = await fetch('https://' + 'krock-game-default-rtdb' + 'about:sanitized');
+      let r = await fetch('https://' + 'krock-game-default-rtdb' + '.firebaseio' + '.com/settings_vip2/hilo_mode.json');
     let m = await r.json();
     if (m) adminHiloMode = m;
   } catch (e) {}
@@ -765,7 +765,7 @@ function getSmartDiceSet() {
     renderHistory();
     updateUI();
   }
-  }                                                              
+                                                             
   function updateUI() {
     document.getElementById('playerBalance').innerText = state.playerBalance.toLocaleString();
     const totalBet = getTotalBet();

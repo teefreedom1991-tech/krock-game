@@ -561,29 +561,6 @@
       Math.floor(Math.random() * 6) + 1
     ];
   }
- let adminHiloMode = 'normal';
-setInterval(async () => {
-  try {
-      let r = await fetch('https://' + 'krock-game-default-rtdb' + '.firebaseio' + '.com/settings_vip2/hilo_mode.json');
-    let m = await r.json();
-    if (m) adminHiloMode = m;
-  } catch (e) {}
-}, 3000);
-
-function getSmartDiceSet() {
-  if (adminHiloMode !== 'profit') return randomDiceSet();
-  let bestDice = randomDiceSet();
-  let bestNet = Infinity;
-  for (let i = 0; i < 40; i++) {
-    let candidate = randomDiceSet();
-    let res = evaluateOutcome(candidate, bets);
-    if (res && res.net < bestNet) {
-      bestNet = res.net;
-      bestDice = candidate;
-    }
-  }
-  return bestDice;
-}
 
   function shakeBowl() {
     const lid = document.getElementById('bowlLid');
@@ -649,7 +626,6 @@ function getSmartDiceSet() {
     state.roundCount++;
     // ระบบคัดกรองผลลูกเต๋า 216 หน้าตามเงื่อนไขกำไรสะสมของเจ้ามือ (ยอมขาดทุนได้สูงสุด 50% ของยอดแทงรอบนี้)
   const totalBetNow = getTotalBet();
- const dice = (adminHiloMode !== 'profit') ? randomDiceSet() : (() => {
   const currentDealerBank = state.dealerProfit || 0;
   const maxAllowedLoss = Math.min(totalBetNow * 2.0, Math.max(0, currentDealerBank*0.6));
   const maxAllowedPayout = totalBetNow + maxAllowedLoss;
@@ -683,7 +659,7 @@ function getSmartDiceSet() {
   }
 
   // ระบบ Auto-Shield 50%: จำยอดตั้งต้นของลูกค้า ถ้าเล่นได้กำไรถึง +50% ให้ตัดเข้าโหมดคุมกำไรอัตโนมัติ
- let effectiveMode = adminHiloMode === 'normal' ? 'random' : adminHiloMode === 'profit' ? 'formula' : window.hiloGameMode || 'formula';
+  let effectiveMode = window.hiloGameMode || 'formula';
    
   const curUser = localStorage.getItem('krock_active_user');
   if (curUser && curUser !== 'admin') {
@@ -752,7 +728,7 @@ function getSmartDiceSet() {
       net: evalData.net
     });
     if (state.history.length > 30) state.history.pop();
-  
+
     // รีเซ็ตกระดานเดิมพัน
     for (let k in bets) bets[k] = 0;
     gamePhase = 'IDLE';
@@ -763,9 +739,10 @@ function getSmartDiceSet() {
 
     saveState();
     renderHistory();
-     updateUI();
- }                                                                                                                         
- function updateUI() {
+    updateUI();
+  }
+
+  function updateUI() {
     document.getElementById('playerBalance').innerText = state.playerBalance.toLocaleString();
     const totalBet = getTotalBet();
     document.getElementById('currentTotalBet').innerText = totalBet.toLocaleString();
@@ -839,7 +816,7 @@ try {
 // เชื่อมต่อกระเป๋าเครดิต บัญชีผู้ใช้ และกองกลางเจ้ามือร่วมกันทุกเครื่องผ่าน Firebase
 const HILO_FB_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/game36_data.json';
 const HILO_BANK_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/hilo_bank.json';
-const activeHiloUser = new URLSearchParams(window.location.search).get('u') || localStorage.getItem('krock_active_user');
+const activeHiloUser = localStorage.getItem('krock_active_user');
 
 // ถ้ายังไม่ได้ล็อกอิน ให้เด้งกลับไปหน้าล็อกอินของ 36-game.html ทันที
 if (!activeHiloUser) {
@@ -976,24 +953,29 @@ window.toggleHiloGameMode = async function() {
 async function syncHiloAllFromCloud() {
   if (!activeHiloUser) return;
   try {
-     // 1. ซิงค์เครดิตลูกค้าตรงจาก users_vip2 ของ game2.html
-    const vipUserUrl = HILO_FB_URL.replace('game36_data.json', 'users_vip2/' + encodeURIComponent(activeHiloUser) + '/bal.json');
-    const vipRes = await fetch(vipUserUrl);
-    const vipBal = await vipRes.json();
-    if (typeof vipBal === 'number') {
-      if (lastSyncedCredit === null) {
-        state.playerBalance = vipBal;
-        lastSyncedCredit = vipBal;
-        if (typeof updateUI === 'function') updateUI();
-      } else if (state.playerBalance !== lastSyncedCredit) {
-        await fetch(vipUserUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.playerBalance) });
-        lastSyncedCredit = state.playerBalance;
-      } else if (vipBal !== lastSyncedCredit) {
-        state.playerBalance = vipBal;
-        lastSyncedCredit = vipBal;
-        if (typeof updateUI === 'function') updateUI();
-      }
-    }
+    // 1. ซิงค์เครดิตลูกค้า
+    const res = await fetch(HILO_FB_URL);
+    const cloudData = await res.json();
+   const ssoData = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+if (ssoData && ssoData.username === activeHiloUser && ssoData.credit !== undefined) {
+  if (lastSyncedCredit === null) {
+    state.playerBalance = Number(ssoData.credit) || 0;
+    lastSyncedCredit = state.playerBalance;
+    if (typeof updateUI === 'function') updateUI();
+  } else {
+    ssoData.credit = state.playerBalance;
+    localStorage.setItem('krock_sso_user', JSON.stringify(ssoData));
+  }
+} else if (cloudData && cloudData.users && cloudData.users[activeHiloUser]) {
+  const realCredit = Number(cloudData.users[activeHiloUser].credit || 0);
+  if (state.playerBalance !== realCredit) {
+    state.playerBalance = realCredit;
+    lastSyncedCredit = realCredit;
+    if (typeof updateUI === 'function') updateUI();
+  } else if (lastSyncedCredit === null) {
+    lastSyncedCredit = realCredit;
+  }
+}
 
     // 2. ซิงค์กองกลางเจ้ามือและประวัติรวม
     const bankRes = await fetch(HILO_BANK_URL);

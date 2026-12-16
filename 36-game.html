@@ -1481,7 +1481,7 @@ function syncFromFirebase() {
 // จำการล็อกอินอัตโนมัติเมื่อสลับหน้ากลับมาจากไฮโล หรือกดรีเฟรชหน้าเว็บ
 (function autoRestoreLogin() {
   const savedUser = localStorage.getItem('krock_active_user');
-  if (!savedUser) {
+  if (!savedUser) {
     window.location.href = 'game2.html';
     return;
   }

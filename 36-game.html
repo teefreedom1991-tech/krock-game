@@ -338,7 +338,36 @@
       <button class="sub-tab active" id="aTabDraw" onclick="switchAdminTab('draw')">🎰 ออกรางวัลกลาง & โพยประจำงวด</button>
       <button class="sub-tab" id="aTabDeposit" onclick="switchAdminTab('deposit')">💸 กำไรสะสม (<span id="pendingReqBadge">0</span>) & เติม/หักเครดิต</button>
       <button class="sub-tab" id="aTabLogs" onclick="switchAdminTab('logs')">📋 ประวัติเติม/หักเครดิตทั้งหมด</button>
-       <a href="hilo.html" class="sub-tab" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; background:linear-gradient(135deg, #f59e0b, #d97706); border:1px solid #fbbf24; color:#ffffff; font-weight:bold; height:fit-content; white-space:nowrap;">🎲 เช็กกำไรไฮโล</a>
+      <button type="button" class="sub-tab" onclick="openHiloProfitModal()" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:bold;border:none;cursor:pointer;">🎲 เช็กกำไรไฮโล</button>
+<div id="hiloProfitModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:12px;">
+  <div style="background:#0f172a;border:1px solid #334155;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#fff;max-height:85vh;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;color:#fbbf24;font-size:16px;">🎲 ประวัติ & กำไรไฮโล (จากลูกค้าทุกคน)</h3>
+      <button type="button" onclick="document.getElementById('hiloProfitModal').style.display='none'" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-weight:bold;cursor:pointer;">ปิด</button>
+    </div>
+    <div id="hiloProfitSummary" style="background:#1e293b;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;display:flex;justify-content:space-between;align-items:center;">กำลังโหลดข้อมูล...</div>
+    <div id="hiloProfitList" style="overflow-y:auto;flex:1;font-size:12px;background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px;gap:8px;">
+      <a href="hilo.html" target="_blank" style="background:#2563eb;color:#fff;text-decoration:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;">เปิดหน้าเล่นไฮโล ↗</a>
+      <button type="button" onclick="if(confirm('ล้างประวัติไฮโลทั้งหมด?'))fetch(FIREBASE_DB_URL.replace('game36_data.json','hilo_sys_logs.json'),{method:'DELETE'}).then(()=>openHiloProfitModal())" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;">ล้างประวัติ</button>
+    </div>
+  </div>
+</div>
+<script>
+async function openHiloProfitModal(){
+  document.getElementById('hiloProfitModal').style.display='flex';
+  let sumEl=document.getElementById('hiloProfitSummary'),listEl=document.getElementById('hiloProfitList');
+  sumEl.innerHTML='กำลังโหลดข้อมูล...';listEl.innerHTML='';
+  try{
+    let res=await fetch(FIREBASE_DB_URL.replace('game36_data.json','hilo_sys_logs.json'));let data=await res.json();
+    if(!data){sumEl.innerHTML='<span>กำไรเจ้ามือรวม: <b>0 ฿</b></span><span>0 รอบ</span>';listEl.innerHTML='<div style="text-align:center;color:#94a3b8;padding:16px;">ยังไม่มีประวัติการเล่นไฮโล</div>';return;}
+    let arr=Object.values(data).reverse();
+    let houseProfit=arr.reduce((acc,x)=>acc-(Number(x.net)||0),0);
+    sumEl.innerHTML=`<span>กำไรเจ้ามือรวม: <b style="color:${houseProfit>=0?'#4ade80':'#f87171'};font-size:15px;">${houseProfit>=0?'+':''}${houseProfit.toLocaleString()} ฿</b></span><span>ทั้งหมด <b>${arr.length}</b> ตา</span>`;
+    listEl.innerHTML=arr.map(x=>`<div style="border-bottom:1px solid #1e293b;padding:6px 4px;display:flex;justify-content:space-between;align-items:center;"><div><b style="color:#38bdf8;">${x.user}</b> <span style="color:#64748b;font-size:10px;">(${x.time})</span><br><span style="color:#cbd5e1;">ออก: <b>${x.dice}</b> (${x.label}) | แทง: ${Number(x.bet||0).toLocaleString()}</span></div><b style="color:${Number(x.net)>=0?'#4ade80':'#f87171'};">${Number(x.net)>=0?'+':''}${Number(x.net||0).toLocaleString()}</b></div>`).join('');
+  }catch(e){sumEl.innerHTML='โหลดข้อมูลไม่สำเร็จ';}
+}
+</script>
   
     </div>
 

@@ -21,7 +21,7 @@
   body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
   
   /* Auth Screen */
-  .auth-wrapper { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+  .auth-wrapper { display: none !important; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
   .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 400px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
   .auth-title { text-align: center; font-size: 1.5rem; font-weight: bold; color: var(--primary); margin-bottom: 6px; }
   .auth-sub { text-align: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; }
@@ -1480,24 +1480,28 @@ function syncFromFirebase() {
 }
 // จำการล็อกอินอัตโนมัติเมื่อสลับหน้ากลับมาจากไฮโล หรือกดรีเฟรชหน้าเว็บ
 (function autoRestoreLogin() {
-  const savedUser = localStorage.getItem('krock_active_user');
-  if (savedUser && typeof currentUser !== 'undefined' && !currentUser) {
-    currentUser = savedUser;
-    const authScreen = document.getElementById('authScreen');
-    const appScreen = document.getElementById('appScreen');
-    const adminView = document.getElementById('adminView');
-    const playerView = document.getElementById('playerView');
-    if (authScreen) authScreen.classList.add('hidden');
-    if (appScreen) appScreen.classList.remove('hidden');
-    if (savedUser === 'admin') {
-      if (adminView) adminView.classList.remove('hidden');
-      if (playerView) playerView.classList.add('hidden');
-    } else {
-      if (playerView) playerView.classList.remove('hidden');
-      if (adminView) adminView.classList.add('hidden');
-    }
-    if (typeof renderAll === 'function') renderAll();
-  }
+  const savedUser = localStorage.getItem('krock_active_user');
+  if (!savedUser) {
+    window.location.href = 'game2.html';
+    return;
+  }
+  if (savedUser && typeof currentUser !== 'undefined' && !currentUser) {
+    currentUser = savedUser;
+    const authScreen = document.getElementById('authScreen');
+    const appScreen = document.getElementById('appScreen');
+    const adminView = document.getElementById('adminView');
+    const playerView = document.getElementById('playerView');
+    if (authScreen) authScreen.classList.add('hidden');
+    if (appScreen) appScreen.classList.remove('hidden');
+    if (savedUser === 'admin') {
+      if (adminView) adminView.classList.remove('hidden');
+      if (playerView) playerView.classList.add('hidden');
+    } else {
+      if (playerView) playerView.classList.remove('hidden');
+      if (adminView) adminView.classList.add('hidden');
+    }
+    if (typeof renderAll === 'function') renderAll();
+  }
 })();
 // ดึงข้อมูลทันทีที่เปิดหน้าเว็บ และคอยเช็กข้อมูลใหม่จาก Firebase ทุกๆ 3 วินาที
 syncFromFirebase();

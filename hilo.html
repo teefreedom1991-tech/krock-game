@@ -763,10 +763,10 @@ function getSmartDiceSet() {
 
     saveState();
     renderHistory();
-    updateUI();
-  }
- }                                                         
-  function updateUI() {
+     updateUI();
+   } catch (e) { console.error(e); }
+ }
+ function updateUI() {
     document.getElementById('playerBalance').innerText = state.playerBalance.toLocaleString();
     const totalBet = getTotalBet();
     document.getElementById('currentTotalBet').innerText = totalBet.toLocaleString();

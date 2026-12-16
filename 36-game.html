@@ -1394,7 +1394,7 @@ function startDailyAutoDrawClock() {
               tomorrow18.setDate(tomorrow18.getDate() + 1);
               updatedState.nextAutoDrawTime = tomorrow18.getTime();
               saveState(updatedState);
-            }
+          
             setTimeout(function() { isAutoDrawingLock = false; }, 5000);
           })
           .catch(function() {

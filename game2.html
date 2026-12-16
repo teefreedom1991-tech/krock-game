@@ -471,7 +471,7 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
     <div style="border-top:1px solid #ddd;padding-top:10px;"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><b>รายการที่เลือก (<span id="lt-cnt">0</span>)</b><span style="color:#dc3545;cursor:pointer;" onclick="ltList=new Array();renderLt();">ล้างทั้งหมด</span></div><div id="lt-items"></div><div class="msg" style="background:#eef3fc;color:#1e293b;margin-top:10px;">ยอดรวมทั้งหมด: <b style="color:#dc3545;">₩<span id="lt-tot">0</span></b></div><button class="btn green" id="lt-ok" style="width:100%;padding:12px;font-size:16px;" onclick="buyLotto()">✅ ยืนยันซื้อ (หักเครดิตทันที)</button></div>
     <div style="border-top:2px solid #eee;margin-top:20px;padding-top:12px;"><b style="font-size:14px;color:#3b66b5;">📜 ประวัติรายการตัวเลขของคุณ:</b><div id="lt-my-bills" style="margin-top:8px;"></div></div>
 </div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+<div id="v-admin" class="box hide" style="max-width:480px;margin:0 auto;padding:10px;font-size:12px;">
     <h3 style="margin:0;color:#1d4ed8;">ระบบแอดมิน (Admin)</h3>
     <button type="button" onclick="(async()=>{let f=Number(await db('admin_fund_vip2'))||0;document.getElementById('adm-fund-val').innerText='₩'+f.toLocaleString();if(f>0&&confirm('ยอดกองทุนค่าต๋ง 1% สะสม: ₩'+f.toLocaleString()+'\n\nต้องการกดเคลียร์ยอดกองทุนนี้เป็น ₩0 หรือไม่?')){await db('admin_fund_vip2','PUT',0);document.getElementById('adm-fund-val').innerText='₩0';alert('เคลียร์ยอดกองทุนเรียบร้อย');}})()" style="background:#fef3c7;color:#b45309;border:1px solid #f59e0b;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:bold;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">💰 กองทุน 1%: <span id="adm-fund-val">กดดูยอด</span></button>
   </div>
@@ -526,6 +526,23 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
   </div>
   <div id="admin-game-logs" style="max-height:220px;overflow-y:auto;font-size:13px;background:le293b;border:1px solid #e2e8f0;border-radius:6px;padding:8px;">กำลังโหลดประวัติ...</div>
 </div>
+ <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-top:8px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <b style="font-size:13px;color:#0f172a;">🎲 ประวัติไฮโล (เล่นกับระบบ)</b>
+      <button type="button" onclick="if(confirm('ล้างประวัติไฮโลระบบทั้งหมด?'))db('hilo_sys_logs','DELETE').then(()=>loadHiloSysLogs())" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;">ล้างประวัติ</button>
+    </div>
+    <div id="admin-hilo-sys-logs" style="max-height:180px;overflow-y:auto;font-size:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:6px;">กำลังโหลดประวัติไฮโล...</div>
+  </div>
+  <script>
+    async function loadHiloSysLogs(){
+      let el=document.getElementById('admin-hilo-sys-logs');if(!el)return;
+      let data=await db('hilo_sys_logs');
+      if(!data){el.innerHTML='<div style="color:#64748b;text-align:center;padding:8px;">ยังไม่มีประวัติการเล่นไฮโลระบบ</div>';return;}
+      let arr=Object.values(data).reverse();
+      el.innerHTML=arr.map(x=>`<div style="border-bottom:1px solid #e2e8f0;padding:4px 2px;display:flex;justify-content:space-between;align-items:center;gap:4px;"><div><b>${x.user}</b> <span style="color:#64748b;font-size:10px;">(${x.time})</span><br><span style="color:#334155;">ออก: <b>${x.dice}</b> (${x.label}) | แทง: ₩${Number(x.bet||0).toLocaleString()}</span></div><b style="color:${Number(x.net)>=0?'#16a34a':'#dc2626'};">${Number(x.net)>=0?'+':''}₩${Number(x.net||0).toLocaleString()}</b></div>`).join('');
+    }
+    setInterval(()=>{let v=document.getElementById('v-admin');if(v&&!v.classList.contains('hide'))loadHiloSysLogs();},4000);
+  </script>
 
 </div>
 <script>

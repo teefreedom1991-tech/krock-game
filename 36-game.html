@@ -1573,7 +1573,7 @@ function updateAdminCountdownAndHistory() {
     } else {
       histContainer.innerHTML = list.map(h => {
         const item = (typeof ITEMS_36 !== 'undefined') ? ITEMS_36.find(x => x.id === h.itemId) : null;
-        const icon = item ? item.icon : '🎯';
+      const icon = item ? item.icon : '🎯';
         const name = item ? item.name : '';
         return `<span style="background:rgba(15,23,42,0.85); border:1px solid #334155; padding:4px 8px; border-radius:8px; font-size:0.82rem; color:#e2e8f0; white-space:nowrap;">งวด #${h.round} → <strong style="color:#fbbf24;">#${h.itemId} ${icon} ${name}</strong></span>`;
       }).join('');

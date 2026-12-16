@@ -472,12 +472,13 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
     <div style="border-top:2px solid #eee;margin-top:20px;padding-top:12px;"><b style="font-size:14px;color:#3b66b5;">📜 ประวัติรายการตัวเลขของคุณ:</b><div id="lt-my-bills" style="margin-top:8px;"></div></div>
 </div>
 <div id="v-admin" class="box hide" style="max-width:480px !important;width:95% !important;margin:10px auto !important;padding:12px !important;font-size:12px !important;">
-    <h3 style="margin:0;color:#1d4ed8;">ระบบแอดมิน (Admin)</h3>
-    <button type="button" onclick="(async()=>{let f=Number(await db('admin_fund_vip2'))||0;document.getElementById('adm-fund-val').innerText='₩'+f.toLocaleString();if(f>0&&confirm('ยอดกองทุนค่าต๋ง 1% สะสม: ₩'+f.toLocaleString()+'\n\nต้องการกดเคลียร์ยอดกองทุนนี้เป็น ₩0 หรือไม่?')){await db('admin_fund_vip2','PUT',0);document.getElementById('adm-fund-val').innerText='₩0';alert('เคลียร์ยอดกองทุนเรียบร้อย');}})()" style="background:#fef3c7;color:#b45309;border:1px solid #f59e0b;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:bold;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">💰 กองทุน 1%: <span id="adm-fund-val">กดดูยอด</span></button>
-  </div>
-  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-    <button type="button" onclick="localStorage.setItem('krock_active_user','admin');window.open('36-game.html','_blank');" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">🐉 จัดการเกม 36 ตัว (ดูโพยลูกค้า)</button>
-  </div>
+     <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+    <h3 style="margin:0;color:#1d4ed8;font-size:16px;">ระบบแอดมิน (Admin)</h3>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button type="button" onclick="localStorage.setItem('krock_active_user','admin');window.open('36-game.html','_blank');" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:bold;cursor:pointer;">🐉 จัดการ 36 ตัว</button>
+      <button type="button" onclick="(async()=>{let f=Number(await db('admin_fund_vip2'))||0;document.getElementById('adm-fund-val').innerText='₩'+f.toLocaleString();if(f>0&&confirm('ยอดกองทุนค่าต๋ง 1% สะสม: ₩'+f.toLocaleString()+'\n\nต้องการกดเคลียร์ยอดกองทุนนี้เป็น ₩0 หรือไม่?')){await db('admin_fund_vip2','PUT',0);document.getElementById('adm-fund-val').innerText='₩0';alert('เคลียร์ยอดกองทุนเรียบร้อย');}})()" style="background:#fef3c7;color:#b45309;border:1px solid #f59e0b;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:bold;cursor:pointer;">💰 กองทุน 1%: <span id="adm-fund-val">กดดูยอด</span></button>
+    </div>
+  </header>
   <script>setInterval(async()=>{let el=document.getElementById('adm-fund-val');if(el&&!document.getElementById('v-admin').classList.contains('hide')){let f=Number(await db('admin_fund_vip2'))||0;el.innerText='₩'+f.toLocaleString();}},3000);</script>
     <div style="display:flex;gap:5px;margin-bottom:15px;flex-wrap:wrap;"><input id="a-u" placeholder="ชื่อผู้ใช้" style="flex:1;margin:0;min-width:90px;"><input id="a-p" placeholder="รหัสผ่าน" style="flex:1;margin:0;min-width:90px;"><input id="a-b" type="number" value="500000" style="width:90px;margin:0;"><button class="btn green" onclick="addU()">+ สร้าง</button></div>
     <div id="u-list"></div>

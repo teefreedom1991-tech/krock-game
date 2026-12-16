@@ -752,7 +752,7 @@ function getSmartDiceSet() {
       net: evalData.net
     });
     if (state.history.length > 30) state.history.pop();
-  fetch(HILO_FB_URL.replace('game36_data.json','hilo_sys_logs.json'),{method:'POST',body:JSON.stringify({user:activeHiloUser||'guest',time:new Date().toLocaleTimeString('th-TH'),dice:dice.join('-'),sum:evalData.sum,label:labelType,bet:evalData.totalBetPlaced,win:evalData.playerWinTotal,net:evalData.net})}).catch(()=>{});
+  
     // รีเซ็ตกระดานเดิมพัน
     for (let k in bets) bets[k] = 0;
     gamePhase = 'IDLE';
@@ -765,7 +765,7 @@ function getSmartDiceSet() {
     renderHistory();
      updateUI();
  }
-                                                                }
+                                                           
  function updateUI() {
     document.getElementById('playerBalance').innerText = state.playerBalance.toLocaleString();
     const totalBet = getTotalBet();

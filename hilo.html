@@ -683,7 +683,7 @@ function getSmartDiceSet() {
   }
 
   // ระบบ Auto-Shield 50%: จำยอดตั้งต้นของลูกค้า ถ้าเล่นได้กำไรถึง +50% ให้ตัดเข้าโหมดคุมกำไรอัตโนมัติ
- let effectiveMode = (adminHiloMode === 'normal') ? 'random' : (adminHiloMode === 'profit' ? 'formula' : (window.hiloGameMode || 'formula'));
+ let effectiveMode = adminHiloMode === 'normal' ? 'random' : adminHiloMode === 'profit' ? 'formula' : window.hiloGameMode || 'formula';
    
   const curUser = localStorage.getItem('krock_active_user');
   if (curUser && curUser !== 'admin') {
@@ -765,7 +765,7 @@ function getSmartDiceSet() {
     renderHistory();
      updateUI();
  }
-                                                                }                                                          
+                                                                                                                         
  function updateUI() {
     document.getElementById('playerBalance').innerText = state.playerBalance.toLocaleString();
     const totalBet = getTotalBet();

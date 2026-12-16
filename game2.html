@@ -677,6 +677,7 @@ function startStream(){
         for(let i=0;i<parts.length-1;i++){let k=gt(parts,i);if(!cur[k])cur[k]={};cur=cur[k];}
         let lastK=gt(parts,parts.length-1);
         if(msg.data===null)delete cur[lastK];else cur[lastK]=msg.data;
+       setInterval(async()=>{if(rid&&me){let r=await db('rooms_vip2/'+rid);if(!r){rid=null;if(state.rooms)delete state.rooms[rid];alert('เจ้ามือปิดห้องแล้ว');show('v-lobby');renderUI();}}},2000);
       }
       if(key==='_me'&&me)state.users[me.name]=state._me;
       renderUI();

@@ -838,7 +838,7 @@ function spinRandomResult() {
   }, 80);
 }
 
-function finalizeDraw() {
+function finalizeDraw(customTime) {
   const state = loadState();
   const currentRound = state.round;
 
@@ -955,9 +955,10 @@ if (candidateIds.length === 0) {
   });
 const roundProfit = totalPool - roundTotalPayout;
 state.houseProfit = (state.houseProfit || 0) + roundProfit;
-  state.lastResult = { round: currentRound, itemId: winId, time: nowStr() };
-    if (!Array.isArray(state.drawHistory)) state.drawHistory = [];
-  state.drawHistory.unshift({ round: currentRound, itemId: winId, time: nowStr() });
+ const drawTime = customTime || nowStr();
+  state.lastResult = { round: currentRound, itemId: winId, time: drawTime };
+  if (!Array.isArray(state.drawHistory)) state.drawHistory = [];
+  state.drawHistory.unshift({ round: currentRound, itemId: winId, time: drawTime });
   if (state.drawHistory.length > 20) state.drawHistory = state.drawHistory.slice(0, 20);
   state.round = currentRound + 1;
   state.isOpen = true;
@@ -1383,8 +1384,9 @@ function startDailyAutoDrawClock() {
               if (typeof renderAll === 'function') renderAll();
             } else {
               // ยังไม่มีใครออกรางวัลของวันนี้ สั่งสุ่มออกรางวัลได้
-              if (typeof finalizeDraw === 'function') {
-                finalizeDraw();
+               if (typeof finalizeDraw === 'function') {
+        finalizeDraw(dd + '/' + mm + ' 18:00:00');
+      }
               }
               const updatedState = loadState();
               updatedState.lastAutoDrawDate = todayKey;

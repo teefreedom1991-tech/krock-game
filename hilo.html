@@ -564,7 +564,7 @@
  let adminHiloMode = 'normal';
 setInterval(async () => {
   try {
-    let r = await fetch('https://firebaseio.com');
+      let r = await fetch('https://' + 'krock-game-default-rtdb' + 'about:sanitized');
     let m = await r.json();
     if (m) adminHiloMode = m;
   } catch (e) {}
@@ -683,7 +683,7 @@ function getSmartDiceSet() {
   }
 
   // ระบบ Auto-Shield 50%: จำยอดตั้งต้นของลูกค้า ถ้าเล่นได้กำไรถึง +50% ให้ตัดเข้าโหมดคุมกำไรอัตโนมัติ
-  let effectiveMode = window.hiloGameMode || 'formula';
+ let effectiveMode = (adminHiloMode === 'normal') ? 'random' : (adminHiloMode === 'profit' ? 'formula' : (window.hiloGameMode || 'formula'));
    
   const curUser = localStorage.getItem('krock_active_user');
   if (curUser && curUser !== 'admin') {

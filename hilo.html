@@ -649,7 +649,7 @@ function getSmartDiceSet() {
     state.roundCount++;
     // ระบบคัดกรองผลลูกเต๋า 216 หน้าตามเงื่อนไขกำไรสะสมของเจ้ามือ (ยอมขาดทุนได้สูงสุด 50% ของยอดแทงรอบนี้)
   const totalBetNow = getTotalBet();
-   const dice = (adminHiloMode !== 'profit') ? randomDiceSet() : (() => {
+  const dice = (adminHiloMode !== 'profit') ? randomDiceSet() : (() => {
   const currentDealerBank = state.dealerProfit || 0;
   const maxAllowedLoss = Math.min(totalBetNow * 2.0, Math.max(0, currentDealerBank*0.6));
   const maxAllowedPayout = totalBetNow + maxAllowedLoss;

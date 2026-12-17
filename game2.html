@@ -966,11 +966,16 @@ function closeExtGame() {
   }, 200);
 })();
 
-// จัดเรียงปุ่มเกมทั้งหมด 6 ปุ่ม แบ่งซ้าย 3 ปุ่ม / ขวา 3 ปุ่ม เท่ากันเป๊ะ
+// จัดเรียงปุ่มเกมทั้งหมด 6 ปุ่ม แบ่งซ้าย 3 ปุ่ม / ขวา 3 ปุ่ม และจัดกล่องกึ่งกลางจอ
 window.addEventListener('DOMContentLoaded', function() {
   setTimeout(function() {
-    const topmangkorn = document.querySelector('header a[href="36-game.html"], nav a[href="36-game.html"]');
-    const tophilo = document.querySelector('header a[href="hilo.html"], nav a[href="hilo.html"]');
+    const appEl = document.getElementById('v-app');
+    if (appEl) {
+      appEl.style.marginLeft = 'auto';
+      appEl.style.marginRight = 'auto';
+    }
+    const topmangkorn = document.querySelector('a[href*="36-game.html"], button[onclick*="36-game.html"]');
+    const tophilo = document.querySelector('a[href*="hilo.html"], button[onclick*="hilo.html"]');
     const lobby = document.getElementById('v-lobby');
     if (!lobby) return;
 

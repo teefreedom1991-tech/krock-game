@@ -1680,31 +1680,32 @@ setInterval(updateAdminCountdownAndHistory, 1000);
   const cParam = params.get('c');
   const credit = cParam !== null ? Number(cParam) : Number(sso.credit);
 
-  setTimeout(function() {
-    if (u && !isNaN(credit) && typeof loadState === 'function') {
-      initialSynced = true;
-      const st = loadState();
-      if (st) {
-        if (!st.users) st.users = {};
-        if (!st.users[u]) st.users[u] = { password: 'sso', role: 'player', credit: 0 };
-        st.users[u].credit = credit;
-        if (typeof currentUser !== 'undefined') currentUser = u;
-        if (typeof activeUser !== 'undefined') activeUser = u;
-        localStorage.setItem('krock_active_user', u);
-        lastPushedCredit = credit;
-         const authEl = document.getElementById('authScreen');
-        const appEl = document.getElementById('appScreen');
-        const playerEl = document.getElementById('playerView');
-        if (authEl) authEl.classList.add('hidden');
-        if (appEl) appEl.classList.remove('hidden');
-        if (playerEl) playerEl.classList.remove('hidden');
-        if (typeof saveState === 'function') saveState(st);
-        if (typeof pushGame36ToCloud === 'function') pushGame36ToCloud(st);
-        if (typeof renderAll === 'function') renderAll();
-      }
-    }
-  }, 500);
-
+  let ssoTries = 0;
+  const ssoTimer = setInterval(function() {
+    ssoTries++;
+    if (u && !isNaN(credit) && typeof loadState === 'function') {
+      initialSynced = true;
+      const st = loadState();
+      if (st) {
+        if (!st.users) st.users = {};
+        if (!st.users[u]) st.users[u] = { password: 'sso', role: 'player', credit: 0 };
+        st.users[u].credit = credit;
+        if (typeof currentUser !== 'undefined') currentUser = u;
+        if (typeof activeUser !== 'undefined') activeUser = u;
+        localStorage.setItem('krock_active_user', u);
+        lastPushedCredit = credit;
+        const authEl = document.getElementById('authScreen');
+        const appEl = document.getElementById('appScreen');
+        const playerEl = document.getElementById('playerView');
+        if (authEl) { authEl.classList.add('hidden'); authEl.style.setProperty('display', 'none', 'important'); }
+        if (appEl) { appEl.classList.remove('hidden'); appEl.style.display = ''; }
+        if (playerEl) { playerEl.classList.remove('hidden'); playerEl.style.display = ''; }
+        if (typeof saveState === 'function') saveState(st);
+        if (typeof renderAll === 'function') renderAll();
+      }
+    }
+    if (ssoTries >= 6) clearInterval(ssoTimer);
+  }, 300);
   setInterval(function() {
     if (!u || typeof loadState !== 'function') return;
     const st = loadState();

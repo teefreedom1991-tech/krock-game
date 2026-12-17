@@ -1712,7 +1712,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-      const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
+       const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
     let lastKnown36 = null;
     async function checkHubBal36() {
       const u36 = activeU36 || new URLSearchParams(location.search).get('u') || localStorage.getItem('krock_active_user') || '';
@@ -1722,7 +1722,31 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         const st = typeof loadState === 'function' ? loadState() : null;
         const localBal = (st && st.users && st.users[u36] && typeof st.users[u36].credit === 'number') ? st.users[u36].credit : null;
 
-        if (lastKnown36 !== null && localBal !== null && localBal !== lastKnown36) {
+        if (lastKnown36 === null) {
+          const res = await fetch(vipUrl + '?t=' + Date.now());
+          const val = await res.json();
+          if (val !== null && !isNaN(Number(val))) {
+            const hubBal = Number(val);
+            lastKnown36 = hubBal;
+            if (st) {
+              if (!st.users) st.users = {};
+              if (!st.users[u36]) st.users[u36] = { password: 'sso', role: 'player', credit: hubBal };
+              st.users[u36].credit = hubBal;
+              if (typeof lastPushedCredit !== 'undefined') lastPushedCredit = hubBal;
+              if (typeof initialSynced !== 'undefined') initialSynced = true;
+              if (typeof savestate === 'function') savestate(st);
+            }
+            document.querySelectorAll('*').forEach(el => {
+              if (el.children.length === 0 && el.textContent && el.textContent.includes('เครดิต:')) {
+                el.textContent = 'เครดิต: ' + hubBal.toLocaleString() + ' ฿';
+              }
+            });
+            if (typeof renderAll === 'function') renderAll();
+          }
+          return;
+        }
+
+        if (localBal !== null && localBal !== lastKnown36) {
           await fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(localBal) });
           lastKnown36 = localBal;
           return;
@@ -1731,31 +1755,26 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         const res = await fetch(vipUrl + '?t=' + Date.now());
         const val = await res.json();
         if (val !== null && !isNaN(Number(val))) {
-          const remBal = Number(val);
-          lastKnown36 = remBal;
-          if (st) {
-            if (!st.users) st.users = {};
-            if (!st.users[u36]) st.users[u36] = { password: 'sso', role: 'player', credit: remBal };
-            if (Number(st.users[u36].credit) !== remBal) {
-              st.users[u36].credit = remBal;
-              if (typeof lastPushedCredit !== 'undefined') lastPushedCredit = remBal;
-              if (typeof initialSynced !== 'undefined') initialSynced = true;
+          const hubBal = Number(val);
+          if (hubBal !== lastKnown36) {
+            lastKnown36 = hubBal;
+            if (st && st.users && st.users[u36]) {
+              st.users[u36].credit = hubBal;
+              if (typeof lastPushedCredit !== 'undefined') lastPushedCredit = hubBal;
               if (typeof savestate === 'function') savestate(st);
             }
+            document.querySelectorAll('*').forEach(el => {
+              if (el.children.length === 0 && el.textContent && el.textContent.includes('เครดิต:')) {
+                el.textContent = 'เครดิต: ' + hubBal.toLocaleString() + ' ฿';
+              }
+            });
+            if (typeof renderAll === 'function') renderAll();
           }
-          document.querySelectorAll('*').forEach(el => {
-            if (el.children.length === 0 && el.textContent && el.textContent.includes('เครดิต:')) {
-              const targetText = 'เครดิต: ' + remBal.toLocaleString() + ' ฿';
-              if (el.textContent.trim() !== targetText) el.textContent = targetText;
-            }
-          });
-          if (typeof renderAll === 'function') renderAll();
         }
       } catch (e) {}
     }
     checkHubBal36();
     setInterval(checkHubBal36, 1500);
-
   
 
 

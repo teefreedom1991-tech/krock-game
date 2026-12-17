@@ -1022,10 +1022,12 @@ document.addEventListener('click', function(e) {
     }, 800);
   }
 })();
+
 setInterval(() => {
   const navR = document.getElementById('nav-r');
   const navT = document.getElementById('nav-t');
   const adm = document.getElementById('v-admin');
+  const lob = document.getElementById('v-lobby');
   const loginBox = document.getElementById('v-login');
   const mainEl = document.querySelector('main');
   const isLoggedOut = !navR || navR.classList.contains('hide') || getComputedStyle(navR).display === 'none';
@@ -1035,6 +1037,7 @@ setInterval(() => {
 
   if (isLoggedOut) {
     if (adm) { adm.classList.add('hide'); adm.style.setProperty('display', 'none', 'important'); }
+    if (lob) { lob.classList.add('hide'); lob.style.setProperty('display', 'none', 'important'); }
     if (mainEl) {
       mainEl.style.setProperty('display', 'flex', 'important');
       mainEl.style.setProperty('justify-content', 'center', 'important');
@@ -1050,12 +1053,28 @@ setInterval(() => {
     }
   } else if (navT && navT.textContent.includes('Admin') && adm) {
     if (mainEl) mainEl.style.setProperty('display', 'none', 'important');
+    if (lob) { lob.classList.add('hide'); lob.style.setProperty('display', 'none', 'important'); }
     if (adm.parentElement !== document.body) document.body.appendChild(adm);
     adm.classList.remove('hide');
     adm.style.setProperty('display', 'block', 'important');
     adm.style.setProperty('position', 'relative', 'important');
     adm.style.setProperty('z-index', '999', 'important');
     adm.style.setProperty('margin', '80px auto 20px auto', 'important');
+  } else if (lob) {
+    if (mainEl) mainEl.style.setProperty('display', 'none', 'important');
+    if (adm) { adm.classList.add('hide'); adm.style.setProperty('display', 'none', 'important'); }
+    const otherOpen = ['v-game', 'v-pok', 'v-hilo', 'v-lotto'].some(id => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hide');
+    });
+    if (!otherOpen) {
+      if (lob.parentElement !== document.body) document.body.appendChild(lob);
+      lob.classList.remove('hide');
+      lob.style.setProperty('display', 'block', 'important');
+      lob.style.setProperty('position', 'relative', 'important');
+      lob.style.setProperty('z-index', '999', 'important');
+      lob.style.setProperty('margin', '80px auto 20px auto', 'important');
+    }
   }
 }, 300);
 </script>

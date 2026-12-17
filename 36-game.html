@@ -1716,11 +1716,11 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     let lastKnown36 = null;
 
     async function checkHubBal36() {
+        const ssoObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
       const urlU = new URLSearchParams(location.search).get('u');
-      if (urlU) localStorage.setItem('krock_active_user', urlU);
-      const u36 = urlU || localStorage.getItem('krock_active_user') || (typeof currentUser !== 'undefined' ? currentUser : '') || (typeof activeUser !== 'undefined' ? activeUser : '');
+      const u36 = urlU || ssoObj.username || localStorage.getItem('krock_active_user') || (typeof currentUser !== 'undefined' ? currentUser : '') || '';
       if (!u36) return;
-
+      if (!ssoObj.username) localStorage.setItem('krock_sso_user', JSON.stringify({ username: u36, credit: ssoObj.credit || 0 }));
       try {
         const vipUrl = basefb36 + '/users_vip2/' + encodeURIComponent(u36) + '/bal.json';
         const st = typeof loadState === 'function' ? loadState() : null;

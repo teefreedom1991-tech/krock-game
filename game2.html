@@ -938,7 +938,7 @@ function closeExtGame() {
 
 // ล็อกอินอัตโนมัติเมื่อกดปุ่ม 🏠 หน้าหลัก / 🚪 ออกห้อง กลับมาจากไฮโลหรือเกม 36 ตัว
 (function autoReturnLobby() {
-  const retUser = new URLSearchParams(window.location.search).get('u') || localStorage.getItem('krock_active_user');
+   const retUser = new URLSearchParams(window.location.search).get('u');
   if (!retUser) return;
   localStorage.setItem('krock_active_user', retUser);
 

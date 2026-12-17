@@ -1707,13 +1707,11 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     }
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
-  // ดึงยอดเครดิตล่าสุดจาก Firebase ของหน้าหลักมาอัปเดตในเกม 36 ตัวทันที
+   // ดึงยอดเครดิตล่าสุดจาก Firebase ของหน้าหลักมาอัปเดตในเกม 36 ตัวทันที
   (function pullLatestHubCredit() {
     const activeU = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
     if (!activeU) return;
-    const baseFb = (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL)
-      ? FB_GAME36_URL.replace(/\/[^\/]+\.json$/, '')
-      : ['https://', 'krock-game-default-rtdb', '.firebaseio', '.com'].join('');
+    const baseFb = ['https://', 'krock-game-default-rtdb', '.firebaseio', '.com'].join('');
 
     async function checkHubBal() {
       try {
@@ -1724,6 +1722,8 @@ setInterval(updateAdminCountdownAndHistory, 1000);
           const st = loadState();
           if (st && st.users && st.users[activeU] && Number(st.users[activeU].credit) !== remBal) {
             st.users[activeU].credit = remBal;
+            if (typeof lastPushedCredit !== 'undefined') lastPushedCredit = remBal;
+            if (typeof initialSynced !== 'undefined') initialSynced = true;
             if (typeof saveState === 'function') saveState(st);
             if (typeof renderAll === 'function') renderAll();
           }
@@ -1731,7 +1731,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       } catch (e) {}
     }
     checkHubBal();
-    setInterval(checkHubBal, 2500);
+    setInterval(checkHubBal, 2000);
   })();
 
   // วางปุ่ม 🏠 หน้าหลัก ต่อท้ายป้ายเครดิต (ไม่ลอยบังข้อความบนมือถือ)

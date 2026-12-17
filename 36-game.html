@@ -1707,23 +1707,24 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
  // ซิงค์เครดิตสองทางกับ Firebase (หักเงินตอนซื้อโพยจริง + อัปเดตเมื่อแอดมินเติม/ลดเครดิต)
-  let lastLocalCredit = null;
+let lastLocalCredit = null;
   let lastRemoteCredit = null;
   const FB_URL = "https://" + "krock-game-default-rtdb" + ".firebaseio.com" + "/users_vip2";
 
   setInterval(async function() {
-    if (!u || typeof loadState !== 'function') return;
+    const activeU = u || localStorage.getItem('krock_active_user') || '';
+    if (!activeU || typeof loadState !== 'function') return;
     const st = loadState();
-    if (!st || !st.users || !st.users[u]) return;
-    const localCur = Number(st.users[u].credit);
+    if (!st || !st.users || !st.users[activeU]) return;
+    const localCur = Number(st.users[activeU].credit);
     if (isNaN(localCur)) return;
 
-    // 1. หากมีการซื้อโพย/หักเงินในเกม 36 ตัว (ยอดในเกมเปลี่ยนไปจากรอบก่อน) -> ส่งยอดใหม่ขึ้น Firebase ทันที
+    // 1. หากมีการซื้อโพย/หักเงินในเกม 36 ตัว -> ส่งยอดใหม่ขึ้น Firebase ทันที
     if (lastLocalCredit !== null && localCur !== lastLocalCredit) {
       lastLocalCredit = localCur;
       lastRemoteCredit = localCur;
       try {
-        await fetch(`${FB_URL}/${encodeURIComponent(u)}/bal.json`, {
+        await fetch(`${FB_URL}/${encodeURIComponent(activeU)}/bal.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(localCur)
@@ -1731,7 +1732,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       } catch (e) {}
       return;
     }
-    lastLocalCredit = localCur;
+    if (lastLocalCredit === null) lastLocalCredit = localCur;
 
     // 2. ตรวจสอบยอดจาก Firebase เผื่อมีการเติมเงินหรือเล่นเกมอื่นจากหน้าหลัก
     try {

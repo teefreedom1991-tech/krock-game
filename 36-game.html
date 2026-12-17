@@ -1712,7 +1712,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-   const basefb36 = 'https://firebaseio.com';
+     const basefb36 = 'https://firebaseio.com';
     let lastKnown36 = null;
     async function checkHubBal36() {
       const u36 = activeU36 || new URLSearchParams(location.search).get('u') || localStorage.getItem('krock_active_user') || '';

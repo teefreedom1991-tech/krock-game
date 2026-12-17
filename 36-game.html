@@ -1706,28 +1706,78 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     }
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
-  setInterval(function() {
-    if (!u || typeof loadState !== 'function') return;
-    const st = loadState();
-    if (st && st.users && st.users[u]) {
-      const cur = Number(st.users[u].credit);
-      if (!isNaN(cur) && cur !== lastPushedCredit) {
-        updateMainHubCredit(u, cur);
-      }
-    }
-  }, 600);
- // ปุ่ม 🏠 หน้าหลัก ไว้ตรงกลางด้านบน (ไม่บังเครดิต) และแก้แถบปุ่มเพิ่มลงโพยไม่ให้ซ้อนทับ
+ // ซิงค์เครดิตสองทางกับ Firebase (หักเงินตอนซื้อโพยจริง + อัปเดตเมื่อแอดมินเติม/ลดเครดิต)
+  let lastLocalCredit = null;
+  let lastRemoteCredit = null;
+  const FB_URL = "https://firebasedatabase.app";
+
+  setInterval(async function() {
+    if (!u || typeof loadState !== 'function') return;
+    const st = loadState();
+    if (!st || !st.users || !st.users[u]) return;
+    const localCur = Number(st.users[u].credit);
+    if (isNaN(localCur)) return;
+
+    // 1. หากมีการซื้อโพย/หักเงินในเกม 36 ตัว (ยอดในเกมเปลี่ยนไปจากรอบก่อน) -> ส่งยอดใหม่ขึ้น Firebase ทันที
+    if (lastLocalCredit !== null && localCur !== lastLocalCredit) {
+      lastLocalCredit = localCur;
+      lastRemoteCredit = localCur;
+      try {
+        await fetch(`${FB_URL}/${encodeURIComponent(u)}/bal.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(localCur)
+        });
+      } catch (e) {}
+      return;
+    }
+    lastLocalCredit = localCur;
+
+    // 2. ตรวจสอบยอดจาก Firebase เผื่อมีการเติมเงินหรือเล่นเกมอื่นจากหน้าหลัก
+    try {
+      const res = await fetch(`${FB_URL}/${encodeURIComponent(u)}/bal.json`);
+      const remoteVal = await res.json();
+      if (remoteVal !== null && !isNaN(Number(remoteVal))) {
+        const remCur = Number(remoteVal);
+        if (lastRemoteCredit === null) lastRemoteCredit = remCur;
+        if (remCur !== lastRemoteCredit && remCur !== localCur) {
+          lastRemoteCredit = remCur;
+          lastLocalCredit = remCur;
+          if (typeof updateMainHubCredit === 'function') {
+            updateMainHubCredit(u, remCur);
+          } else {
+            st.users[u].credit = remCur;
+            if (typeof saveState === 'function') saveState(st);
+            if (typeof renderAll === 'function') renderAll();
+          }
+        }
+      }
+    } catch (e) {}
+  }, 800);
+
+  // วางปุ่ม 🏠 หน้าหลัก ต่อท้ายป้ายเครดิต (ไม่ลอยบังข้อความบนมือถือ)
   if (!document.getElementById('btn-home-36')) {
     const homeBtn = document.createElement('button');
     homeBtn.id = 'btn-home-36';
     homeBtn.type = 'button';
     homeBtn.innerHTML = '🏠 หน้าหลัก';
-    homeBtn.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;background:#dc2626;color:#fff;border:none;cursor:pointer;padding:5px 14px;border-radius:8px;font-size:13px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,0.4);white-space:nowrap;';
+    homeBtn.style.cssText = 'background:#dc2626;color:#fff;border:none;cursor:pointer;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:bold;box-shadow:0 2px 6px rgba(0,0,0,0.35);white-space:nowrap;margin-left:8px;vertical-align:middle;';
     homeBtn.onclick = function() {
       const targetUser = u || localStorage.getItem('krock_active_user') || '';
       window.location.href = 'game2.html' + (targetUser ? '?u=' + encodeURIComponent(targetUser) : '');
     };
-    document.body.appendChild(homeBtn);
+    const creditBadge = Array.from(document.querySelectorAll('div, span')).find(el => el.textContent.includes('เครดิต:') && el.children.length <= 2);
+    if (creditBadge && creditBadge.parentElement) {
+      creditBadge.parentElement.style.display = 'flex';
+      creditBadge.parentElement.style.alignItems = 'center';
+      creditBadge.parentElement.style.flexWrap = 'wrap';
+      creditBadge.parentElement.style.gap = '6px';
+      creditBadge.insertAdjacentElement('afterend', homeBtn);
+    } else {
+      homeBtn.style.cssText += 'position:fixed;bottom:14px;right:14px;z-index:9999;';
+      document.body.appendChild(homeBtn);
+    }
+  }
   }
 
 })();

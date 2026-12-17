@@ -367,9 +367,9 @@ header a[href*="36-game"], header button[onclick*="36-game"] { display: none !im
 
   <div id="v-lobby" class="box hide">
     <div class="credit">เครดิตคงเหลือของ <b id="l-name"></b><br><b style="color:#3b66b5;font-size:24px;">₩<span id="l-bal">0</span></b><br><button class="btn" style="background:#fee2e2;color:#dc2626 !important;border:1px solid #fca5a5;font-weight:bold;padding:4px 10px;font-size:12px;margin-top:6px;" onclick="chMyPass()">🔑 เปลี่ยนรหัสผ่าน</button></div>
-    <div style="margin-bottom:15px;">
+    <div style="margin-bottom:15px; width:100%; clear:both;">
         <input id="r-bet" type="number" value="10000" placeholder="ใส่ยอดเดิมพัน" style="margin-bottom:8px; color:#ff4d4d !important; -webkit-text-fill-color:#ff4d4d !important; font-weight:900; font-size:18px; text-align:center;">
-     <div id="game-grid-box">
+   <div id="game-grid-box" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; clear:both;">
           <button class="btn green" style="width:100%;margin:0;padding:12px 6px;font-size:13px;" onclick="mkRoom('rps')">+ เป่ายิ้งฉุบ</button>
           <button class="btn purple" style="width:100%;margin:0;padding:12px 6px;font-size:13px;" onclick="mkRoom('pok')">+ ป๊อกเด้ง</button>
           <button class="btn amber" style="width:100%;margin:0;padding:12px 6px;font-size:13px;" onclick="mkRoom('hilo')">+ ไฮโล</button>

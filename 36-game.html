@@ -1729,10 +1729,33 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     };
     document.body.appendChild(homeBtn);
   }
-  const fixStyle = document.createElement('style');
+ const fixStyle = document.createElement('style');
   fixStyle.textContent = `
-    #addBetBtn, #playerView button[onclick*="add"] { position: relative !important; z-index: 2 !important; width: 100% !important; margin-bottom: 6px !important; display: block !important; }
-    #playerView .bet-info, #playerView [style*="background:#eab308"], #playerView [style*="background: #eab308"] { position: static !important; width: 100% !important; display: block !important; text-align: center !important; margin-top: 4px !important; box-sizing: border-box !important; }
+    #playerView .card > div, #playerView [id*="slip"] > div, #playerView [class*="slip"] > div {
+      position: static !important;
+      height: auto !important;
+      line-height: 1.5 !important;
+    }
+    #playerView input[type="number"], #playerView input[type="text"], #betAmount, #amountInput {
+      position: static !important;
+      display: block !important;
+      width: 100% !important;
+      margin: 10px 0 8px 0 !important;
+      box-sizing: border-box !important;
+    }
+    #addBetBtn, #playerView button[onclick*="add"], #playerView button[onclick*="Add"] {
+      position: static !important;
+      display: block !important;
+      width: 100% !important;
+      margin: 8px 0 10px 0 !important;
+      box-sizing: border-box !important;
+    }
+    #playerView span, #playerView label {
+      position: static !important;
+      display: inline-block !important;
+      margin-right: 8px !important;
+      margin-bottom: 4px !important;
+    }
   `;
   document.head.appendChild(fixStyle);
 })();

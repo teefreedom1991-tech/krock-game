@@ -1709,7 +1709,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
  // ซิงค์เครดิตสองทางกับ Firebase (หักเงินตอนซื้อโพยจริง + อัปเดตเมื่อแอดมินเติม/ลดเครดิต)
   let lastLocalCredit = null;
   let lastRemoteCredit = null;
-  const FB_URL = "https://firebasedatabase.app";
+   const FB_URL = "https://firebasedatabase.app";
 
   setInterval(async function() {
     if (!u || typeof loadState !== 'function') return;

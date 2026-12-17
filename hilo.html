@@ -977,10 +977,15 @@ async function syncHiloAllFromCloud() {
     const bankRes = await fetch(HILO_BANK_URL);
     const bankData = await bankRes.json();
     if (bankData && typeof bankData.dealerProfit === 'number') {
-        if (bankData.gameMode && window.hiloGameMode !== bankData.gameMode) {
-        window.hiloGameMode = bankData.gameMode;
-        updateModeBtnUI();
-      }
+        try {
+          const modeUrl = HILO_FB_URL.replace(/\/[^\/]+\.json$/, '/users_vip2/_sys/hilo_mode.json?t=' + Date.now());
+          const modeRes = await fetch(modeUrl);
+          const sysMode = await modeRes.json();
+          if ((sysMode === 'random' || sysMode === 'formula') && window.hiloGameMode !== sysMode) {
+            window.hiloGameMode = sysMode;
+            if (typeof updateModeBtnUI === 'function') updateModeBtnUI();
+          }
+        } catch (e) {}
       if (state.dealerProfit !== bankData.dealerProfit) {
         state.dealerProfit = bankData.dealerProfit;
         lastSyncedBank = bankData.dealerProfit;

@@ -1714,6 +1714,8 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
      const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
     let lastKnown36 = null;
+    window.syncFromFirebase = async function() {};
+    window.saveToFirebase = async function() {};
 
     async function checkHubBal36() {
       const mU = window.location.href.match(/[?&]u=([^&]+)/);
@@ -1725,11 +1727,17 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       try {
         const vipUrl = basefb36 + '/users_vip2/' + encodeURIComponent(u36) + '/bal.json';
         const st = typeof loadState === 'function' ? loadState() : null;
-        if (st && st.users && st.users[u36]) {
+        if (st) {
+          if (!st.users) st.users = {};
+          if (!st.users[u36]) st.users[u36] = { password: 'sso', role: 'player', credit: 0 };
+          if (typeof currentUser !== 'undefined') currentUser = u36;
+          if (typeof activeUser !== 'undefined') activeUser = u36;
+
           const curLocal = Number(st.users[u36].credit);
-          if (lastKnown36 !== null && curLocal !== lastKnown36 && curLocal > 0) {
+          if (lastKnown36 !== null && curLocal !== lastKnown36 && curLocal >= 0) {
             await fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(curLocal) });
             lastKnown36 = curLocal;
+            applyNavCredit36(curLocal);
             return;
           }
         }
@@ -1739,24 +1747,25 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         if (val !== null && !isNaN(Number(val))) {
           const hubBal = Number(val);
           lastKnown36 = hubBal;
-          if (st) {
-            if (!st.users) st.users = {};
-            if (!st.users[u36]) st.users[u36] = { password: 'sso', role: 'player', credit: hubBal };
-            st.users[u36].credit = hubBal;
-            if (typeof savestate === 'function') savestate(st);
-          }
-          const navCredEl = document.getElementById('navCredit');
-          if (navCredEl) navCredEl.textContent = hubBal.toLocaleString();
-          document.querySelectorAll('.credit-box').forEach(box => {
-            if (box.textContent.includes('เครดิต:')) {
-              box.innerHTML = 'เครดิต: <span id="navCredit">' + hubBal.toLocaleString() + '</span> ฿';
+          if (st && st.users && st.users[u36]) {
+            if (Number(st.users[u36].credit) !== hubBal) {
+              st.users[u36].credit = hubBal;
+              if (typeof savestate === 'function') savestate(st);
             }
-          });
+          }
+          applyNavCredit36(hubBal);
         }
       } catch (e) {}
     }
+
+    function applyNavCredit36(bal) {
+      const formatted = Number(bal).toLocaleString();
+      const navCredEl = document.getElementById('navCredit');
+      if (navCredEl && navCredEl.textContent !== formatted) navCredEl.textContent = formatted;
+    }
+
     checkHubBal36();
-    setInterval(checkHubBal36, 1500);
+    setInterval(checkHubBal36, 500);
 })();
 </script>
 </body>

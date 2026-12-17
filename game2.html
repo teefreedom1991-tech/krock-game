@@ -1030,6 +1030,9 @@ setInterval(() => {
   const mainEl = document.querySelector('main');
   const isLoggedOut = !navR || navR.classList.contains('hide') || getComputedStyle(navR).display === 'none';
 
+  document.body.style.setProperty('display', 'block', 'important');
+  document.body.style.setProperty('width', '100%', 'important');
+
   if (isLoggedOut) {
     if (adm) { adm.classList.add('hide'); adm.style.setProperty('display', 'none', 'important'); }
     if (mainEl) {
@@ -1037,11 +1040,13 @@ setInterval(() => {
       mainEl.style.setProperty('justify-content', 'center', 'important');
       mainEl.style.setProperty('align-items', 'center', 'important');
       mainEl.style.setProperty('width', '100%', 'important');
+      mainEl.style.setProperty('min-height', '100vh', 'important');
+      if (loginBox && loginBox.parentElement !== mainEl) mainEl.appendChild(loginBox);
     }
     if (loginBox) {
       loginBox.classList.remove('hide');
       loginBox.style.setProperty('display', 'block', 'important');
-      loginBox.style.setProperty('margin', '80px auto 20px auto', 'important');
+      loginBox.style.setProperty('margin', '60px auto 20px auto', 'important');
     }
   } else if (navT && navT.textContent.includes('Admin') && adm) {
     if (mainEl) mainEl.style.setProperty('display', 'none', 'important');

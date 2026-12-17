@@ -977,10 +977,15 @@ function closeExtGame() {
 })();
 // จัดเรียงปุ่มเกมทั้งหมด 6 ปุ่ม แบ่งซ้าย 3 ปุ่ม / ขวา 3 ปุ่ม และจัดกล่องกึ่งกลางจอ
 window.addEventListener('DOMContentLoaded', function() {
-  setTimeout(function() {
-    const appEl = document.getElementById('v-app');
-    if (appEl) {
-      appEl.style.cssText += '; margin: 0 auto !important; display: block !important; float: none !important;';
+   try {
+          const modeUrl = HILO_FB_URL.replace('game36_data.json', 'users_vip2/_sys/hilo_mode.json?t=' + Date.now());
+          const modeRes = await fetch(modeUrl);
+          const sysMode = await modeRes.json();
+          if ((sysMode === 'random' || sysMode === 'formula') && window.hiloGameMode !== sysMode) {
+            window.hiloGameMode = sysMode;
+            if (typeof updateModeBtnUI === 'function') updateModeBtnUI();
+          }
+        } catch (e) {}
       if (appEl.parentElement) {
         appEl.parentElement.style.cssText += '; display: flex !important; flex-direction: column !important; align-items: center !important; width: 100% !important;';
       }

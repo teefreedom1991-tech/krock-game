@@ -1712,8 +1712,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-  const baseFb36 = (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) ? FB_GAME36_URL.replace(/\/[^\/]+\.json$/, '') : '';
-
+  const basefb36 = 'https://firebaseio.com';
   async function checkHubBal36() {
     if (!activeU36 || !baseFb36 || typeof loadState !== 'function') return;
     try {

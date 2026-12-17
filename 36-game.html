@@ -1727,19 +1727,18 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       if (!u36) return;
       localStorage.setItem('krock_active_user', u36);
 
-      try {
+         try {
         const vipUrl = basefb36 + '/users_vip2/' + encodeURIComponent(u36) + '/bal.json';
-        const st = typeof loadState === 'function' ? loadState() : null;
-        if (st) {
-          if (!st.users) st.users = {};
-          if (!st.users[u36]) st.users[u36] = { password: 'sso', role: 'player', credit: 0 };
+        if (typeof state !== 'undefined' && state) {
+          if (!state.users) state.users = {};
+          if (!state.users[u36]) state.users[u36] = { password: 'sso', role: 'player', credit: 0 };
           if (typeof currentUser !== 'undefined') currentUser = u36;
           if (typeof activeUser !== 'undefined') activeUser = u36;
         }
 
-        const curLocal = (st && st.users && st.users[u36]) ? Number(st.users[u36].credit) : 0;
+        const curLocal = (typeof state !== 'undefined' && state && state.users && state.users[u36]) ? Number(state.users[u36].credit) : 0;
 
-        if (readyToPush36 && lastKnown36 !== null && curLocal !== lastKnown36 && curLocal > 0) {
+        if (readyToPush36 && lastKnown36 !== null && curLocal !== lastKnown36 && curLocal >= 0) {
           await fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(curLocal) });
           lastKnown36 = curLocal;
           forcePaintCredit36(curLocal);
@@ -1751,18 +1750,16 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         if (val !== null && !isNaN(Number(val))) {
           const hubBal = Number(val);
           lastKnown36 = hubBal;
-          if (st && st.users && st.users[u36]) {
-            if (Number(st.users[u36].credit) !== hubBal) {
-              st.users[u36].credit = hubBal;
-              if (typeof saveState === 'function') saveState(st);
-              if (typeof savestate === 'function') savestate(st);
+          if (typeof state !== 'undefined' && state && state.users && state.users[u36]) {
+            if (Number(state.users[u36].credit) !== hubBal) {
+              state.users[u36].credit = hubBal;
+              if (typeof saveState === 'function') saveState(state);
             }
           }
           readyToPush36 = true;
           forcePaintCredit36(hubBal);
         }
       } catch (e) {}
-    }
 
     function forcePaintCredit36(bal) {
       const formatted = Number(bal).toLocaleString();

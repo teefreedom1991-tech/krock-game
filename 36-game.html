@@ -1707,7 +1707,32 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     }
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
- 
+  // ดึงยอดเครดิตล่าสุดจาก Firebase ของหน้าหลักมาอัปเดตในเกม 36 ตัวทันที
+  (function pullLatestHubCredit() {
+    const activeU = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
+    if (!activeU) return;
+    const baseFb = (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL)
+      ? FB_GAME36_URL.replace(/\/[^\/]+\.json$/, '')
+      : ['https://', 'krock-game-default-rtdb', '.firebaseio', '.com'].join('');
+
+    async function checkHubBal() {
+      try {
+        const res = await fetch(baseFb + '/users_vip2/' + encodeURIComponent(activeU) + '/bal.json');
+        const val = await res.json();
+        if (val !== null && !isNaN(Number(val)) && typeof loadState === 'function') {
+          const remBal = Number(val);
+          const st = loadState();
+          if (st && st.users && st.users[activeU] && Number(st.users[activeU].credit) !== remBal) {
+            st.users[activeU].credit = remBal;
+            if (typeof saveState === 'function') saveState(st);
+            if (typeof renderAll === 'function') renderAll();
+          }
+        }
+      } catch (e) {}
+    }
+    checkHubBal();
+    setInterval(checkHubBal, 2500);
+  })();
 
   // วางปุ่ม 🏠 หน้าหลัก ต่อท้ายป้ายเครดิต (ไม่ลอยบังข้อความบนมือถือ)
   if (!document.getElementById('btn-home-36')) {

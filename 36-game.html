@@ -1712,13 +1712,9 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-      const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
+       const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
     let lastKnown36 = null;
     let readyToPush36 = false;
-    window.syncFromFirebase = async function() {};
-    window.saveToFirebase = async function() {};
-
-   
 
     async function checkHubBal36() {
       const mU = window.location.href.match(/[?&]u=([^&]+)/);
@@ -1727,7 +1723,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       if (!u36) return;
       localStorage.setItem('krock_active_user', u36);
 
-         try {
+      try {
         const vipUrl = basefb36 + '/users_vip2/' + encodeURIComponent(u36) + '/bal.json';
         if (typeof state !== 'undefined' && state) {
           if (!state.users) state.users = {};
@@ -1760,6 +1756,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
           forcePaintCredit36(hubBal);
         }
       } catch (e) {}
+    }
 
     function forcePaintCredit36(bal) {
       const formatted = Number(bal).toLocaleString();
@@ -1775,7 +1772,6 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     checkHubBal36();
     setInterval(checkHubBal36, 1000);
     setInterval(() => { if (lastKnown36 !== null) forcePaintCredit36(lastKnown36); }, 100);
-})();
 </script>
 </body>
 </html>

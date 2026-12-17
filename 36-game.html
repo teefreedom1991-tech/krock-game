@@ -1087,7 +1087,7 @@ function renderAll() {
   const isAdmin = userObj.role === 'admin';
 
   // Navbar
-  document.getElementById('navUsername').textContent = (isAdmin ? '👑 แอดมิน: ' : '👤 ') + currentUser;
+ 
   const badge = document.getElementById('roundBadge');
   badge.textContent = `งวดที่ #${state.round} (${state.isOpen ? 'เปิดรับแทง' : 'ปิดรับแทง'})`;
   badge.className = 'badge ' + (state.isOpen ? 'badge-open' : 'badge-closed');

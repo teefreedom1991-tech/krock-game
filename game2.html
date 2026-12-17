@@ -310,7 +310,7 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
 </style>
 </head>
 <body>
-<header class="navbar" style="display:none;">
+<header class="navbar">
 <div class="brand">
 <span>korea lotto</span>
 <span class="brand-badge">KR</span>
@@ -883,34 +883,17 @@ async function delBill(k){
     }
   }
   await db('lotto_bets/' + k, 'DELETE');
-  loadAdmin();
+  loadAdmin();
 }
+ 
+async function clearAllBills(){fx('click');if(!confirm('ต้องการล้างประวัติโพยตัวเลขทั้งหมดใช่หรือไม่? (บิลที่ยังไม่ตรวจรางวัลจะคืนเครดิตให้ลูกค้าอัตโนมัติ)'))return;let bills=await db('lotto_bets')||{},refunds={};Object.values(bills).forEach(b=>{if(b&&b.status!=='paid'){let uname=b.user||b.u||b.name,amt=Number(b.total||b.sum||b.amt||0);if(amt===0&&Array.isArray(b.items))amt=b.items.reduce((s,x)=>s+Number(x.price||x.amt||0),0);if(uname&&amt>0)refunds[uname]=(refunds[uname]||0)+amt;}});for(let uname of Object.keys(refunds)){let u=await db('users_vip2/'+uname);if(u)await db('users_vip2/'+uname+'/bal','PUT',Number(u.bal||0)+refunds[uname]);}await db('lotto_bets','DELETE');loadAdmin();}
 
-async function clearAllBills(){if(confirm('ต้องการล้างประวัติโพยตัวเลขทั้งหมดใช่หรือไม่? (บิลที่ยังไม่ตรวจจะถูกลบออกทั้งหมด)')){await db('lotto_bets', 'DELETE'); loadAdmin();}}
-async function addU(){let n=document.getElementById('a-u').value.trim(),p=document.getElementById('a-p').value.trim();if(n&&p){await db('users_vip2/'+n,'PUT',{pass:p,bal:0,on:true});document.getElementById('a-u').value='';document.getElementById('a-p').value='';loadAdmin();}}
-async function bal(k,s){let u=await db('users_vip2/'+k),a=parseInt(prompt('จำนวน','5000'));if(a>0){u.bal=Math.max(0,(u.bal||0)+s*a);await db('users_vip2/'+k,'PUT',u);loadAdmin();}}
-async function setB(k){let u=await db('users_vip2/'+k),v=prompt('ยอดใหม่:',u.bal);if(v!==null&&!isNaN(v)&&v.trim()!==''){u.bal=Math.max(0,parseInt(v));await db('users_vip2/'+k,'PUT',u);loadAdmin();}}
-async function setGameMode(g, m, l) { try { const k = g === 'hilo' ? 'hilo_mode' : 'g36_mode'; if (typeof db === 'function') { await db('users_vip2/_sys/' + k, 'PUT', m); } else if (typeof DB !== 'undefined' && DB) { await fetch(DB + '/users_vip2/_sys/' + k + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(m) }); } const el = document.getElementById(g === 'hilo' ? 'adm-hilo-status' : 'adm-36-status'); if (el) { el.textContent = l; el.style.color = m === 'formula' ? '#f97316' : '#4ade80'; } alert('✅ บันทึกโหมด ' + (g === 'hilo' ? 'เกมไฮโล' : 'มังกร 36 ตัว') + ' เป็น: ' + l + ' เรียบร้อยแล้ว'); } catch (e) {} }
-async function syncAdminGameModes() {
-  try {
-    if (typeof DB === 'undefined' || !DB) return;
-    const res = await fetch(DB + '/users_vip2/_sys.json?t=' + Date.now());
-    const sysData = await res.json();
-    if (!sysData) return;
-    const elH = document.getElementById('adm-hilo-status');
-    if (elH && (sysData.hilo_mode === 'formula' || sysData.hilo_mode === 'random')) {
-      elH.textContent = sysData.hilo_mode === 'formula' ? 'คุมกำไร (ตามสูตร %)' : 'สุ่มปกติ';
-      elH.style.color = sysData.hilo_mode === 'formula' ? '#f97316' : '#4ade80';
-    }
-    const elG = document.getElementById('adm-36-status');
-    if (elG && (sysData.g36_mode === 'formula' || sysData.g36_mode === 'random')) {
-      elG.textContent = sysData.g36_mode === 'formula' ? 'คุมกำไร (ตามสูตร %)' : 'สุ่มปกติ';
-      elG.style.color = sysData.g36_mode === 'formula' ? '#f97316' : '#4ade80';
-    }
-  } catch (e) {}
-}
-syncAdminGameModes();
-setInterval(syncAdminGameModes, 1500);
+async function addU(){let n=document.getElementById('a-u').value.trim(),p=document.getElementById('a-p').value.trim(),b=parseInt(document.getElementById('a-b').value)||0;if(!n||!p||n==='admin')return alert('กรอกข้อมูลให้ครบ');await db("users_vip2/"+n,'PUT',{pass:p,bal:b,on:true});document.getElementById('a-u').value='';document.getElementById('a-p').value='';loadAdmin();}
+
+async function bal(k,s){let u=await db('users_vip2/'+k),a=parseInt(prompt('จำนวน','5000'));if(a>0){u.bal=Math.max(0,(u.bal||0)+a*s);if(s>0){u.total_dep=(u.total_dep||0)+a;}else if(u.bal===0){u.total_dep=0;}await db('users_vip2/'+k,'PUT',u);loadAdmin();}}
+
+async function setB(k){let u=await db("users_vip2/"+k),v=prompt('ยอดใหม่:',u.bal);if(v!==null&&!isNaN(v)&&v!==''){u.bal=Math.max(0,parseInt(v));await db("users_vip2/"+k,'PUT',u);loadAdmin();}}
+
 async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใหม่:',u.pass);if(p){u.pass=p.trim();await db("users_vip2/"+k,'PUT',u);loadAdmin();}}
 
 async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===false)?true:false;await db("users_vip2/"+k,'PUT',u);alert(u.on?'✅ เปิดใช้งานบัญชี '+k+' แล้ว':'⛔ ระงับการใช้งานบัญชี '+k+' แล้ว');loadAdmin();}
@@ -953,139 +936,78 @@ function closeExtGame() {
   if (modal) modal.style.display = 'none';
 }
 
-// ล็อกอินอัตโนมัติเมื่อกดปุ่ม 🏠 หน้าหลัก / 🚪 ออกห้อง กลับมาจากไฮโลหรือเกม 36 ตัว
+// ล็อกอินอัตโนมัติเมื่อกดปุ่ม 🏠 หน้าหลัก กลับมาจากไฮโลหรือเกม 36 ตัว
 (function autoReturnLobby() {
-   const retUser = new URLSearchParams(window.location.search).get('u');
+  const retUser = new URLSearchParams(window.location.search).get('u');
   if (!retUser) return;
- const loginBox = document.getElementById('v-login');
-  if (loginBox) loginBox.classList.add('hide');
-  const loadingMsg = document.createElement('div');
-  loadingMsg.id = 'ret-loading';
-  loadingMsg.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;color:#333;z-index:9999;';
-  loadingMsg.textContent = '⏳ กำลังกลับสู่ศูนย์รวมเกม...';
-  document.body.appendChild(loadingMsg);
-  localStorage.setItem('krock_active_user', retUser);
-
   let tries = 0;
   const timer = setInterval(async function() {
     tries++;
-    if (typeof db === 'function' && typeof show === 'function') {
+    if (typeof db === 'function' && typeof state !== 'undefined') {
       clearInterval(timer);
       try {
         const uData = await db('users_vip2/' + retUser);
         if (uData) {
+          if (!state.users) state.users = {};
+          state.users[retUser] = uData;
           uData.name = retUser;
-          if (typeof state !== 'undefined') {
-            if (!state.users) state.users = {};
-            state.users[retUser] = uData;
-          }
           if (typeof me !== 'undefined') me = uData;
-          if (typeof startRoomCleaner === 'function') startRoomCleaner();
-          show('v-lobby');
-           const ld = document.getElementById('ret-loading'); if (ld) ld.remove();
+          const loginEl = document.getElementById('v-login');
+          const appEl = document.getElementById('v-app');
+          if (loginEl) loginEl.classList.add('hide');
+          if (appEl) appEl.classList.remove('hide');
+          if (typeof showView === 'function') showView('lobby');
           if (typeof renderUI === 'function') renderUI();
-          if (typeof sync === 'function') sync();
           window.history.replaceState({}, '', 'game2.html');
-      if (tries >= 25) clearInterval(timer);
-  }
-    if (tries >= 25) clearInterval(timer);
+        }
+      } catch (e) {}
+    }
+    if (tries >= 20) clearInterval(timer);
   }, 200);
 })();
-(function initLobbyGrid() {
-  const goExternal = (file) => {
-    const u = (typeof me !== 'undefined' && me && me.name) ? me.name : (localStorage.getItem('krock_active_user') || '');
-    const c = (typeof me !== 'undefined' && me && me.bal !== undefined) ? me.bal : '';
-    const q = '?v=' + Date.now() + (u ? '&u=' + encodeURIComponent(u) : '') + (c !== '' ? '&c=' + encodeURIComponent(c) : '');
-    window.location.href = file + q;
-  };
 
-  const applyGrid = () => {
+// จัดเรียงปุ่มเกมทั้งหมด 6 ปุ่ม แบ่งซ้าย 3 ปุ่ม / ขวา 3 ปุ่ม และจัดกล่องกึ่งกลางจอ
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    const appEl = document.getElementById('v-app');
+    if (appEl) {
+      appEl.style.marginLeft = 'auto';
+      appEl.style.marginRight = 'auto';
+    }
+    const topmangkorn = document.querySelector('a[href*="36-game.html"], button[onclick*="36-game.html"]');
+    const tophilo = document.querySelector('a[href*="hilo.html"], button[onclick*="hilo.html"]');
     const lobby = document.getElementById('v-lobby');
     if (!lobby) return;
 
-    const nav = document.querySelector('header.navbar');
-    if (nav) nav.style.display = lobby.classList.contains('hide') ? 'none' : 'flex';
+    const btns = Array.from(lobby.querySelectorAll('button')).filter(b =>
+      ['เป่ายิ้งฉุบ', 'ป๊อกเด้ง', 'ไพ่โขล', 'เลข 2-3 ตัว'].some(t => b.textContent.includes(t))
+    );
+    if (btns.length >= 4) {
+      const oldBox = btns[0].parentElement;
+      const newGrid = document.createElement('div');
+      newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:8px !important; width:100% !important;';
 
-    if (document.getElementById('custom-6-grid')) return;
+      const allSix = [...btns];
+      if (topmangkorn) {
+        topmangkorn.className = 'btn';
+        topmangkorn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; text-decoration:none !important; font-weight:bold !important;';
+        allSix.push(topmangkorn);
+      }
+      if (tophilo) {
+        tophilo.className = 'btn green';
+        tophilo.style.cssText = 'text-decoration:none !important; font-weight:bold !important;';
+        allSix.push(tophilo);
+      }
 
-      const allItems = Array.from(lobby.querySelectorAll('button, a'));
-    const b1 = allItems.find(el => el.textContent.includes('เป่ายิ้งฉุบ'));
-    const b2 = allItems.find(el => el.textContent.includes('ป๊อกเด้ง'));
-    const b3 = allItems.find(el => el.textContent.includes('+ ไฮโล'));
-    const b4 = allItems.find(el => el.textContent.includes('2-3'));
-    const oldGreenHilo = allItems.find(el => el.textContent.includes('ไฮโล') && !el.textContent.includes('+ ไฮโล'));
-
-    if (!b1 || !b2 || !b3 || !b4) return;
-
-    const row1 = b1.parentElement;
-    const row2 = b3.parentElement;
-
-    const newGrid = document.createElement('div');
-    newGrid.id = 'custom-6-grid';
-    newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:10px !important; width:100% !important; margin:14px 0 !important;';
-
-    const btn36 = document.createElement('button');
-    btn36.type = 'button';
-    btn36.textContent = '🎯 มังกร 36 ตัว';
-    btn36.className = 'btn';
-    btn36.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; font-weight:bold !important;';
-    btn36.onclick = () => goExternal('36-game.html');
-
-    const btnHilo = document.createElement('button');
-    btnHilo.type = 'button';
-    btnHilo.textContent = '🎲 ไฮโล';
-    btnHilo.className = 'btn green';
-    btnHilo.style.cssText = 'font-weight:bold !important;';
-    btnHilo.onclick = () => goExternal('hilo.html');
-
-    [b1, b2, b3, b4, btn36, btnHilo].forEach(item => {
-      item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; margin:0 !important; padding:12px 6px !important; font-size:13px !important; border-radius:8px !important; box-sizing:border-box !important;';
-      newGrid.appendChild(item);
-    });
-
-    if (oldGreenHilo) oldGreenHilo.style.display = 'none';
-    row1.insertAdjacentElement('beforebegin', newGrid);
-    row1.style.display = 'none';
-    if (row2 && row2 !== row1) row2.style.display = 'none';
-
-    row1.insertAdjacentElement('beforebegin', newGrid);
-    row1.style.display = 'none';
-    if (row2 && row2Btns.length > 0) row2.style.display = 'none';
-  };
-
-  applyGrid();
-  setInterval(applyGrid, 400);
-})();
-async function chMyPass() {
-  const uName = (typeof me !== 'undefined' && me && me.name) ? me.name : (localStorage.getItem('krock_active_user') || '');
-  if (!uName) {
-    alert('ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบใหม่');
-    return;
-  }
-  const newPass = prompt('🔑 ตั้งรหัสผ่านใหม่สำหรับผู้ใช้: ' + uName + '\n(กรุณากรอกรหัสผ่านใหม่ที่ต้องการ)');
-  if (newPass === null) return;
-  const cleanPass = newPass.trim();
-  if (!cleanPass) {
-    alert('กรุณากรอกรหัสผ่านใหม่');
-    return;
-  }
-  try {
-    if (typeof db === 'function') {
-      await db('users_vip2/' + uName + '/pass', 'PUT', cleanPass);
-    } else if (typeof DB !== 'undefined') {
-      await fetch(DB + '/users_vip2/' + encodeURIComponent(uName) + '/pass.json', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(cleanPass)
+      allSix.forEach(item => {
+        item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; margin:0 !important; padding:12px 6px !important; font-size:13px !important; border-radius:8px !important; box-sizing:border-box !important;';
+        newGrid.appendChild(item);
       });
+
+      oldBox.insertAdjacentElement('afterend', newGrid);
     }
-    if (typeof me !== 'undefined' && me) me.pass = cleanPass;
-    if (typeof state !== 'undefined' && state.users && state.users[uName]) state.users[uName].pass = cleanPass;
-    alert('✅ เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้ว!\nรหัสผ่านใหม่ของคุณคือ: ' + cleanPass);
-  } catch (e) {
-    alert('เกิดข้อผิดพลาดในการเปลี่ยนรหัสผ่าน กรุณาลองใหม่อีกครั้ง');
-  }
-}
+  }, 150);
+});
 </script>
 </body>
 </html>

@@ -805,12 +805,12 @@ try {
   const uName = urlParams.get('u') || localStorage.getItem('krock_active_user');
   const g36Local = JSON.parse(localStorage.getItem('game36_v6_data') || '{}');
 
-  if (urlCredit !== null && urlCredit !== '') {
-    state.playerBalance = Number(urlCredit) || 0;
-  } else if (ssoUser && ssoUser.username === uName && ssoUser.credit !== undefined) {
+  if (ssoUser && ssoUser.username === uName && ssoUser.credit !== undefined) {
     state.playerBalance = Number(ssoUser.credit) || 0;
   } else if (uName && g36Local.users && g36Local.users[uName]) {
-    state.playerBalance = Number(g36Local.users[uName].credit || 0);
+    state.playerBalance = Number(g36Local.users[uName].credit) || 0;
+  } else if (urlCredit !== null && urlCredit !== '') {
+    state.playerBalance = Number(urlCredit) || 0;
   }
 } catch (e) {}
   updateUI();

@@ -1054,23 +1054,28 @@ setInterval(function() {
 html, body { height: auto !important; padding: 4px !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; background: #14532d !important; }
 .header { padding: 4px 6px !important; font-size: 0.72rem !important; margin-bottom: 4px !important; }
 
-/* ย่อขนาดชุดถ้วยไฮโล 3D และลูกเต๋า */
-.bowl-wrapper { margin: 2px 0 !important; }
-#bowlArea {
-  width: 120px !important;
-  height: 60px !important;
-  border-width: 3px !important;
-  gap: 4px !important;
-}
-#bowlLid {
-  width: 124px !important;
-  height: 68px !important;
-  top: -8px !important;
-  left: -5px !important;
-  padding-bottom: 6px !important;
-  font-size: 0.75rem !important;
-}
-.dice { width: 22px !important; height: 22px !important; font-size: 0.9rem !important; border-radius: 5px !important; }
+ /* ขยายขนาดถ้วยไฮโล 3D และลูกเต๋าให้ใหญ่คมชัดสวยงาม */
+  .bowl-wrapper { margin: 8px 0 10px !important; }
+  #bowlArea {
+    width: 260px !important;
+    max-width: 86vw !important;
+    height: 145px !important;
+    border-width: 4px !important;
+    gap: 12px !important;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.75), inset 0 6px 14px rgba(0, 0, 0, 0.35), 0 0 0 3px #78350f !important;
+  }
+  #bowlLid {
+    width: 266px !important;
+    max-width: calc(86vw + 6px) !important;
+    height: 162px !important;
+    top: -18px !important;
+    left: -3px !important;
+    border-width: 4px !important;
+    padding-bottom: 20px !important;
+    font-size: 1.05rem !important;
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.85), inset 0 -10px 20px rgba(0, 0, 0, 0.65), inset 0 4px 10px rgba(254, 240, 138, 0.25) !important;
+  }
+  .dice { width: 58px !important; height: 58px !important; font-size: 2.2rem !important; border-radius: 12px !important; }
 
 /* ย่อตารางช่องแทง ชิป และปุ่มกด */
 #resultSummary { font-size: 0.72rem !important; margin-bottom: 4px !important; }

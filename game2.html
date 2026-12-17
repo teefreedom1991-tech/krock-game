@@ -961,41 +961,63 @@ document.addEventListener('click', function(e) {
   }
 });
 // จัดเรียงปุ่มเกมทั้งหมด 6 ปุ่ม แบ่งซ้าย 3 ปุ่ม / ขวา 3 ปุ่ม เท่ากันเป๊ะ
-window.addEventListener('DOMContentLoaded', function() {
-  setTimeout(function() {
-    const topMangkorn = document.querySelector('header a[href="36-game.html"], nav a[href="36-game.html"]');
-    const topHilo = document.querySelector('header a[href="hilo.html"], nav a[href="hilo.html"]');
+window.addEventListener("DOMContentLoaded", function() {
+  const goExternal = (file) => {
+    const u = (typeof me !== 'undefined' && me && me.name) ? me.name : (localStorage.getItem('krock_active_user') || '');
+    const c = (typeof me !== 'undefined' && me && me.bal !== undefined) ? me.bal : '';
+    const q = '?v=' + Date.now() + (u ? '&u=' + encodeURIComponent(u) : '') + (c !== '' ? '&c=' + encodeURIComponent(c) : '');
+    window.location.href = file + q;
+  };
+
+  setInterval(function() {
     const lobby = document.getElementById('v-lobby');
     if (!lobby) return;
 
-    const btns = Array.from(lobby.querySelectorAll('button')).filter(b =>
-      ['เป่ายิ้งฉุบ', 'ป๊อกเด้ง', 'ไฮโล', 'เลข 2-3 ตัว'].some(t => b.textContent.includes(t))
-    );
-    if (btns.length >= 4) {
-      const oldBox = btns[0].parentElement;
-      const newGrid = document.createElement('div');
-      newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:8px !important; width:100% !important; margin-top:8px !important;';
+    const nav = document.querySelector('header.navbar');
+    if (nav) nav.style.display = lobby.classList.contains('hide') ? 'none' : 'flex';
 
-      const allSix = [...btns];
-      if (topMangkorn) {
-        topMangkorn.className = 'btn';
-        topMangkorn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; text-decoration:none !important; font-weight:bold !important;';
-        allSix.push(topMangkorn);
-      }
-      if (topHilo) {
-        topHilo.className = 'btn green';
-        topHilo.style.cssText = 'text-decoration:none !important; font-weight:bold !important;';
-        allSix.push(topHilo);
-      }
+    if (document.getElementById('custom-6-grid')) return;
 
-      allSix.forEach(item => {
-        item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; height:42px !important; margin:0 !important; padding:0 8px !important; box-sizing:border-box !important; grid-column:auto !important;';
-        newGrid.appendChild(item);
-      });
+    const allItems = Array.from(lobby.querySelectorAll('button, a'));
+    const b1 = allItems.find(el => el.textContent.includes('เป่ายิ้งฉุบ'));
+    const b2 = allItems.find(el => el.textContent.includes('ป๊อกเด้ง'));
+    const b3 = allItems.find(el => el.textContent.includes('+ ไฮโล'));
+    const b4 = allItems.find(el => el.textContent.includes('2-3'));
+    const oldGreenHilo = allItems.find(el => el.textContent.includes('ไฮโล') && !el.textContent.includes('+ ไฮโล'));
 
-      oldBox.insertAdjacentElement('afterend', newGrid);
-    }
-  }, 150);
+    if (!b1 || !b2 || !b3 || !b4) return;
+
+    const row1 = b1.parentElement;
+    const row2 = b3.parentElement;
+
+    const newGrid = document.createElement('div');
+    newGrid.id = 'custom-6-grid';
+    newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:10px !important; width:100% !important; margin:14px 0 !important;';
+
+    const btn36 = document.createElement('button');
+    btn36.type = 'button';
+    btn36.textContent = '🎯 มังกร 36 ตัว';
+    btn36.className = 'btn';
+    btn36.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; font-weight:bold !important;';
+    btn36.onclick = () => goExternal('36-game.html');
+
+    const btnHilo = document.createElement('button');
+    btnHilo.type = 'button';
+    btnHilo.textContent = '🎲 ไฮโล';
+    btnHilo.className = 'btn green';
+    btnHilo.style.cssText = 'font-weight:bold !important;';
+    btnHilo.onclick = () => goExternal('hilo.html');
+
+    [b1, b2, b3, b4, btn36, btnHilo].forEach(item => {
+      item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; margin:0 !important; padding:12px 6px !important; font-size:13px !important; border-radius:8px !important; box-sizing:border-box !important;';
+      newGrid.appendChild(item);
+    });
+
+    if (oldGreenHilo) oldGreenHilo.style.display = 'none';
+    row1.insertAdjacentElement('beforebegin', newGrid);
+    row1.style.display = 'none';
+    if (row2 && row2 !== row1) row2.style.display = 'none';
+  }, 300);
 });
  // ตัวซิงค์ยอดเครดิตอัตโนมัติจากหน้าต่างเกม (ไฮโล / มังกร 36 ตัว) กลับเข้ากระเป๋าหลัก
 (function masterCreditSyncFromIframe() {

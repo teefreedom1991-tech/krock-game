@@ -1712,12 +1712,15 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-     const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
+      const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
     let lastKnown36 = null;
 
     async function checkHubBal36() {
-      const u36 = activeU36 || new URLSearchParams(location.search).get('u') || localStorage.getItem('krock_active_user') || '';
+      const urlU = new URLSearchParams(location.search).get('u');
+      if (urlU) localStorage.setItem('krock_active_user', urlU);
+      const u36 = urlU || localStorage.getItem('krock_active_user') || (typeof currentUser !== 'undefined' ? currentUser : '') || (typeof activeUser !== 'undefined' ? activeUser : '');
       if (!u36) return;
+
       try {
         const vipUrl = basefb36 + '/users_vip2/' + encodeURIComponent(u36) + '/bal.json';
         const st = typeof loadState === 'function' ? loadState() : null;
@@ -1729,6 +1732,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
             return;
           }
         }
+
         const res = await fetch(vipUrl + '?t=' + Date.now());
         const val = await res.json();
         if (val !== null && !isNaN(Number(val))) {
@@ -1750,7 +1754,6 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     }
     checkHubBal36();
     setInterval(checkHubBal36, 1500);
-
 
 })();
 </script>

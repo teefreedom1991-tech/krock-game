@@ -43,90 +43,91 @@
     margin-bottom: 20px;
   }
 
-     /* โซนถ้วยและลูกเต๋า (ดีไซน์ 3D จานรองกระเบื้องขอบทอง & ฝาครอบมีจุกจับ) */
+     /* โซนถ้วยและลูกเต๋า (ดีไซน์ 3D จานกระเบื้องขอบทอง & ฝาครอบใหญ่คมชัด) */
     .bowl-wrapper {
       display: flex;
       justify-content: center;
-      margin: 26px 0 20px;
-      perspective: 800px;
+      margin: 28px 0 24px;
+      perspective: 900px;
     }
     .bowl-area {
       position: relative;
-      width: 270px;
-      height: 155px;
-      background: radial-gradient(ellipse at center, #f8fafc 0%, #cbd5e1 65%, #94a3b8 100%);
+      width: 340px;
+      max-width: 92vw;
+      height: 200px;
+      background: radial-gradient(ellipse at center, #ffffff 0%, #f1f5f9 55%, #cbd5e1 85%, #94a3b8 100%);
       border-radius: 50%;
-      border: 6px solid #d4af37;
+      border: 5px solid #d4af37;
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
       box-shadow:
-        0 14px 28px rgba(0, 0, 0, 0.75),
-        inset 0 6px 16px rgba(0, 0, 0, 0.45),
-        0 0 0 3px #78350f;
+        0 18px 34px rgba(0, 0, 0, 0.78),
+        inset 0 8px 18px rgba(0, 0, 0, 0.35),
+        0 0 0 4px #78350f;
     }
     /* วงแหวนด้านในจานรอง */
     .bowl-area::before {
       content: '';
       position: absolute;
-      inset: 10px;
+      inset: 13px;
       border-radius: 50%;
-      border: 2px dashed rgba(180, 83, 9, 0.35);
+      border: 2px dashed rgba(180, 83, 9, 0.45);
       pointer-events: none;
     }
     .dice {
       position: relative;
       z-index: 2;
-      width: 54px;
-      height: 54px;
-      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      width: 74px;
+      height: 74px;
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 60%, #e2e8f0 100%);
       color: #0f172a;
-      font-size: 1.95rem;
+      font-size: 2.7rem;
       font-weight: 900;
-      border-radius: 13px;
-      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
       display: flex;
       align-items: center;
       justify-content: center;
+      text-shadow: 0 1px 0 #ffffff;
       box-shadow:
-        0 6px 10px rgba(0, 0, 0, 0.45),
-        inset 0 2px 3px #ffffff,
-        inset 0 -3px 5px rgba(0, 0, 0, 0.2);
+        0 8px 14px rgba(0, 0, 0, 0.5),
+        inset 0 3px 4px #ffffff,
+        inset 0 -4px 7px rgba(0, 0, 0, 0.25);
     }
     .dice.red-dot {
       color: #dc2626;
-      text-shadow: 0 1px 2px rgba(220, 38, 38, 0.25);
+      text-shadow: 0 2px 4px rgba(220, 38, 38, 0.28);
     }
     /* ฝาครอบถ้วยไฮโลทรงโดม 3D */
     .lid {
       position: absolute;
-      top: -22px;
-      left: -8px;
-      width: 274px;
-      height: 168px;
+      top: -26px;
+      left: -3px;
+      width: 346px;
+      max-width: calc(92vw + 6px);
+      height: 215px;
       background:
-        radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 50% 40%, #991b1b 0%, #7f1d1d 55%, #450a0a 100%);
+        radial-gradient(circle at 35% 26%, rgba(255, 255, 255, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 50% 42%, #b91c1c 0%, #991b1b 45%, #7f1d1d 75%, #450a0a 100%);
       border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%;
       border: 5px solid #f59e0b;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      padding-bottom: 24px;
+      padding-bottom: 30px;
       font-weight: bold;
-      font-size: 1.05rem;
+      font-size: 1.15rem;
       color: #fde68a;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
       cursor: pointer;
       transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
       box-shadow:
-        0 18px 30px rgba(0, 0, 0, 0.8),
-        inset 0 -10px 20px rgba(0, 0, 0, 0.65),
-        inset 0 4px 10px rgba(251, 191, 36, 0.4);
-      z-index: 10;
-      user-select: none;
+        0 18px 34px rgba(0, 0, 0, 0.85),
+        inset 0 -12px 24px rgba(0, 0, 0, 0.7),
+        inset 0 6px 14px rgba(254, 240, 138, 0.25);
     }
     /* ลวดลายวงแหวนทองบนฝาถ้วย */
     .lid::before {

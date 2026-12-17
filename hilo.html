@@ -575,8 +575,8 @@
     void bowl.offsetWidth;
     bowl.classList.add('shake');
 
-    // สุ่มลูกเต๋า 3 ลูกตามมาตรฐานอิสระ
-    pendingDice = randomDiceSet();
+      // ยังไม่สุ่มผลลัพธ์ตอนเขย่า (ป้องกันการแอบดูผลล่วงหน้า รอสุ่มและคำนวณตอนกดเปิดถ้วย)
+  pendingDice = null;
     gamePhase = 'BETTING';
 
     document.getElementById('statusText').innerText = 'เลือกชิปและวางเดิมพันบนกระดาน จากนั้นกดเปิดถ้วย!';

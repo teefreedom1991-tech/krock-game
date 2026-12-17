@@ -816,8 +816,7 @@ try {
 // เชื่อมต่อกระเป๋าเครดิต บัญชีผู้ใช้ และกองกลางเจ้ามือร่วมกันทุกเครื่องผ่าน Firebase
 const HILO_FB_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/game36_data.json';
 const HILO_BANK_URL = 'https://krock-game-default-rtdb' + '.firebaseio.com' + '/hilo_bank.json';
-const activeHiloUser = new URLSearchParams(window.location.search).get('u') || localStorage.getItem('krock_active_user');
-
+const activeHiloUser = decodeURIComponent((window.location.href.match(/[?&]u=([^&]+)/) || [])[1] || '') || localStorage.getItem('krock_active_user');
 // ถ้ายังไม่ได้ล็อกอิน ให้เด้งกลับไปหน้าล็อกอินของ 36-game.html ทันที
 if (!activeHiloUser) {
   alert('กรุณาเข้าสู่ระบบที่หน้าหลักก่อนเข้าเล่นเกมไฮโลครับ');

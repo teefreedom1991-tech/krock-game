@@ -1721,22 +1721,26 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       const val = await res.json();
       if (val !== null && !isNaN(Number(val))) {
         const remBal = Number(val);
-        const st = loadState();
-        if (st && st.users && st.users[activeU36] && Number(st.users[activeU36].credit) !== remBal) {
-          st.users[activeU36].credit = remBal;
-          if (typeof lastPushedCredit !== 'undefined') lastPushedCredit = remBal;
-          if (typeof initialSynced !== 'undefined') initialSynced = true;
-          if (typeof saveState === 'function') saveState(st);
-          if (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) {
-            fetch(FB_GAME36_URL.replace(/\.json$/, '') + '/users/' + encodeURIComponent(activeU36) + '/credit.json', {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(remBal)
-            }).catch(()=>{});
+           const st = loadState();
+        if (st && st.users && st.users[activeU36]) {
+          if (Number(st.users[activeU36].credit) !== remBal) {
+            st.users[activeU36].credit = remBal;
+            if (typeof lastPushedCredit !== 'undefined') lastPushedCredit = remBal;
+            if (typeof initialSynced !== 'undefined') initialSynced = true;
+            if (typeof saveState === 'function') saveState(st);
+            if (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) {
+              fetch(FB_GAME36_URL.replace(/\.json$/, '') + '/users/' + encodeURIComponent(activeU36) + '/credit.json', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(remBal)
+              }).catch(()=>{});
+            }
           }
-          if (typeof renderAll === 'function') renderAll();
+          const credEl = document.getElementById('creditDisplay') || document.getElementById('user-credit') || document.querySelector('.credit-badge');
+          if (credEl && !credEl.textContent.includes(remBal.toLocaleString())) {
+            if (typeof renderAll === 'function') renderAll();
+          }
         }
-      }
     } catch (e) {}
   }
 

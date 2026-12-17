@@ -1712,15 +1712,16 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-      const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
+     const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
     let lastKnown36 = null;
 
     async function checkHubBal36() {
-        const ssoObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-      const urlU = new URLSearchParams(location.search).get('u');
-      const u36 = urlU || ssoObj.username || localStorage.getItem('krock_active_user') || (typeof currentUser !== 'undefined' ? currentUser : '') || '';
+      const mU = window.location.href.match(/[?&]u=([^&]+)/);
+      const ssoObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+      const u36 = decodeURIComponent((mU && mU[1]) || '') || ssoObj.username || localStorage.getItem('krock_active_user') || (typeof currentUser !== 'undefined' ? currentUser : '') || '';
       if (!u36) return;
-      if (!ssoObj.username) localStorage.setItem('krock_sso_user', JSON.stringify({ username: u36, credit: ssoObj.credit || 0 }));
+      localStorage.setItem('krock_active_user', u36);
+
       try {
         const vipUrl = basefb36 + '/users_vip2/' + encodeURIComponent(u36) + '/bal.json';
         const st = typeof loadState === 'function' ? loadState() : null;
@@ -1744,9 +1745,11 @@ setInterval(updateAdminCountdownAndHistory, 1000);
             st.users[u36].credit = hubBal;
             if (typeof savestate === 'function') savestate(st);
           }
-           const navCredEl = document.getElementById('navCredit');
+          const navCredEl = document.getElementById('navCredit');
           if (navCredEl) navCredEl.textContent = hubBal.toLocaleString();
-          if (typeof renderAll === 'function') renderAll();
+          document.querySelectorAll('.credit-box').forEach(box => {
+            if (box.textContent.includes('เครดิต:')) {
+              box.innerHTML = 'เครดิต: <span id="navCredit">' + hubBal.toLocaleString() + '</span> ฿';
             }
           });
         }

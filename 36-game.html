@@ -244,7 +244,7 @@
                 <input type="number" id="betAmountInput" class="form-control" placeholder="จำนวนเงิน (฿)" min="1" value="10" style="flex:1; min-width:80px; height:38px; margin:0 !important;">
                 <button class="btn btn-primary" onclick="addToCart()" style="white-space:nowrap; height:38px; padding:0 14px; margin:0 !important; flex-shrink:0;">+ เพิ่มลงโพย</button>
               </div>
-           <div style="margin-top:-42px !important; margin-bottom:-36px !important; padding:0 !important;">
+           <div style="margin-top:8px !important; margin-bottom:10px !important; padding:0 !important;">
           <table style="width:100% !important; height:auto !important; min-height:0 !important; table-layout:fixed !important; border-collapse:separate !important; border-spacing:4px !important; margin:0 !important; padding:0 !important; background:transparent !important;">
             <tr style="background:transparent !important;">
               <td style="width:25% !important; padding:0 !important; border:none !important; background:transparent !important;">
@@ -1729,59 +1729,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     };
     document.body.appendChild(homeBtn);
   }
- const fixStyle = document.createElement('style');
-  fixStyle.textContent = `
-    #playerView .card > div, #playerView [id*="slip"] > div, #playerView [class*="slip"] > div {
-      position: static !important;
-      height: auto !important;
-      line-height: 1.5 !important;
-    }
-    #playerView input[type="number"], #playerView input[type="text"], #betAmount, #amountInput {
-      position: static !important;
-      display: block !important;
-      width: 100% !important;
-      margin: 10px 0 8px 0 !important;
-      box-sizing: border-box !important;
-    }
-    #addBetBtn, #playerView button[onclick*="add"], #playerView button[onclick*="Add"] {
-      position: static !important;
-      display: block !important;
-      width: 100% !important;
-      margin: 8px 0 10px 0 !important;
-      box-sizing: border-box !important;
-    }
-    #playerView span, #playerView label {
-      position: static !important;
-      display: inline-block !important;
-      margin-right: 8px !important;
-      margin-bottom: 4px !important;
-    }
-  `;
-  document.head.appendChild(fixStyle);
-  const cleanBetStyle = document.createElement('style');
-  cleanBetStyle.textContent = `
-    #playerView button[onclick*="setBetAmount"],
-    #playerView table button {
-      position: static !important;
-      top: auto !important;
-      left: auto !important;
-      right: auto !important;
-      bottom: auto !important;
-      transform: none !important;
-      margin: 0 !important;
-      height: 36px !important;
-      width: 100% !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-    #playerView table {
-      position: static !important;
-      margin-top: 10px !important;
-      margin-bottom: 10px !important;
-    }
-  `;
-  document.head.appendChild(cleanBetStyle);
+
 })();
 </script>
 </body>

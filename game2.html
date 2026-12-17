@@ -991,7 +991,7 @@ function closeExtGame() {
     }
     if (tries >= 25) clearInterval(timer);
   }, 200);
-
+})();
 (function initLobbyGrid() {
   const goExternal = (file) => {
     const u = (typeof me !== 'undefined' && me && me.name) ? me.name : (localStorage.getItem('krock_active_user') || '');

@@ -971,8 +971,10 @@ window.addEventListener('DOMContentLoaded', function() {
   setTimeout(function() {
     const appEl = document.getElementById('v-app');
     if (appEl) {
-      appEl.style.marginLeft = 'auto';
-      appEl.style.marginRight = 'auto';
+      appEl.style.cssText += '; margin: 0 auto !important; display: block !important; float: none !important;';
+      if (appEl.parentElement) {
+        appEl.parentElement.style.cssText += '; display: flex !important; flex-direction: column !important; align-items: center !important; width: 100% !important;';
+      }
     }
     const topmangkorn = document.querySelector('a[href*="36-game.html"], button[onclick*="36-game.html"]');
     const tophilo = document.querySelector('a[href*="hilo.html"], button[onclick*="hilo.html"]');
@@ -980,7 +982,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if (!lobby) return;
 
     const btns = Array.from(lobby.querySelectorAll('button')).filter(b =>
-      ['เป่ายิ้งฉุบ', 'ป๊อกเด้ง', 'ไพ่โขล', 'เลข 2-3 ตัว'].some(t => b.textContent.includes(t))
+      ['เป่ายิ้งฉุบ', 'ป๊อกเด้ง', 'ไพ่โขล', 'เลข 2-3 ตัว', 'ไฮโล', 'มังกร'].some(t => b.textContent.includes(t))
     );
     if (btns.length >= 4) {
       const oldBox = btns[0].parentElement;
@@ -988,23 +990,24 @@ window.addEventListener('DOMContentLoaded', function() {
       newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:8px !important; width:100% !important;';
 
       const allSix = [...btns];
-      if (topmangkorn) {
+      if (topmangkorn && !allSix.includes(topmangkorn)) {
         topmangkorn.className = 'btn';
         topmangkorn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; text-decoration:none !important; font-weight:bold !important;';
         allSix.push(topmangkorn);
       }
-      if (tophilo) {
+      if (tophilo && !allSix.includes(tophilo)) {
         tophilo.className = 'btn green';
         tophilo.style.cssText = 'text-decoration:none !important; font-weight:bold !important;';
         allSix.push(tophilo);
       }
 
-      allSix.forEach(item => {
+      allSix.slice(0, 6).forEach(item => {
         item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; margin:0 !important; padding:12px 6px !important; font-size:13px !important; border-radius:8px !important; box-sizing:border-box !important;';
         newGrid.appendChild(item);
       });
 
       oldBox.insertAdjacentElement('afterend', newGrid);
+      oldBox.style.display = 'none';
     }
   }, 150);
 });

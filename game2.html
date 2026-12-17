@@ -940,6 +940,8 @@ function closeExtGame() {
 (function autoReturnLobby() {
    const retUser = new URLSearchParams(window.location.search).get('u');
   if (!retUser) return;
+ const loginBox = document.getElementById('v-login');
+  if (loginBox) loginBox.classList.add('hide');
   localStorage.setItem('krock_active_user', retUser);
 
   let tries = 0;

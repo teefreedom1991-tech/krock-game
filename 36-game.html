@@ -178,7 +178,7 @@
 <!-- MAIN APP -->
 <div id="appScreen" class="hidden">
   <nav class="navbar">
-    <div class="brand" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">🎯มังกร 36 ตัว <span id="roundBadge" class="badge badge-open">งวดที่ #1 (เปิดรับแทง)</span><button type="button" onclick="const u=(new URLSearchParams(window.location.search)).get('u')||localStorage.getItem('krock_active_user')||'';window.location.href='game2.html'+(u?'?u='+encodeURIComponent(u):'');" style="background:#dc2626;color:#fff;border:none;cursor:pointer;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,0.3);white-space:nowrap;">🏠 หน้าหลัก</button></div>
+    <div class="brand">🎯 มะก่องถี่ 36 ตัว <span id="roundBadge" class="badge badge-open">งวดที่ #1 (เปิดรับแทง)</span></div>
     <div class="user-info">
       <span id="navUsername" style="font-weight:bold;"></span>
       <div id="navCreditBox" class="credit-box">เครดิต: <span id="navCredit">0</span> ฿</div>
@@ -240,11 +240,11 @@
           <div id="selectedPreview" style="margin-bottom:10px; font-size:0.88rem; color:var(--primary);">
             ยังไม่ได้เลือกตัวจากกระดาน
           </div>
-          <div style="display:flex; gap:8px; align-items:center; margin-top:10px; margin-bottom:8px; clear:both;">
-                <input type="number" id="betAmountInput" class="form-control" placeholder="จำนวนเงิน (฿)" min="1" value="10" style="flex:1; min-width:80px; height:38px; margin:0 !important;">
-                <button class="btn btn-primary" onclick="addToCart()" style="white-space:nowrap; height:38px; padding:0 14px; margin:0 !important; flex-shrink:0;">+ เพิ่มลงโพย</button>
-              </div>
-           <div style="margin-top:8px !important; margin-bottom:10px !important; padding:0 !important;">
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:0 !important;">
+            <input type="number" id="betAmountInput" class="form-control" placeholder="จำนวนเงิน (฿)" min="1" value="1000" style="flex:1 1 auto !important; width:100% !important; min-width:80px !important; height:38px !important; box-sizing:border-box !important; font-size:1rem !important; margin-bottom:0 !important;">
+            <button class="btn btn-primary" onclick="addToCart()" style="white-space:nowrap; height:38px; padding:0 12px; margin-bottom:0 !important;">+ เพิ่มลงโพย</button>
+          </div>
+           <div style="margin-top:-42px !important; margin-bottom:-36px !important; padding:0 !important;">
           <table style="width:100% !important; height:auto !important; min-height:0 !important; table-layout:fixed !important; border-collapse:separate !important; border-spacing:4px !important; margin:0 !important; padding:0 !important; background:transparent !important;">
             <tr style="background:transparent !important;">
               <td style="width:25% !important; padding:0 !important; border:none !important; background:transparent !important;">
@@ -817,8 +817,6 @@ function submitSlip() {
   }
 
   userObj.credit -= total;
-  fetch((typeof FB_GAME36_URL !== 'undefined' ? FB_GAME36_URL.replace(/\/[^\/]+\.json$/, '') : '') + '/users_vip2/' + encodeURIComponent(currentUser) + '/bal.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) }).catch(()=>{});
-   try { const s = JSON.parse(localStorage.getItem('krock_sso_user') || '{}'); if (s.username === currentUser) { s.credit = userObj.credit; localStorage.setItem('krock_sso_user', JSON.stringify(s)); } } catch(e) {}
   addCreditLog(state, currentUser, 'bet', -total, userObj.credit, `ส่งโพยงวดที่ #${state.round} (${cart.length} รายการ)`);
 
   state.slips.unshift({
@@ -1486,20 +1484,15 @@ function syncFromFirebase() {
       if (!cloudData || typeof cloudData !== 'object') return;
 
      const localRaw = localStorage.getItem(STORAGE_KEY);
-         const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-        if (sso && sso.username && sso.credit !== undefined) {
-          if (!cloudData.users) cloudData.users = {};
-          const latestHubBal = Number(sso.credit);
-          const oldCredit = cloudData.users[sso.username] ? Number(cloudData.users[sso.username].credit) : NaN;
-          cloudData.users[sso.username] = Object.assign({ password: 'sso', role: 'player' }, cloudData.users[sso.username] || {}, { credit: latestHubBal });
-          if (oldCredit !== latestHubBal && typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) {
-            fetch(FB_GAME36_URL.replace(/\.json$/, '') + '/users/' + encodeURIComponent(sso.username) + '/credit.json', {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(latestHubBal)
-            }).catch(()=>{});
-          }
-        }
+        const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+        if (sso && sso.username && sso.credit !== undefined) {
+          if (!cloudData.users) cloudData.users = {};
+          const localSt = JSON.parse(localRaw || '{}');
+          const curBal = (localSt.users && localSt.users[sso.username] && localSt.users[sso.username].credit !== undefined)
+            ? Number(localSt.users[sso.username].credit)
+            : Number(sso.credit);
+          cloudData.users[sso.username] = Object.assign({ password: 'sso', role: 'player' }, cloudData.users[sso.username] || {}, { credit: curBal });
+        }
         const cloudStr = JSON.stringify(cloudData);
 
         if (localRaw !== cloudStr) {
@@ -1713,65 +1706,17 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     }
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
-    const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-  const baseFb36 = (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) ? FB_GAME36_URL.replace(/\/[^\/]+\.json$/, '') : '';
-
-  async function checkHubBal36() {
-    if (!activeU36 || !baseFb36 || typeof loadState !== 'function') return;
-    try {
-      const res = await fetch(baseFb36 + '/users_vip2/' + encodeURIComponent(activeU36) + '/bal.json?t=' + Date.now());
-      const val = await res.json();
-      if (val !== null && !isNaN(Number(val))) {
-        const remBal = Number(val);
-        const st = loadState();
-        if (st && st.users && st.users[activeU36] && Number(st.users[activeU36].credit) !== remBal) {
-          st.users[activeU36].credit = remBal;
-          if (typeof lastPushedCredit !== 'undefined') lastPushedCredit = remBal;
-          if (typeof initialSynced !== 'undefined') initialSynced = true;
-          if (typeof saveState === 'function') saveState(st);
-          if (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) {
-            fetch(FB_GAME36_URL.replace(/\.json$/, '') + '/users/' + encodeURIComponent(activeU36) + '/credit.json', {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(remBal)
-            }).catch(()=>{});
-          }
-          if (typeof renderAll === 'function') renderAll();
-        }
-      }
-    } catch (e) {}
-  }
-
-  if (activeU36 && baseFb36) {
-    checkHubBal36();
-    setInterval(checkHubBal36, 2000);
-  }
-
-  // วางปุ่ม 🏠 หน้าหลัก ต่อท้ายป้ายเครดิต (ไม่ลอยบังข้อความบนมือถือ)
-  if (!document.getElementById('btn-home-36')) {
-    const homeBtn = document.createElement('button');
-    homeBtn.id = 'btn-home-36';
-    homeBtn.type = 'button';
-    homeBtn.innerHTML = '🏠 หน้าหลัก';
-    homeBtn.style.cssText = 'background:#dc2626;color:#fff;border:none;cursor:pointer;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:bold;box-shadow:0 2px 6px rgba(0,0,0,0.35);white-space:nowrap;margin-left:8px;vertical-align:middle;';
-    homeBtn.onclick = function() {
-      const targetUser = u || localStorage.getItem('krock_active_user') || '';
-      window.location.href = 'game2.html' + (targetUser ? '?u=' + encodeURIComponent(targetUser) : '');
-    };
-    const creditBadge = Array.from(document.querySelectorAll('div, span')).find(el => el.textContent.includes('เครดิต:') && el.children.length <= 2);
-    if (creditBadge && creditBadge.parentElement) {
-      creditBadge.parentElement.style.display = 'flex';
-      creditBadge.parentElement.style.alignItems = 'center';
-      creditBadge.parentElement.style.flexWrap = 'wrap';
-      creditBadge.parentElement.style.gap = '6px';
-      creditBadge.insertAdjacentElement('afterend', homeBtn);
-    } else {
-      homeBtn.style.cssText += 'position:fixed;bottom:14px;right:14px;z-index:9999;';
-      document.body.appendChild(homeBtn);
-    }
-  }
-  }
-
+  setInterval(function() {
+    if (!u || typeof loadState !== 'function') return;
+    const st = loadState();
+    if (st && st.users && st.users[u]) {
+      const cur = Number(st.users[u].credit);
+      if (!isNaN(cur) && cur !== lastPushedCredit) {
+        updateMainHubCredit(u, cur);
+      }
+    }
+  }, 600);
+ 
 })();
 </script>
 </body>

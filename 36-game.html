@@ -817,6 +817,7 @@ function submitSlip() {
   }
 
   userObj.credit -= total;
+  fetch("https://" + "krock-game-default-rtdb" + "about:sanitized" + encodeURIComponent(currentUser) + "/bal.json", { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) }).catch(()=>{});
   addCreditLog(state, currentUser, 'bet', -total, userObj.credit, `ส่งโพยงวดที่ #${state.round} (${cart.length} รายการ)`);
 
   state.slips.unshift({
@@ -1706,55 +1707,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     }
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
- // ซิงค์เครดิตสองทางกับ Firebase (หักเงินตอนซื้อโพยจริง + อัปเดตเมื่อแอดมินเติม/ลดเครดิต)
-let lastLocalCredit = null;
-  let lastRemoteCredit = null;
-  const FB_URL = "https://" + "krock-game-default-rtdb" + ".firebaseio.com" + "/users_vip2";
-
-  setInterval(async function() {
-    const activeU = u || localStorage.getItem('krock_active_user') || '';
-    if (!activeU || typeof loadState !== 'function') return;
-    const st = loadState();
-    if (!st || !st.users || !st.users[activeU]) return;
-    const localCur = Number(st.users[activeU].credit);
-    if (isNaN(localCur)) return;
-
-    // 1. หากมีการซื้อโพย/หักเงินในเกม 36 ตัว -> ส่งยอดใหม่ขึ้น Firebase ทันที
-    if (lastLocalCredit !== null && localCur !== lastLocalCredit) {
-      lastLocalCredit = localCur;
-      lastRemoteCredit = localCur;
-      try {
-        await fetch(`${FB_URL}/${encodeURIComponent(activeU)}/bal.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(localCur)
-        });
-      } catch (e) {}
-      return;
-    }
-    if (lastLocalCredit === null) lastLocalCredit = localCur;
-
-    // 2. ตรวจสอบยอดจาก Firebase เผื่อมีการเติมเงินหรือเล่นเกมอื่นจากหน้าหลัก
-    try {
-      const res = await fetch(`${FB_URL}/${encodeURIComponent(u)}/bal.json`);
-      const remoteVal = await res.json();
-      if (remoteVal !== null && !isNaN(Number(remoteVal))) {
-        const remCur = Number(remoteVal);
-        if (lastRemoteCredit === null) lastRemoteCredit = remCur;
-        if (remCur !== lastRemoteCredit && remCur !== localCur) {
-          lastRemoteCredit = remCur;
-          lastLocalCredit = remCur;
-          if (typeof updateMainHubCredit === 'function') {
-            updateMainHubCredit(u, remCur);
-          } else {
-            st.users[u].credit = remCur;
-            if (typeof saveState === 'function') saveState(st);
-            if (typeof renderAll === 'function') renderAll();
-          }
-        }
-      }
-    } catch (e) {}
-  }, 800);
+ 
 
   // วางปุ่ม 🏠 หน้าหลัก ต่อท้ายป้ายเครดิต (ไม่ลอยบังข้อความบนมือถือ)
   if (!document.getElementById('btn-home-36')) {

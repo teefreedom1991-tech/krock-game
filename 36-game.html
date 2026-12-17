@@ -1745,29 +1745,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     setInterval(checkHubBal36, 2000);
   }
 
-  // วางปุ่ม 🏠 หน้าหลัก ต่อท้ายป้ายเครดิต (ไม่ลอยบังข้อความบนมือถือ)
-  if (!document.getElementById('btn-home-36')) {
-    const homeBtn = document.createElement('button');
-    homeBtn.id = 'btn-home-36';
-    homeBtn.type = 'button';
-    homeBtn.innerHTML = '🏠 หน้าหลัก';
-    homeBtn.style.cssText = 'background:#dc2626;color:#fff;border:none;cursor:pointer;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:bold;box-shadow:0 2px 6px rgba(0,0,0,0.35);white-space:nowrap;margin-left:8px;vertical-align:middle;';
-    homeBtn.onclick = function() {
-      const targetUser = u || localStorage.getItem('krock_active_user') || '';
-      window.location.href = 'game2.html' + (targetUser ? '?u=' + encodeURIComponent(targetUser) : '');
-    };
-    const creditBadge = Array.from(document.querySelectorAll('div, span')).find(el => el.textContent.includes('เครดิต:') && el.children.length <= 2);
-    if (creditBadge && creditBadge.parentElement) {
-      creditBadge.parentElement.style.display = 'flex';
-      creditBadge.parentElement.style.alignItems = 'center';
-      creditBadge.parentElement.style.flexWrap = 'wrap';
-      creditBadge.parentElement.style.gap = '6px';
-      creditBadge.insertAdjacentElement('afterend', homeBtn);
-    } else {
-      homeBtn.style.cssText += 'position:fixed;bottom:14px;right:14px;z-index:9999;';
-      document.body.appendChild(homeBtn);
-    }
-  }
+  
   }
 
 })();

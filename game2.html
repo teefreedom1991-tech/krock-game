@@ -931,7 +931,7 @@ const credit = uObj ? (Number(uObj.bal) || 0) : (Number((document.getElementById
   const frame = document.getElementById('ext-game-frame');
   const label = document.getElementById('ext-game-title');
   if (label) label.textContent = title;
-  if (frame) frame.src = url + '?u=' + encodeURIComponent(u) + '&c=' + credit;
+ if (frame) frame.src = url + (url.includes('?') ? '&' : '?') + 'u=' + encodeURIComponent(u) + '&c=' + credit;
   if (modal) modal.style.display = 'flex';
 }
 function closeExtGame() {

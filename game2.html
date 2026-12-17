@@ -325,8 +325,7 @@ header #nav-r, header #nav-r span, header #nav-r b, header #nav-r div { color: #
   <div style="display:flex; align-items:center; gap:8px;">
     <button id="snd-btn" class="sound-btn" onclick="toggleSnd()">🔊 เสียง</button>
     <div id="nav-r" class="hide" style="display:flex; align-items:center; gap:8px;">
-      <span id="nav-t" style="font-size:13px; font-weight:600;"></span>
-     <span id="top-credit-badge" style="background:#ffffff !important; color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; font-weight:bold !important; font-size:13px !important; padding:4px 12px !important; border-radius:20px !important; box-shadow:0 2px 4px rgba(0,0,0,0.15) !important; margin-left:6px !important;">₩0</span>
+     <span id="nav-t" style="background:#ffffff !important; color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; font-weight:bold !important; font-size:13px !important; padding:5px 14px !important; border-radius:20px !important; box-shadow:0 2px 4px rgba(0,0,0,0.12) !important; display:inline-block !important;"></span>
       <button id="btn-adm-pass" class="btn gray hide" style="padding:4px 10px; font-size:12px;" onclick="chgAdmPass()">🔑 เปลี่ยนรหัส</button>
       <button class="btn red" style="padding:4px 10px; font-size:12px;" onclick="logout()">ออก</button>
     </div>
@@ -1005,14 +1004,6 @@ document.addEventListener('click', function(e) {
 })();
  
 </script>
- <script>
-setInterval(function() {
-  var topEl = document.getElementById('top-credit-badge');
-  if (topEl) {
-    var txt = document.body.innerText.match(/₩[\d,]+/);
-    if (txt) topEl.innerText = txt[0];
-  }
-}, 500);
-</script>
+
 </body>
 </html>

@@ -1024,6 +1024,7 @@ document.addEventListener('click', function(e) {
 })();
 
 setInterval(() => {
+ setInterval(() => {
   const navR = document.getElementById('nav-r');
   const navT = document.getElementById('nav-t');
   const adm = document.getElementById('v-admin');
@@ -1044,7 +1045,6 @@ setInterval(() => {
       mainEl.style.setProperty('align-items', 'center', 'important');
       mainEl.style.setProperty('width', '100%', 'important');
       mainEl.style.setProperty('min-height', '100vh', 'important');
-      if (loginBox && loginBox.parentElement !== mainEl) mainEl.appendChild(loginBox);
     }
     if (loginBox) {
       loginBox.classList.remove('hide');
@@ -1054,7 +1054,6 @@ setInterval(() => {
   } else if (navT && navT.textContent.includes('Admin') && adm) {
     if (mainEl) mainEl.style.setProperty('display', 'none', 'important');
     if (lob) { lob.classList.add('hide'); lob.style.setProperty('display', 'none', 'important'); }
-    if (adm.parentElement !== document.body) document.body.appendChild(adm);
     adm.classList.remove('hide');
     adm.style.setProperty('display', 'block', 'important');
     adm.style.setProperty('position', 'relative', 'important');
@@ -1068,7 +1067,6 @@ setInterval(() => {
       return el && !el.classList.contains('hide');
     });
     if (!otherOpen) {
-      if (lob.parentElement !== document.body) document.body.appendChild(lob);
       lob.classList.remove('hide');
       lob.style.setProperty('display', 'block', 'important');
       lob.style.setProperty('position', 'relative', 'important');

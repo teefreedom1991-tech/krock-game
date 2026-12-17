@@ -635,7 +635,7 @@ loadGameLogs();
 function show(id){'v-login,v-lobby,v-game,v-pok,v-hilo,v-lotto,v-admin'.split(',').forEach(x=>{let e=document.getElementById(x);if(e)e.classList.add('hide');});let t=document.getElementById(id);if(t)t.classList.remove('hide');}
 
 function startRoomCleaner(){
-  function show(id){const m=document.querySelector('main');if(m)m.style.setProperty('display',id==='v-login'?'flex':'none','important');['v-login','v-lobby','v-game','v-pok','v-hilo','v-lotto','v-admin'].forEach(x=>{const e=document.getElementById(x);if(e){if(x===id){if(x!=='v-login'&&e.parentElement!==document.body)document.body.appendChild(e);e.classList.remove('hide');e.style.setProperty('display','block','important');e.style.setProperty('position','relative','important');e.style.setProperty('z-index','99','important');e.style.setProperty('margin','80px auto 20px auto','important');}else{e.classList.add('hide');e.style.setProperty('display','none','important');}}});}
+ function show(id){const m=document.querySelector('main');if(m)m.style.setProperty('display',id==='v-login'?'flex':'none','important');['v-login','v-lobby','v-game','v-pok','v-hilo','v-lotto','v-admin'].forEach(x=>{const e=document.getElementById(x);if(e){if(x===id){if(e.parentElement!==document.body)document.body.appendChild(e);e.classList.remove('hide');e.style.setProperty('display','block','important');e.style.setProperty('position','relative','important');e.style.setProperty('z-index','99','important');e.style.setProperty('margin','80px auto 20px auto','important');}else{e.classList.add('hide');e.style.setProperty('display','none','important');}}});}
   hbTimer=setInterval(async()=>{
     if(!me)return;
     let now=Date.now();

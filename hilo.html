@@ -1004,18 +1004,14 @@ async function syncHiloAllFromCloud() {
 async function pushHiloAllToCloud(newBalance, latestRoundItem) {
   if (!activeHiloUser) return;
   try {
-    // 1. อัปเดตเครดิตลูกค้า
-    const res = await fetch(HILO_FB_URL);
-    const cloudData = await res.json();
-    if (cloudData && cloudData.users && cloudData.users[activeHiloUser]) {
-      cloudData.users[activeHiloUser].credit = Number(newBalance);
-      await fetch(HILO_FB_URL, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(cloudData)
-      });
-      lastSyncedCredit = Number(newBalance);
-    }
+    // 1. อัปเดตเครดิตลูกค้าตรงเข้า users_vip2 ของ game2.html
+    const vipUserUrl = HILO_FB_URL.replace('game36_data.json', 'users_vip2/' + encodeURIComponent(activeHiloUser) + '/bal.json');
+    await fetch(vipUserUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Number(newBalance))
+    });
+    lastSyncedCredit = Number(newBalance);
 
     // 2. อัปเดตกองกลางเจ้ามือ + เพิ่มประวัติรอบล่าสุดขึ้น Cloud
     const bankRes = await fetch(HILO_BANK_URL);

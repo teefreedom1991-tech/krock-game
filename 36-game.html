@@ -1734,7 +1734,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
 
         const curLocal = (typeof state !== 'undefined' && state && state.users && state.users[u36]) ? Number(state.users[u36].credit) : 0;
 
-        if (readyToPush36 && lastKnown36 !== null && curLocal !== lastKnown36 && curLocal >= 0) {
+         if (readyToPush36 && lastKnown36 !== null && curLocal !== lastKnown36 && curLocal > 0) {
           await fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(curLocal) });
           lastKnown36 = curLocal;
           forcePaintCredit36(curLocal);

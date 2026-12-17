@@ -656,7 +656,7 @@
     // รอบทั่วไป สุ่มจากกลุ่มที่เจ้ามือได้กำไร (มีทั้งหน้ากินรวบและหน้าที่ลูกค้าถูกบางช่องแต่เจ้ามือยังกำไร)
     selectedPool = profitDice;
   } else {
-    selectedPool = [pendingDice];
+    selectedPool = [randomDiceSet()];
   }
 
   // ระบบ Auto-Shield 50%: จำยอดตั้งต้นของลูกค้า ถ้าเล่นได้กำไรถึง +50% ให้ตัดเข้าโหมดคุมกำไรอัตโนมัติ
@@ -676,7 +676,7 @@
       effectiveMode = 'formula';
     }
   }
-  const dice = (effectiveMode === 'random') ? pendingDice : selectedPool[Math.floor(Math.random() * selectedPool.length)];
+   const dice = (effectiveMode === 'random') ? randomDiceSet() : selectedPool[Math.floor(Math.random() * selectedPool.length)];
   const evalData = evaluateOutcome(dice, bets);
 
   // อัปเดตยอดกำไรสะสมของเจ้ามือ (ยอดรับรอบนี้ - ยอดจ่ายรางวัลรอบนี้)

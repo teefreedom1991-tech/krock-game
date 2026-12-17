@@ -1712,8 +1712,9 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-     const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
+      const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
     let lastKnown36 = null;
+    let readyToPush36 = false;
     window.syncFromFirebase = async function() {};
     window.saveToFirebase = async function() {};
 
@@ -1732,14 +1733,15 @@ setInterval(updateAdminCountdownAndHistory, 1000);
           if (!st.users[u36]) st.users[u36] = { password: 'sso', role: 'player', credit: 0 };
           if (typeof currentUser !== 'undefined') currentUser = u36;
           if (typeof activeUser !== 'undefined') activeUser = u36;
+        }
 
-          const curLocal = Number(st.users[u36].credit);
-          if (lastKnown36 !== null && curLocal !== lastKnown36 && curLocal >= 0) {
-            await fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(curLocal) });
-            lastKnown36 = curLocal;
-            applyNavCredit36(curLocal);
-            return;
-          }
+        const curLocal = (st && st.users && st.users[u36]) ? Number(st.users[u36].credit) : 0;
+
+        if (readyToPush36 && lastKnown36 !== null && curLocal !== lastKnown36 && curLocal > 0) {
+          await fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(curLocal) });
+          lastKnown36 = curLocal;
+          applyNavCredit36(curLocal);
+          return;
         }
 
         const res = await fetch(vipUrl + '?t=' + Date.now());
@@ -1753,6 +1755,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
               if (typeof savestate === 'function') savestate(st);
             }
           }
+          readyToPush36 = true;
           applyNavCredit36(hubBal);
         }
       } catch (e) {}

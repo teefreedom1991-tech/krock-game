@@ -1683,18 +1683,18 @@ setInterval(updateAdminCountdownAndHistory, 1000);
   const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
   const u = params.get('u') || sso.username || localStorage.getItem('krock_active_user');
   const cParam = params.get('c');
-  const credit = (cParam !== null && cParam !== '') ? Number(cParam) : (sso.credit ? Number(sso.credit) : NaN);
+  const credit = (cParam !== null && cParam !== '') ? Number(cParam) : (sso.credit ? Number(sso.credit) : 0);
 
-  let ssoTries = 0;
-  const ssoTimer = setInterval(function() {
-    ssoTries++;
-    if (u && !isNaN(credit) && typeof loadState === 'function') {
-      initialSynced = true;
-      const st = loadState();
-      if (st) {
-        if (!st.users) st.users = {};
-        if (!st.users[u]) st.users[u] = { password: 'sso', role: 'player', credit: 0 };
-       if (!isNaN(credit) && credit > 0) st.users[u].credit = credit;
+    let ssoTries = 0;
+    const ssoTimer = setInterval(function() {
+      ssoTries++;
+      if (u && typeof loadState === 'function') {
+        initialSynced = true;
+        const st = loadState();
+        if (st) {
+          if (!st.users) st.users = {};
+          if (!st.users[u]) st.users[u] = { password: 'sso', role: 'player', credit: credit };
+          if (credit > 0) st.users[u].credit = credit;
         if (typeof currentUser !== 'undefined') currentUser = u;
         if (typeof activeUser !== 'undefined') activeUser = u;
         localStorage.setItem('krock_active_user', u);

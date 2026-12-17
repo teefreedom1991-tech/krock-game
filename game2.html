@@ -1032,8 +1032,17 @@ setInterval(() => {
 
   if (isLoggedOut) {
     if (adm) { adm.classList.add('hide'); adm.style.setProperty('display', 'none', 'important'); }
-    if (mainEl) mainEl.style.setProperty('display', 'flex', 'important');
-    if (loginBox) { loginBox.classList.remove('hide'); loginBox.style.setProperty('display', 'block', 'important'); }
+    if (mainEl) {
+      mainEl.style.setProperty('display', 'flex', 'important');
+      mainEl.style.setProperty('justify-content', 'center', 'important');
+      mainEl.style.setProperty('align-items', 'center', 'important');
+      mainEl.style.setProperty('width', '100%', 'important');
+    }
+    if (loginBox) {
+      loginBox.classList.remove('hide');
+      loginBox.style.setProperty('display', 'block', 'important');
+      loginBox.style.setProperty('margin', '80px auto 20px auto', 'important');
+    }
   } else if (navT && navT.textContent.includes('Admin') && adm) {
     if (mainEl) mainEl.style.setProperty('display', 'none', 'important');
     if (adm.parentElement !== document.body) document.body.appendChild(adm);

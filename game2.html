@@ -986,9 +986,8 @@ function closeExtGame() {
           if (typeof renderUI === 'function') renderUI();
           if (typeof sync === 'function') sync();
           window.history.replaceState({}, '', 'game2.html');
-        }
-      } catch (e) {}
-    }
+      if (tries >= 25) clearInterval(timer);
+  }
     if (tries >= 25) clearInterval(timer);
   }, 200);
 })();

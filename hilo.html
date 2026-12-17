@@ -336,7 +336,7 @@
     <a href="36-game.html" class="topup-btn" style="text-decoration:none; margin-left:6px;">🏠 กลับหน้าเกม 36 ตัว</a>
     </div>
     <div>ยอดแทงรอบนี้: <span id="currentTotalBet" class="gold">0</span></div>
-<div style="display:flex;align-items:center;gap:8px;">รอบที่ <span id="roundCount" class="gold">0</span><button type="button" onclick="var c=(document.getElementById('playerBalance')||{innerText:''}).innerText.replace(/[^\d]/g,'');var u=new URLSearchParams(location.search).get('u')||'';window.top.location.href='game2.html?v='+Date.now()+'&u='+encodeURIComponent(u)+'&c='+c;" style="background:#dc2626;color:#fff;border:none;cursor:pointer;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,0.3);">🏠 หน้าหลัก</button>
+<div style="display:flex;align-items:center;gap:8px;">รอบที่ <span id="roundCount" class="gold">0</span><button type="button" onclick="syncHiloAllFromCloud(true).finally(()=>{location.href='game2.html?v='+Date.now()+'&u='+encodeURIComponent(activeHiloUser||'')+'&c='+(state?.playerBalance??'')})" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:6px;">🏠 หน้าหลัก</button>
     <div id="adminHiloBankBox" style="display:none; margin-top:4px; padding:4px 10px; background:rgba(16,185,129,0.18); border:1px solid #10b981; border-radius:8px; color:#34d399; font-weight:bold; font-size:0.9rem;">
       💰 กำไรสะสมเจ้ามือ: <span id="adminDealerProfitVal">0</span> ฿
     </div>

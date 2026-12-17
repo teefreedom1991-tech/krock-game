@@ -992,46 +992,7 @@ function closeExtGame() {
     if (tries >= 25) clearInterval(timer);
   }, 200);
 
-window.addEventListener("DOMContentLoaded", function() {
-  const topmangkorn = document.querySelector('a[href*="36-game.html"], button[onclick*="36-game.html"]');
-  const tophilo = document.querySelector('a[href*="hilo.html"], button[onclick*="hilo.html"]');
-  const lobby = document.getElementById('v-lobby');
-  if (!lobby) return;
 
-  const btns = Array.from(lobby.querySelectorAll('button')).filter(b =>
-    ['เป่ายิ้งฉุบ', 'ป๊อกเด้ง', 'ไฮโล', 'เลข 2-3 ตัว', 'ไพ่ชน', 'ล็อก'].some(t => b.textContent.includes(t))
-  );
-  if (btns.length > 4) {
-    const oldBox = btns[0].parentElement;
-    const newGrid = document.createElement('div');
-    newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:8px !important; width:100% !important; margin:12px 0 !important;';
-
-    const allSix = [...btns];
-    if (topmangkorn && !allSix.includes(topmangkorn)) {
-      topmangkorn.removeAttribute('href');
-      topmangkorn.onclick = function(e) {
-        e.preventDefault();
-        openExtGame('36-game.html?v=' + Date.now(), '🎯 มังกร 36 ตัว');
-      };
-      topmangkorn.className = 'btn';
-      topmangkorn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; text-decoration:none !important; font-weight:bold !important;';
-      allSix.push(topmangkorn);
-    }
-    if (tophilo && !allSix.includes(tophilo)) {
-      tophilo.className = 'btn green';
-      tophilo.style.cssText = 'text-decoration:none !important; font-weight:bold !important;';
-      allSix.push(tophilo);
-    }
-
-    allSix.slice(0, 6).forEach(item => {
-      item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; margin:0 !important; padding:12px 6px !important; font-size:13px !important; border-radius:8px !important;';
-      newGrid.appendChild(item);
-    });
-
-    oldBox.insertAdjacentElement('afterend', newGrid);
-    oldBox.style.display = 'none';
-  }
-});
 async function chMyPass() {
   const uName = (typeof me !== 'undefined' && me && me.name) ? me.name : (localStorage.getItem('krock_active_user') || '');
   if (!uName) {

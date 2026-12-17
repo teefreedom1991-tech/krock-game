@@ -945,24 +945,17 @@ function closeExtGame() {
   let tries = 0;
   const timer = setInterval(async function() {
     tries++;
-    if (typeof db === 'function' && typeof state !== 'undefined') {
+    const uInp = document.getElementById('p-u');
+    const pInp = document.getElementById('p-p');
+    if (typeof db === 'function' && uInp && pInp) {
       clearInterval(timer);
       try {
         const uData = await db('users_vip2/' + retUser);
-        if (uData) {
-          if (!state.users) state.users = {};
-          state.users[retUser] = uData;
-          uData.name = retUser;
-          if (typeof me !== 'undefined') me = uData;
-          const loginEl = document.getElementById('v-login');
-          const appEl = document.getElementById('v-app');
-          if (loginEl) loginEl.classList.add('hide');
-          if (appEl) {
-            appEl.classList.remove('hide');
-            appEl.style.setProperty('display', 'block', 'important');
-          }
-          if (typeof showView === 'function') showView('lobby');
-          if (typeof renderUI === 'function') renderUI();
+        if (uData && uData.pass) {
+          uInp.value = retUser;
+          pInp.value = uData.pass;
+          const loginBtn = document.querySelector('#v-login button, button[onclick*="login"]');
+          if (loginBtn) loginBtn.click();
           window.history.replaceState({}, '', 'game2.html');
         }
       } catch (e) {}
@@ -970,7 +963,6 @@ function closeExtGame() {
     if (tries >= 25) clearInterval(timer);
   }, 200);
 })();
-
 // จัดเรียงปุ่มเกมทั้งหมด 6 ปุ่ม แบ่งซ้าย 3 ปุ่ม / ขวา 3 ปุ่ม และจัดกล่องกึ่งกลางจอ
 window.addEventListener('DOMContentLoaded', function() {
   setTimeout(function() {

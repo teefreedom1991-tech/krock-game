@@ -963,19 +963,30 @@ async function syncHiloAllFromCloud() {
     const vipUserUrl = HILO_FB_URL.replace('game36_data.json', 'users_vip2/' + encodeURIComponent(activeHiloUser) + '/bal.json');
     const vipRes = await fetch(vipUserUrl);
     const vipBal = await vipRes.json();
-    if (typeof vipBal === 'number') {
+   if (typeof vipBal === 'number') {
+      const savedAdminBal = localStorage.getItem('hilo_last_vip_bal_' + activeHiloUser);
       if (lastSyncedCredit === null) {
-        state.playerBalance = vipBal;
-        lastSyncedCredit = vipBal;
+        if (savedAdminBal !== null && Number(savedAdminBal) !== vipBal) {
+          state.playerBalance = vipBal;
+        }
+        lastSyncedCredit = state.playerBalance;
+        localStorage.setItem('hilo_last_vip_bal_' + activeHiloUser, String(vipBal));
+        if (state.playerBalance !== vipBal) {
+          await fetch(vipUserUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.playerBalance) });
+          localStorage.setItem('hilo_last_vip_bal_' + activeHiloUser, String(state.playerBalance));
+        }
         if (typeof updateUI === 'function') updateUI();
-      } else if (state.playerBalance !== lastSyncedCredit) {
+      } else if (typeof forcePush !== 'undefined' && forcePush || state.playerBalance !== lastSyncedCredit) {
         await fetch(vipUserUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.playerBalance) });
         lastSyncedCredit = state.playerBalance;
+        localStorage.setItem('hilo_last_vip_bal_' + activeHiloUser, String(state.playerBalance));
       } else if (vipBal !== lastSyncedCredit) {
         state.playerBalance = vipBal;
         lastSyncedCredit = vipBal;
+        localStorage.setItem('hilo_last_vip_bal_' + activeHiloUser, String(vipBal));
         if (typeof updateUI === 'function') updateUI();
       }
+    }
     }
 
 

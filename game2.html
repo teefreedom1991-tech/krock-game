@@ -954,43 +954,7 @@ document.addEventListener('click', function(e) {
     openExtGame(url + '?v=' + Date.now(), title);
   }
 });
-// จัดเรียงปุ่มเกมทั้งหมด 6 ปุ่ม แบ่งซ้าย 3 ปุ่ม / ขวา 3 ปุ่ม เท่ากันเป๊ะ
-window.addEventListener('DOMContentLoaded', function() {
-  setTimeout(function() {
-    const topMangkorn = document.querySelector('header a[href="36-game.html"], nav a[href="36-game.html"]');
-    const topHilo = document.querySelector('header a[href="hilo.html"], nav a[href="hilo.html"]');
-    const lobby = document.getElementById('v-lobby');
-    if (!lobby) return;
 
-    const btns = Array.from(lobby.querySelectorAll('button')).filter(b =>
-      ['เป่ายิ้งฉุบ', 'ป๊อกเด้ง', 'ไฮโล', 'เลข 2-3 ตัว'].some(t => b.textContent.includes(t))
-    );
-    if (btns.length >= 4) {
-      const oldBox = btns[0].parentElement;
-      const newGrid = document.createElement('div');
-      newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:8px !important; width:100% !important; margin-top:8px !important;';
-
-      const allSix = [...btns];
-      if (topMangkorn) {
-        topMangkorn.className = 'btn';
-        topMangkorn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; text-decoration:none !important; font-weight:bold !important;';
-        allSix.push(topMangkorn);
-      }
-      if (topHilo) {
-        topHilo.className = 'btn green';
-        topHilo.style.cssText = 'text-decoration:none !important; font-weight:bold !important;';
-        allSix.push(topHilo);
-      }
-
-      allSix.forEach(item => {
-        item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; height:42px !important; margin:0 !important; padding:0 8px !important; box-sizing:border-box !important; grid-column:auto !important;';
-        newGrid.appendChild(item);
-      });
-
-      oldBox.insertAdjacentElement('afterend', newGrid);
-    }
-  }, 150);
-});
  // ตัวซิงค์ยอดเครดิตอัตโนมัติจากหน้าต่างเกม (ไฮโล / มังกร 36 ตัว) กลับเข้ากระเป๋าหลัก
 (function masterCreditSyncFromIframe() {
   let lastSyncedVal = null;

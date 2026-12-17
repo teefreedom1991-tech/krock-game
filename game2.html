@@ -1021,6 +1021,17 @@ document.addEventListener('click', function(e) {
     }, 800);
   }
 })();
+ setInterval(() => {
+  const navT = document.getElementById('nav-t');
+  const adm = document.getElementById('v-admin');
+  const app = document.getElementById('v-app');
+  if (navT && navT.textContent.includes('Admin') && adm) {
+    if (app) { app.classList.remove('hide'); app.style.display = 'block'; }
+    adm.classList.remove('hide');
+    adm.style.display = 'block';
+  }
+}, 500);
 </script>
 </body>
 </html>
+

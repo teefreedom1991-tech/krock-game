@@ -1718,11 +1718,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     window.syncFromFirebase = async function() {};
     window.saveToFirebase = async function() {};
 
-    async function checkHubBal36() {
-      const mU = window.location.href.match(/[?&]u=([^&]+)/);
-        const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
-    let lastKnown36 = null;
-    let readyToPush36 = false;
+   
 
     async function checkHubBal36() {
       const mU = window.location.href.match(/[?&]u=([^&]+)/);

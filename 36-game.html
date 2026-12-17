@@ -1712,10 +1712,8 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-    const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
+     const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
     let lastKnown36 = null;
-    window.syncFromCloud = async function() {};
-    window.pushToCloud = async function() {};
 
     async function checkHubBal36() {
       const u36 = activeU36 || new URLSearchParams(location.search).get('u') || localStorage.getItem('krock_active_user') || '';
@@ -1723,64 +1721,35 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       try {
         const vipUrl = basefb36 + '/users_vip2/' + encodeURIComponent(u36) + '/bal.json';
         const st = typeof loadState === 'function' ? loadState() : null;
-        if (st) {
-          if (!st.users) st.users = {};
-          if (!st.users[u36]) st.users[u36] = { password: 'sso', role: 'player', credit: 0 };
-          if (typeof currentUser !== 'undefined') currentUser = u36;
-          if (typeof activeUser !== 'undefined') activeUser = u36;
-        }
-        const localBal = (st && st.users && st.users[u36] && typeof st.users[u36].credit === 'number') ? st.users[u36].credit : null;
-
-        if (lastKnown36 === null) {
-          const res = await fetch(vipUrl + '?t=' + Date.now());
-          const val = await res.json();
-          if (val !== null && !isNaN(Number(val))) {
-            const hubBal = Number(val);
-            lastKnown36 = hubBal;
-            if (st) {
-              st.users[u36].credit = hubBal;
-              if (typeof savestate === 'function') savestate(st);
-            }
-            updateCreditBadge36(hubBal);
+        if (st && st.users && st.users[u36]) {
+          const curLocal = Number(st.users[u36].credit);
+          if (lastKnown36 !== null && curLocal !== lastKnown36 && curLocal > 0) {
+            await fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(curLocal) });
+            lastKnown36 = curLocal;
+            return;
           }
-          return;
         }
-
-        if (localBal !== null && localBal !== lastKnown36) {
-          await fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(localBal) });
-          lastKnown36 = localBal;
-          updateCreditBadge36(localBal);
-          return;
-        }
-
         const res = await fetch(vipUrl + '?t=' + Date.now());
         const val = await res.json();
         if (val !== null && !isNaN(Number(val))) {
           const hubBal = Number(val);
-          if (hubBal !== lastKnown36) {
-            lastKnown36 = hubBal;
-            if (st && st.users && st.users[u36]) {
-              st.users[u36].credit = hubBal;
-              if (typeof savestate === 'function') savestate(st);
-            }
+          lastKnown36 = hubBal;
+          if (st) {
+            if (!st.users) st.users = {};
+            if (!st.users[u36]) st.users[u36] = { password: 'sso', role: 'player', credit: hubBal };
+            st.users[u36].credit = hubBal;
+            if (typeof savestate === 'function') savestate(st);
           }
-          updateCreditBadge36(hubBal);
+          document.querySelectorAll('*').forEach(el => {
+            if (el.children.length === 0 && el.textContent && el.textContent.includes('เครดิต:')) {
+              el.textContent = 'เครดิต: ' + hubBal.toLocaleString() + ' ฿';
+            }
+          });
         }
       } catch (e) {}
     }
-
-    function updateCreditBadge36(bal) {
-      const targetText = 'เครดิต: ' + Number(bal).toLocaleString() + ' ฿';
-      document.querySelectorAll('*').forEach(el => {
-        if (el.children.length === 0 && el.textContent && el.textContent.includes('เครดิต:')) {
-          if (el.textContent.trim() !== targetText) el.textContent = targetText;
-        }
-      });
-    }
-
     checkHubBal36();
-    setInterval(checkHubBal36, 1000);
-  
+    setInterval(checkHubBal36, 1500);
 
 
 })();

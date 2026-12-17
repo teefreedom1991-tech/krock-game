@@ -883,35 +883,26 @@ async function delBill(k){
     }
   }
   await db('lotto_bets/' + k, 'DELETE');
-  loadAdmin();
-}
- 
-async function clearAllBills(){fx('click');if(!confirm('ต้องการล้างประวัติโพยตัวเลขทั้งหมดใช่หรือไม่? (บิลที่ยังไม่ตรวจรางวัลจะคืนเครดิตให้ลูกค้าอัตโนมัติ)'))return;let bills=await db('lotto_bets')||{},refunds={};Object.values(bills).forEach(b=>{if(b&&b.status!=='paid'){let uname=b.user||b.u||b.name,amt=Number(b.total||b.sum||b.amt||0);if(amt===0&&Array.isArray(b.items))amt=b.items.reduce((s,x)=>s+Number(x.price||x.amt||0),0);if(uname&&amt>0)refunds[uname]=(refunds[uname]||0)+amt;}});for(let uname of Object.keys(refunds)){let u=await db('users_vip2/'+uname);if(u)await db('users_vip2/'+uname+'/bal','PUT',Number(u.bal||0)+refunds[uname]);}await db('lotto_bets','DELETE');loadAdmin();}
-
-async function addU(){let n=document.getElementById('a-u').value.trim(),p=document.getElementById('a-p').value.trim(),b=parseInt(document.getElementById('a-b').value)||0;if(!n||!p||n==='admin')return alert('กรอกข้อมูลให้ครบ');await db("users_vip2/"+n,'PUT',{pass:p,bal:b,on:true});document.getElementById('a-u').value='';document.getElementById('a-p').value='';loadAdmin();}
-
-async function bal(k,s){let u=await db('users_vip2/'+k),a=parseInt(prompt('จำนวน','5000'));if(a>0){u.bal=Math.max(0,(u.bal||0)+a*s);if(s>0){u.total_dep=(u.total_dep||0)+a;}else if(u.bal===0){u.total_dep=0;}await db('users_vip2/'+k,'PUT',u);loadAdmin();}}
-
-async function setB(k){let u=await db("users_vip2/"+k),v=prompt('ยอดใหม่:',u.bal);if(v!==null&&!isNaN(v)&&v!==''){u.bal=Math.max(0,parseInt(v));await db("users_vip2/"+k,'PUT',u);loadAdmin();}}
-async function syncAdminGameModes() {
-  if (typeof db !== 'function') return;
+ async function syncAdminGameModes() {
   try {
-    const hm = await db('users_vip2/_sys/hilo_mode');
+    if (typeof DB === 'undefined' || !DB) return;
+    const res = await fetch(DB + '/users_vip2/_sys.json?t=' + Date.now());
+    const sysData = await res.json();
+    if (!sysData) return;
     const elH = document.getElementById('adm-hilo-status');
-    if (elH && (hm === 'formula' || hm === 'random')) {
-      elH.textContent = hm === 'formula' ? 'คุมกำไร (ตามสูตร %)' : 'สุ่มปกติ';
-      elH.style.color = hm === 'formula' ? '#f97316' : '#4ade80';
+    if (elH && (sysData.hilo_mode === 'formula' || sysData.hilo_mode === 'random')) {
+      elH.textContent = sysData.hilo_mode === 'formula' ? 'คุมกำไร (ตามสูตร %)' : 'สุ่มปกติ';
+      elH.style.color = sysData.hilo_mode === 'formula' ? '#f97316' : '#4ade80';
     }
-    const gm = await db('users_vip2/_sys/g36_mode');
     const elG = document.getElementById('adm-g36-status');
-    if (elG && (gm === 'formula' || gm === 'random')) {
-      elG.textContent = gm === 'formula' ? 'คุมกำไร (ตามสูตร %)' : 'สุ่มปกติ';
-      elG.style.color = gm === 'formula' ? '#f97316' : '#4ade80';
+    if (elG && (sysData.g36_mode === 'formula' || sysData.g36_mode === 'random')) {
+      elG.textContent = sysData.g36_mode === 'formula' ? 'คุมกำไร (ตามสูตร %)' : 'สุ่มปกติ';
+      elG.style.color = sysData.g36_mode === 'formula' ? '#f97316' : '#4ade80';
     }
   } catch (e) {}
 }
-setTimeout(syncAdminGameModes, 800);
-setInterval(syncAdminGameModes, 3000)
+syncAdminGameModes();
+setInterval(syncAdminGameModes, 1500);
 async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใหม่:',u.pass);if(p){u.pass=p.trim();await db("users_vip2/"+k,'PUT',u);loadAdmin();}}
 
 async function tog(k){let u=await db("users_vip2/"+k);if(!u)return;u.on=(u.on===false)?true:false;await db("users_vip2/"+k,'PUT',u);alert(u.on?'✅ เปิดใช้งานบัญชี '+k+' แล้ว':'⛔ ระงับการใช้งานบัญชี '+k+' แล้ว');loadAdmin();}

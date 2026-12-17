@@ -936,10 +936,12 @@ function closeExtGame() {
   if (modal) modal.style.display = 'none';
 }
 
-// ล็อกอินอัตโนมัติเมื่อกดปุ่ม 🏠 หน้าหลัก กลับมาจากไฮโลหรือเกม 36 ตัว
+// ล็อกอินอัตโนมัติเมื่อกดปุ่ม 🏠 หน้าหลัก / 🚪 ออกห้อง กลับมาจากไฮโลหรือเกม 36 ตัว
 (function autoReturnLobby() {
-  const retUser = new URLSearchParams(window.location.search).get('u');
+  const retUser = new URLSearchParams(window.location.search).get('u') || localStorage.getItem('krock_active_user');
   if (!retUser) return;
+  localStorage.setItem('krock_active_user', retUser);
+
   let tries = 0;
   const timer = setInterval(async function() {
     tries++;
@@ -955,14 +957,17 @@ function closeExtGame() {
           const loginEl = document.getElementById('v-login');
           const appEl = document.getElementById('v-app');
           if (loginEl) loginEl.classList.add('hide');
-          if (appEl) appEl.classList.remove('hide');
+          if (appEl) {
+            appEl.classList.remove('hide');
+            appEl.style.setProperty('display', 'block', 'important');
+          }
           if (typeof showView === 'function') showView('lobby');
           if (typeof renderUI === 'function') renderUI();
           window.history.replaceState({}, '', 'game2.html');
         }
       } catch (e) {}
     }
-    if (tries >= 20) clearInterval(timer);
+    if (tries >= 25) clearInterval(timer);
   }, 200);
 })();
 

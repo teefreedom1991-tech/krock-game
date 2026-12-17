@@ -1711,11 +1711,14 @@ setInterval(updateAdminCountdownAndHistory, 1000);
   (function pullLatestHubCredit() {
     const activeU = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
     if (!activeU) return;
-    const baseFb = ['https://', 'krock-game-default-rtdb', '.firebaseio', '.com'].join('');
+    const baseFb = (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL)
+      ? FB_GAME36_URL.replace(/\/[^\/]+\.json$/, '')
+      : '';
+    if (!baseFb) return;
 
     async function checkHubBal() {
       try {
-        const res = await fetch(baseFb + '/users_vip2/' + encodeURIComponent(activeU) + '/bal.json');
+        const res = await fetch(baseFb + '/users_vip2/' + encodeURIComponent(activeU) + '/bal.json?t=' + Date.now());
         const val = await res.json();
         if (val !== null && !isNaN(Number(val)) && typeof loadState === 'function') {
           const remBal = Number(val);

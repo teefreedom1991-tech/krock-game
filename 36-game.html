@@ -817,7 +817,7 @@ function submitSlip() {
   }
 
   userObj.credit -= total;
-  fetch("https://" + "krock-game-default-rtdb" + "about:sanitized" + encodeURIComponent(currentUser) + "/bal.json", { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) }).catch(()=>{});
+  fetch((typeof FB_GAME36_URL !== 'undefined' ? FB_GAME36_URL.replace(/\/[^\/]+\.json$/, '') : '') + '/users_vip2/' + encodeURIComponent(currentUser) + '/bal.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) }).catch(()=>{});
   addCreditLog(state, currentUser, 'bet', -total, userObj.credit, `ส่งโพยงวดที่ #${state.round} (${cart.length} รายการ)`);
 
   state.slips.unshift({

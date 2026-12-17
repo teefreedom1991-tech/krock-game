@@ -1025,6 +1025,37 @@ window.addEventListener('DOMContentLoaded', function() {
     }
   }, 150);
 });
+ async function chMyPass() {
+  const inp = document.getElementById('my-new-p');
+  if (!inp) return;
+  const newPass = inp.value.trim();
+  if (!newPass) {
+    alert('กรุณากรอกรหัสผ่านใหม่');
+    return;
+  }
+  const uName = (typeof me !== 'undefined' && me && me.name) ? me.name : (localStorage.getItem('krock_active_user') || '');
+  if (!uName) {
+    alert('ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบใหม่');
+    return;
+  }
+  try {
+    if (typeof db === 'function') {
+      await db('users_vip2/' + uName + '/pass', 'PUT', newPass);
+    } else if (typeof DB !== 'undefined') {
+      await fetch(DB + '/users_vip2/' + encodeURIComponent(uName) + '/pass.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newPass)
+      });
+    }
+    if (typeof me !== 'undefined' && me) me.pass = newPass;
+    if (typeof state !== 'undefined' && state.users && state.users[uName]) state.users[uName].pass = newPass;
+    inp.value = '';
+    alert('✅ เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้ว!');
+  } catch (e) {
+    alert('เกิดข้อผิดพลาดในการเปลี่ยนรหัสผ่าน กรุณาลองใหม่อีกครั้ง');
+  }
+}
 </script>
 </body>
 </html>

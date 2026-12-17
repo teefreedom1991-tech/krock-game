@@ -995,10 +995,6 @@ function closeExtGame() {
 // จัดเรียงปุ่มเกมทั้งหมด 6 ปุ่ม แบ่งซ้าย 3 ปุ่ม / ขวา 3 ปุ่ม และจัดกล่องกึ่งกลางจอ
 window.addEventListener('DOMContentLoaded', function() {
 
-      if (appEl.parentElement) {
-        appEl.parentElement.style.cssText += '; display: flex !important; flex-direction: column !important; align-items: center !important; width: 100% !important;';
-      }
-    }
     const topmangkorn = document.querySelector('a[href*="36-game.html"], button[onclick*="36-game.html"]');
     const tophilo = document.querySelector('a[href*="hilo.html"], button[onclick*="hilo.html"]');
     const lobby = document.getElementById('v-lobby');

@@ -1716,7 +1716,22 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       }
     }
   }, 600);
- 
+  // เพิ่มปุ่ม 🏠 หน้าหลัก มุมขวาบน และจัดระเบียบแถบโพยบนจอแคบ/มือถือ
+  if (!document.getElementById('btn-home-36')) {
+    const homeBtn = document.createElement('button');
+    homeBtn.id = 'btn-home-36';
+    homeBtn.type = 'button';
+    homeBtn.innerHTML = '🏠 หน้าหลัก';
+    homeBtn.style.cssText = 'position:fixed;top:12px;right:12px;z-index:9999;background:#dc2626;color:#fff;border:none;cursor:pointer;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,0.4);';
+    homeBtn.onclick = function() {
+      const targetUser = u || localStorage.getItem('krock_active_user') || '';
+      window.location.href = 'game2.html' + (targetUser ? '?u=' + encodeURIComponent(targetUser) : '');
+    };
+    document.body.appendChild(homeBtn);
+  }
+  const fixStyle = document.createElement('style');
+  fixStyle.textContent = '#playerView table, #playerView .bet-row, #playerView [style*="display:flex"], #playerView [style*="display: flex"] { flex-wrap: wrap !important; gap: 6px !important; }';
+  document.head.appendChild(fixStyle);
 })();
 </script>
 </body>

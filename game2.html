@@ -1032,9 +1032,8 @@ window.addEventListener('DOMContentLoaded', function() {
 
       oldBox.insertAdjacentElement('afterend', newGrid);
       oldBox.style.display = 'none';
-    }
-  }, 150);
-});
+     }
+})
 async function chMyPass() {
   const uName = (typeof me !== 'undefined' && me && me.name) ? me.name : (localStorage.getItem('krock_active_user') || '');
   if (!uName) {

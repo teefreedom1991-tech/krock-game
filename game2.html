@@ -1056,10 +1056,27 @@ window.addEventListener('DOMContentLoaded', function() {
           if (typeof me !== 'undefined') me = uData;
           const loginEl = document.getElementById('v-login');
           const appEl = document.getElementById('v-app');
-          if (loginEl) loginEl.classList.add('hide');
-          if (appEl) appEl.classList.remove('hide');
+        if (loginEl) loginEl.classList.add('hide');
+          if (appEl) { appEl.classList.remove('hide'); appEl.style.display = 'flex'; appEl.style.flexDirection = 'column'; appEl.style.alignItems = 'center'; }
           if (typeof showView === 'function') showView('lobby');
           if (typeof renderUI === 'function') renderUI();
+          const lobby = document.getElementById('v-lobby');
+          if (lobby) {
+            const topmangkorn = document.querySelector('header a[href="36-game.html"], nav a[href="36-game.html"]');
+            const tophilo = document.querySelector('header a[href="hilo.html"], nav a[href="hilo.html"]');
+            const btns = Array.from(lobby.querySelectorAll('button')).filter(b => ['เป่ายิ้งฉุบ', 'ป๊อกเด้ง', 'ไพ่โขล', 'ไพ่ 2-3 ตัว'].some(t => b.textContent.includes(t)));
+            if (btns.length >= 4) {
+              const oldBox = btns[0].parentElement;
+              const newGrid = document.createElement('div');
+              newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:8px !important; width:100% !important;';
+              const allSix = [...btns];
+              if (topmangkorn) { topmangkorn.className = 'btn'; topmangkorn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; text-decoration:none !important; font-weight:bold !important;'; allSix.push(topmangkorn); }
+              if (tophilo) { tophilo.className = 'btn green'; tophilo.style.cssText = 'text-decoration:none !important; font-weight:bold !important;'; allSix.push(tophilo); }
+              allSix.forEach(itm => { itm.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; margin:0 !important; padding:12px 6px !important; font-size:13px !important; border-radius:8px !important; box-sizing:border-box !important;'; newGrid.appendChild(itm); });
+              oldBox.insertAdjacentElement('afterend', newGrid);
+              oldBox.style.display = 'none';
+            }
+          }
           window.history.replaceState({}, '', 'game2.html');
         }
       } catch (e) {}

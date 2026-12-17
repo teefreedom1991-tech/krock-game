@@ -309,13 +309,16 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
   }
 header a[href*="36-game"], header button[onclick*="36-game"] { display: none !important; }
  .brand-badge { color: #000000 !important; -webkit-text-fill-color: #000000 !important; font-weight: bold !important; }
+ header, .navbar, #header { background: linear-gradient(90deg, #f59e0b, #ea580c) !important; background-color: #f59e0b !important; border-bottom: 2px solid #fed7aa !important; }
+header span, header #nav-r, header #nav-r span { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: bold !important; }
+header a[href*="36-game"], header button[onclick*="36-game"], #btn-adm-pass { display: none !important; }
+header #nav-r, header #nav-r span, header #nav-r b, header #nav-r div { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: bold !important; }
  html, body, .main-wrapper { background: #fff7ed !important; background-color: #fff7ed !important; }
-
  </style>
 </head>
 <body>
- <header class="navbar" style="display:flex !important; justify-content:center !important; align-items:center !important; gap:16px !important; flex-wrap:wrap !important; padding:10px 16px !important; background:#0f172a !important; width:100% !important;">
-<div class="brand" style="display:flex; align-items:center; gap:6px;">
+<header class="navbar" style="display:flex !important; justify-content:center !important; align-items:center !important; gap:16px !important; flex-wrap:wrap !important; padding:10px 16px !important; background:linear-gradient(90deg, #f59e0b, #ea580c) !important; border-bottom:2px solid #fed7aa !important;">
+  <div class="brand" style="display:flex; align-items:center; gap:6px;">
     <span>korea lotto</span>
     <span class="brand-badge">KR</span>
   </div>
@@ -375,8 +378,10 @@ header a[href*="36-game"], header button[onclick*="36-game"] { display: none !im
           <button class="btn purple" style="width:100%;margin:0;padding:12px 6px;font-size:13px;" onclick="mkRoom('pok')">+ ป๊อกเด้ง</button>
           <button class="btn amber" style="width:100%;margin:0;padding:12px 6px;font-size:13px;" onclick="mkRoom('hilo')">+ ไฮโล</button>
           <button class="btn blue" style="width:100%;margin:0;padding:12px 6px;font-size:13px;" onclick="openLotto()">🔢 เลข 2-3 ตัว</button>
-     <button class="btn" style="width:100%;margin:4px;padding:12px 4px;font-size:13px;background:linear-gradient(90deg,#f59e0b,#d97706);color:#fff;font-weight:bold;" onclick="openExtGame('36-game.html', '🐉 มังกร 36 ตัว')">🐉 มังกร 36 ตัว</button>
-<button class="btn green" style="width:100%;margin:4px;padding:12px 4px;font-size:13px;font-weight:bold;" onclick="openExtGame('hilo.html', '🎲 ไฮโล')">🎲 ไฮโล</button>
+          <button class="btn" style="width:100%;margin:0;padding:12px 6px;font-size:13px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:bold;" onclick="localStorage.setItem('krock_active_user',me?.name||'');location.href='36-game.html?v='+Date.now()+'&u='+encodeURIComponent(me?.name||'')+'&c='+(me?.bal??'')">🎯 มังกร 36 ตัว</button>
+          <button class="btn green" style="width:100%;margin:0;padding:12px 6px;font-size:13px;font-weight:bold;" onclick="localStorage.setItem('krock_active_user',me?.name||'');location.href='hilo.html?v='+Date.now()+'&u='+encodeURIComponent(me?.name||'')+'&c='+(me?.bal??'')">🎲 ไฮโล</button>
+        </div>
+    </div>
     <b>ห้องที่เปิดรอคู่แข่งอยู่ (อัปเดตสด):</b>
     <div id="r-list" style="margin-top:10px;"></div>
 </div>
@@ -470,7 +475,7 @@ header a[href*="36-game"], header button[onclick*="36-game"] { display: none !im
     <div style="border-top:1px solid #ddd;padding-top:10px;"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><b>รายการที่เลือก (<span id="lt-cnt">0</span>)</b><span style="color:#dc3545;cursor:pointer;" onclick="ltList=new Array();renderLt();">ล้างทั้งหมด</span></div><div id="lt-items"></div><div class="msg" style="background:#eef3fc;color:#1e293b;margin-top:10px;">ยอดรวมทั้งหมด: <b style="color:#dc3545;">₩<span id="lt-tot">0</span></b></div><button class="btn green" id="lt-ok" style="width:100%;padding:12px;font-size:16px;" onclick="buyLotto()">✅ ยืนยันซื้อ (หักเครดิตทันที)</button></div>
     <div style="border-top:2px solid #eee;margin-top:20px;padding-top:12px;"><b style="font-size:14px;color:#3b66b5;">📜 ประวัติรายการตัวเลขของคุณ:</b><div id="lt-my-bills" style="margin-top:8px;"></div></div>
 </div>
-<div id="v-admin" class="box hide" style="position:relative; z-index:99; max-width:540px; margin:70px auto 20px auto;">
+<div id="v-admin" class="box hide">
     <h3 style="margin-top:0;color:#3b66b5;">ระบบแอดมิน (Admin)</h3>
     <div style="display:flex;gap:5px;margin-bottom:15px;flex-wrap:wrap;"><input id="a-u" placeholder="ชื่อผู้ใช้" style="flex:1;margin:0;min-width:90px;"><input id="a-p" placeholder="รหัสผ่าน" style="flex:1;margin:0;min-width:90px;"><input id="a-b" type="number" value="500000" style="width:90px;margin:0;"><button class="btn green" onclick="addU()">+ สร้าง</button></div>
     <div id="u-list"></div>
@@ -635,7 +640,7 @@ loadGameLogs();
 function show(id){'v-login,v-lobby,v-game,v-pok,v-hilo,v-lotto,v-admin'.split(',').forEach(x=>{let e=document.getElementById(x);if(e)e.classList.add('hide');});let t=document.getElementById(id);if(t)t.classList.remove('hide');}
 
 function startRoomCleaner(){
- function show(id){const m=document.querySelector('main');if(m)m.style.setProperty('display',id==='v-login'?'flex':'none','important');['v-login','v-lobby','v-game','v-pok','v-hilo','v-lotto','v-admin'].forEach(x=>{const e=document.getElementById(x);if(e){if(x===id){if(e.parentElement!==document.body)document.body.appendChild(e);e.classList.remove('hide');e.style.setProperty('display','block','important');e.style.setProperty('position','relative','important');e.style.setProperty('z-index','99','important');e.style.setProperty('margin','80px auto 20px auto','important');}else{e.classList.add('hide');e.style.setProperty('display','none','important');}}});}
+  if(hbTimer)clearInterval(hbTimer);
   hbTimer=setInterval(async()=>{
     if(!me)return;
     let now=Date.now();
@@ -892,7 +897,10 @@ async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DEL
  <!-- หน้าต่างเปิดเกมแยก (ไฮโล / มังกร 36 ตัว) ซ้อนในหน้าหลักโดยไม่เด้งออกจากระบบ -->
 <div id="ext-game-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.75); align-items:center; justify-content:center; padding:10px;">
   <div style="width:100%; max-width:390px; height:94dvh; max-height:96dvh; background:#0f172a; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(0,0,0,0.6); border:2px solid #334155;">
-   
+    <div style="background:#1e293b; color:#fff; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155;">
+      <span id="ext-game-title" style="font-weight:bold; font-size:14px;">กำลังโหลดเกม...</span>
+      <button onclick="closeExtGame()" style="background:#ef4444; color:#fff; border:none; padding:4px 12px; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;">✕ ปิดเกม</button>
+    </div>
     <iframe id="ext-game-frame" src="" scrolling="yes" style="flex:1; width:100%; height:100%; border:none; background:#14532d;"></iframe>
   </div>
 </div>
@@ -922,32 +930,25 @@ const credit = uObj ? (Number(uObj.bal) || 0) : (Number((document.getElementById
   if (modal) modal.style.display = 'flex';
 }
 function closeExtGame() {
-  try {
-    let newCredit = null;
-    const frame = document.getElementById('ext-game-frame');
-    if (frame && frame.contentWindow) {
-      const txt = frame.contentWindow.document.body.innerText.match(/เครดิต[:\s]*([\d,]+)/);
-      if (txt && txt[1]) newCredit = Number(txt[1].replace(/,/g, ''));
-    }
-    if (newCredit === null) {
-      const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-      if (sso && sso.credit !== undefined) newCredit = Number(sso.credit);
-    }
-    if (newCredit !== null && !isNaN(newCredit)) {
-      const balEl = document.getElementById('l-bal');
-      if (balEl) balEl.innerText = newCredit.toLocaleString();
-      const uName = (typeof me === 'string') ? me : (me && me.name ? me.name : '');
-      if (uName) {
-        if (typeof state !== 'undefined' && state.users && state.users[uName]) state.users[uName].bal = newCredit;
-        if (typeof db === 'function') db('users_vip2/' + uName + '/bal', 'PUT', newCredit);
-      }
-      if (typeof renderUI === 'function') renderUI();
-    }
-  } catch (e) {}
   const modal = document.getElementById('ext-game-modal');
   const frame = document.getElementById('ext-game-frame');
   if (frame) frame.src = '';
   if (modal) modal.style.display = 'none';
+
+  // ดึงยอดเครดิตล่าสุดจากเกมไฮโลกลับมาอัปเดตที่หน้า game2.html
+  try {
+    const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+    if (sso && sso.credit !== undefined) {
+      const newCredit = Number(sso.credit) || 0;
+        const balEl = document.getElementById('l-bal');
+      if (balEl) balEl.innerText = newCredit.toLocaleString();
+      if (typeof me !== 'undefined' && me && me.name && typeof state !== 'undefined' && state.users && state.users[me.name]) {
+        state.users[me.name].bal = newCredit;
+         if (typeof db === 'function') db('users_vip2/' + me.name + '/bal', 'PUT', newCredit);
+        if (typeof renderUI === 'function') renderUI();
+      }
+    }
+  } catch (e) {}
 }
 // ดักจับปุ่ม มังกร 36 ตัว และ เกมไฮโล ให้เปิดซ้อนในหน้าหลักทันที
 document.addEventListener('click', function(e) {
@@ -1003,85 +1004,6 @@ document.addEventListener('click', function(e) {
 })();
  
 </script>
-<script>
-(function(){
-  const p = new URLSearchParams(window.location.search);
-  const retC = p.get('c');
-  const retU = p.get('u');
-  if (retC !== null && retC !== '' && !isNaN(Number(retC))) {
-    const numC = Number(retC);
-    setTimeout(function(){
-      const balEl = document.getElementById('l-bal');
-      if (balEl) balEl.innerText = numC.toLocaleString();
-      const uName = retU || (typeof me === 'string' ? me : (me && me.name ? me.name : ''));
-      if (uName) {
-        if (typeof state !== 'undefined' && state.users && state.users[uName]) state.users[uName].bal = numC;
-        if (typeof db === 'function') db('users_vip2/' + uName + '/bal', 'PUT', numC);
-      }
-      if (typeof renderUI === 'function') renderUI();
-    }, 800);
-  }
-})();
 
-setInterval(() => {
-  const navR = document.getElementById('nav-r');
-  const navT = document.getElementById('nav-t');
-  const adm = document.getElementById('v-admin');
-  const lob = document.getElementById('v-lobby');
-  const loginBox = document.getElementById('v-login');
-  const mainEl = document.querySelector('main');
-  const isLoggedOut = !navR || navR.classList.contains('hide') || getComputedStyle(navR).display === 'none';
-
-  document.body.style.setProperty('display', 'block', 'important');
-  document.body.style.setProperty('width', '100%', 'important');
-  if (mainEl) {
-    mainEl.style.setProperty('display', 'flex', 'important');
-    mainEl.style.setProperty('justify-content', 'center', 'important');
-    mainEl.style.setProperty('align-items', 'flex-start', 'important');
-    mainEl.style.setProperty('width', '100%', 'important');
-    mainEl.style.setProperty('min-height', '100vh', 'important');
-    mainEl.style.setProperty('padding-top', '70px', 'important');
-  }
-
-  const hideEl = (el) => { if (el) { el.classList.add('hide'); el.style.setProperty('display', 'none', 'important'); } };
-  const showEl = (el) => {
-    if (el) {
-      el.classList.remove('hide');
-      el.style.setProperty('display', 'block', 'important');
-      el.style.setProperty('position', 'relative', 'important');
-      el.style.setProperty('z-index', '999', 'important');
-      el.style.setProperty('margin', '10px auto 20px auto', 'important');
-    }
-  };
-
-  if (isLoggedOut) {
-    hideEl(adm);
-    hideEl(lob);
-    ['v-game', 'v-pok', 'v-hilo', 'v-lotto'].forEach(id => hideEl(document.getElementById(id)));
-    showEl(loginBox);
-  } else if (navT && navT.textContent.includes('Admin') && adm) {
-    hideEl(loginBox);
-    hideEl(lob);
-    ['v-game', 'v-pok', 'v-hilo', 'v-lotto'].forEach(id => hideEl(document.getElementById(id)));
-    showEl(adm);
-  } else if (lob) {
-    hideEl(loginBox);
-    hideEl(adm);
-    let activeGame = null;
-    ['v-game', 'v-pok', 'v-hilo', 'v-lotto'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el && (el.style.display === 'block' || (!el.classList.contains('hide') && el.style.display !== 'none'))) {
-        activeGame = el;
-      }
-    });
-    if (activeGame) {
-      hideEl(lob);
-      showEl(activeGame);
-    } else {
-      showEl(lob);
-    }
-  }
-}, 300);
-</script>
 </body>
 </html>

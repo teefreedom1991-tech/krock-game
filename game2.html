@@ -949,7 +949,7 @@ function closeExtGame() {
       }
     }
   } catch (e) {}
-}
+
 // ดักจับปุ่ม มังกร 36 ตัว และ เกมไฮโล ให้เปิดซ้อนในหน้าหลักทันที
 document.addEventListener('click', function(e) {
   const link = e.target.closest('a[href="36-game.html"], a[href="hilo.html"]');
@@ -1034,7 +1034,7 @@ window.addEventListener('DOMContentLoaded', function() {
           if (typeof db === 'function') {
           db('users_vip2/' + u + '/bal', 'PUT', Number(frameCredit));
         }
-      
+      }
     } catch (e) {}
   }, 500);
 })();

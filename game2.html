@@ -992,18 +992,7 @@ function closeExtGame() {
     if (tries >= 25) clearInterval(timer);
   }, 200);
 
-window.addEventListener("DOMContentLoaded", function() {
-  const lobby = document.getElementById('v-lobby');
-  if (!lobby) return;
-
-  const nav = document.querySelector('header.navbar');
-  const syncNav = () => {
-    if (nav) nav.style.display = lobby.classList.contains('hide') ? 'none' : 'flex';
-  };
-  syncNav();
-  const obs = new MutationObserver(syncNav);
-  obs.observe(lobby, { attributes: true, attributeFilter: ['class'] });
-
+(function initLobbyGrid() {
   const goExternal = (file) => {
     const u = (typeof me !== 'undefined' && me && me.name) ? me.name : (localStorage.getItem('krock_active_user') || '');
     const c = (typeof me !== 'undefined' && me && me.bal !== undefined) ? me.bal : '';
@@ -1011,40 +1000,54 @@ window.addEventListener("DOMContentLoaded", function() {
     window.location.href = file + q;
   };
 
-  const oldExtra = Array.from(lobby.querySelectorAll('button')).find(b => b.textContent.trim() === '🎲 ไฮโล');
-  if (oldExtra && oldExtra.parentElement !== lobby) oldExtra.remove();
+  const applyGrid = () => {
+    const lobby = document.getElementById('v-lobby');
+    if (!lobby) return;
 
-  const btns = Array.from(lobby.querySelectorAll('button')).filter(b =>
-    ['เป่ายิ้งฉุบ', 'ป๊อกเด้ง', '+ ไฮโล', 'เลข 2-3 ตัว'].some(t => b.textContent.includes(t))
-  );
-  if (btns.length >= 4) {
-    const oldBox = btns[0].parentElement;
-    const newGrid = document.createElement('div');
-    newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:10px !important; width:100% !important; margin:14px 0 !important;';
+    const nav = document.querySelector('header.navbar');
+    if (nav) nav.style.display = lobby.classList.contains('hide') ? 'none' : 'flex';
 
-    const btn36 = document.createElement('button');
-    btn36.type = 'button';
-    btn36.textContent = '🎯 มังกร 36 ตัว';
-    btn36.className = 'btn';
-    btn36.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; font-weight:bold !important;';
-    btn36.onclick = () => goExternal('36-game.html');
+    if (document.getElementById('custom-6-grid')) return;
 
-    const btnHilo = document.createElement('button');
-    btnHilo.type = 'button';
-    btnHilo.textContent = '🎲 ไฮโล';
-    btnHilo.className = 'btn green';
-    btnHilo.style.cssText = 'font-weight:bold !important;';
-    btnHilo.onclick = () => goExternal('hilo.html');
+    const allBtns = Array.from(lobby.querySelectorAll('button'));
+    const b1 = allBtns.find(b => b.textContent.includes('เป่ายิ้งฉุบ'));
+    const b2 = allBtns.find(b => b.textContent.includes('ป๊อกเด้ง'));
+    const b3 = allBtns.find(b => b.textContent.includes('+ ไฮโล'));
+    const b4 = allBtns.find(b => b.textContent.includes('เลข 2-3 ตัว'));
 
-    [...btns.slice(0, 4), btn36, btnHilo].forEach(item => {
-      item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; margin:0 !important; padding:12px 6px !important; font-size:13px !important; border-radius:8px !important; box-sizing:border-box !important;';
-      newGrid.appendChild(item);
-    });
+    if (b1 && b2 && b3 && b4) {
+      const oldBox = b1.parentElement;
+      const newGrid = document.createElement('div');
+      newGrid.id = 'custom-6-grid';
+      newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:10px !important; width:100% !important; margin:14px 0 !important;';
 
-    oldBox.insertAdjacentElement('afterend', newGrid);
-    oldBox.style.display = 'none';
-  }
-});
+      const btn36 = document.createElement('button');
+      btn36.type = 'button';
+      btn36.textContent = '🎯 มังกร 36 ตัว';
+      btn36.className = 'btn';
+      btn36.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; font-weight:bold !important;';
+      btn36.onclick = () => goExternal('36-game.html');
+
+      const btnHilo = document.createElement('button');
+      btnHilo.type = 'button';
+      btnHilo.textContent = '🎲 ไฮโล';
+      btnHilo.className = 'btn green';
+      btnHilo.style.cssText = 'font-weight:bold !important;';
+      btnHilo.onclick = () => goExternal('hilo.html');
+
+      [b1, b2, b3, b4, btn36, btnHilo].forEach(item => {
+        item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; margin:0 !important; padding:12px 6px !important; font-size:13px !important; border-radius:8px !important; box-sizing:border-box !important;';
+        newGrid.appendChild(item);
+      });
+
+      oldBox.insertAdjacentElement('afterend', newGrid);
+      oldBox.style.display = 'none';
+    }
+  };
+
+  applyGrid();
+  setInterval(applyGrid, 500);
+})();
 async function chMyPass() {
   const uName = (typeof me !== 'undefined' && me && me.name) ? me.name : (localStorage.getItem('krock_active_user') || '');
   if (!uName) {

@@ -1,56 +1,48 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>korea lotto - ศูนย์รวมเกม</title>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-    .hide { display: none !important; }
-
-    .navbar { background: #1e293b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 50; }
-    .brand { font-weight: 700; font-size: 18px; color: #38bdf8; letter-spacing: 0.5px; }
-    .nav-right { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-    .bal-badge { background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
-
-    .login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .login-box { background: var(--card); width: 100%; max-width: 380px; padding: 28px 24px; border-radius: 16px; border: 1px solid #334155; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4); text-align: center; }
-    .login-box h1 { font-size: 24px; margin-bottom: 6px; color: #38bdf8; }
-    .login-box p { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
-
-    .container { width: 100%; max-width: 540px; margin: 0 auto; padding: 16px; flex: 1; }
-    .card { background: var(--card); border-radius: 14px; padding: 16px; border: 1px solid #334155; margin-bottom: 14px; }
-    .card-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-
-    input, select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none; }
-    input:focus { border-color: #38bdf8; }
-    .btn { border: none; border-radius: 10px; padding: 12px 10px; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: opacity 0.15s; text-decoration: none; }
-    .btn:active { opacity: 0.8; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn-full { width: 100%; }
-    .green { background: #10b981; }
-    .purple { background: #8b5cf6; }
-    .amber { background: #f59e0b; }
-    .blue { background: #3b82f6; }
-    .red { background: #ef4444; }
-    .dark { background: #334155; }
-    .gold-grad { background: linear-gradient(135deg, #f59e0b, #d97706); }
-
-    .game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
-    .game-grid .btn { width: 100%; padding: 14px 8px; font-size: 14px; }
-
-    .room-item { background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .profit-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .profit-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; text-align: center; }
-    .profit-val { font-size: 18px; font-weight: 700; color: #34d399; margin-top: 4px; }
-    .mode-row { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
-    .user-row { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>korea lotto - ศูนย์รวมเกม</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+  body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+  .hide { display: none !important; }
+  .navbar { background: #1e293b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 50; }
+  .brand { font-weight: 700; font-size: 18px; color: #38bdf8; }
+  .nav-right { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .bal-badge { background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+  .login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .login-box { background: #1e293b; width: 100%; max-width: 380px; padding: 28px 24px; border-radius: 16px; border: 1px solid #334155; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4); text-align: center; }
+  .login-box h1 { font-size: 24px; margin-bottom: 6px; color: #38bdf8; }
+  .login-box p { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
+  .container { width: 100%; max-width: 540px; margin: 0 auto; padding: 16px; flex: 1; }
+  .card { background: #1e293b; border-radius: 14px; padding: 16px; border: 1px solid #334155; margin-bottom: 14px; }
+  .card-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  input, select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none; }
+  input:focus { border-color: #38bdf8; }
+  .btn { border: none; border-radius: 10px; padding: 12px 10px; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+  .btn:active { opacity: 0.8; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-full { width: 100%; }
+  .green { background: #10b981; }
+  .purple { background: #8b5cf6; }
+  .amber { background: #f59e0b; }
+  .blue { background: #3b82f6; }
+  .red { background: #ef4444; }
+  .dark { background: #334155; }
+  .gold-grad { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
+  .game-grid .btn { width: 100%; padding: 14px 8px; font-size: 14px; }
+  .room-item { background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .profit-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .profit-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; text-align: center; }
+  .profit-val { font-size: 18px; font-weight: 700; color: #34d399; margin-top: 4px; }
+  .mode-row { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .user-row { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+</style>
 </head>
 <body>
 

@@ -310,20 +310,19 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
 </style>
 </head>
 <body>
-<header class="navbar">
-<div class="brand">
-<span>korea lotto</span>
-<span class="brand-badge">KR</span>
-</div>
-<div style="display:flex; align-items:center; gap:8px;">
-<button id="snd-btn" class="sound-btn" onclick="toggleSnd()">🔊 เสียง</button>
-<div id="nav-r" class="hide" style="display:flex; align-items:center; gap:6px;">
-<span id="nav-t" style="font-size:13px; font-weight:600;"></span>
-  <a href="36-game.html" onclick="localStorage.setItem('krock_active_user', document.getElementById('nav-t').textContent.trim())" style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; font-size:12px; border-radius:8px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; font-weight:bold; text-decoration:none;">🐲 มังกร 36 ตัว</a>
-<button id="btn-adm-pass" class="btn gray hide" style="padding:4px 10px; font-size:12px;" onclick="chgAdminPass()">🔑 เปลี่ยนรหัส</button>
-<button class="btn red" style="padding:4px 10px; font-size:12px;" onclick="logout()">ออก</button>
-</div>
-</div>
+<header class="navbar" style="display:flex !important; justify-content:center !important; align-items:center !important; gap:14px !important; flex-wrap:wrap !important;">
+  <div class="brand" style="display:flex; align-items:center; gap:6px;">
+    <span>korea lotto</span>
+    <span class="brand-badge">KR</span>
+  </div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <button id="snd-btn" class="sound-btn" onclick="toggleSnd()">🔊 เสียง</button>
+    <div id="nav-r" class="hide" style="display:flex; align-items:center; gap:8px;">
+      <span id="nav-t" style="font-size:13px; font-weight:600;"></span>
+      <button id="btn-adm-pass" class="btn gray hide" style="padding:4px 10px; font-size:12px;" onclick="chgAdmPass()">🔑 เปลี่ยนรหัส</button>
+      <button class="btn red" style="padding:4px 10px; font-size:12px;" onclick="logout()">ออก</button>
+    </div>
+  </div>
 </header>
   <main id="v-login" class="main-wrapper">
     <div class="login-card">

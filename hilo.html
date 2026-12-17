@@ -953,6 +953,12 @@ window.toggleHiloGameMode = async function() {
 async function syncHiloAllFromCloud() {
   if (!activeHiloUser) return;
   try {
+    const urlC = new URLSearchParams(location.search).get('c');
+    if (urlC && !isNaN(Number(urlC)) && lastSyncedCredit === null) {
+      state.playerBalance = Number(urlC);
+      lastSyncedCredit = Number(urlC);
+      if (typeof updateUI === 'function') updateUI();
+    }
       // 1. ซิงค์เครดิตลูกค้าตรงจาก users_vip2 ของ game2.html
     const vipUserUrl = HILO_FB_URL.replace('game36_data.json', 'users_vip2/' + encodeURIComponent(activeHiloUser) + '/bal.json');
     const vipRes = await fetch(vipUserUrl);

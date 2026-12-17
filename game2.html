@@ -1009,44 +1009,47 @@ function closeExtGame() {
 
     if (document.getElementById('custom-6-grid')) return;
 
-    const allBtns = Array.from(lobby.querySelectorAll('button'));
-    const b1 = allBtns.find(b => b.textContent.includes('เป่ายิ้งฉุบ'));
-    const b2 = allBtns.find(b => b.textContent.includes('ป๊อกเด้ง'));
-    const b3 = allBtns.find(b => b.textContent.includes('+ ไฮโล'));
-    const b4 = allBtns.find(b => b.textContent.includes('เลข 2-3 ตัว'));
+    const b1 = Array.from(lobby.querySelectorAll('button')).find(b => b.textContent.includes('เป่ายิ้งฉุบ'));
+    if (!b1) return;
 
-    if (b1 && b2 && b3 && b4) {
-      const oldBox = b1.parentElement;
-      const newGrid = document.createElement('div');
-      newGrid.id = 'custom-6-grid';
-      newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:10px !important; width:100% !important; margin:14px 0 !important;';
+    const row1 = b1.parentElement;
+    const row2 = row1 ? row1.nextElementSibling : null;
+    const row1Btns = row1 ? Array.from(row1.querySelectorAll('button')) : [];
+    const row2Btns = row2 ? Array.from(row2.querySelectorAll('button')) : [];
 
-      const btn36 = document.createElement('button');
-      btn36.type = 'button';
-      btn36.textContent = '🎯 มังกร 36 ตัว';
-      btn36.className = 'btn';
-      btn36.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; font-weight:bold !important;';
-      btn36.onclick = () => goExternal('36-game.html');
+    const baseBtns = [...row1Btns, ...row2Btns].filter(b => !b.textContent.trim().startsWith('🎲 ไฮโล'));
+    if (baseBtns.length < 3) return;
 
-      const btnHilo = document.createElement('button');
-      btnHilo.type = 'button';
-      btnHilo.textContent = '🎲 ไฮโล';
-      btnHilo.className = 'btn green';
-      btnHilo.style.cssText = 'font-weight:bold !important;';
-      btnHilo.onclick = () => goExternal('hilo.html');
+    const newGrid = document.createElement('div');
+    newGrid.id = 'custom-6-grid';
+    newGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(2, 1fr) !important; gap:10px !important; width:100% !important; margin:14px 0 !important;';
 
-      [b1, b2, b3, b4, btn36, btnHilo].forEach(item => {
-        item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; margin:0 !important; padding:12px 6px !important; font-size:13px !important; border-radius:8px !important; box-sizing:border-box !important;';
-        newGrid.appendChild(item);
-      });
+    const btn36 = document.createElement('button');
+    btn36.type = 'button';
+    btn36.textContent = '🎯 มังกร 36 ตัว';
+    btn36.className = 'btn';
+    btn36.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706) !important; color:#fff !important; font-weight:bold !important;';
+    btn36.onclick = () => goExternal('36-game.html');
 
-      oldBox.insertAdjacentElement('afterend', newGrid);
-      oldBox.style.display = 'none';
-    }
+    const btnHilo = document.createElement('button');
+    btnHilo.type = 'button';
+    btnHilo.textContent = '🎲 ไฮโล';
+    btnHilo.className = 'btn green';
+    btnHilo.style.cssText = 'font-weight:bold !important;';
+    btnHilo.onclick = () => goExternal('hilo.html');
+
+    [...baseBtns, btn36, btnHilo].forEach(item => {
+      item.style.cssText += '; display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; margin:0 !important; padding:12px 6px !important; font-size:13px !important; border-radius:8px !important; box-sizing:border-box !important;';
+      newGrid.appendChild(item);
+    });
+
+    row1.insertAdjacentElement('beforebegin', newGrid);
+    row1.style.display = 'none';
+    if (row2 && row2Btns.length > 0) row2.style.display = 'none';
   };
 
   applyGrid();
-  setInterval(applyGrid, 500);
+  setInterval(applyGrid, 400);
 })();
 async function chMyPass() {
   const uName = (typeof me !== 'undefined' && me && me.name) ? me.name : (localStorage.getItem('krock_active_user') || '');

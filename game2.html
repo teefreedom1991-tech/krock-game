@@ -890,7 +890,7 @@ async function clearAllBills(){if(confirm('ต้องการล้างป�
 async function addU(){let n=document.getElementById('a-u').value.trim(),p=document.getElementById('a-p').value.trim();if(n&&p){await db('users_vip2/'+n,'PUT',{pass:p,bal:0,on:true});document.getElementById('a-u').value='';document.getElementById('a-p').value='';loadAdmin();}}
 async function bal(k,s){let u=await db('users_vip2/'+k),a=parseInt(prompt('จำนวน','5000'));if(a>0){u.bal=Math.max(0,(u.bal||0)+s*a);await db('users_vip2/'+k,'PUT',u);loadAdmin();}}
 async function setB(k){let u=await db('users_vip2/'+k),v=prompt('ยอดใหม่:',u.bal);if(v!==null&&!isNaN(v)&&v.trim()!==''){u.bal=Math.max(0,parseInt(v));await db('users_vip2/'+k,'PUT',u);loadAdmin();}}
-
+async function setGameMode(g, m, l) { try { const k = g === 'hilo' ? 'hilo_mode' : 'g36_mode'; if (typeof db === 'function') { await db('users_vip2/_sys/' + k, 'PUT', m); } else if (typeof DB !== 'undefined' && DB) { await fetch(DB + '/users_vip2/_sys/' + k + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(m) }); } const el = document.getElementById(g === 'hilo' ? 'adm-hilo-status' : 'adm-g36-status'); if (el) { el.textContent = l; el.style.color = m === 'formula' ? '#f97316' : '#4ade80'; } alert('✅ บันทึกโหมด ' + (g === 'hilo' ? 'เกมไฮโล' : 'มังกร 36 ตัว') + ' เป็น: ' + l + ' เรียบร้อยแล้ว'); } catch (e) {} }
 async function syncAdminGameModes() {
   try {
     if (typeof DB === 'undefined' || !DB) return;

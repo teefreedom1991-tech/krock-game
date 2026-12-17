@@ -1720,6 +1720,12 @@ setInterval(updateAdminCountdownAndHistory, 1000);
 
     async function checkHubBal36() {
       const mU = window.location.href.match(/[?&]u=([^&]+)/);
+        const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
+    let lastKnown36 = null;
+    let readyToPush36 = false;
+
+    async function checkHubBal36() {
+      const mU = window.location.href.match(/[?&]u=([^&]+)/);
       const ssoObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
       const u36 = decodeURIComponent((mU && mU[1]) || '') || ssoObj.username || localStorage.getItem('krock_active_user') || (typeof currentUser !== 'undefined' ? currentUser : '') || '';
       if (!u36) return;
@@ -1740,7 +1746,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         if (readyToPush36 && lastKnown36 !== null && curLocal !== lastKnown36 && curLocal > 0) {
           await fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(curLocal) });
           lastKnown36 = curLocal;
-          applyNavCredit36(curLocal);
+          forcePaintCredit36(curLocal);
           return;
         }
 
@@ -1752,23 +1758,30 @@ setInterval(updateAdminCountdownAndHistory, 1000);
           if (st && st.users && st.users[u36]) {
             if (Number(st.users[u36].credit) !== hubBal) {
               st.users[u36].credit = hubBal;
+              if (typeof saveState === 'function') saveState(st);
               if (typeof savestate === 'function') savestate(st);
             }
           }
           readyToPush36 = true;
-          applyNavCredit36(hubBal);
+          forcePaintCredit36(hubBal);
         }
       } catch (e) {}
     }
 
-    function applyNavCredit36(bal) {
+    function forcePaintCredit36(bal) {
       const formatted = Number(bal).toLocaleString();
       const navCredEl = document.getElementById('navCredit');
       if (navCredEl && navCredEl.textContent !== formatted) navCredEl.textContent = formatted;
+      document.querySelectorAll('.credit-box').forEach(box => {
+        if (box.textContent.includes('เครดิต:') && !box.textContent.includes(formatted)) {
+          box.innerHTML = 'เครดิต: <span id="navCredit">' + formatted + '</span> ฿';
+        }
+      });
     }
 
     checkHubBal36();
-    setInterval(checkHubBal36, 500);
+    setInterval(checkHubBal36, 1000);
+    setInterval(() => { if (lastKnown36 !== null) forcePaintCredit36(lastKnown36); }, 100);
 })();
 </script>
 </body>

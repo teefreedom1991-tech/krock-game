@@ -1486,11 +1486,19 @@ function syncFromFirebase() {
       if (!cloudData || typeof cloudData !== 'object') return;
 
      const localRaw = localStorage.getItem(STORAGE_KEY);
-       const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+         const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
         if (sso && sso.username && sso.credit !== undefined) {
           if (!cloudData.users) cloudData.users = {};
           const latestHubBal = Number(sso.credit);
+          const oldCredit = cloudData.users[sso.username] ? Number(cloudData.users[sso.username].credit) : NaN;
           cloudData.users[sso.username] = Object.assign({ password: 'sso', role: 'player' }, cloudData.users[sso.username] || {}, { credit: latestHubBal });
+          if (oldCredit !== latestHubBal && typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) {
+            fetch(FB_GAME36_URL.replace(/\.json$/, '') + '/users/' + encodeURIComponent(sso.username) + '/credit.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(latestHubBal)
+            }).catch(()=>{});
+          }
         }
         const cloudStr = JSON.stringify(cloudData);
 

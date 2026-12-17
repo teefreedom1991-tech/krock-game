@@ -1707,11 +1707,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     }
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
-     // ดึงยอดเครดิตล่าสุดจาก Firebase ของหน้าหลักมาอัปเดตในเกม 36 ตัวทันที
-  const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-  const baseFb36 = (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) ? FB_GAME36_URL.replace(/\/[^\/]+\.json$/, '') : '';
-
-  async function checkHubBal36() {
+    async function checkHubBal36() {
     if (!activeU36 || !baseFb36 || typeof loadState !== 'function') return;
     try {
       const res = await fetch(baseFb36 + '/users_vip2/' + encodeURIComponent(activeU36) + '/bal.json?t=' + Date.now());
@@ -1724,12 +1720,18 @@ setInterval(updateAdminCountdownAndHistory, 1000);
           if (typeof lastPushedCredit !== 'undefined') lastPushedCredit = remBal;
           if (typeof initialSynced !== 'undefined') initialSynced = true;
           if (typeof saveState === 'function') saveState(st);
+          if (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) {
+            fetch(FB_GAME36_URL.replace(/\.json$/, '') + '/users/' + encodeURIComponent(activeU36) + '/credit.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(remBal)
+            }).catch(()=>{});
+          }
           if (typeof renderAll === 'function') renderAll();
         }
       }
     } catch (e) {}
   }
-
   if (activeU36 && baseFb36) {
     checkHubBal36();
     setInterval(checkHubBal36, 2000);

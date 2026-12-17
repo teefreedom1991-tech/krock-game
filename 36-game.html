@@ -1746,26 +1746,31 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         const vipUrl = basefb36 + '/users_vip2/' + encodeURIComponent(u36) + '/bal.json';
         const res = await fetch(vipUrl + '?t=' + Date.now());
         const val = await res.json();
-        if (val !== null && !isNaN(Number(val))) {
+          if (val !== null && !isNaN(Number(val))) {
           hubBal36 = Number(val);
           lockNavCredit36(hubBal36);
-          const rawSt = localStorage.getItem('krock_36_state') || localStorage.getItem('game36_state');
-          if (rawSt) {
-            try {
-              const parsed = JSON.parse(rawSt);
-              if (parsed && parsed.users && parsed.users[u36] && Number(parsed.users[u36].credit) !== hubBal36) {
-                parsed.users[u36].credit = hubBal36;
-                if (localStorage.getItem('krock_36_state')) localStorage.setItem('krock_36_state', JSON.stringify(parsed));
-                if (localStorage.getItem('game36_state')) localStorage.setItem('game36_state', JSON.stringify(parsed));
-              }
-            } catch (e) {}
-          }
+          try {
+            const curSso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+            if (curSso.username === u36 && Number(curSso.credit) !== hubBal36) {
+              curSso.credit = hubBal36;
+              localStorage.setItem('krock_sso_user', JSON.stringify(curSso));
+            }
+          } catch (e) {}
         }
       } catch (e) {}
     }
 
+    if (hubBal36 === null) {
+      try {
+        const fastSso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+        if (fastSso && typeof fastSso.credit === 'number' && fastSso.credit > 0) {
+          hubBal36 = fastSso.credit;
+          lockNavCredit36(hubBal36);
+        }
+      } catch (e) {}
+    }
     syncHubBal36();
-    setInterval(syncHubBal36, 1500);
+    setInterval(syncHubBal36, 500);
 })();
 </script>
 </body>

@@ -179,7 +179,7 @@
 <div id="appScreen" class="hidden">
   <nav class="navbar">
     <div class="brand" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">🎯มังกร 36 ตัว <span id="roundBadge" class="badge badge-open">งวดที่ #1 (เปิดรับแทง)</span><button type="button" onclick="var c=(document.getElementById('navCredit')||{innerText:''}).innerText.replace(/[^\d]/g,'');var u=new URLSearchParams(location.search).get('u')||'';window.top.location.href='game2.html?v='+Date.now()+'&u='+encodeURIComponent(u)+'&c='+c;" style="background:#dc2626;color:#fff;border:none;cursor:pointer;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,0.3);white-space:nowrap;">🏠 หน้าหลัก</button>
-      <div id="navCreditBox" class="credit-box">เครดิต: <span id="navCredit">0</span> ฿</div>
+     <div id="navCreditBox" class="credit-box">เครดิต: <span id="navCredit">0</span> ฿</div>
     </div>
   </nav>
 
@@ -1744,9 +1744,9 @@ setInterval(updateAdminCountdownAndHistory, 1000);
             st.users[u36].credit = hubBal;
             if (typeof savestate === 'function') savestate(st);
           }
-          document.querySelectorAll('*').forEach(el => {
-            if (el.children.length === 0 && el.textContent && el.textContent.includes('เครดิต:')) {
-              el.textContent = 'เครดิต: ' + hubBal.toLocaleString() + ' ฿';
+           const navCredEl = document.getElementById('navCredit');
+          if (navCredEl) navCredEl.textContent = hubBal.toLocaleString();
+          if (typeof renderAll === 'function') renderAll();
             }
           });
         }

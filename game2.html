@@ -945,17 +945,21 @@ function closeExtGame() {
   let tries = 0;
   const timer = setInterval(async function() {
     tries++;
-    const uInp = document.getElementById('p-u');
-    const pInp = document.getElementById('p-p');
-    if (typeof db === 'function' && uInp && pInp) {
+    if (typeof db === 'function' && typeof show === 'function') {
       clearInterval(timer);
       try {
         const uData = await db('users_vip2/' + retUser);
-        if (uData && uData.pass) {
-          uInp.value = retUser;
-          pInp.value = uData.pass;
-          const loginBtn = document.querySelector('#v-login button, button[onclick*="login"]');
-          if (loginBtn) loginBtn.click();
+        if (uData) {
+          uData.name = retUser;
+          if (typeof state !== 'undefined') {
+            if (!state.users) state.users = {};
+            state.users[retUser] = uData;
+          }
+          if (typeof me !== 'undefined') me = uData;
+          if (typeof startRoomCleaner === 'function') startRoomCleaner();
+          show('v-lobby');
+          if (typeof renderUI === 'function') renderUI();
+          if (typeof sync === 'function') sync();
           window.history.replaceState({}, '', 'game2.html');
         }
       } catch (e) {}

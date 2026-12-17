@@ -818,6 +818,7 @@ function submitSlip() {
 
   userObj.credit -= total;
   fetch((typeof FB_GAME36_URL !== 'undefined' ? FB_GAME36_URL.replace(/\/[^\/]+\.json$/, '') : '') + '/users_vip2/' + encodeURIComponent(currentUser) + '/bal.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) }).catch(()=>{});
+   try { const s = JSON.parse(localStorage.getItem('krock_sso_user') || '{}'); if (s.username === currentUser) { s.credit = userObj.credit; localStorage.setItem('krock_sso_user', JSON.stringify(s)); } } catch(e) {}
   addCreditLog(state, currentUser, 'bet', -total, userObj.credit, `ส่งโพยงวดที่ #${state.round} (${cart.length} รายการ)`);
 
   state.slips.unshift({
@@ -1485,15 +1486,12 @@ function syncFromFirebase() {
       if (!cloudData || typeof cloudData !== 'object') return;
 
      const localRaw = localStorage.getItem(STORAGE_KEY);
-        const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-        if (sso && sso.username && sso.credit !== undefined) {
-          if (!cloudData.users) cloudData.users = {};
-          const localSt = JSON.parse(localRaw || '{}');
-          const curBal = (localSt.users && localSt.users[sso.username] && localSt.users[sso.username].credit !== undefined)
-            ? Number(localSt.users[sso.username].credit)
-            : Number(sso.credit);
-          cloudData.users[sso.username] = Object.assign({ password: 'sso', role: 'player' }, cloudData.users[sso.username] || {}, { credit: curBal });
-        }
+       const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+        if (sso && sso.username && sso.credit !== undefined) {
+          if (!cloudData.users) cloudData.users = {};
+          const latestHubBal = Number(sso.credit);
+          cloudData.users[sso.username] = Object.assign({ password: 'sso', role: 'player' }, cloudData.users[sso.username] || {}, { credit: latestHubBal });
+        }
         const cloudStr = JSON.stringify(cloudData);
 
         if (localRaw !== cloudStr) {

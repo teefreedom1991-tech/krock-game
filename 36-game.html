@@ -1716,13 +1716,13 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       }
     }
   }, 600);
-  // เพิ่มปุ่ม 🏠 หน้าหลัก มุมขวาบน และจัดระเบียบแถบโพยบนจอแคบ/มือถือ
+ // ปุ่ม 🏠 หน้าหลัก ไว้ตรงกลางด้านบน (ไม่บังเครดิต) และแก้แถบปุ่มเพิ่มลงโพยไม่ให้ซ้อนทับ
   if (!document.getElementById('btn-home-36')) {
     const homeBtn = document.createElement('button');
     homeBtn.id = 'btn-home-36';
     homeBtn.type = 'button';
     homeBtn.innerHTML = '🏠 หน้าหลัก';
-    homeBtn.style.cssText = 'position:fixed;top:12px;right:12px;z-index:9999;background:#dc2626;color:#fff;border:none;cursor:pointer;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,0.4);';
+    homeBtn.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;background:#dc2626;color:#fff;border:none;cursor:pointer;padding:5px 14px;border-radius:8px;font-size:13px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,0.4);white-space:nowrap;';
     homeBtn.onclick = function() {
       const targetUser = u || localStorage.getItem('krock_active_user') || '';
       window.location.href = 'game2.html' + (targetUser ? '?u=' + encodeURIComponent(targetUser) : '');
@@ -1730,7 +1730,10 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     document.body.appendChild(homeBtn);
   }
   const fixStyle = document.createElement('style');
-  fixStyle.textContent = '#playerView table, #playerView .bet-row, #playerView [style*="display:flex"], #playerView [style*="display: flex"] { flex-wrap: wrap !important; gap: 6px !important; }';
+  fixStyle.textContent = `
+    #addBetBtn, #playerView button[onclick*="add"] { position: relative !important; z-index: 2 !important; width: 100% !important; margin-bottom: 6px !important; display: block !important; }
+    #playerView .bet-info, #playerView [style*="background:#eab308"], #playerView [style*="background: #eab308"] { position: static !important; width: 100% !important; display: block !important; text-align: center !important; margin-top: 4px !important; box-sizing: border-box !important; }
+  `;
   document.head.appendChild(fixStyle);
 })();
 </script>

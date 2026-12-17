@@ -1022,6 +1022,23 @@ document.addEventListener('click', function(e) {
     }, 800);
   }
 })();
+ setInterval(() => {
+  const navT = document.getElementById('nav-t');
+  const adm = document.getElementById('v-admin');
+  const lob = document.getElementById('v-lobby');
+  const mainEl = document.querySelector('main');
+  if (navT && navT.textContent.includes('Admin') && adm) {
+    if (mainEl) mainEl.style.setProperty('display', 'none', 'important');
+    if (adm.parentElement !== document.body) document.body.appendChild(adm);
+    adm.classList.remove('hide');
+    adm.style.setProperty('display', 'block', 'important');
+    adm.style.setProperty('position', 'relative', 'important');
+    adm.style.setProperty('z-index', '999', 'important');
+    adm.style.setProperty('margin', '80px auto 20px auto', 'important');
+  } else if (lob && !lob.classList.contains('hide') && mainEl) {
+    mainEl.style.setProperty('display', 'none', 'important');
+  }
+}, 300);
 </script>
 </body>
 </html>

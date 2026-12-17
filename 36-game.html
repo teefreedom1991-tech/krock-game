@@ -1707,7 +1707,10 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     }
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
-    async function checkHubBal36() {
+    const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
+  const baseFb36 = (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) ? FB_GAME36_URL.replace(/\/[^\/]+\.json$/, '') : '';
+
+  async function checkHubBal36() {
     if (!activeU36 || !baseFb36 || typeof loadState !== 'function') return;
     try {
       const res = await fetch(baseFb36 + '/users_vip2/' + encodeURIComponent(activeU36) + '/bal.json?t=' + Date.now());
@@ -1732,6 +1735,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       }
     } catch (e) {}
   }
+
   if (activeU36 && baseFb36) {
     checkHubBal36();
     setInterval(checkHubBal36, 2000);

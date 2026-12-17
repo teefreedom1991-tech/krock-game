@@ -1713,66 +1713,54 @@ setInterval(updateAdminCountdownAndHistory, 1000);
   }, 300);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
        const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
-    let lastKnown36 = null;
-    let readyToPush36 = false;
+    let hubBal36 = null;
 
-    async function checkHubBal36() {
+    function lockNavCredit36(bal) {
+      if (bal === null || isNaN(Number(bal))) return;
+      const formatted = Number(bal).toLocaleString();
+      const el = document.getElementById('navCredit');
+      if (el && el.textContent.trim() !== formatted) {
+        el.textContent = formatted;
+      }
+    }
+
+    const navObs36 = new MutationObserver(() => {
+      if (hubBal36 !== null) lockNavCredit36(hubBal36);
+    });
+    const navTarget36 = document.getElementById('navCredit');
+    if (navTarget36) navObs36.observe(navTarget36, { childList: true, characterData: true, subtree: true });
+
+    async function syncHubBal36() {
       const mU = window.location.href.match(/[?&]u=([^&]+)/);
       const ssoObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-      const u36 = decodeURIComponent((mU && mU[1]) || '') || ssoObj.username || localStorage.getItem('krock_active_user') || (typeof currentUser !== 'undefined' ? currentUser : '') || '';
+      const u36 = decodeURIComponent((mU && mU[1]) || '') || ssoObj.username || localStorage.getItem('krock_active_user') || 'ooo';
       if (!u36) return;
-      localStorage.setItem('krock_active_user', u36);
 
       try {
         const vipUrl = basefb36 + '/users_vip2/' + encodeURIComponent(u36) + '/bal.json';
-        if (typeof state !== 'undefined' && state) {
-          if (!state.users) state.users = {};
-          if (!state.users[u36]) state.users[u36] = { password: 'sso', role: 'player', credit: 0 };
-          if (typeof currentUser !== 'undefined') currentUser = u36;
-          if (typeof activeUser !== 'undefined') activeUser = u36;
-        }
-
-        const curLocal = (typeof state !== 'undefined' && state && state.users && state.users[u36]) ? Number(state.users[u36].credit) : 0;
-
-         if (readyToPush36 && lastKnown36 !== null && curLocal !== lastKnown36 && curLocal > 0) {
-          await fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(curLocal) });
-          lastKnown36 = curLocal;
-          forcePaintCredit36(curLocal);
-          return;
-        }
-
         const res = await fetch(vipUrl + '?t=' + Date.now());
         const val = await res.json();
         if (val !== null && !isNaN(Number(val))) {
-          const hubBal = Number(val);
-          lastKnown36 = hubBal;
-          if (typeof state !== 'undefined' && state && state.users && state.users[u36]) {
-            if (Number(state.users[u36].credit) !== hubBal) {
-              state.users[u36].credit = hubBal;
-              if (typeof saveState === 'function') saveState(state);
-            }
+          hubBal36 = Number(val);
+          lockNavCredit36(hubBal36);
+          const rawSt = localStorage.getItem('krock_36_state') || localStorage.getItem('game36_state');
+          if (rawSt) {
+            try {
+              const parsed = JSON.parse(rawSt);
+              if (parsed && parsed.users && parsed.users[u36] && Number(parsed.users[u36].credit) !== hubBal36) {
+                parsed.users[u36].credit = hubBal36;
+                if (localStorage.getItem('krock_36_state')) localStorage.setItem('krock_36_state', JSON.stringify(parsed));
+                if (localStorage.getItem('game36_state')) localStorage.setItem('game36_state', JSON.stringify(parsed));
+              }
+            } catch (e) {}
           }
-          readyToPush36 = true;
-          forcePaintCredit36(hubBal);
         }
       } catch (e) {}
     }
 
-    function forcePaintCredit36(bal) {
-      const formatted = Number(bal).toLocaleString();
-      const navCredEl = document.getElementById('navCredit');
-      if (navCredEl && navCredEl.textContent !== formatted) navCredEl.textContent = formatted;
-      document.querySelectorAll('.credit-box').forEach(box => {
-        if (box.textContent.includes('เครดิต:') && !box.textContent.includes(formatted)) {
-          box.innerHTML = 'เครดิต: <span id="navCredit">' + formatted + '</span> ฿';
-        }
-      });
-    }
-
-    checkHubBal36();
-    setInterval(checkHubBal36, 1000);
-    setInterval(() => { if (lastKnown36 !== null) forcePaintCredit36(lastKnown36); }, 100);
-  })();
+    syncHubBal36();
+    setInterval(syncHubBal36, 1500);
+})();
 </script>
 </body>
 </html>

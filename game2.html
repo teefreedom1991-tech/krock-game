@@ -1072,12 +1072,10 @@ document.addEventListener('click', function(e) {
       // 3. ดึงยอดล่าสุดจาก Firebase ของยูสเซอร์โดยตรง
       const navName = (document.getElementById('nav-t')?.textContent || '').trim();
       const u = navName || localStorage.getItem('krock_active_user') || '';
-      if (u && u !== '000') {
-        const dbUrl = (typeof FB_URL !== 'undefined' ? FB_URL : 'https://firebaseio.com').replace(/\/$/, '');
-        const res = await fetch(`${dbUrl}/users_vip2/${encodeURIComponent(u)}/bal.json?t=${Date.now()}`);
-        if (res.ok) {
-          const fbBal = await res.json();
-          if (fbBal !== null && !isNaN(Number(fbBal))) applyBalance(fbBal);
+      if (u && u !== '000' && typeof db === 'function') {
+        const fbBal = await db('users_vip2/' + u + '/bal');
+        if (fbBal !== null && fbBal !== undefined && !isNaN(Number(fbBal))) {
+          applyBalance(fbBal);
         }
       }
     } catch (e) {}

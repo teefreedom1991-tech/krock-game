@@ -1414,13 +1414,41 @@ async function d36SyncPlayer() {
     const lr = document.getElementById('d36LastResTxt');
     if (lr) lr.textContent = `ผลล่าสุด: #${lastDraw.id} ${lastDraw.icon} ${lastDraw.name}`;
   }
-  const my = Object.values(slips || {}).filter(s => s.user === state.currentUser).reverse();
+   window._d36MyOpen = window._d36MyOpen || {};
+  const my = Object.entries(slips || {}).filter(([k, s]) => s.user === state.currentUser).reverse();
   const listEl = document.getElementById('d36MySlips');
   if (listEl) {
-    listEl.innerHTML = my.map(s => `<div style="padding:6px 0; border-bottom:1px solid #1e293b; display:flex; justify-content:space-between; align-items:center;">
-      <div><div><b>${s.time}</b> (฿${s.total.toLocaleString()})</div><div style="color:#94a3b8;">${s.items.map(i => `#${i.id}${i.name}(฿${i.amount})`).join(', ')}</div></div>
-      <div>${s.status === 'pending' ? '<span style="color:#fbbf24;">รอผล</span>' : (s.winAmt > 0 ? `<b style="color:#4ade80;">+฿${s.winAmt.toLocaleString()}</b>` : '<span style="color:#f87171;">ไม่ถูก</span>')}</div>
-    </div>`).join('') || 'ยังไม่มีประวัติการเล่น 36 ตัว';
+    listEl.innerHTML = my.map(([k, s]) => {
+      const isOpen = !!window._d36MyOpen[k];
+      const count = (s.items || []).length;
+      const statusBadge = s.status === 'pending'
+        ? '<span style="background:#d97706; color:#fff; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:bold;">⏳ รอผลรางวัล</span>'
+        : (s.winAmt > 0
+          ? `<span style="background:#16a34a; color:#fff; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:bold;">🎉 ถูกรางวัล +฿${s.winAmt.toLocaleString()}</span>`
+          : '<span style="background:#475569; color:#cbd5e1; padding:2px 8px; border-radius:6px; font-size:11px;">ไม่ถูกรางวัล</span>');
+      const itemsGrid = isOpen
+        ? `<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; margin-top:8px; padding-top:8px; border-top:1px solid #334155;">
+            ${(s.items || []).map(i => {
+              const isWin = s.status === 'paid' && s.winId === i.id;
+              return `<div style="background:${isWin ? '#14532d' : '#0f172a'}; border:1px solid ${isWin ? '#4ade80' : '#334155'}; border-radius:6px; padding:4px 6px; font-size:11px; display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:${isWin ? '#4ade80' : '#e2e8f0'}; font-weight:${isWin ? 'bold' : 'normal'};">#${i.id} ${i.name}</span>
+                <b style="color:#fbbf24;">฿${i.amount}</b>
+              </div>`;
+            }).join('')}
+          </div>`
+        : '';
+      return `<div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:11px; color:#94a3b8;">🕒 ${s.time}</span>
+          ${statusBadge}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-size:13px;">ยอดแทง: <b style="color:#fbbf24;">฿${s.total.toLocaleString()}</b> <span style="color:#94a3b8; font-size:12px;">(${count} รายการ)</span></div>
+          <button class="btn-sm btn-outline" style="padding:3px 10px; font-size:11px;" onclick="window._d36MyOpen['${k}']=!window._d36MyOpen['${k}']; d36SyncPlayer();">${isOpen ? '▲ ซ่อนรายการ' : '👁️ ดูรายการ'}</button>
+        </div>
+        ${itemsGrid}
+      </div>`;
+    }).join('') || '<div style="color:#94a3b8; text-align:center; padding:10px;">ยังไม่มีประวัติการเล่น 36 ตัว</div>';
   }
 }
 

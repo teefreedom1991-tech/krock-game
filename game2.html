@@ -530,8 +530,11 @@ header #nav-r, header #nav-r span, header #nav-r b, header #nav-r div { color: #
 const DB="https://krock-game-default-rtdb"+".firebaseio"+".com";
 const API_KEY="AIzaSyDttZ1CRma6tj_FEWFW6GBzonBoEjckhU0";
 const ADM_EMAIL="admin@krock.com";
- async function setGameMode(game, mode, label) {
+async function setGameMode(game, mode, label) {
   await db('settings_vip2/' + game + '_mode', 'PUT', mode);
+  if (game === 'hilo') {
+    await db('hilo_bank/gameMode', 'PUT', mode);
+  }
   const el = document.getElementById(game === 'hilo' ? 'adm-hilo-status' : 'adm-36-status');
   if (el) {
     el.textContent = label;
@@ -539,6 +542,25 @@ const ADM_EMAIL="admin@krock.com";
   }
   alert('ตั้งค่าโหมดสำเร็จ: ' + label);
 }
+async function syncAdminGameModes() {
+  try {
+    const s = await db('settings_vip2') || {};
+    const hEl = document.getElementById('adm-hilo-status');
+    const gEl = document.getElementById('adm-36-status');
+    if (hEl && s.hilo_mode) {
+      const isRand = s.hilo_mode === 'random';
+      hEl.textContent = isRand ? 'สุ่มปกติ' : 'คุมกำไร (ตามสูตร %)';
+      hEl.style.color = isRand ? '#34d399' : '#f87171';
+    }
+    if (gEl && s.g36_mode) {
+      const isRand36 = s.g36_mode === 'random';
+      gEl.textContent = isRand36 ? 'สุ่มปกติ' : (typeof s.g36_mode === 'number' ? 'ล็อกออกเบอร์ #' + s.g36_mode : 'คุมกำไร (ตามสูตร %)');
+      gEl.style.color = isRand36 ? '#34d399' : '#f87171';
+    }
+  } catch (e) {}
+}
+setTimeout(syncAdminGameModes, 800);
+setInterval(syncAdminGameModes, 4000);
 
 function lock36Animal() {
   const num = Number(document.getElementById('adm-36-num').value);

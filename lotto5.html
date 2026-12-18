@@ -1450,11 +1450,27 @@ async function d36SyncAdmin() {
   const outEl = document.getElementById('admD36Out'); if (outEl) outEl.textContent = tOut.toLocaleString();
   const netEl = document.getElementById('admD36Net');
   if (netEl) { netEl.textContent = (net >= 0 ? '+฿' : '-฿') + Math.abs(net).toLocaleString(); netEl.style.color = net >= 0 ? '#4ade80' : '#f87171'; }
+  window._d36OpenSlips = window._d36OpenSlips || {};
   const sEl = document.getElementById('admD36Slips');
   if (sEl) {
-    sEl.innerHTML = Object.values(slips || {}).reverse().map(s => `<div style="padding:4px 0; border-bottom:1px solid #334155;">
-      <b>👤 ${s.user}</b> | ฿${s.total.toLocaleString()} | ${s.items.map(i => `#${i.id}${i.name}(฿${i.amount})`).join(', ')} - <b>${s.status === 'pending' ? 'รอผล' : (s.winAmt > 0 ? 'จ่าย +฿' + s.winAmt.toLocaleString() : 'เจ้ามือกิน')}</b>
-    </div>`).join('') || 'ยังไม่มีโพย 36 ตัว';
+    const entries = Object.entries(slips || {}).reverse();
+    sEl.innerHTML = entries.map(([k, s]) => {
+      const isOpen = !!window._d36OpenSlips[k];
+      const count = (s.items || []).length;
+      const statusTxt = s.status === 'pending'
+        ? '<span style="color:#fbbf24;">รอผล</span>'
+        : (s.winAmt > 0 ? `<b style="color:#4ade80;">จ่าย +฿${s.winAmt.toLocaleString()}</b>` : '<span style="color:#94a3b8;">เจ้ามือกิน</span>');
+      const detailHtml = isOpen
+        ? `<div style="margin-top:6px; padding:6px 8px; background:#0f172a; border-radius:6px; color:#cbd5e1; line-height:1.5;">${(s.items || []).map(i => `#${i.id}${i.name}(฿${i.amount})`).join(', ')}</div>`
+        : '';
+      return `<div style="padding:6px 0; border-bottom:1px solid #334155;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <span><b>👤 ${s.user}</b> | ฿${s.total.toLocaleString()} (${count} ตัว) - ${statusTxt}</span>
+          <button class="btn-sm btn-outline" style="padding:2px 8px; font-size:11px;" onclick="window._d36OpenSlips['${k}']=!window._d36OpenSlips['${k}']; d36SyncAdmin();">${isOpen ? '▲ ซ่อน' : '👁️ ดูรายการ'}</button>
+        </div>
+        ${detailHtml}
+      </div>`;
+    }).join('') || '<div style="color:#94a3b8;">ยังไม่มีโพย 36 ตัว</div>';
   }
 }
 

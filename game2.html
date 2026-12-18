@@ -379,22 +379,22 @@ input[type="number"]::-webkit-outer-spin-button {
     </div>
   
 
-      <div class="input-group">
-        <label class="input-label">ชื่อผู้ใช้</label>
-        <div class="input-box">
-          <span class="input-icon">👤</span>
-          <input id="u-in" class="form-input" type="text" placeholder="ระบุชื่อผู้ใช้ของคุณ">
-        </div>
+          <div class="input-group" style="text-align:center;">
+      <label class="input-label" style="display:block; text-align:center; width:100%; margin-bottom:8px;">ชื่อผู้ใช้</label>
+      <div class="input-box" style="justify-content:center;">
+        <span class="input-icon">👤</span>
+        <input id="u-in" class="form-input" type="text" placeholder="ระบุชื่อผู้ใช้ของคุณ" style="text-align:center;">
       </div>
+    </div>
 
-      <div class="input-group">
-        <label class="input-label">รหัสผ่าน</label>
-        <div class="input-box">
-          <span class="input-icon">🔒</span>
-          <input id="p-in" class="form-input" type="password" placeholder="ระบุรหัสผ่าน">
-          <button type="button" class="toggle-pass" onclick="const p=document.getElementById('p-in'); p.type = p.type==='password'?'text':'password'; this.innerText = p.type==='password'?'แสดง':'ซ่อน';">แสดง</button>
-        </div>
+    <div class="input-group" style="text-align:center;">
+      <label class="input-label" style="display:block; text-align:center; width:100%; margin-bottom:8px;">รหัสผ่าน</label>
+      <div class="input-box" style="justify-content:center;">
+        <span class="input-icon">🔒</span>
+        <input id="p-in" class="form-input" type="password" placeholder="ระบุรหัสผ่าน" style="text-align:center;">
+        <button type="button" class="toggle-pass" onclick="const p=document.getElementById('p-in'); p.type = p.type==='password'?'text':'password'; this.textContent = p.type==='password'?'แสดง':'ซ่อน';">แสดง</button>
       </div>
+    </div>
 
       <button class="submit-btn" onclick="login()">เข้าสู่ระบบ</button>
 

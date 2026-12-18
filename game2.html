@@ -1127,7 +1127,15 @@ window.chMyPass = async function() {
     alert('❌ เกิดข้อผิดพลาดในการบันทึก: ' + e.message);
   }
 }; 
- 
+ function setLtMode(m) {
+  ltMode = Number(m) || 2;
+  ltIn = "";
+  const m2 = document.getElementById('lt-m2');
+  const m3 = document.getElementById('lt-m3');
+  if (m2) m2.classList.toggle('active', ltMode === 2);
+  if (m3) m3.classList.toggle('active', ltMode === 3);
+  if (typeof renderLt === 'function') renderLt();
+}
 </script>
 </body>
 </html>

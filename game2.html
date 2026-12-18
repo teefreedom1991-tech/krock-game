@@ -855,7 +855,7 @@ function renderUI(){
     }
   });
   if(!rl.innerHTML)rl.innerHTML='<div style="color:#888;font-size:13px;text-align:center;padding:15px;">ยังไม่มีห้องที่เปิดรออยู่ในขณะนี้</div>';
-}
+} 
 
 async function exitRoom(){fx('click');let old=rmId;rmId=null;lastTs='';show('v-lobby');let r=(state.rooms||{})[old];if(r){if(r.p1===me.name)await db('rooms_vip2/'+old,'DELETE');else if(r.p2===me.name)await db('rooms_vip2/'+old+'/p2','PUT','');}}
 

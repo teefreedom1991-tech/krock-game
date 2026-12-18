@@ -334,7 +334,7 @@
   <div id="adminView" class="container hidden">
     <div class="sub-tabs">
       <button class="sub-tab active" id="aTabDraw" onclick="switchAdminTab('draw')">🎰 ออกรางวัลกลาง & โพยประจำงวด</button>
-    <button class="sub-tab" id="adTabDeposit" onclick="switchAdminTab('deposit')">👥 รายชื่อลูกค้า & กำไรสะสม</button>
+      <button class="sub-tab" id="aTabDeposit" onclick="switchAdminTab('deposit')">💸 กำไรสะสม (<span id="pendingReqBadge">0</span>) & เติม/หักเครดิต</button>
       <button class="sub-tab" id="aTabLogs" onclick="switchAdminTab('logs')">📋 ประวัติเติม/หักเครดิตทั้งหมด</button>
       <button type="button" class="sub-tab" onclick="openHiloProfitModal()" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:bold;border:none;cursor:pointer;">🎲 เช็กกำไรไฮโล</button>
 <div id="hiloProfitModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:12px;">
@@ -464,7 +464,7 @@ async function openHiloProfitModal(){
     </button>
   </div>
 </div>
-        <div class="panel" style="display:none !important;">
+      <div class="panel">
         <div class="panel-title"><span>💰 เติม / หักเครดิตลูกค้าโดยตรง</span></div>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; align-items:end;">
           <div class="form-group" style="margin:0;">
@@ -738,7 +738,7 @@ function switchPlayerTab(tab) {
 
 function switchAdminTab(tab) {
   ['draw', 'deposit', 'logs'].forEach(t => {
-   document.getElementById('adTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('aTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
   });
   document.getElementById('adminDrawSection').classList.toggle('hidden', tab !== 'draw');
   document.getElementById('adminDepositSection').classList.toggle('hidden', tab !== 'deposit');
@@ -1301,35 +1301,6 @@ window.deletePlayerUser = function(u) {
     else location.reload();
   }
 };
-    const logs36 = state.creditLogs || [];
-  let in36 = 0, out36 = 0;
-  logs36.forEach(l => {
-    if (l.type === 'bet') in36 += Math.abs(Number(l.amount || 0));
-    if (l.type === 'win') out36 += Math.abs(Number(l.amount || 0));
-  });
-  const net36 = in36 - out36;
-  const color36 = net36 >= 0 ? '#4ade80' : '#f87171';
-  const sign36 = net36 >= 0 ? '+' : '-';
-  const target36 = document.getElementById('adminUsersListBody');
-  const box36 = target36 ? target36.closest('.card, .panel, section, div') : null;
-  if (box36) {
-    let sum36El = document.getElementById('admin36SummaryBox');
-    if (!sum36El) {
-      sum36El = document.createElement('div');
-      sum36El.id = 'admin36SummaryBox';
-      sum36El.style.cssText = 'background:#0f172a;color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:12px;border:1px solid #38bdf8;';
-      box36.insertBefore(sum36El, box36.firstChild);
-    }
-    sum36El.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:13px;font-weight:bold;color:#38bdf8;">📊 สรุปยอดมังกร 36 ตัว (จากบันทึกทั้งหมด)</span>
-        <button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="if(confirm('ต้องการเคลียร์บันทึกและรีเซ็ตยอดสรุป 36 ตัวเป็น 0 ใช่หรือไม่?')){state.creditLogs=[];if(typeof saveState==='function')saveState(state);if(typeof renderAdmin==='function')renderAdmin();}">🔄 เคลียร์ยอด</button>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>ยอดคนส่งโพยรวม:</span><b style="color:#facc15;">${in36.toLocaleString()} ฿</b></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>ยอดจ่ายรางวัลรวม:</span><b style="color:#fb923c;">${out36.toLocaleString()} ฿</b></div>
-      <div style="display:flex;justify-content:space-between;font-size:15px;border-top:1px solid #334155;padding-top:6px;"><span>กำไร/ขาดทุนสุทธิแอดมิน:</span><b style="color:${color36};">${sign36}${Math.abs(net36).toLocaleString()} ฿</b></div>
-    `;
-  }
     // Admin All Credit Logs
     document.getElementById('adminAllCreditLogsBody').innerHTML = state.creditLogs.length ? state.creditLogs.map(l => {
       const typeMap = {

@@ -1469,7 +1469,14 @@ window.admD36ResetStats = async function() {
 };
 
 window.d36SyncAdmin = async function() {
-  const [settings, stats, slips] = await Promise.all([d36Api('settings'), d36Api('stats'), d36Api('slips')]);
+ const [settings, stats, slips, history] = await Promise.all([d36Api('settings'), d36Api('stats'), d36Api('slips'), d36Api('drawHistory')]);
+  const hEl = document.getElementById('admD36History');
+  if (hEl) {
+    const hList = Object.values(history || {}).reverse().slice(0, 5);
+    hEl.innerHTML = hList.map((h, idx) => `<div style="background:${idx === 0 ? '#451a03' : '#1e293b'}; border:1px solid ${idx === 0 ? '#fbbf24' : '#475569'}; border-radius:6px; padding:4px 8px;">
+      <b style="color:#fbbf24;">#${h.id}</b> ${h.icon} <span style="color:#fff;">${h.name}</span> <span style="font-size:10px; color:#94a3b8;">(${(h.time || '').split(' ')[1] || h.time})</span>
+    </div>`).join('') || '<span style="color:#94a3b8;">ยังไม่มีประวัติการออกรางวัล</span>';
+  }
   const mode = (settings && settings.mode) || 'formula';
   const mEl = document.getElementById('admD36ModeTxt');
   if (mEl) {
@@ -1551,6 +1558,7 @@ window.admD36Draw = async function() {
   if (typeof saveState === 'function') saveState();
   await d36Api('stats', 'PUT', { totalIn: ((stats && stats.totalIn) || 0) + pool, totalOut: ((stats && stats.totalOut) || 0) + roundOut });
   await d36Api('lastDraw', 'PUT', { id: winAni.id, name: winAni.n, icon: winAni.i, time: d36ThaiTime().toLocaleString('th-TH') });
+    await d36Api('drawHistory', 'POST', { id: winAni.id, name: winAni.n, icon: winAni.i, time: d36ThaiTime().toLocaleString('th-TH') });
   alert(`🎉 ออกรางวัล 36 ตัว: #${winAni.id} ${winAni.i} ${winAni.n}\nแทงรวม: ฿${pool.toLocaleString()} | จ่ายรางวัล: ฿${roundOut.toLocaleString()}`);
   d36SyncAdmin();
 };

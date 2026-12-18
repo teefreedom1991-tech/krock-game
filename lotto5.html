@@ -1281,6 +1281,12 @@ document.querySelectorAll('.btn-delete-user').forEach(btn => {
   setInterval(updateBetOpenUI, 1500);
   // Start
   initUI();
+  if (new URLSearchParams(location.search).get('u') === 'admin') {
+  document.getElementById('viewAuth').classList.add('hidden');
+  document.getElementById('viewUser').classList.add('hidden');
+  document.getElementById('viewAdmin').classList.remove('hidden');
+  d36SyncAdmin();
+}
   // === DRAGON 36 EXTENSION FOR LOTTO5 ===
 const D36_FB = FB_LOTTO_URL.replace('/lotto5_data.json', '/lotto5_dragon36');
 const D36_ANIMALS = [

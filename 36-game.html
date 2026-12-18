@@ -465,25 +465,19 @@ async function openHiloProfitModal(){
   </div>
 </div>
       <div class="panel">
-        <div class="panel-title"><span>💰 เติม / หักเครดิตลูกค้าโดยตรง</span></div>
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; align-items:end;">
-          <div class="form-group" style="margin:0;">
-            <label>เลือกบัญชีลูกค้า</label>
-            <select id="adminTargetUser" class="form-control"></select>
-          </div>
-          <div class="form-group" style="margin:0;">
-            <label>จำนวนเงิน (฿)</label>
-            <input type="number" id="adminCreditAmount" class="form-control" min="1" placeholder="ระบุจำนวนเงิน">
-          </div>
-          <div class="form-group" style="margin:0;">
-            <label>หมายเหตุ (ถ้ามี)</label>
-            <input type="text" id="adminCreditNote" class="form-control" placeholder="เช่น โอนเข้ากสิกร / ปรับยอด">
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-success" style="flex:1;" onclick="adminAdjustCredit('add')">+ เติมเครดิต</button>
-            <button class="btn btn-danger" style="flex:1;" onclick="adminAdjustCredit('sub')">- หักเครดิต</button>
-          </div>
-        </div>
+      <div class="panel-title"><span>👤 ตรวจสอบบัญชีลูกค้า</span></div>
+        <div style="display:grid; grid-template-columns: 1fr; gap:12px;">
+          <div class="form-group" style="margin:0;">
+            <label>เลือกบัญชีลูกค้า</label>
+            <select id="adminTargetUser" class="form-control"></select>
+          </div>
+          <div style="display:none !important;">
+            <input type="number" id="adminCreditAmount" class="form-control" min="1">
+            <input type="text" id="adminCreditNote" class="form-control">
+            <button type="button" onclick="adminAdjustCredit('add')">+ เพิ่มเครดิต</button>
+            <button type="button" onclick="adminAdjustCredit('sub')">- หักเครดิต</button>
+          </div>
+        </div>
 
         <div class="table-wrap" style="margin-top:18px;">
           <table>

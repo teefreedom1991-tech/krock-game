@@ -883,15 +883,44 @@ let lastSyncedRoundCount = state.roundCount || 0;
 // ฟังก์ชันวาดตารางประวัติรวมให้แอดมินดู
 function renderAdminCloudLogs(logs) {
   const tbody = document.getElementById('adminHiloAllLogsBody');
+  const box = document.getElementById('adminAllUsersHiloLog');
   if (!tbody) return;
+
+  let totalBet = 0, totalWin = 0;
+  if (logs && logs.length > 0) {
+    logs.forEach(item => {
+      totalBet += Number(item.bet || 0);
+      totalWin += Number(item.win || 0);
+    });
+  }
+  const houseNet = totalBet - totalWin;
+  const netColor = houseNet >= 0 ? '#4ade80' : '#f87171';
+  const netSign = houseNet >= 0 ? '+' : '-';
+
+  if (box) {
+    let sumEl = document.getElementById('adminHiloSummaryBox');
+    if (!sumEl) {
+      sumEl = document.createElement('div');
+      sumEl.id = 'adminHiloSummaryBox';
+      sumEl.style.cssText = 'background:#0f172a;color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:12px;border:1px solid #f59e0b;';
+      box.insertBefore(sumEl, box.firstChild);
+    }
+    sumEl.innerHTML = `
+      <div style="font-size:13px;font-weight:bold;color:#fbbf24;margin-bottom:8px;">📊 สรุปยอดไฮโล (เฉพาะรายการที่แสดงในรอบนี้)</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>ยอดคนแทงไฮโลรวม:</span><b style="color:#facc15;">${totalBet.toLocaleString()} ฿</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>ยอดจ่ายรางวัลรวม:</span><b style="color:#fb923c;">${totalWin.toLocaleString()} ฿</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;border-top:1px solid #334155;padding-top:6px;"><span>กำไร/ขาดทุนสุทธิแอดมิน:</span><b style="color:${netColor};">${netSign}${Math.abs(houseNet).toLocaleString()} ฿</b></div>
+    `;
+  }
+
   if (!logs || logs.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" style="padding:10px; color:#94a3b8;">ยังไม่มีรายการเล่นบน Cloud</td></tr>';
     return;
   }
   tbody.innerHTML = logs.map(item => {
-    const houseNet = Number(item.bet || 0) - Number(item.win || 0);
-    const color = houseNet > 0 ? '#34d399' : (houseNet < 0 ? '#f87171' : '#cbd5e1');
-    const sign = houseNet > 0 ? '+' : '';
+    const houseNetRow = Number(item.bet || 0) - Number(item.win || 0);
+    const color = houseNetRow > 0 ? '#34d399' : (houseNetRow < 0 ? '#f87171' : '#cbd5e1');
+    const sign = houseNetRow > 0 ? '+' : '';
     return `
       <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
         <td style="padding:5px;">${item.time || '-'}</td>
@@ -899,7 +928,7 @@ function renderAdminCloudLogs(logs) {
         <td style="padding:5px;">${(item.dice || []).join('-')} (${item.label || ''})</td>
         <td style="padding:5px;">${Number(item.bet || 0).toLocaleString()}</td>
         <td style="padding:5px;">${Number(item.win || 0).toLocaleString()}</td>
-        <td style="padding:5px; font-weight:bold; color:${color};">${sign}${houseNet.toLocaleString()}</td>
+        <td style="padding:5px; font-weight:bold; color:${color};">${sign}${houseNetRow.toLocaleString()}</td>
       </tr>
     `;
   }).join('');

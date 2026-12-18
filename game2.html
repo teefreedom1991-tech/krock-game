@@ -1022,46 +1022,75 @@ document.addEventListener('click', function(e) {
   }
 });
 
- // ตัวซิงค์ยอดเครดิตอัตโนมัติจากหน้าต่างเกม (ไฮโล / มังกร 36 ตัว) กลับเข้ากระเป๋าหลัก
+// ตัวซิงก์ยอดเครดิตอัตโนมัติ (ทั้งในป๊อปอัปและตอนเปิดแยกแท็บ) กลับเข้ากระเป๋าหลักทันที
 (function masterCreditSyncFromIframe() {
   let lastSyncedVal = null;
-  setInterval(function() {
+
+  function applyBalance(val) {
+    const num = Number(val);
+    if (isNaN(num) || num === lastSyncedVal) return;
+    lastSyncedVal = num;
+    const navName = (document.getElementById('nav-t')?.textContent || '').trim();
+    const u = navName || localStorage.getItem('krock_active_user') || '';
+    const balEl = document.getElementById('l-bal');
+    if (balEl) balEl.textContent = num.toLocaleString();
+    if (typeof me !== 'undefined' && me) me.bal = num;
+    if (typeof state !== 'undefined' && state.users && u && state.users[u]) state.users[u].bal = num;
     try {
-      const modal = document.getElementById('ext-game-modal');
-      if (!modal || modal.style.display === 'none') {
-        lastSyncedVal = null;
-        return;
+      const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+      if (sso && sso.credit !== num) {
+        sso.credit = num;
+        localStorage.setItem('krock_sso_user', JSON.stringify(sso));
       }
+    } catch (e) {}
+  }
+
+  async function syncNow() {
+    try {
+      // 1. เช็กจากป๊อปอัป iframe (ถ้าเปิดอยู่)
+      const modal = document.getElementById('ext-game-modal');
       const frame = document.getElementById('ext-game-frame');
-      if (!frame || !frame.contentDocument) return;
+      if (modal && modal.style.display !== 'none' && frame && frame.contentDocument) {
+        const bodyText = frame.contentDocument.body.innerText || '';
+        const match = bodyText.match(/เครดิต[:\s]*([0-9,]+(?:\.[0-9]+)?)/);
+        if (match) {
+          const fc = Number(match[1].replace(/,/g, ''));
+          if (!isNaN(fc)) {
+            applyBalance(fc);
+            const navName = (document.getElementById('nav-t')?.textContent || '').trim();
+            const u = navName || localStorage.getItem('krock_active_user') || '';
+            if (u && u !== '000' && typeof db === 'function') db('users_vip2/' + u + '/bal', 'PUT', fc);
+            return;
+          }
+        }
+      }
 
-      const bodyText = frame.contentDocument.body.innerText || '';
-      const match = bodyText.match(/เครดิต[:\s]*([0-9,]+(?:\.[0-9]+)?)/);
-      if (!match) return;
+      // 2. เช็กจาก localStorage ที่แท็บเกมอื่นอัปเดตไว้ (ทันที 0.1 วิ)
+      const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+      if (sso && sso.credit !== undefined) applyBalance(sso.credit);
 
-      const frameCredit = Number(match[1].replace(/,/g, ''));
-      if (isNaN(frameCredit)) return;
-
-     
-
-      if (frameCredit !== lastSyncedVal) {
-        lastSyncedVal = frameCredit;
-            const navName = (document.getElementById('nav-t')?.textContent || '').trim();
-        const u = navName || localStorage.getItem('krock_active_user') || 'ooo';
-
-        // อัปเดตตัวเลขบนหน้าหลักทันที
-        const balEl = document.getElementById('l-bal');
-        if (balEl) balEl.textContent = frameCredit.toLocaleString();
-        if (typeof me !== 'undefined' && me) me.bal = frameCredit;
-        if (typeof state !== 'undefined' && state.users && state.users[u]) state.users[u].bal = frameCredit;
-
-        // บันทึกขึ้น Firebase ของ users_vip2 ให้ตรงชื่อยูสเซอร์จริงทันที
-          if (typeof db === 'function') {
-          db('users_vip2/' + u + '/bal', 'PUT', Number(frameCredit));
+      // 3. ดึงยอดล่าสุดจาก Firebase ของยูสเซอร์โดยตรง
+      const navName = (document.getElementById('nav-t')?.textContent || '').trim();
+      const u = navName || localStorage.getItem('krock_active_user') || '';
+      if (u && u !== '000') {
+        const dbUrl = (typeof FB_URL !== 'undefined' ? FB_URL : 'https://firebaseio.com').replace(/\/$/, '');
+        const res = await fetch(`${dbUrl}/users_vip2/${encodeURIComponent(u)}/bal.json?t=${Date.now()}`);
+        if (res.ok) {
+          const fbBal = await res.json();
+          if (fbBal !== null && !isNaN(Number(fbBal))) applyBalance(fbBal);
         }
       }
     } catch (e) {}
-  }, 500);
+  }
+
+  setInterval(syncNow, 800);
+  window.addEventListener('focus', syncNow);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'krock_sso_user' && e.newValue) {
+      try { const d = JSON.parse(e.newValue); if (d.credit !== undefined) applyBalance(d.credit); } catch (err) {}
+    }
+  });
 })();
 window.chMyPass = async function() {
   const newPass = prompt('🔑 กรอกรหัสผ่านใหม่ที่ต้องการเปลี่ยน (อย่างน้อย 3 ตัวอักษร):');

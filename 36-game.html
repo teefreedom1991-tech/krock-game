@@ -942,6 +942,20 @@ for (let i = 1; i <= 36; i++) {
     if (typeof state.game36Mode === 'number' && state.game36Mode >= 1 && state.game36Mode <= 36) {
     candidateIds = [state.game36Mode];
   }
+   window._g36State = state;
+  if (!window._g36SyncStarted) {
+    window._g36SyncStarted = true;
+    const mUrl = (document.documentElement.innerHTML.match(/https:\/\/[a-zA-Z0-9-]+\.firebaseio\.com/) || [''])[0];
+    if (mUrl) {
+      setInterval(async () => {
+        try {
+          const r = await fetch(mUrl + '/settings_vip2/g36_mode.json?t=' + Date.now());
+          const m = await r.json();
+          if (m !== null) state.game36Mode = m;
+        } catch (e) {}
+      }, 3000);
+    }
+  }
 // กรณีพิเศษ: หากแทงหนักจนเกินเพดานทุกตัว ให้เลือกตัวที่จ่ายน้อยที่สุด
 if (candidateIds.length === 0) {
   let minPayout = Infinity;
@@ -1769,15 +1783,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     syncHubBal36();
     setInterval(syncHubBal36, 500);
 })();
-    setInterval(async () => {
-  try {
-    const res = await fetch(baseFb36 + '/settings_vip2/g36_mode.json?t=' + Date.now());
-    const mode = await res.json();
-    if (mode !== null && typeof state !== 'undefined') {
-      state.game36Mode = mode;
-    }
-  } catch (e) {}
-}, 3000);
+   
 </script>
 </body>
 </html>

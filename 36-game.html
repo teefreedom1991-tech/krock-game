@@ -1113,7 +1113,7 @@ if (profitEl) {
   if (!isAdmin) {
     renderBoard();
     renderCart();
-      const nowChk = new Date();
+     const nowChk = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
       const minsChk = nowChk.getHours() * 60 + nowChk.getMinutes();
       const isCutoff30m = (minsChk >= 17 * 60 + 30 && minsChk < 18 * 60) || (state.nextAutoDrawTime && (state.nextAutoDrawTime - Date.now()) > 0 && (state.nextAutoDrawTime - Date.now()) <= 30 * 60 * 1000);
       const submitBtnEl = document.getElementById('submitSlipBtn');
@@ -1380,7 +1380,7 @@ let hasSyncedFirebaseOnce = false;
 
 function startDailyAutoDrawClock() {
   setInterval(function() {
-    const now = new Date();
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
     const state = loadState();
     const timerEl = document.getElementById('dailyCountdownTimer');
     const todayKey = getTodayDateKey(now);

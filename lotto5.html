@@ -1486,19 +1486,29 @@ async function d36SyncAdmin() {
       const isOpen = !!window._d36OpenSlips[k];
       const count = (s.items || []).length;
       const statusTxt = s.status === 'pending'
-        ? '<span style="color:#fbbf24;">รอผล</span>'
-        : (s.winAmt > 0 ? `<b style="color:#4ade80;">จ่าย +฿${s.winAmt.toLocaleString()}</b>` : '<span style="color:#94a3b8;">เจ้ามือกิน</span>');
+        ? '<span style="background:#d97706; color:#fff; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:bold;">⏳ รอผล</span>'
+        : (s.winAmt > 0
+          ? `<span style="background:#16a34a; color:#fff; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:bold;">🎉 จ่าย +฿${s.winAmt.toLocaleString()}</span>`
+          : '<span style="background:#475569; color:#cbd5e1; padding:2px 8px; font-size:11px;">เจ้ามือกิน</span>');
       const detailHtml = isOpen
-        ? `<div style="margin-top:6px; padding:6px 8px; background:#0f172a; border-radius:6px; color:#cbd5e1; line-height:1.5;">${(s.items || []).map(i => `#${i.id}${i.name}(฿${i.amount})`).join(', ')}</div>`
+        ? `<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; margin-top:8px; padding-top:8px; border-top:1px solid #334155;">
+            ${(s.items || []).map(i => {
+              const isWin = s.status === 'paid' && s.winId === i.id;
+              return `<div style="background:${isWin ? '#14532d' : '#0f172a'}; border:1px solid ${isWin ? '#4ade80' : '#475569'}; border-radius:6px; padding:5px 7px; font-size:11px; display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:${isWin ? '#4ade80' : '#f8fafc'}; font-weight:${isWin ? 'bold' : 'normal'};">#${i.id} ${i.name}</span>
+                <b style="color:#fbbf24;">฿${i.amount}</b>
+              </div>`;
+            }).join('')}
+          </div>`
         : '';
-      return `<div style="padding:6px 0; border-bottom:1px solid #334155;">
+      return `<div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:8px 10px; margin-bottom:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span><b>👤 ${s.user}</b> | ฿${s.total.toLocaleString()} (${count} ตัว) - ${statusTxt}</span>
-          <button class="btn-sm btn-outline" style="padding:2px 8px; font-size:11px;" onclick="window._d36OpenSlips['${k}']=!window._d36OpenSlips['${k}']; d36SyncAdmin();">${isOpen ? '▲ ซ่อน' : '👁️ ดูรายการ'}</button>
+          <span style="font-size:12px;"><b>👤 ${s.user}</b> | <b style="color:#fbbf24;">฿${s.total.toLocaleString()}</b> <span style="color:#94a3b8;">(${count} ตัว)</span> ${statusTxt}</span>
+          <button class="btn-sm btn-outline" style="padding:3px 9px; font-size:11px;" onclick="window._d36OpenSlips['${k}']=!window._d36OpenSlips['${k}']; d36SyncAdmin();">${isOpen ? '▲ ซ่อน' : '👁️ ดูรายการ'}</button>
         </div>
         ${detailHtml}
       </div>`;
-    }).join('') || '<div style="color:#94a3b8;">ยังไม่มีโพย 36 ตัว</div>';
+    }).join('') || '<div style="color:#94a3b8; text-align:center; padding:8px;">ยังไม่มีโพย 36 ตัว</div>';
   }
 }
 

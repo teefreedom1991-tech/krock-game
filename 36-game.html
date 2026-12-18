@@ -795,7 +795,9 @@ function clearCart() {
 function submitSlip() {
   if (cart.length === 0) { showToast('⚠️ กรุณาเพิ่มรายการลงโพยก่อนกดส่ง'); return; }
   const state = loadState();
-  if (state.nextAutoDrawTime && (state.nextAutoDrawTime - Date.now()) <= 30 * 60 * 1000) {
+ const thTime = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
+  const thMins = thTime.getHours() * 60 + thTime.getMinutes();
+  if ((thMins >= 1050 && thMins <= 1080) || (state.nextAutoDrawTime && (state.nextAutoDrawTime - Date.now()) <= 30 * 60 * 1000)) {
     showToast('🔒 ปิดรับแทงชั่วคราว 30 นาทีก่อนออกรางวัล (17:30 - 18:10 น.)');
     return;
   }

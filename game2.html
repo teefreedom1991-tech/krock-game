@@ -816,32 +816,21 @@ async function chgAdminPass(){
 }
 async function chgMyPass(){let np=prompt('กรอกรหัสผ่านใหม่:');if(np&&np.trim()){await db('users_vip2/'+me.name+'/pass','PUT',np.trim());alert('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');}}
 
-let _mkBusy = false;
 async function mkRoom(type){
-  if (_mkBusy) return;
   fx('click');
-  let b = parseInt(document.getElementById('r-bet').value) || 0;
-  let u = (state.users || {})[me.name];
-  if (!u) return;
-  if (type !== 'hilo' && (b <= 0 || u.bal < b)) return alert('ยอดเดิมพันไม่ถูกต้องหรือเครดิตไม่พอ');
-  if (type === 'pok' && u.bal < b * 2) return alert('ป๊อกเด้งต้องมีเครดิตอย่างน้อย 2 เท่าของยอดเดิมพัน');
-  _mkBusy = true;
-  try {
-    let rms = state.rooms || {};
-    Object.keys(rms).forEach(k => {
-      if (rms[k] && rms[k].p1 === me.name) db('rooms_vip2/' + k, 'DELETE');
-    });
-    let now = Date.now(), id = 'R' + now;
-    let rm = { type: type, p1: me.name, p2: '', bet: b, ok: false, ts: now };
-    if (type === 'pok') rm.cards = dealPok();
-    if (type === 'hilo') rm.dice = new Array(1, 1, 1);
-    rmId = id;
-    state.rooms[id] = rm;
-    show(type === 'rps' ? 'v-game' : (type === 'pok' ? 'v-pok' : 'v-hilo'));
-    await db('rooms_vip2/' + id, 'PUT', rm);
-  } finally {
-    _mkBusy = false;
-  }
+  let b=parseInt(document.getElementById('r-bet').value)||0;
+  let u=(state.users||{})[me.name];
+  if(!u)return;
+  if(type!=='hilo'&&(b<=0||u.bal<b))return alert('ยอดเดิมพันไม่ถูกต้องหรือเครดิตไม่พอ');
+  if(type==='pok'&&u.bal<b*2)return alert('ป๊อกเด้งต้องมีเครดิตอย่างน้อย 2 เท่าของยอดเดิมพัน');
+  let rms=state.rooms||{};
+  for(let k of Object.keys(rms)){if(rms[k]&&rms[k].p1===me.name)await db('rooms_vip2/'+k,'DELETE');}
+  let now=Date.now(),id='R'+now,rm={type:type,p1:me.name,p2:'',bet:b,ok:false,ts:now};
+  if(type==='pok')rm.cards=dealPok();
+  if(type==='hilo')rm.dice=new Array(1,1,1);
+  await db('rooms_vip2/'+id,'PUT',rm);
+  rmId=id;
+  show(type==='rps'?'v-game':(type==='pok'?'v-pok':'v-hilo'));
 }
 async function joinRoom(id){fx('click');let r=(state.rooms||{})[id],u=(state.users||{})[me.name];if(!r||r.p2)return alert('ห้องไม่ว่าง');if(!u||(u.bal||0)<r.bet)return alert('เครดิตไม่พอ');await db("rooms_vip2/"+id+"/p2",'PUT',me.name);await db("rooms_vip2/"+id+"/ts",'PUT',Date.now());rid=id;show(r.type==='rps'?'v-game':(r.type==='pok'?'v-pok':'v-hilo'));}
 

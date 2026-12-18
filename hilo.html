@@ -834,14 +834,7 @@ if (activeHiloUser === 'admin') {
     if (balWrap) balWrap.innerHTML = '👤 <b style="color:#fbbf24;">admin (โหมดผู้ดูแลระบบ)</b>';
   const adminBox = document.getElementById('adminHiloBankBox');
   if (adminBox) adminBox.style.display = 'inline-block';
-  if (adminBox && !document.getElementById('btnToggleHiloMode')) {
-    const modeBtn = document.createElement('button');
-    modeBtn.id = 'btnToggleHiloMode';
-    modeBtn.style.cssText = 'margin-left:10px; padding:3px 9px; border-radius:6px; border:1px solid #fbbf24; background:#065f46; color:#fde68a; font-weight:bold; font-size:0.8rem; cursor:pointer;';
-    modeBtn.textContent = '🛡️ โหมด: คุมกำไรตามสูตร';
-     modeBtn.onclick = function() { if (window.toggleHiloGameMode) window.toggleHiloGameMode(); };
-    adminBox.appendChild(modeBtn);
-  }
+
    const oldStatsTable = document.getElementById('historyBody');
   if (oldStatsTable && oldStatsTable.closest('.container')) {
     oldStatsTable.closest('.container').style.display = 'none';

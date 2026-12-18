@@ -738,7 +738,7 @@ function switchPlayerTab(tab) {
 
 function switchAdminTab(tab) {
   ['draw', 'deposit', 'logs'].forEach(t => {
-    document.getElementById('aTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+   document.getElementById('adTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
   });
   document.getElementById('adminDrawSection').classList.toggle('hidden', tab !== 'draw');
   document.getElementById('adminDepositSection').classList.toggle('hidden', tab !== 'deposit');

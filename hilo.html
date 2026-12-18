@@ -979,16 +979,14 @@ window.toggleHiloGameMode = async function() {
   window.hiloGameMode = (window.hiloGameMode === 'random') ? 'formula' : 'random';
   updateModeBtnUI();
   try {
-    const res = await fetch(HILO_BANK_URL);
-    const bankData = (await res.json()) || { dealerProfit: 0, logs: [] };
-    bankData.gameMode = window.hiloGameMode;
-    await fetch(HILO_BANK_URL, {
+    await fetch(HILO_BANK_URL.replace(/\.json$/, '/gameMode.json'), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bankData)
+      body: JSON.stringify(window.hiloGameMode)
     });
   } catch (e) { console.error(e); }
 };
+setTimeout(() => { if (typeof updateModeBtnUI === 'function') updateModeBtnUI(); }, 1200);
 // ดึงเครดิตจริง + ยอดกองกลางเจ้ามือรวมจาก Firebase
 async function syncHiloAllFromCloud() {
   if (!activeHiloUser) return;

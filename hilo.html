@@ -1015,7 +1015,7 @@ async function syncHiloAllFromCloud() {
     const bankData = await bankRes.json();
     if (bankData && typeof bankData.dealerProfit === 'number') {
         try {
-          const modeUrl = HILO_FB_URL.replace(/\/[^\/]+\.json$/, '/users_vip2/_sys/hilo_mode.json?t=' + Date.now());
+         const modeUrl = HILO_FB_URL.replace(/\/[^\/]+\.json$/, '/settings_vip2/hilo_mode.json?t=' + Date.now());
           const modeRes = await fetch(modeUrl);
           const sysMode = await modeRes.json();
           if ((sysMode === 'random' || sysMode === 'formula') && window.hiloGameMode !== sysMode) {

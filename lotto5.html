@@ -915,6 +915,7 @@ setInterval(syncFromFirebase, 3000);
       viewUser.classList.add('hidden');
       viewAdmin.classList.remove('hidden');
       renderAdminAll();
+      d36SyncAdmin();
     } else {
       alert('รหัสผ่านแอดมินไม่ถูกต้อง');
     }
@@ -1285,6 +1286,7 @@ document.querySelectorAll('.btn-delete-user').forEach(btn => {
   document.getElementById('viewAuth').classList.add('hidden');
   document.getElementById('viewUser').classList.add('hidden');
   document.getElementById('viewAdmin').classList.remove('hidden');
+ renderAdminAll();
   d36SyncAdmin();
 }
   // === DRAGON 36 EXTENSION FOR LOTTO5 ===

@@ -320,7 +320,13 @@ header span, header #nav-r, header #nav-r span { color: #fbbf24 !important; -web
 header a[href*="36-game"], header button[onclick*="36-game"], #btn-adm-pass { display: none !important; }
 header #nav-r, header #nav-r span, header #nav-r b, header #nav-r div { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: bold !important; }
  html, body, .main-wrapper { background: #fff7ed !important; background-color: #fff7ed !important; }
- </style>
+ input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 1 !important;
+  filter: invert(1) brightness(1.8) !important;
+  cursor: pointer;
+}
+  </style>
 </head>
 <body>
 <header class="navbar" style="display:flex !important; justify-content:center !important; align-items:center !important; gap:16px !important; flex-wrap:wrap !important; padding:10px 16px !important; ">

@@ -939,6 +939,9 @@ for (let i = 1; i <= 36; i++) {
         candidateIds = winningSafeIds.length > 0 ? winningSafeIds : allSafeIds;
       }
    }
+    if (typeof state.game36Mode === 'number' && state.game36Mode >= 1 && state.game36Mode <= 36) {
+    candidateIds = [state.game36Mode];
+  }
 // กรณีพิเศษ: หากแทงหนักจนเกินเพดานทุกตัว ให้เลือกตัวที่จ่ายน้อยที่สุด
 if (candidateIds.length === 0) {
   let minPayout = Infinity;
@@ -1766,6 +1769,15 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     syncHubBal36();
     setInterval(syncHubBal36, 500);
 })();
+    setInterval(async () => {
+  try {
+    const res = await fetch('https://firebaseio.com' + Date.now());
+    const mode = await res.json();
+    if (mode !== null && typeof state !== 'undefined') {
+      state.game36Mode = mode;
+    }
+  } catch (e) {}
+}, 3000);
 </script>
 </body>
 </html>

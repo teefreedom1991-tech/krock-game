@@ -407,7 +407,11 @@ input[type="number"]::-webkit-outer-spin-button {
   <div id="v-lobby" class="box hide">
     <div class="credit">เครดิตคงเหลือของ <b id="l-name"></b><br><b style="color:#3b66b5;font-size:24px;">₩<span id="l-bal">0</span></b><br><button class="btn" style="background:#fee2e2;color:#dc2626 !important;border:1px solid #fca5a5;font-weight:bold;padding:4px 10px;font-size:12px;margin-top:6px;" onclick="chMyPass()">🔑 เปลี่ยนรหัสผ่าน</button></div>
     <div style="margin-bottom:15px; width:100%; clear:both;">
-        <input id="r-bet" type="number" value="10000" placeholder="ใส่ยอดเดิมพัน" style="margin-bottom:8px; color:#ff4d4d !important; -webkit-text-fill-color:#ff4d4d !important; font-weight:900; font-size:18px; text-align:center;">
+       <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+      <button type="button" onclick="const el=document.getElementById('r-bet'); el.value=Math.max(10000,(Number(el.value)||0)-10000);" style="width:46px; height:44px; border-radius:10px; border:2px solid #fbbf24; background:#ffffff !important; color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; font-size:22px; font-weight:900; cursor:pointer; flex-shrink:0;">−</button>
+      <input id="r-bet" type="number" value="10000" placeholder="ใส่ยอดเดิมพัน" style="flex:1; margin:0 !important; text-align:center; font-size:18px; font-weight:800; color:#f44336 !important;">
+      <button type="button" onclick="const el=document.getElementById('r-bet'); el.value=(Number(el.value)||0)+10000;" style="width:46px; height:44px; border-radius:10px; border:2px solid #fbbf24; background:#ffffff !important; color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; font-size:22px; font-weight:900; cursor:pointer; flex-shrink:0;">+</button>
+    </div>
    <div style="display: flex; flex-direction: column; align-items: center; width: 100%; margin: 10px auto 0 auto; float: none; clear: both;">
           <button class="btn green" style="width:100%;margin:0;padding:12px 6px;font-size:13px;" onclick="mkRoom('rps')">+ เป่ายิ้งฉุบ</button>
           <button class="btn purple" style="width:100%;margin:0;padding:12px 6px;font-size:13px;" onclick="mkRoom('pok')">+ ป๊อกเด้ง</button>

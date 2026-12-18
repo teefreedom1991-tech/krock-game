@@ -1406,7 +1406,16 @@ window.d36SubmitSlip = async function() {
 window.d36SyncPlayer = async function() {
   const t = d36ThaiTime();
   const clk = document.getElementById('d36ClockTxt');
-  if (clk) clk.textContent = 'เวลาไทย: ' + t.toTimeString().slice(0, 8);
+ if (clk) {
+    const target18 = new Date(t);
+    target18.setHours(18, 0, 0, 0);
+    if (t >= target18) target18.setDate(target18.getDate() + 1);
+    const diff = Math.max(0, Math.floor((target18 - t) / 1000));
+    const hh = String(Math.floor(diff / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+    const ss = String(diff % 60).padStart(2, '0');
+    clk.textContent = `⏳ ออกผล 18:00 น. ในอีก: ${hh}:${mm}:${ss}`;
+  }
   const closed = d36IsClosed();
   const bdg = document.getElementById('d36StatusBadge');
   if (bdg) {
@@ -1565,7 +1574,95 @@ window.admD36Draw = async function() {
 
 setInterval(() => {
   if (!document.getElementById('dragon36PlayerView').classList.contains('hidden')) d36SyncPlayer();
-  if (!document.getElementById('viewAdmin').classList.contains('hidden')) d36SyncAdmin();
+ async function d36RunAutoDrawIfDue() {
+  const t = d36ThaiTime();
+  if (t.getHours() === 18 && t.getMinutes() === 0) {
+    const todayKey = `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`;
+    const lastAuto = await d36Api('lastAutoDrawDate');
+    if (lastAuto !== todayKey) {
+      await d36Api('lastAutoDrawDate', 'PUT', todayKey);
+      await d36ExecuteDraw(true);
+    }
+  }
+}
+
+async function d36ExecuteDraw(isAuto = false) {
+  const [slips, settings, stats, allUsers] = await Promise.all([
+    d36Api('slips'), d36Api('settings'), d36Api('stats'),
+    fetch(FB_LOTTO_URL).then(r => r.json()).catch(() => null)
+  ]);
+  const mode = (settings && settings.mode) || 'formula';
+  const pending = Object.keys(slips || {}).filter(k => slips[k].status === 'pending');
+  const betMap = {}; let pool = 0;
+  pending.forEach(k => (slips[k].items || []).forEach(i => { betMap[i.id] = (betMap[i.id] || 0) + i.amount; pool += i.amount; }));
+  const curProfit = ((stats && stats.totalIn) || 0) - ((stats && stats.totalOut) || 0);
+  let winId = 1;
+  if (typeof mode === 'number' && mode >= 1 && mode <= 36) winId = mode;
+  else if (mode === 'random') {
+    const shield = curProfit > 0 ? curProfit * 0.5 : pool * 0.5;
+    const safe = D36_ANIMALS.filter(a => ((betMap[a.id] || 0) * 30 - pool) <= shield).map(a => a.id);
+    const list = safe.length ? safe : D36_ANIMALS.map(a => a.id);
+    winId = list[Math.floor(Math.random() * list.length)];
+  } else {
+    const prof = D36_ANIMALS.filter(a => ((betMap[a.id] || 0) * 30) <= pool).map(a => a.id);
+    if (prof.length) winId = prof[Math.floor(Math.random() * prof.length)];
+    else { let minP = Infinity; D36_ANIMALS.forEach(a => { const p = (betMap[a.id] || 0) * 30; if (p < minP) { minP = p; winId = a.id; } }); }
+  }
+  const winAni = D36_ANIMALS.find(a => a.id === winId);
+  let roundOut = 0;
+  const usersMap = (allUsers && allUsers.users) || state.users || {};
+  for (const k of pending) {
+    const s = slips[k];
+    let winAmt = 0;
+    (s.items || []).forEach(i => { if (i.id === winId) winAmt += i.amount * 30; });
+    roundOut += winAmt;
+    await d36Api(`slips/${k}`, 'PATCH', { status: 'paid', winAmt, winId });
+    if (winAmt > 0 && usersMap[s.user]) {
+      usersMap[s.user].credit = (usersMap[s.user].credit || 0) + winAmt;
+      if (state.users && state.users[s.user]) state.users[s.user].credit = usersMap[s.user].credit;
+    }
+  }
+  if (typeof saveState === 'function') saveState();
+  const drawTime = d36ThaiTime().toLocaleString('th-TH');
+  await d36Api('stats', 'PUT', { totalIn: ((stats && stats.totalIn) || 0) + pool, totalOut: ((stats && stats.totalOut) || 0) + roundOut });
+  await d36Api('lastDraw', 'PUT', { id: winAni.id, name: winAni.n, icon: winAni.i, time: drawTime });
+  await d36Api('drawHistory', 'POST', { id: winAni.id, name: winAni.n, icon: winAni.i, time: drawTime });
+  if (!isAuto) {
+    alert(`🎉 ออกรางวัล 36 ตัว: #${winAni.id} ${winAni.i} ${winAni.n}\nแทงรวม: ฿${pool.toLocaleString()} | จ่ายรางวัล: ฿${roundOut.toLocaleString()}`);
+  }
+  if (typeof d36SyncAdmin === 'function') d36SyncAdmin();
+  if (typeof d36SyncPlayer === 'function') d36SyncPlayer();
+}
+
+window.admD36Draw = async function() {
+  if (!confirm('ยืนยันออกรางวัลมังกร 36 ตัวและจ่ายเงินทันที?')) return;
+  await d36ExecuteDraw(false);
+};
+
+setInterval(() => {
+  const d36View = document.getElementById('dragon36PlayerView');
+  if (d36View && !d36View.classList.contains('hidden')) {
+    const t = d36ThaiTime();
+    const clk = document.getElementById('d36ClockTxt');
+    if (clk) {
+      const target18 = new Date(t);
+      target18.setHours(18, 0, 0, 0);
+      if (t >= target18) target18.setDate(target18.getDate() + 1);
+      const diff = Math.max(0, Math.floor((target18 - t) / 1000));
+      const hh = String(Math.floor(diff / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+      const ss = String(diff % 60).padStart(2, '0');
+      clk.textContent = `⏳ ออกผล 18:00 น. ในอีก: ${hh}:${mm}:${ss}`;
+    }
+  }
+  d36RunAutoDrawIfDue();
+}, 1000);
+
+setInterval(() => {
+  const d36View = document.getElementById('dragon36PlayerView');
+  const admView = document.getElementById('viewAdmin');
+  if (d36View && !d36View.classList.contains('hidden')) d36SyncPlayer();
+  if (admView && !admView.classList.contains('hidden')) d36SyncAdmin();
 }, 5000);
 })();
 </script>

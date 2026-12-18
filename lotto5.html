@@ -1399,7 +1399,7 @@ window.d36SubmitSlip = async function() {
   alert('✅ ส่งโพยมังกร 36 ตัวสำเร็จ!');
 };
 
-async function d36SyncPlayer() {
+window.d36SyncPlayer = async function() {
   const t = d36ThaiTime();
   const clk = document.getElementById('d36ClockTxt');
   if (clk) clk.textContent = 'เวลาไทย: ' + t.toTimeString().slice(0, 8);
@@ -1464,7 +1464,7 @@ window.admD36ResetStats = async function() {
   d36SyncAdmin();
 };
 
-async function d36SyncAdmin() {
+window.d36SyncAdmin = async function() {
   const [settings, stats, slips] = await Promise.all([d36Api('settings'), d36Api('stats'), d36Api('slips')]);
   const mode = (settings && settings.mode) || 'formula';
   const mEl = document.getElementById('admD36ModeTxt');

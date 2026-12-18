@@ -1771,7 +1771,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
 })();
     setInterval(async () => {
   try {
-    const res = await fetch('https://firebaseio.com' + Date.now());
+    const res = await fetch(baseFb36 + '/settings_vip2/g36_mode.json?t=' + Date.now());
     const mode = await res.json();
     if (mode !== null && typeof state !== 'undefined') {
       state.game36Mode = mode;

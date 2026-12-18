@@ -1572,8 +1572,7 @@ window.admD36Draw = async function() {
   d36SyncAdmin();
 };
 
-setInterval(() => {
-  if (!document.getElementById('dragon36PlayerView').classList.contains('hidden')) d36SyncPlayer();
+
  async function d36RunAutoDrawIfDue() {
   const t = d36ThaiTime();
   if (t.getHours() === 18 && t.getMinutes() === 0) {

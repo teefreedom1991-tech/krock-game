@@ -877,6 +877,14 @@ if (activeHiloUser === 'admin') {
     `;
     containerEl.appendChild(adminLogDiv);
   }
+   const mainBox = document.getElementById('adminAllUsersHiloLog');
+  if (mainBox && mainBox.parentElement) {
+    Array.from(mainBox.parentElement.children).forEach(child => {
+      if (child.id !== 'adminAllUsersHiloLog' && !child.querySelector('#adminHiloBankBox') && child.id !== 'adminHiloBankBox') {
+        child.style.display = 'none';
+      }
+    });
+  }
 }
 
 let lastSyncedCredit = null;

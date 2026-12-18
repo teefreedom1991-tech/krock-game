@@ -1063,8 +1063,43 @@ document.addEventListener('click', function(e) {
     } catch (e) {}
   }, 500);
 })();
- 
+window.chMyPass = async function() {
+  const newPass = prompt('🔑 กรอกรหัสผ่านใหม่ที่ต้องการเปลี่ยน (อย่างน้อย 3 ตัวอักษร):');
+  if (!newPass || newPass.trim().length < 3) {
+    if (newPass !== null) alert('❌ กรุณากรอกรหัสผ่านอย่างน้อย 3 ตัวอักษรครับ');
+    return;
+  }
+  const p = newPass.trim();
+  const navName = (document.getElementById('nav-t')?.textContent || '').trim();
+  const u = navName || localStorage.getItem('krock_active_user') || (document.getElementById('l-name')?.textContent || '').trim();
+  if (!u || u === '000') {
+    alert('❌ ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+    return;
+  }
+  try {
+    if (typeof db === 'function') {
+      await db('users_vip2/' + u + '/pass', 'PUT', p);
+    } else {
+      const dbUrl = (typeof FB_URL !== 'undefined' ? FB_URL : 'https://firebaseio.com').replace(/\/$/, '');
+      await fetch(`${dbUrl}/users_vip2/${encodeURIComponent(u)}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pass: p, password: p })
+      });
+    }
+    if (typeof state !== 'undefined' && state.users && state.users[u]) {
+      state.users[u].pass = p;
+      state.users[u].password = p;
+    }
+    if (typeof users !== 'undefined' && users[u]) {
+      users[u].pass = p;
+      users[u].password = p;
+    }
+    alert('✅ เปลี่ยนรหัสผ่านสำเร็จ! กรุณาจำรหัสผ่านใหม่ของคุณไว้ใช้งานครั้งถัดไป');
+  } catch (e) {
+    alert('❌ เกิดข้อผิดพลาดในการบันทึก: ' + e.message);
+  }
+}; 
 </script>
-
 </body>
 </html>

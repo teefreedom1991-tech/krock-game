@@ -1582,7 +1582,7 @@ window.toggleGame36Mode = function() {
 // ซิงค์สถานะปุ่มโหมดอัตโนมัติทุก 2 วินาที
   setInterval(async () => {
   try {
-    const mUrl = (document.documentElement.innerHTML.match(/https:\/\/[a-zA-Z0-9-]+\.firebaseio\.com/) || [''])[0];
+        const mUrl = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
     if (!mUrl) return;
     const r = await fetch(mUrl + '/settings_vip2/g36_mode.json?t=' + Date.now());
     const m = await r.json();

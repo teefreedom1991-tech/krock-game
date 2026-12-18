@@ -1283,7 +1283,7 @@ document.getElementById('adminUsersListBody').innerHTML = playerNames.map(u =>
   '<tr>' +
     '<td><b>' + u + '</b></td>' +
     '<td class="text-primary">' + state.users[u].credit.toLocaleString() + '</td>' +
-      ''
+      ''+
   '</tr>'
 ).join('');
 window.deletePlayerUser = function(u) {

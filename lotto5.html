@@ -197,7 +197,42 @@
         <button id="btnLogout" class="btn-sm btn-red">ออก</button>
       </div>
     </div>
+   <!-- Game Switcher Tabs -->
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <button id="tabGameLotto5" class="btn-full btn-gold" style="margin:0; padding:10px; font-size:14px;" onclick="switchLotto5Game('lotto')">🎯 หวย 2-3 ตัว</button>
+      <button id="tabGameDragon36" class="btn-full btn-outline" style="margin:0; padding:10px; font-size:14px;" onclick="switchLotto5Game('dragon36')">🐉 มังกร 36 ตัว (฿)</button>
+    </div>
 
+    <!-- Dragon 36 Player Panel -->
+    <div id="dragon36PlayerView" class="hidden">
+      <div style="background:#0f172a; border:1px solid #38bdf8; border-radius:10px; padding:10px 12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <div style="font-size:12px; color:#fbbf24; font-weight:bold;" id="d36ClockTxt">เวลาไทย: --:--:--</div>
+        <div style="font-size:12px; color:#4ade80; font-weight:bold;" id="d36LastResTxt">ผลล่าสุด: รอออกรางวัล 18:00 น.</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:14px; font-weight:bold; color:#fbbf24;">เลือกสัตว์นำโชค (แทง 1 จ่าย 30)</span>
+        <span id="d36StatusBadge" style="background:#16a34a; color:#fff; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:bold;">🟢 เปิดรับแทง</span>
+      </div>
+      <div id="d36Grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px;"></div>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <input type="number" id="d36Amt" class="input-control" placeholder="จำนวนเงิน (฿)" min="1" style="flex:1;">
+        <button class="btn-sm btn-gold" style="padding:0 12px;" onclick="d36AddCart()">+ เพิ่มลงโพย</button>
+        <button class="btn-sm btn-outline" onclick="d36ClearSel()">ล้าง</button>
+      </div>
+      <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+          <span>📝 รายการแทง 36 ตัว</span>
+          <b style="color:#fbbf24;">รวม: ฿<span id="d36CartTot">0</span></b>
+        </div>
+        <div id="d36CartList" style="font-size:12px; color:#94a3b8; margin-bottom:8px;">ยังไม่มีรายการ</div>
+        <button class="btn-full btn-green" style="padding:10px;" onclick="d36SubmitSlip()">✅ ยืนยันส่งโพยมังกร 36 ตัว</button>
+      </div>
+      <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px;">
+        <div style="font-size:13px; font-weight:bold; color:#38bdf8; margin-bottom:6px;">📜 ประวัติโพยมังกร 36 ตัวของคุณ</div>
+        <div id="d36MySlips" style="font-size:12px; color:#cbd5e1;">กำลังโหลด...</div>
+      </div>
+    </div>
+    <div id="lotto5OriginalWrap">
     <!-- Latest Result Banner -->
     <div id="latestResultBanner" class="result-banner hidden">
       <div>
@@ -297,7 +332,25 @@
 
     <!-- Tab 1: Result & Customer Profit/Loss Summary -->
     <div id="adminResultTab">
-    
+     <div class="admin-card" style="border:1px solid #f59e0b; margin-bottom:12px;">
+          <h4 style="margin:0 0 8px 0; color:#fbbf24;">🐉 ควบคุมเกมมังกร 36 ตัว (สกุลเงินบาท ฿)</h4>
+          <div style="font-size:12px; margin-bottom:8px;">โหมดปัจจุบัน: <b id="admD36ModeTxt" style="color:#f87171;">คุมกำไรตามสูตร (%)</b></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="btn-sm btn-green" onclick="admD36SetMode('random')">🟢 สุ่มอิสระ (+กันเสีย 50%)</button>
+            <button class="btn-sm btn-red" onclick="admD36SetMode('formula')">🔴 คุมกำไรตามสูตร (%)</button>
+            <button class="btn-sm btn-primary" onclick="admD36LockNum()">🎯 ล็อกออกเบอร์</button>
+          </div>
+          <div style="background:#0f172a; padding:8px 10px; border-radius:8px; font-size:12px; margin-bottom:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>แทงรวม: <b style="color:#facc15;">฿<span id="admD36In">0</span></b></span>
+            <span>จ่ายรางวัล: <b style="color:#fb923c;">฿<span id="admD36Out">0</span></b></span>
+            <span>กำไรเจ้ามือ: <b id="admD36Net" style="color:#4ade80;">฿0</b></span>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <button class="btn-full btn-gold" style="padding:8px; font-size:13px;" onclick="admD36Draw()">🎲 ออกรางวัล 36 ตัวทันที</button>
+            <button class="btn-sm btn-outline" onclick="admD36ResetStats()">รีเซ็ตยอด</button>
+          </div>
+          <div id="admD36Slips" style="font-size:12px; max-height:180px; overflow-y:auto;"></div>
+        </div>
 <div class="admin-card" style="margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
@@ -1228,6 +1281,218 @@ document.querySelectorAll('.btn-delete-user').forEach(btn => {
   setInterval(updateBetOpenUI, 1500);
   // Start
   initUI();
+  // === DRAGON 36 EXTENSION FOR LOTTO5 ===
+const D36_FB = FB_LOTTO_URL.replace('/lotto5_data.json', '/lotto5_dragon36');
+const D36_ANIMALS = [
+  {id:1,n:'ปลาช่อน',i:'🐟'},{id:2,n:'หอย',i:'🐚'},{id:3,n:'ห่าน',i:'🦢'},{id:4,n:'นกยูง',i:'🦚'},
+  {id:5,n:'สิงโต',i:'🦁'},{id:6,n:'เสือ',i:'🐅'},{id:7,n:'หมู',i:'🐖'},{id:8,n:'กระต่าย',i:'🐇'},
+  {id:9,n:'ควาย',i:'🐃'},{id:10,n:'นาก',i:'🦦'},{id:11,n:'สุนัข',i:'🐕'},{id:12,n:'ม้า',i:'🐎'},
+  {id:13,n:'ช้าง',i:'🐘'},{id:14,n:'แมว',i:'🐈'},{id:15,n:'หนู',i:'🐀'},{id:16,n:'ผึ้ง',i:'🐝'},
+  {id:17,n:'นกกระสา',i:'🦩'},{id:18,n:'แมวป่า',i:'🐆'},{id:19,n:'ผีเสื้อ',i:'🦋'},{id:20,n:'ตะขาบ',i:'🐛'},
+  {id:21,n:'นกนางแอ่น',i:'🕊️'},{id:22,n:'นกพิราบ',i:'🐦'},{id:23,n:'ลิง',i:'🐒'},{id:24,n:'กบ',i:'🐸'},
+  {id:25,n:'เหยี่ยว',i:'🦅'},{id:26,n:'มังกรบิน',i:'🐉'},{id:27,n:'เต่า',i:'🐢'},{id:28,n:'ไก่',i:'🐓'},
+  {id:29,n:'ปลาไหล',i:'🐍'},{id:30,n:'ปลาหมอ',i:'🐠'},{id:31,n:'กุ้ง',i:'🦐'},{id:32,n:'งู',i:'🐍'},
+  {id:33,n:'แมงมุม',i:'🕷️'},{id:34,n:'กวาง',i:'🦌'},{id:35,n:'แพะ',i:'🐐'},{id:36,n:'แมวบ้าน',i:'🐱'}
+];
+let d36Sel = [], d36Cart = [];
+
+async function d36Api(path, method = 'GET', body = null) {
+  const opt = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body !== null) opt.body = JSON.stringify(body);
+  const r = await fetch(`${D36_FB}/${path}.json?t=${Date.now()}`, opt);
+  return r.json();
+}
+
+function d36ThaiTime() {
+  return new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
+}
+
+function d36IsClosed() {
+  const t = d36ThaiTime();
+  const m = t.getHours() * 60 + t.getMinutes();
+  return m >= 1050 && m <= 1080;
+}
+
+window.switchLotto5Game = function(tab) {
+  const isD36 = tab === 'dragon36';
+  document.getElementById('dragon36PlayerView').classList.toggle('hidden', !isD36);
+  document.getElementById('lotto5OriginalWrap').classList.toggle('hidden', isD36);
+  document.getElementById('tabGameLotto5').className = isD36 ? 'btn-full btn-outline' : 'btn-full btn-gold';
+  document.getElementById('tabGameDragon36').className = isD36 ? 'btn-full btn-gold' : 'btn-full btn-outline';
+  if (isD36) { d36RenderGrid(); d36SyncPlayer(); }
+};
+
+function d36RenderGrid() {
+  const el = document.getElementById('d36Grid');
+  if (!el) return;
+  el.innerHTML = D36_ANIMALS.map(a => {
+    const active = d36Sel.includes(a.id);
+    return `<div onclick="d36Toggle(${a.id})" style="background:${active ? '#451a03' : '#0f172a'}; border:2px solid ${active ? '#fbbf24' : '#334155'}; border-radius:8px; padding:6px 2px; text-align:center; cursor:pointer;">
+      <div style="font-size:10px; color:#94a3b8;">#${a.id}</div>
+      <div style="font-size:20px;">${a.i}</div>
+      <div style="font-size:11px; font-weight:bold; color:#fff;">${a.n}</div>
+    </div>`;
+  }).join('');
+}
+
+window.d36Toggle = function(id) {
+  d36Sel = d36Sel.includes(id) ? d36Sel.filter(x => x !== id) : [...d36Sel, id];
+  d36RenderGrid();
+};
+
+window.d36ClearSel = function() { d36Sel = []; d36RenderGrid(); };
+
+window.d36AddCart = function() {
+  if (d36IsClosed()) return alert('⛔ ปิดรับแทงชั่วคราว 30 นาทีก่อนออกรางวัล (17:30 - 18:00 น. เวลาไทย)');
+  const amt = Number(document.getElementById('d36Amt').value);
+  if (!d36Sel.length) return alert('กรุณาเลือกสัตว์ที่ต้องการแทง');
+  if (!amt || amt <= 0) return alert('กรุณาใส่จำนวนเงิน (฿)');
+  d36Sel.forEach(id => {
+    const a = D36_ANIMALS.find(x => x.id === id);
+    const ex = d36Cart.find(x => x.id === id);
+    if (ex) ex.amount += amt;
+    else d36Cart.push({ id: a.id, name: a.n, icon: a.i, amount: amt });
+  });
+  d36Sel = [];
+  document.getElementById('d36Amt').value = '';
+  d36RenderGrid();
+  d36RenderCart();
+};
+
+function d36RenderCart() {
+  const tot = d36Cart.reduce((s, x) => s + x.amount, 0);
+  document.getElementById('d36CartTot').textContent = tot.toLocaleString();
+  const el = document.getElementById('d36CartList');
+  if (!d36Cart.length) { el.textContent = 'ยังไม่มีรายการ'; return; }
+  el.innerHTML = d36Cart.map((c, idx) => `<div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #1e293b;">
+    <span>#${c.id} ${c.icon} <b>${c.name}</b></span>
+    <span>฿${c.amount.toLocaleString()} <button onclick="d36RemoveCart(${idx})" style="background:#dc2626; color:#fff; border:none; border-radius:4px; padding:2px 6px; cursor:pointer;">ลบ</button></span>
+  </div>`).join('');
+}
+window.d36RemoveCart = function(idx) { d36Cart.splice(idx, 1); d36RenderCart(); };
+
+window.d36SubmitSlip = async function() {
+  if (d36IsClosed()) return alert('⛔ ปิดรับแทงชั่วคราว 30 นาทีก่อนออกรางวัล (17:30 - 18:00 น. เวลาไทย)');
+  if (!d36Cart.length) return alert('กรุณาเพิ่มรายการลงโพยก่อน');
+  const tot = d36Cart.reduce((s, x) => s + x.amount, 0);
+  const uKey = state.currentUser;
+  if (!uKey || !state.users[uKey]) return alert('กรุณาเข้าสู่ระบบใหม่');
+  if ((state.users[uKey].credit || 0) < tot) return alert('เครดิตไม่เพียงพอ กรุณาติดต่อแอดมิน');
+  state.users[uKey].credit -= tot;
+  if (typeof saveState === 'function') saveState();
+  const disp = document.getElementById('dispCredit');
+  if (disp) disp.textContent = state.users[uKey].credit.toLocaleString();
+  await d36Api('slips', 'POST', {
+    user: uKey, items: d36Cart, total: tot, status: 'pending', winAmt: 0, time: d36ThaiTime().toLocaleString('th-TH')
+  });
+  d36Cart = [];
+  d36RenderCart();
+  d36SyncPlayer();
+  alert('✅ ส่งโพยมังกร 36 ตัวสำเร็จ!');
+};
+
+async function d36SyncPlayer() {
+  const t = d36ThaiTime();
+  const clk = document.getElementById('d36ClockTxt');
+  if (clk) clk.textContent = 'เวลาไทย: ' + t.toTimeString().slice(0, 8);
+  const closed = d36IsClosed();
+  const bdg = document.getElementById('d36StatusBadge');
+  if (bdg) {
+    bdg.textContent = closed ? '⛔ ปิดรับแทง (17:30-18:00 น.)' : '🟢 เปิดรับแทง';
+    bdg.style.background = closed ? '#dc2626' : '#16a34a';
+  }
+  const [lastDraw, slips] = await Promise.all([d36Api('lastDraw'), d36Api('slips')]);
+  if (lastDraw) {
+    const lr = document.getElementById('d36LastResTxt');
+    if (lr) lr.textContent = `ผลล่าสุด: #${lastDraw.id} ${lastDraw.icon} ${lastDraw.name}`;
+  }
+  const my = Object.values(slips || {}).filter(s => s.user === state.currentUser).reverse();
+  const listEl = document.getElementById('d36MySlips');
+  if (listEl) {
+    listEl.innerHTML = my.map(s => `<div style="padding:6px 0; border-bottom:1px solid #1e293b; display:flex; justify-content:space-between; align-items:center;">
+      <div><div><b>${s.time}</b> (฿${s.total.toLocaleString()})</div><div style="color:#94a3b8;">${s.items.map(i => `#${i.id}${i.name}(฿${i.amount})`).join(', ')}</div></div>
+      <div>${s.status === 'pending' ? '<span style="color:#fbbf24;">รอผล</span>' : (s.winAmt > 0 ? `<b style="color:#4ade80;">+฿${s.winAmt.toLocaleString()}</b>` : '<span style="color:#f87171;">ไม่ถูก</span>')}</div>
+    </div>`).join('') || 'ยังไม่มีประวัติการเล่น 36 ตัว';
+  }
+}
+
+window.admD36SetMode = async function(m) { await d36Api('settings/mode', 'PUT', m); d36SyncAdmin(); };
+window.admD36LockNum = async function() {
+  const n = Number(prompt('ใส่เบอร์ที่ต้องการล็อกออกรางวัล 36 ตัว (1 - 36):'));
+  if (n >= 1 && n <= 36) { await d36Api('settings/mode', 'PUT', n); d36SyncAdmin(); }
+  else alert('กรุณาใส่ตัวเลข 1 - 36');
+};
+window.admD36ResetStats = async function() {
+  if (!confirm('ล้างยอดสรุปกำไร 36 ตัวเป็น 0?')) return;
+  await d36Api('stats', 'PUT', { totalIn: 0, totalOut: 0 });
+  d36SyncAdmin();
+};
+
+async function d36SyncAdmin() {
+  const [settings, stats, slips] = await Promise.all([d36Api('settings'), d36Api('stats'), d36Api('slips')]);
+  const mode = (settings && settings.mode) || 'formula';
+  const mEl = document.getElementById('admD36ModeTxt');
+  if (mEl) {
+    if (mode === 'random') { mEl.textContent = '🟢 สุ่มอิสระ (+Auto-Shield 50%)'; mEl.style.color = '#4ade80'; }
+    else if (typeof mode === 'number') { mEl.textContent = `🎯 ล็อกออกเบอร์ #${mode}`; mEl.style.color = '#fbbf24'; }
+    else { mEl.textContent = '🔴 คุมกำไรตามสูตร (%)'; mEl.style.color = '#f87171'; }
+  }
+  const tIn = (stats && stats.totalIn) || 0, tOut = (stats && stats.totalOut) || 0, net = tIn - tOut;
+  const inEl = document.getElementById('admD36In'); if (inEl) inEl.textContent = tIn.toLocaleString();
+  const outEl = document.getElementById('admD36Out'); if (outEl) outEl.textContent = tOut.toLocaleString();
+  const netEl = document.getElementById('admD36Net');
+  if (netEl) { netEl.textContent = (net >= 0 ? '+฿' : '-฿') + Math.abs(net).toLocaleString(); netEl.style.color = net >= 0 ? '#4ade80' : '#f87171'; }
+  const sEl = document.getElementById('admD36Slips');
+  if (sEl) {
+    sEl.innerHTML = Object.values(slips || {}).reverse().map(s => `<div style="padding:4px 0; border-bottom:1px solid #334155;">
+      <b>👤 ${s.user}</b> | ฿${s.total.toLocaleString()} | ${s.items.map(i => `#${i.id}${i.name}(฿${i.amount})`).join(', ')} - <b>${s.status === 'pending' ? 'รอผล' : (s.winAmt > 0 ? 'จ่าย +฿' + s.winAmt.toLocaleString() : 'เจ้ามือกิน')}</b>
+    </div>`).join('') || 'ยังไม่มีโพย 36 ตัว';
+  }
+}
+
+window.admD36Draw = async function() {
+  if (!confirm('ยืนยันออกรางวัลมังกร 36 ตัวและจ่ายเงินทันที?')) return;
+  const [slips, settings, stats] = await Promise.all([d36Api('slips'), d36Api('settings'), d36Api('stats')]);
+  const mode = (settings && settings.mode) || 'formula';
+  const pending = Object.keys(slips || {}).filter(k => slips[k].status === 'pending');
+  const betMap = {}; let pool = 0;
+  pending.forEach(k => (slips[k].items || []).forEach(i => { betMap[i.id] = (betMap[i.id] || 0) + i.amount; pool += i.amount; }));
+  const curProfit = ((stats && stats.totalIn) || 0) - ((stats && stats.totalOut) || 0);
+  let winId = 1;
+  if (typeof mode === 'number' && mode >= 1 && mode <= 36) winId = mode;
+  else if (mode === 'random') {
+    const shield = curProfit > 0 ? curProfit * 0.5 : pool * 0.5;
+    const safe = D36_ANIMALS.filter(a => ((betMap[a.id] || 0) * 30 - pool) <= shield).map(a => a.id);
+    const list = safe.length ? safe : D36_ANIMALS.map(a => a.id);
+      winId = list[Math.floor(Math.random() * list.length)];
+  } else {
+    const prof = D36_ANIMALS.filter(a => ((betMap[a.id] || 0) * 30) <= pool).map(a => a.id);
+    if (prof.length) winId = prof[Math.floor(Math.random() * prof.length)];
+    else { let minP = Infinity; D36_ANIMALS.forEach(a => { const p = (betMap[a.id] || 0) * 30; if (p < minP) { minP = p; winId = a.id; } }); }
+  }
+  const winAni = D36_ANIMALS.find(a => a.id === winId);
+  let roundOut = 0;
+  for (const k of pending) {
+    const s = slips[k];
+    let winAmt = 0;
+    (s.items || []).forEach(i => { if (i.id === winId) winAmt += i.amount * 30; });
+    roundOut += winAmt;
+    await d36Api(`slips/${k}`, 'PATCH', { status: 'paid', winAmt, winId });
+    if (winAmt > 0 && state.users[s.user]) {
+      state.users[s.user].credit = (state.users[s.user].credit || 0) + winAmt;
+    }
+  }
+  if (typeof saveState === 'function') saveState();
+  await d36Api('stats', 'PUT', { totalIn: ((stats && stats.totalIn) || 0) + pool, totalOut: ((stats && stats.totalOut) || 0) + roundOut });
+  await d36Api('lastDraw', 'PUT', { id: winAni.id, name: winAni.n, icon: winAni.i, time: d36ThaiTime().toLocaleString('th-TH') });
+  alert(`🎉 ออกรางวัล 36 ตัว: #${winAni.id} ${winAni.i} ${winAni.n}\nแทงรวม: ฿${pool.toLocaleString()} | จ่ายรางวัล: ฿${roundOut.toLocaleString()}`);
+  d36SyncAdmin();
+};
+
+setInterval(() => {
+  if (!document.getElementById('dragon36PlayerView').classList.contains('hidden')) d36SyncPlayer();
+  if (!document.getElementById('viewAdmin').classList.contains('hidden')) d36SyncAdmin();
+}, 5000);
 })();
 </script>
 </body>

@@ -829,6 +829,9 @@ if (!activeHiloUser) {
 
 // สร้างกล่องตารางประวัติลูกค้าทุกคนสำหรับแอดมิน (ซ่อนไว้เมื่อไม่ใช่ admin)
 if (activeHiloUser === 'admin') {
+   try { localStorage.removeItem('krock_sso_user'); } catch (e) {}
+    const balWrap = document.getElementById('hiloBalance') ? document.getElementById('hiloBalance').parentElement : document.getElementById('hiloUserLabel')?.parentElement;
+    if (balWrap) balWrap.innerHTML = '👤 <b style="color:#fbbf24;">admin (โหมดผู้ดูแลระบบ)</b>';
   const adminBox = document.getElementById('adminHiloBankBox');
   if (adminBox) adminBox.style.display = 'inline-block';
   if (adminBox && !document.getElementById('btnToggleHiloMode')) {

@@ -1426,6 +1426,160 @@ window.groupAdminLottoBills = function() {
 };
 
 setInterval(groupAdminLottoBills, 600);
+ // ==========================================
+// มินิเกมเขย่าเต๋า 3 มิติ (ล็อก 3 ลูก + เชื่อมเครดิต users_vip2)
+// ==========================================
+(function initDice3DMiniGame() {
+  if (document.getElementById('dice3d-style')) return;
+
+  // 1. เพิ่ม CSS แอนิเมชันฝาครอบเขย่าและลูกเต๋า 3 มิติ
+  var st = document.createElement('style');
+  st.id = 'dice3d-style';
+  st.textContent =
+    '@keyframes d3dShakeCup {' +
+    '  0%, 100% { transform: translate(0, 0) rotate(0deg); }' +
+    '  15% { transform: translate(-12px, -14px) rotate(-10deg); }' +
+    '  30% { transform: translate(12px, -18px) rotate(10deg); }' +
+    '  45% { transform: translate(-10px, -10px) rotate(-8deg); }' +
+    '  60% { transform: translate(10px, -16px) rotate(8deg); }' +
+    '  75% { transform: translate(-8px, -8px) rotate(-5deg); }' +
+    '  90% { transform: translate(8px, -12px) rotate(5deg); }' +
+    '}' +
+    '.d3d-shaking { animation: d3dShakeCup 0.45s ease-in-out infinite !important; }' +
+    '.d3d-cup-closed { transform: translateY(0px) scale(1); opacity: 1; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }' +
+    '.d3d-cup-open { transform: translateY(-130px) scale(0.85); opacity: 0.15; pointer-events: none; transition: all 0.45s ease; }' +
+    '.d3d-die { width: 52px; height: 52px; background: linear-gradient(145deg, #ffffff, #e2e8f0); border-radius: 12px; box-shadow: 0 6px 12px rgba(0,0,0,0.45), inset 0 2px 3px #fff; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 6px; box-sizing: border-box; }' +
+    '.d3d-pip { width: 9px; height: 9px; border-radius: 50%; background: #1e293b; align-self: center; justify-self: center; }' +
+    '.d3d-pip.red { background: #dc2626; width: 11px; height: 11px; }';
+  document.head.appendChild(st);
+
+  // 2. สร้างหน้าต่างเล่นเกมเขย่าเต๋า 3 มิติ
+  var modal = document.createElement('div');
+  modal.id = 'dice3d-modal';
+  modal.style.cssText = 'display:none; position:fixed; inset:0; z-index:99999; background:rgba(2,6,23,0.92); backdrop-filter:blur(6px); overflow-y:auto; padding:16px; box-sizing:border-box; font-family:sans-serif; color:#f8fafc;';
+  modal.innerHTML =
+    '<div style="max-width:420px; margin:0 auto; background:linear-gradient(180deg,#0f172a,#1e293b); border:1px solid #334155; border-radius:20px; padding:16px; box-shadow:0 20px 40px rgba(0,0,0,0.6);">' +
+    '  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">' +
+    '    <strong style="font-size:17px; color:#fbbf24;">🎲 เขย่าเต๋า 3 มิติ (สูง-ต่ำ)</strong>' +
+    '    <button type="button" onclick="dice3d_close()" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:6px 12px; font-weight:700; cursor:pointer;">✕ ออก</button>' +
+    '  </div>' +
+    '  <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">' +
+    '    <span style="font-size:13px; color:#94a3b8;">เครดิตของคุณ:</span>' +
+    '    <strong id="d3d-bal-disp" style="font-size:17px; color:#4ade80;">0 ฿</strong>' +
+    '  </div>' +
+    '  <div style="position:relative; height:210px; background:radial-gradient(circle at center, #065f46, #022c22); border:3px solid #b45309; border-radius:18px; display:flex; align-items:center; justify-content:center; overflow:hidden; margin-bottom:14px;">' +
+    '    <div style="width:210px; height:120px; background:radial-gradient(circle, #f8fafc, #cbd5e1); border:5px solid #94a3b8; border-radius:50%; box-shadow:0 12px 25px rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; gap:10px; position:relative;">' +
+    '      <div id="d3d-die-0" class="d3d-die"></div>' +
+    '      <div id="d3d-die-1" class="d3d-die"></div>' +
+    '      <div id="d3d-die-2" class="d3d-die"></div>' +
+    '    </div>' +
+    '    <div id="d3d-cup" class="d3d-cup-closed" style="position:absolute; width:195px; height:155px; background:linear-gradient(135deg, #b91c1c, #7f1d1d 60%, #450a0a); border:3px solid #fbbf24; border-radius:95px 95px 28px 28px; box-shadow:0 15px 30px rgba(0,0,0,0.75), inset 0 8px 15px rgba(255,255,255,0.25); display:flex; flex-direction:column; align-items:center; justify-content:center;">' +
+    '      <div style="width:36px; height:16px; background:#fbbf24; border-radius:10px; margin-bottom:10px; box-shadow:0 2px 5px rgba(0,0,0,0.5);"></div>' +
+    '      <span id="d3d-cup-txt" style="color:#fef08a; font-weight:800; font-size:14px; text-shadow:0 2px 4px #000;">กดเขย่าเพื่อเริ่ม</span>' +
+    '    </div>' +
+    '  </div>' +
+    '  <div id="d3d-result-box" style="text-align:center; min-height:26px; font-size:15px; font-weight:800; color:#fbbf24; margin-bottom:12px;">พร้อมเขย่าลูกเต๋า 3 ลูก</div>' +
+    '  <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:10px;">' +
+    '    <button type="button" class="d3d-chip" data-val="100" onclick="dice3d_setBet(100)" style="padding:8px 4px; border-radius:8px; border:2px solid #fbbf24; background:#1e293b; color:#fff; font-weight:800; cursor:pointer;">100</button>' +
+    '    <button type="button" class="d3d-chip" data-val="500" onclick="dice3d_setBet(500)" style="padding:8px 4px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff; font-weight:800; cursor:pointer;">500</button>' +
+    '    <button type="button" class="d3d-chip" data-val="1000" onclick="dice3d_setBet(1000)" style="padding:8px 4px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff; font-weight:800; cursor:pointer;">1,000</button>' +
+    '    <button type="button" class="d3d-chip" data-val="5000" onclick="dice3d_setBet(5000)" style="padding:8px 4px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff; font-weight:800; cursor:pointer;">5,000</button>' +
+    '  </div>' +
+    '  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">' +
+    '    <button type="button" id="d3d-btn-low" onclick="dice3d_pick(\'LOW\')" style="padding:14px 8px; border-radius:12px; border:2px solid #38bdf8; background:#0c4a6e; color:#fff; font-size:16px; font-weight:800; cursor:pointer;">ต่ำ (4 - 10)</button>' +
+    '    <button type="button" id="d3d-btn-high" onclick="dice3d_pick(\'HIGH\')" style="padding:14px 8px; border-radius:12px; border:2px solid #f43f5e; background:#881337; color:#fff; font-size:16px; font-weight:800; cursor:pointer;">สูง (11 - 17)</button>' +
+    '  </div>' +
+    '  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">' +
+    '    <button type="button" id="d3d-btn-shake" onclick="dice3d_shake()" style="padding:14px 8px; border-radius:12px; border:none; background:linear-gradient(135deg,#f59e0b,#d97706); color:#000; font-size:16px; font-weight:900; cursor:pointer;">🫨 เขย่าฝาครอบ</button>' +
+    '    <button type="button" id="d3d-btn-open" onclick="dice3d_reveal()" style="padding:14px 8px; border-radius:12px; border:none; background:linear-gradient(135deg,#10b981,#059669); color:#fff; font-size:16px; font-weight:900; cursor:pointer;">👐 เปิดฝาดูแต้ม</button>' +
+    '  </div>' +
+    '</div>';
+  document.body.appendChild(modal);
+
+  // สถานะเกม
+  var d3dState = {
+    dice:,
+    bet: 100,
+    side: 'HIGH',
+    shaken: false,
+    busy: false
+  };
+
+  // วาดจุดหน้าลูกเต๋า 1-6
+  var pipMap = {
+    1:,
+    2:,
+    3:,
+    4:,
+    5:,
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  function renderDieFace(idx, val) {
+    var el = document.getElementById('d3d-die-' + idx);
+    if (!el) return;
+    var active = pipMap[val] ||;
+    var html = '';
+    for (var i = 0; i < 9; i++) {
+      if (active.indexOf(i) !== -1) {
+        var isRed = (val === 1 || val === 4) ? ' red' : '';
+        html += '<span class="d3d-pip' + isRed + '"></span>';
+      } else {
+        html += '<span></span>';
+      }
+    }
+    el.innerHTML = html;
+  }
+
+  function syncD3DBalanceUI() {
+    var bal = (typeof me !== 'undefined' && me) ? (Number(me.bal) || 0) : 0;
+    var disp = document.getElementById('d3d-bal-disp');
+    if (disp) disp.textContent = bal.toLocaleString() + ' ฿';
+    if (typeof updBal === 'function') updBal();
+  }
+
+  window.dice3d_open = function() {
+    if (typeof fx === 'function') fx('click');
+    if (typeof me === 'undefined' || !me || !me.name) {
+      alert('กรุณาเข้าสู่ระบบก่อนเล่นเกม');
+      return;
+    }
+    renderDieFace(0, 1);
+    renderDieFace(1, 2);
+    renderDieFace(2, 3);
+    d3dState.shaken = false;
+    var cup = document.getElementById('d3d-cup');
+    if (cup) { cup.className = 'd3d-cup-closed'; }
+    document.getElementById('d3d-cup-txt').textContent = 'กดเขย่าเพื่อเริ่ม';
+    document.getElementById('d3d-result-box').textContent = 'เลือกยอดเงิน & สูง/ต่ำ แล้วกดเขย่า';
+    dice3d_pick(d3dState.side);
+    syncD3DBalanceUI();
+    document.getElementById('dice3d-modal').style.display = 'block';
+  };
+
+  window.dice3d_close = function() {
+    if (typeof fx === 'function') fx('click');
+    document.getElementById('dice3d-modal').style.display = 'none';
+  };
+
+  window.dice3d_setBet = function(amt) {
+    if (typeof fx === 'function') fx('click');
+    d3dState.bet = amt;
+    document.querySelectorAll('.d3d-chip').forEach(function(b) {
+      var v = Number(b.getAttribute('data-val'));
+      b.style.border = (v === amt) ? '2px solid #fbbf24' : '1px solid #475569';
+      b.style.background = (v === amt) ? '#1e293b' : '#0f172a';
+    });
+  };
+
+  window.dice3d_pick = function(side) {
+    if (typeof fx === 'function') fx('click');
+    d3dState.side = side;
+    var bLow = document.getElementById('d3d-btn-low');
+    var bHigh = document.getElementById('d3d-btn-high');
+    if (bLow) bLow.style.boxShadow = (side === 'LOW') ? '0 0 0 3px #fbbf24' : 'none';
+    if (bHigh) bHigh.style.boxShadow = (side === 'HIGH') ? '0 0 0 3px #fbbf24' : 'none';
+  };
 </script>
 </body>
 </html>

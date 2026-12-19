@@ -940,16 +940,23 @@ function renderAdminCloudLogs(logs) {
 
 // ฟังก์ชันล้างประวัติรวมสำหรับแอดมิน (ยังคงยอดกำไรสะสมไว้)
 window.clearCloudHiloLogs = async function() {
-  if (!confirm('ต้องการล้างตารางประวัติการเล่นรวมทั้งหมดใช่หรือไม่? (ยอดกำไรสะสมจะยังคงอยู่)')) return;
+  if (!confirm('ต้องการล้างตารางประวัติและรีเซ็ตยอดกำไรสะสมเจ้ามือเป็น 0 ใช่หรือไม่?')) return;
   try {
     const res = await fetch(HILO_BANK_URL);
     const bankData = (await res.json()) || {};
     bankData.logs = [];
+    bankData.dealerProfit = 0;
+    bankData.profit = 0;
+    bankData.totalProfit = 0;
+    bankData.bank = 0;
     await fetch(HILO_BANK_URL, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(bankData)
     });
+    if (typeof state !== 'undefined' && state) state.dealerProfit = 0;
+    const valEl = document.getElementById('adminDealerProfitVal');
+    if (valEl) valEl.textContent = '0';
     renderAdminCloudLogs([]);
   } catch (e) { console.error(e); }
 };

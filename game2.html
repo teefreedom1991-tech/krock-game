@@ -1303,46 +1303,53 @@ if (_origLoadAdmin) {
     renderUserLedgerPanel();
   };
 }
-// ระบบยุบรวมโพยหวยตามชื่อยูสเซอร์ (ทำงานทันทีเมื่อเปิดหน้าแอดมิน)
+// ระบบยุบรวมโพยหวยตามชื่อยูสเซอร์ (เวอร์ชันสมบูรณ์ ไม่ซ้อน ไม่ขึ้นไม่ระบุชื่อ)
 window._openBillUsers = window._openBillUsers || {};
 
 window.groupAdminLottoBills = function() {
   const admView = document.getElementById('v-admin');
   if (!admView || admView.offsetParent === null) return;
 
-  // ค้นหาทุกกล่องบิลที่มีคำว่า "ยอดบิล:" และยังไม่ได้จัดกลุ่ม
-  const allDivs = Array.from(admView.querySelectorAll('div'));
-  const billCards = allDivs.filter(el =>
-    !el.dataset.billGrouped &&
-    !el.closest('[data-bill-grouped="1"]') &&
-    el.innerText &&
-    el.innerText.includes('ยอดบิล:') &&
-    el.querySelectorAll('button').length === 1
+  // หาปุ่ม "ลบบิลนี้" ที่อยู่นอกกลุ่มจัดเก็บ
+  const delBtns = Array.from(admView.querySelectorAll('button')).filter(b =>
+    b.textContent.trim().includes('ลบบิลนี้') && !b.closest('[data-bill-grouped="1"]')
   );
+  if (delBtns.length === 0) return;
 
-  if (billCards.length === 0) return;
+  // ไล่หาการ์ดบิลใบใหญ่สุดที่มีไอคอน 👤
+  const billCards = [];
+  let container = null;
 
-  const container = billCards[0].parentElement;
-  if (!container || container === admView) return;
+  delBtns.forEach(btn => {
+    let el = btn.parentElement;
+    let foundCard = null;
+    while (el && el !== admView) {
+      if (el.innerText && el.innerText.includes('👤') && el.innerText.includes('ยอดบิล:')) {
+        foundCard = el;
+        break;
+      }
+      el = el.parentElement;
+    }
+    if (foundCard && !foundCard.dataset.billGrouped) {
+      foundCard.dataset.billGrouped = '1';
+      billCards.push(foundCard);
+      if (!container) container = foundCard.parentElement;
+    }
+  });
+
+  if (billCards.length === 0 || !container || container === admView) return;
 
   const groups = {};
   billCards.forEach(card => {
-    card.dataset.billGrouped = '1';
-    const lines = card.innerText.split('\n').map(s => s.trim()).filter(Boolean);
-    let userName = 'ไม่ระบุชื่อ';
-    for (const line of lines) {
-      if (line.includes('👤') || line.includes('รอตรวจรางวัล') || line.includes('ถูกรางวัล') || line.includes('ไม่ถูกรางวัล')) {
-        const clean = line.replace(/👤|รอตรวจรางวัล|ถูกรางวัล|ไม่ถูกรางวัล/g, '').trim();
-        if (clean) {
-          userName = clean.split(/\s+/)[0];
-          break;
-        }
-      }
-    }
+    // ดึงชื่อยูสเซอร์หลังไอคอน 👤 แบบแม่นยำ
+    const mUser = card.innerText.match(/👤\s*([^\s\n]+)/);
+    let userName = mUser ? mUser[1].trim() : '';
+    userName = userName.replace(/รอตรวจรางวัล|ถูกรางวัล|ไม่ถูกรางวัล/g, '').trim();
+    if (!userName) return; // ข้ามถ้าไม่ใช่การ์ดบิลหลัก
 
     let billAmt = 0;
-    const m = card.innerText.match(/ยอดบิล:\s*₩?([0-9,]+)/);
-    if (m) billAmt = Number(m[1].replace(/,/g, '')) || 0;
+    const mAmt = card.innerText.match(/ยอดบิล:\s*₩?([0-9,]+)/);
+    if (mAmt) billAmt = Number(mAmt[1].replace(/,/g, '')) || 0;
 
     if (!groups[userName]) groups[userName] = { cards: [], totalAmt: 0 };
     groups[userName].cards.push(card);
@@ -1363,16 +1370,16 @@ window.groupAdminLottoBills = function() {
 
       const isOpen = !!window._openBillUsers[u];
       const header = document.createElement('div');
-      header.style.cssText = 'padding:12px 14px; background:linear-gradient(135deg,#1e293b,#0f172a); display:flex; justify-content:space-between; align-items:center; cursor:pointer; user-select:none;';
+      header.style.cssText = 'padding:12px 14px; background:linear-gradient(135deg,#1e293b,#0f172a); display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;';
       header.innerHTML = `
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:16px;">👤</span>
-          <strong style="color:#fbbf24; font-size:15px;">${u}</strong>
-          <span class="grp-count" style="background:#2563eb; color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;">0 โพย</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+          <span style="font-size:15px;">👤</span>
+          <strong style="color:#fbbf24; font-size:15px; white-space:nowrap;">${u}</strong>
+          <span class="grp-count" style="background:#2563eb; color:#fff; font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; line-height:1.2;">0 โพย</span>
         </div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span class="grp-total" style="color:#4ade80; font-weight:800; font-size:13px;">รวม ₩0</span>
-          <span class="grp-arrow" style="color:#94a3b8; font-size:12px;">${isOpen ? '▲ ซ่อน' : '▼ ดูโพย'}</span>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap;">
+          <span class="grp-total" style="color:#4ade80; font-weight:800; font-size:13px; white-space:nowrap;">รวม ₩0</span>
+          <span class="grp-arrow" style="color:#e2e8f0; background:#334155; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; white-space:nowrap; line-height:1.2;">${isOpen ? '▲ ซ่อน' : '▼ ดูโพย'}</span>
         </div>
       `;
 
@@ -1411,6 +1418,5 @@ window.groupAdminLottoBills = function() {
 };
 
 setInterval(groupAdminLottoBills, 600);
-</script>
 </body>
 </html>

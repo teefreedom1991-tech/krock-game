@@ -1427,106 +1427,14 @@ window.groupAdminLottoBills = function() {
 
 setInterval(groupAdminLottoBills, 600);
 // ==========================================
-// แปลงโฉมกล่องไฮโลเดิม (#d1, #d2, #d3) เป็นถ้วยครอบเขย่า 3 มิติ + ลูกเต๋า 3 มิติ
+// แปลงโฉมกล่องไฮโลเดิม (#d1, #d2, #d3) เป็นถ้วยครอบเขย่า 3 มิติ (เวอร์ชันตรงจุด 100%)
 // ==========================================
 (function upgradeHiloTo3DCup() {
-  if (document.getElementById('hilo-3d-cup-style')) return;
-
-  var st = document.createElement('style');
-  st.id = 'hilo-3d-cup-style';
-  st.textContent =
-    '@keyframes hl3dShake {' +
-    '  0%, 100% { transform: translate(0, 0) rotate(0deg); }' +
-    '  15% { transform: translate(-11px, -12px) rotate(-9deg); }' +
-    '  30% { transform: translate(11px, -16px) rotate(9deg); }' +
-    '  45% { transform: translate(-9px, -9px) rotate(-7deg); }' +
-    '  60% { transform: translate(9px, -14px) rotate(7deg); }' +
-    '  75% { transform: translate(-6px, -6px) rotate(-4deg); }' +
-    '  90% { transform: translate(6px, -10px) rotate(4deg); }' +
-    '}' +
-    '#v-hilo .dice-tray {' +
-    '  position: relative !important;' +
-    '  width: 225px !important;' +
-    '  height: 125px !important;' +
-    '  margin: 8px auto 14px auto !important;' +
-    '  background: radial-gradient(circle, #ffffff 45%, #cbd5e1 100%) !important;' +
-    '  border: 5px solid #94a3b8 !important;' +
-    '  border-radius: 50% !important;' +
-    '  box-shadow: 0 12px 24px rgba(0,0,0,0.55), inset 0 3px 6px rgba(255,255,255,0.9) !important;' +
-    '  display: flex !important;' +
-    '  align-items: center !important;' +
-    '  justify-content: center !important;' +
-    '  gap: 10px !important;' +
-    '  overflow: visible !important;' +
-    '}' +
-    '#v-hilo .dice-tray .die {' +
-    '  width: 48px !important;' +
-    '  height: 48px !important;' +
-    '  background: linear-gradient(145deg, #ffffff, #e2e8f0) !important;' +
-    '  border: 1px solid #cbd5e1 !important;' +
-    '  border-radius: 11px !important;' +
-    '  box-shadow: 0 5px 10px rgba(0,0,0,0.4), inset 0 2px 3px #fff !important;' +
-    '  color: transparent !important;' +
-    '  font-size: 0 !important;' +
-    '  display: grid !important;' +
-    '  grid-template-columns: repeat(3, 1fr) !important;' +
-    '  grid-template-rows: repeat(3, 1fr) !important;' +
-    '  padding: 5px !important;' +
-    '  box-sizing: border-box !important;' +
-    '}' +
-    '.hl3d-pip { width: 8px; height: 8px; border-radius: 50%; background: #1e293b; align-self: center; justify-self: center; }' +
-    '.hl3d-pip.red { background: #dc2626; width: 10px; height: 10px; }' +
-    '#hl3d-cup-lid {' +
-    '  position: absolute;' +
-    '  top: -22px;' +
-    '  left: 50%;' +
-    '  margin-left: -96px;' +
-    '  width: 192px;' +
-    '  height: 146px;' +
-    '  background: linear-gradient(135deg, #b91c1c, #7f1d1d 60%, #450a0a);' +
-    '  border: 3px solid #fbbf24;' +
-    '  border-radius: 90px 90px 26px 26px;' +
-    '  box-shadow: 0 14px 28px rgba(0,0,0,0.7), inset 0 8px 14px rgba(255,255,255,0.25);' +
-    '  display: flex;' +
-    '  flex-direction: column;' +
-    '  align-items: center;' +
-    '  justify-content: center;' +
-    '  z-index: 10;' +
-    '  pointer-events: none;' +
-    '  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;' +
-    '}' +
-    '#hl3d-cup-lid.is-open {' +
-    '  transform: translateY(-95px) scale(0.82);' +
-    '  opacity: 0;' +
-    '}' +
-    '#hl3d-cup-lid.is-shaking {' +
-    '  animation: hl3dShake 0.4s ease-in-out infinite !important;' +
-    '}';
-  document.head.appendChild(st);
-
-  var pipCoords = {
-    1: new Array(4),
-    2: new Array(0, 8),
-    3: new Array(0, 4, 8),
-    4: new Array(0, 2, 6, 8),
-    5: new Array(0, 2, 4, 6, 8),
-    6: new Array(0, 2, 3, 5, 6, 8)
-  };
-
-  function draw3DPips(el, num) {
-    if (!el || el.dataset.drawnVal === String(num)) return;
-    el.dataset.drawnVal = String(num);
-    var active = pipCoords[num] || new Array(4);
-    var html = '';
-    for (var i = 0; i < 9; i++) {
-      if (active.indexOf(i) !== -1) {
-        var cls = (num === 1 || num === 4) ? 'hl3d-pip red' : 'hl3d-pip';
-        html += '<span class="' + cls + '"></span>';
-      } else {
-        html += '<span></span>';
-      }
-    }
-    el.innerHTML = html;
+  if (!document.getElementById('hilo-3d-anim')) {
+    var st = document.createElement('style');
+    st.id = 'hilo-3d-anim';
+    st.textContent = '@keyframes hl3dShake { 0%,100%{transform:translate(0,0) rotate(0deg);} 25%{transform:translate(-10px,-10px) rotate(-8deg);} 50%{transform:translate(10px,-14px) rotate(8deg);} 75%{transform:translate(-8px,-8px) rotate(-5deg);} } .hl3d-shaking { animation: hl3dShake 0.4s ease-in-out infinite !important; }';
+    document.head.appendChild(st);
   }
 
   var lastVals = '';
@@ -1536,68 +1444,70 @@ setInterval(groupAdminLottoBills, 600);
     var tray = document.querySelector('#v-hilo .dice-tray');
     if (!tray) return;
 
+    // 1. แต่งจานรองสีขาว
+    tray.setAttribute('style', 'position:relative !important; width:220px !important; height:110px !important; margin:6px auto 14px auto !important; background:radial-gradient(circle,#ffffff 45%,#cbd5e1 100%) !important; border:4px solid #94a3b8 !important; border-radius:50% !important; box-shadow:0 10px 20px rgba(0,0,0,0.5) !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:10px !important; overflow:visible !important;');
+
+    // 2. สร้างหรืออัปเดตถ้วยครอบสีแดงขอบทองครอบตรงกลางจานรอง
     var lid = document.getElementById('hl3d-cup-lid');
     if (!lid) {
       lid = document.createElement('div');
       lid.id = 'hl3d-cup-lid';
       lid.innerHTML =
-        '<div style="width:34px; height:14px; background:#fbbf24; border-radius:10px; margin-bottom:8px; box-shadow:0 2px 4px rgba(0,0,0,0.5);"></div>' +
+        '<div style="width:34px; height:13px; background:#fbbf24; border-radius:10px; margin-bottom:6px; box-shadow:0 2px 4px rgba(0,0,0,0.5);"></div>' +
         '<span id="hl3d-cup-label" style="color:#fef08a; font-weight:800; font-size:13px; text-shadow:0 2px 4px #000;">ถ้วยเขย่าไฮโล</span>';
       tray.appendChild(lid);
     }
+
+    var closedCss = 'position:absolute !important; top:-16px !important; left:50% !important; margin-left:-92px !important; width:184px !important; height:130px !important; background:linear-gradient(135deg,#dc2626,#7f1d1d 65%,#450a0a) !important; border:3px solid #fbbf24 !important; border-radius:85px 85px 24px 24px !important; box-shadow:0 12px 24px rgba(0,0,0,0.7), inset 0 6px 12px rgba(255,255,255,0.25) !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; z-index:10 !important; pointer-events:none !important; opacity:1 !important;';
+    var openCss = 'position:absolute !important; top:-95px !important; left:50% !important; margin-left:-92px !important; width:184px !important; height:130px !important; background:linear-gradient(135deg,#dc2626,#7f1d1d 65%,#450a0a) !important; border:3px solid #fbbf24 !important; border-radius:85px 85px 24px 24px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; z-index:10 !important; pointer-events:none !important; opacity:0 !important; transition:all 0.4s ease !important;';
 
     var d1 = document.getElementById('d1');
     var d2 = document.getElementById('d2');
     var d3 = document.getElementById('d3');
     if (!d1 || !d2 || !d3) return;
 
-    var t1 = (d1.textContent || '').trim();
-    var t2 = (d2.textContent || '').trim();
-    var t3 = (d3.textContent || '').trim();
-    var n1 = parseInt(t1, 10);
-    var n2 = parseInt(t2, 10);
-    var n3 = parseInt(t3, 10);
-
+    var n1 = parseInt((d1.textContent || '').trim(), 10);
+    var n2 = parseInt((d2.textContent || '').trim(), 10);
+    var n3 = parseInt((d3.textContent || '').trim(), 10);
     var hasResult = (n1 >= 1 && n1 <= 6 && n2 >= 1 && n2 <= 6 && n3 >= 1 && n3 <= 6);
     var curKey = hasResult ? (n1 + '-' + n2 + '-' + n3) : 'CLOSED';
 
     if (hasResult) {
-      draw3DPips(d1, n1);
-      draw3DPips(d2, n2);
-      draw3DPips(d3, n3);
+      // แต่งลูกเต๋า 3 มิติสีขาวตัวเลขคมชัด
+      var dieCss = 'width:46px !important; height:46px !important; background:linear-gradient(145deg,#ffffff,#e2e8f0) !important; border:1px solid #94a3b8 !important; border-radius:10px !important; box-shadow:0 4px 8px rgba(0,0,0,0.4) !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:22px !important; font-weight:900 !important;';
+      d1.setAttribute('style', dieCss + ' color:' + ((n1 === 1 || n1 === 4) ? '#dc2626' : '#0f172a') + ' !important;');
+      d2.setAttribute('style', dieCss + ' color:' + ((n2 === 1 || n2 === 4) ? '#dc2626' : '#0f172a') + ' !important;');
+      d3.setAttribute('style', dieCss + ' color:' + ((n3 === 1 || n3 === 4) ? '#dc2626' : '#0f172a') + ' !important;');
 
-      // หากเพิ่งออกผลใหม่ ให้เขย่าถ้วย 0.7 วินาทีก่อนเปิดฝาโชว์ลูกเต๋า
       if (lastVals !== curKey) {
         lastVals = curKey;
-        lid.classList.remove('is-open');
-        lid.classList.add('is-shaking');
+        lid.setAttribute('style', closedCss);
+        lid.classList.add('hl3d-shaking');
         var lbl = document.getElementById('hl3d-cup-label');
         if (lbl) lbl.textContent = 'กำลังเขย่า...';
         clearTimeout(shakeTimer);
         shakeTimer = setTimeout(function() {
-          lid.classList.remove('is-shaking');
-          lid.classList.add('is-open');
+          lid.classList.remove('hl3d-shaking');
+          lid.setAttribute('style', openCss);
         }, 700);
       }
     } else {
       lastVals = 'CLOSED';
-      d1.dataset.drawnVal = '';
-      d2.dataset.drawnVal = '';
-      d3.dataset.drawnVal = '';
-      lid.classList.remove('is-open');
+      if (!lid.classList.contains('hl3d-shaking')) {
+        lid.setAttribute('style', closedCss);
+      }
       var lbl2 = document.getElementById('hl3d-cup-label');
       if (lbl2) lbl2.textContent = 'ถ้วยเขย่าไฮโล';
     }
 
-    // ผูกแอนิเมชันเขย่าทันทีเมื่อเจ้ามือกดปุ่ม "เขย่าเต๋า" (#hl-roll)
     var rollBtn = document.getElementById('hl-roll');
     if (rollBtn && !rollBtn.dataset.bound3dShake) {
       rollBtn.dataset.bound3dShake = '1';
       rollBtn.addEventListener('click', function() {
         var c = document.getElementById('hl3d-cup-lid');
         if (c) {
-          c.classList.remove('is-open');
-          c.classList.add('is-shaking');
+          c.setAttribute('style', closedCss);
+          c.classList.add('hl3d-shaking');
           var lb = document.getElementById('hl3d-cup-label');
           if (lb) lb.textContent = 'กำลังเขย่า...';
         }

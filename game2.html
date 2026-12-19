@@ -1303,43 +1303,42 @@ if (_origLoadAdmin) {
     renderUserLedgerPanel();
   };
 }
-// ระบบยุบรวมโพยหวยตามชื่อยูสเซอร์ (จับการ์ดบิลแม่นยำ 100%)
+// ระบบยุบรวมโพยหวยตามชื่อยูสเซอร์ (ทำงานทันทีเมื่อเปิดหน้าแอดมิน)
 window._openBillUsers = window._openBillUsers || {};
 
 window.groupAdminLottoBills = function() {
   const admView = document.getElementById('v-admin');
-  if (!admView || admView.classList.contains('hide')) return;
+  if (!admView || admView.offsetParent === null) return;
 
-  const delBtns = Array.from(admView.querySelectorAll('button')).filter(b =>
-    b.textContent.trim() === 'ลบนี้' && !b.closest('[data-bill-grouped="1"]')
+  // ค้นหาทุกกล่องบิลที่มีคำว่า "ยอดบิล:" และยังไม่ได้จัดกลุ่ม
+  const allDivs = Array.from(admView.querySelectorAll('div'));
+  const billCards = allDivs.filter(el =>
+    !el.dataset.billGrouped &&
+    !el.closest('[data-bill-grouped="1"]') &&
+    el.innerText &&
+    el.innerText.includes('ยอดบิล:') &&
+    el.querySelectorAll('button').length === 1
   );
-  if (delBtns.length === 0) return;
 
-  const billCards = [];
-  let container = null;
+  if (billCards.length === 0) return;
 
-  delBtns.forEach(btn => {
-    let el = btn.parentElement;
-    while (el && el !== admView) {
-      if (el.innerText && el.innerText.includes('ยอดบิล:') && el.querySelectorAll('button').length === 1) {
-        if (!el.dataset.billGrouped) {
-          el.dataset.billGrouped = '1';
-          billCards.push(el);
-          if (!container) container = el.parentElement;
-        }
-        break;
-      }
-      el = el.parentElement;
-    }
-  });
-
-  if (billCards.length === 0 || !container || container === admView) return;
+  const container = billCards[0].parentElement;
+  if (!container || container === admView) return;
 
   const groups = {};
   billCards.forEach(card => {
-    const rawText = card.innerText.replace(/👤/g, '').trim();
-    const firstWord = rawText.split(/\s+/)[0] || 'ไม่ระบุชื่อ';
-    const userName = firstWord.replace(/รอตรวจรางวัล|ถูกรางวัล|ไม่ถูกรางวัล/g, '').trim() || 'ไม่ระบุชื่อ';
+    card.dataset.billGrouped = '1';
+    const lines = card.innerText.split('\n').map(s => s.trim()).filter(Boolean);
+    let userName = 'ไม่ระบุชื่อ';
+    for (const line of lines) {
+      if (line.includes('👤') || line.includes('รอตรวจรางวัล') || line.includes('ถูกรางวัล') || line.includes('ไม่ถูกรางวัล')) {
+        const clean = line.replace(/👤|รอตรวจรางวัล|ถูกรางวัล|ไม่ถูกรางวัล/g, '').trim();
+        if (clean) {
+          userName = clean.split(/\s+/)[0];
+          break;
+        }
+      }
+    }
 
     let billAmt = 0;
     const m = card.innerText.match(/ยอดบิล:\s*₩?([0-9,]+)/);
@@ -1352,12 +1351,13 @@ window.groupAdminLottoBills = function() {
 
   Object.keys(groups).forEach(u => {
     const g = groups[u];
-    let wrapper = container.querySelector(`[data-user-group="${CSS.escape(u)}"]`);
+    const safeId = 'grp_u_' + encodeURIComponent(u).replace(/%/g, '_');
+    let wrapper = container.querySelector('#' + safeId);
     let body = null;
 
     if (!wrapper) {
       wrapper = document.createElement('div');
-      wrapper.dataset.userGroup = u;
+      wrapper.id = safeId;
       wrapper.dataset.billGrouped = '1';
       wrapper.style.cssText = 'margin-bottom:10px; border:1px solid #334155; border-radius:12px; background:#0f172a; overflow:hidden;';
 
@@ -1399,7 +1399,6 @@ window.groupAdminLottoBills = function() {
       body.appendChild(c);
     });
 
-    // อัปเดตจำนวนโพยและยอดรวมล่าสุดของยูสเซอร์นี้
     const allCardsInUser = Array.from(body.children);
     let totalUserAmt = 0;
     allCardsInUser.forEach(c => {
@@ -1411,7 +1410,7 @@ window.groupAdminLottoBills = function() {
   });
 };
 
-setInterval(groupAdminLottoBills, 800);
+setInterval(groupAdminLottoBills, 600);
 </script>
 </body>
 </html>

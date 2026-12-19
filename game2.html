@@ -1312,7 +1312,7 @@ window.groupAdminLottoBills = function() {
 
   // หาปุ่ม "ลบบิลนี้" ที่อยู่นอกกลุ่มจัดเก็บ
   const delBtns = Array.from(admView.querySelectorAll('button')).filter(b =>
-    b.textContent.trim().includes('ลบบิลนี้') && !b.closest('[data-bill-grouped="1"]')
+   b.textContent.trim().includes('ลบนี้') && !b.closest('[data-bill-grouped="1"]')
   );
   if (delBtns.length === 0) return;
 

@@ -1813,15 +1813,15 @@ window.group36AdminBets = function() {
     }
   }
   if (!targetTbody) return;
-const parentTable = targetTbody.closest('table');
+  const parentTable = targetTbody.closest('table');
   if (parentTable) {
-    parentTable.style.cssText = 'width:100% !important; table-layout:fixed !important; border-collapse:collapse !important;';
-    const colWidths = ['22%', '20%', '18%', '24%', '16%'];
+    parentTable.style.cssText = 'width:100% !important; min-width:0 !important; max-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important;';
+    const wrapDiv = parentTable.parentElement;
+    if (wrapDiv) wrapDiv.style.overflowX = 'hidden';
+    const colWidths = ['22%', '20%', '16%', '24%', '18%'];
     parentTable.querySelectorAll('thead th, thead td').forEach((th, idx) => {
       if (colWidths[idx]) {
-        th.style.width = colWidths[idx];
-        th.style.textAlign = idx === 4 ? 'right' : 'left';
-        th.style.padding = '8px 6px';
+        th.style.cssText = `width:${colWidths[idx]} !important; min-width:0 !important; max-width:${colWidths[idx]} !important; text-align:${idx === 4 ? 'right' : (idx >= 2 ? 'center' : 'left')} !important; padding:8px 4px !important; font-size:12px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important;`;
       }
     });
   }
@@ -1892,17 +1892,17 @@ const parentTable = targetTbody.closest('table');
         headerTr.dataset.grpKey = safeKey;
         headerTr.dataset.rawUser = u;
         headerTr.style.cssText = 'cursor:pointer; user-select:none; background:linear-gradient(135deg,#1e293b,#0f172a); border-bottom:1px solid #334155;';
-        headerTr.innerHTML = `
-          <td class="g36-time" style="padding:8px 6px !important; color:#94a3b8; font-size:11px; white-space:nowrap;">-</td>
-          <td style="padding:8px 6px !important; white-space:nowrap;">
-            <span style="font-size:12px;">👤</span> <strong style="color:#fbbf24; font-size:13px;">${u}</strong>
+          headerTr.innerHTML = `
+          <td class="g36-time" style="width:22% !important; padding:7px 4px !important; color:#94a3b8; font-size:11px; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">-</td>
+          <td style="width:20% !important; padding:7px 4px !important; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <span style="font-size:11px;">👤</span> <strong style="color:#fbbf24; font-size:12px;">${u}</strong>
           </td>
-          <td style="padding:8px 6px !important; white-space:nowrap;">
-            <span class="g36-cnt" style="background:#2563eb; color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;">0 โพย</span>
+          <td style="width:16% !important; padding:7px 4px !important; text-align:center; white-space:nowrap;">
+            <span class="g36-cnt" style="background:#2563eb; color:#fff; font-size:10px; font-weight:700; padding:2px 6px; border-radius:999px;">0 โพย</span>
           </td>
-          <td class="g36-sum" style="padding:8px 6px !important; color:#4ade80; font-weight:800; font-size:13px; white-space:nowrap;">0 ฿</td>
-          <td style="padding:8px 6px !important; text-align:right; white-space:nowrap;">
-            <span class="g36-arr" style="color:#e2e8f0; background:#334155; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:700;">${isOpen ? '▲ ซ่อน' : '▼ ดูโพย'}</span>
+          <td class="g36-sum" style="width:24% !important; padding:7px 4px !important; color:#4ade80; font-weight:800; font-size:12px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">0 ฿</td>
+          <td style="width:18% !important; padding:7px 4px !important; text-align:right; white-space:nowrap;">
+            <span class="g36-arr" style="color:#e2e8f0; background:#334155; padding:3px 6px; border-radius:5px; font-size:10px; font-weight:700;">${isOpen ? '▲ ซ่อน' : '▼ ดูโพย'}</span>
           </td>
         `;
         targetTbody.appendChild(headerTr);

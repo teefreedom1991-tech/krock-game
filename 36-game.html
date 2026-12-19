@@ -1813,7 +1813,18 @@ window.group36AdminBets = function() {
     }
   }
   if (!targetTbody) return;
-
+const parentTable = targetTbody.closest('table');
+  if (parentTable) {
+    parentTable.style.cssText = 'width:100% !important; table-layout:fixed !important; border-collapse:collapse !important;';
+    const colWidths = ['22%', '20%', '18%', '24%', '16%'];
+    parentTable.querySelectorAll('thead th, thead td').forEach((th, idx) => {
+      if (colWidths[idx]) {
+        th.style.width = colWidths[idx];
+        th.style.textAlign = idx === 4 ? 'right' : 'left';
+        th.style.padding = '8px 6px';
+      }
+    });
+  }
   if (!targetTbody.dataset.clickBound36) {
     targetTbody.dataset.clickBound36 = '1';
     targetTbody.addEventListener('click', function(e) {

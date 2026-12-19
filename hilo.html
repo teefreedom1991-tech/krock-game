@@ -338,7 +338,7 @@
     <div>ยอดแทงรอบนี้: <span id="currentTotalBet" class="gold">0</span></div>
 <div style="display:flex;align-items:center;gap:8px;">รอบที่ <span id="roundCount" class="gold">0</span><button type="button" onclick="var c=(document.getElementById('playerBalance')||{innerText:''}).innerText.replace(/[^\d]/g,'');var u=new URLSearchParams(location.search).get('u')||'';window.top.location.href='game2.html?v='+Date.now()+'&u='+encodeURIComponent(u)+'&c='+c;" style="background:#dc2626;color:#fff;border:none;cursor:pointer;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,0.3);">🏠 หน้าหลัก</button>
     <div id="adminHiloBankBox" style="display:none; margin-top:4px; padding:4px 10px; background:rgba(16,185,129,0.18); border:1px solid #10b981; border-radius:8px; color:#34d399; font-weight:bold; font-size:0.9rem;">
-      💰 กำไรสะสมเจ้ามือ: <span id="adminDealerProfitVal">0</span> ฿
+    💰 กำไรสะสมเจ้ามือ: <span id="adminDealerProfitVal">0</span> ฿ <button id="btnResetTopProfit" type="button" onclick="resetDealerProfitOnly()" style="display:none; margin-left:8px; padding:2px 8px; font-size:11px; font-weight:700; background:#ef4444; color:#ffffff; border:1px solid #fca5a5; border-radius:6px; cursor:pointer;">รีเซ็ต 0</button>
     </div>
   </div>
 
@@ -940,11 +940,25 @@ function renderAdminCloudLogs(logs) {
 
 // ฟังก์ชันล้างประวัติรวมสำหรับแอดมิน (ยังคงยอดกำไรสะสมไว้)
 window.clearCloudHiloLogs = async function() {
-  if (!confirm('ต้องการล้างตารางประวัติและรีเซ็ตยอดกำไรสะสมเจ้ามือเป็น 0 ใช่หรือไม่?')) return;
+  if (!confirm('ต้องการล้างตารางประวัติการเล่นทั้งหมดหรือไม่? (ยอดกำไรสะสมด้านบนยังคงอยู่)')) return;
   try {
     const res = await fetch(HILO_BANK_URL);
     const bankData = (await res.json()) || {};
     bankData.logs = [];
+    await fetch(HILO_BANK_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bankData)
+    });
+    renderAdminCloudLogs([]);
+  } catch (e) { console.error(e); }
+};
+
+window.resetDealerProfitOnly = async function() {
+  if (!confirm('⚠️ ยืนยันรีเซ็ต "กำไรสะสมเจ้ามือ" ด้านบนให้เป็น 0 ใช่หรือไม่?')) return;
+  try {
+    const res = await fetch(HILO_BANK_URL);
+    const bankData = (await res.json()) || {};
     bankData.dealerProfit = 0;
     bankData.profit = 0;
     bankData.totalProfit = 0;
@@ -957,9 +971,24 @@ window.clearCloudHiloLogs = async function() {
     if (typeof state !== 'undefined' && state) state.dealerProfit = 0;
     const valEl = document.getElementById('adminDealerProfitVal');
     if (valEl) valEl.textContent = '0';
-    renderAdminCloudLogs([]);
+    alert('✅ รีเซ็ตกำไรสะสมเจ้ามือเป็น 0 เรียบร้อยแล้ว');
   } catch (e) { console.error(e); }
 };
+
+(function checkMainAdminResetBtn() {
+  const showIfMainAdmin = () => {
+    const uParam = (new URLSearchParams(window.location.search).get('u') || '').toLowerCase();
+    const uCur = (typeof curUser !== 'undefined' ? String(curUser) : '').toLowerCase();
+    const uStore = (localStorage.getItem('krock_active_user') || '').toLowerCase();
+    const allNames = [uParam, uCur, uStore];
+    const isStaff = allNames.some(n => n.includes('staff'));
+    const isMainAdmin = !isStaff && allNames.some(n => n === 'admin' || n === 'adminkr');
+    const btn = document.getElementById('btnResetTopProfit');
+    if (btn) btn.style.display = isMainAdmin ? 'inline-block' : 'none';
+  };
+  showIfMainAdmin();
+  setTimeout(showIfMainAdmin, 1000);
+})();
 window.hiloGameMode = 'formula'; // ค่าเริ่มต้น: คุมกำไรตามสูตร
 function updateModeBtnUI() {
   const btn = document.getElementById('btnToggleHiloMode');

@@ -978,16 +978,13 @@ window.resetDealerProfitOnly = async function() {
 (function checkMainAdminResetBtn() {
   const showIfMainAdmin = () => {
     const uParam = (new URLSearchParams(window.location.search).get('u') || '').toLowerCase();
-    const uCur = (typeof curUser !== 'undefined' ? String(curUser) : '').toLowerCase();
-    const uStore = (localStorage.getItem('krock_active_user') || '').toLowerCase();
-    const allNames = [uParam, uCur, uStore];
-    const isStaff = allNames.some(n => n.includes('staff'));
-    const isMainAdmin = !isStaff && allNames.some(n => n === 'admin' || n === 'adminkr');
+    const isStaff = uParam.includes('staff');
+    const isMainAdmin = !isStaff && (uParam === 'admin' || uParam === 'adminkr');
     const btn = document.getElementById('btnResetTopProfit');
     if (btn) btn.style.display = isMainAdmin ? 'inline-block' : 'none';
   };
   showIfMainAdmin();
-  setTimeout(showIfMainAdmin, 1000);
+  setInterval(showIfMainAdmin, 1000);
 })();
 window.hiloGameMode = 'formula'; // ค่าเริ่มต้น: คุมกำไรตามสูตร
 function updateModeBtnUI() {

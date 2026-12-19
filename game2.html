@@ -1426,17 +1426,6 @@ window.groupAdminLottoBills = function() {
 };
 
 setInterval(groupAdminLottoBills, 600);
- // เปลี่ยนสิทธิ์ส่งไปหน้าไฮโล/เกมอื่นเป็น staff อัตโนมัติเมื่อล็อกอินด้วยสตาฟ
-setInterval(() => {
-  const isStaff = (typeof admTok !== 'undefined' && admTok !== 'vip2_admin_token');
-  if (!isStaff) return;
-  document.querySelectorAll('#v-admin button').forEach(btn => {
-    const oc = btn.getAttribute('onclick') || '';
-    if (oc.includes('u=admin')) {
-      btn.setAttribute('onclick', oc.replace(/u=admin/g, 'u=staff'));
-    }
-  });
-}, 800);
 </script>
 </body>
 </html>

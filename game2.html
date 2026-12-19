@@ -886,10 +886,10 @@ async function betHL(k){let r=state.rooms[rid];if(!r||!r.p2||r.ok||r.locked||me.
 
 async function clrHL(){fx('click');await db("rooms_vip2/"+rid+"/bets",'PUT',{});}
 
-async function rollHL(){let r=state.rooms[rid];if(!r||r.ok)return;let d=[Math.floor(Math.random()*6)+1,Math.floor(Math.random()*6)+1,Math.floor(Math.random()*6)+1],p2net=calcHL(r.bets||{},d);r.dice=d;r.ok=true;drawHL(r);await Promise.all([db('rooms_vip2/'+rid+'/dice','PUT',d),settle(r,-p2net,p2net<0?1:(p2net>0?2:0))]);}
+async function rollHL(){let r=state.rooms[rid];if(!r||r.ok||window._rollingHL)return;window._rollingHL=true;try{let d=[Math.floor(Math.random()*6)+1,Math.floor(Math.random()*6)+1,Math.floor(Math.random()*6)+1],p2net=calcHL(r.bets||{},d);await db('rooms_vip2/'+rid+'/dice','PUT',d);await settle(r,-p2net,p2net<0?1:(p2net>0?2:0));r.dice=d;r.ok=true;await db('rooms_vip2/'+rid+'/ts','PUT',Date.now());drawHL(r);}finally{window._rollingHL=false;}}
 
 
-async function nextHL(){fx('click');await db('rooms_vip2/'+rid+'/locked','PUT',false);await db('rooms_vip2/'+rid+'/bets','PUT',{});await db('rooms_vip2/'+rid+'/ok','PUT',false);await db('rooms_vip2/'+rid+'/ts','PUT',Date.now());}
+async function nextHL(){fx('click');let r=state.rooms[rid];if(r){r.locked=false;r.bets={};r.ok=false;drawHL(r);}await Promise.all([db('rooms_vip2/'+rid+'/locked','PUT',false),db('rooms_vip2/'+rid+'/bets','PUT',{}),db('rooms_vip2/'+rid+'/ok','PUT',false),db('rooms_vip2/'+rid+'/ts','PUT',Date.now())]);}
 
 let ltMode=2,ltIn="",ltSubs=new Array('บน'),ltList=new Array(),ltTotal=0;
 

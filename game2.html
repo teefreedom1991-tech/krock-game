@@ -1127,7 +1127,7 @@ window.chMyPass = async function() {
     alert('❌ เกิดข้อผิดพลาดในการบันทึก: ' + e.message);
   }
 }; 
- function setLtMode(m) {
+function setLtMode(m) {
   ltMode = Number(m) || 2;
   ltIn = "";
   const m2 = document.getElementById('lt-m2');
@@ -1136,12 +1136,14 @@ window.chMyPass = async function() {
   if (m3) m3.classList.toggle('active', ltMode === 3);
   const subBox = document.getElementById('lt-sub-box');
   if (subBox) {
+    subBox.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; margin:10px 0;';
+    const btnStyle = 'width:100%; padding:14px 8px; font-size:16px; font-weight:800; border-radius:12px; cursor:pointer;';
     if (ltMode === 2) {
       ltSubs = ['บน'];
-      subBox.innerHTML = '<button type="button" class="lt-tab active" onclick="togLtSub(this)">บน</button><button type="button" class="lt-tab" onclick="togLtSub(this)">ล่าง</button>';
+      subBox.innerHTML = `<button type="button" class="lt-t active" style="${btnStyle}" onclick="togLtSub(this)">บน</button><button type="button" class="lt-t" style="${btnStyle}" onclick="togLtSub(this)">ล่าง</button>`;
     } else {
       ltSubs = ['ตรง'];
-      subBox.innerHTML = '<button type="button" class="lt-tab active" onclick="togLtSub(this)">ตรง</button><button type="button" class="lt-tab" onclick="togLtSub(this)">โต๊ด</button>';
+      subBox.innerHTML = `<button type="button" class="lt-t active" style="${btnStyle}" onclick="togLtSub(this)">ตรง</button><button type="button" class="lt-t" style="${btnStyle}" onclick="togLtSub(this)">โต๊ด</button>`;
     }
   }
   if (typeof updLtDisp === 'function') updLtDisp();

@@ -1303,30 +1303,33 @@ if (_origLoadAdmin) {
     renderUserLedgerPanel();
   };
 }
-// ระบบยุบรวมโพยหวยตามชื่อยูสเซอร์ (เวอร์ชันสมบูรณ์ ไม่ซ้อน ไม่ขึ้นไม่ระบุชื่อ)
+// ระบบยุบรวมโพยหวยตามชื่อยูสเซอร์ (ไม่ต้องเช็กอีโมจิ จับจากคำว่า ยอดบิล: และปุ่ม ลบบิลนี้ โดยตรง)
 window._openBillUsers = window._openBillUsers || {};
 
 window.groupAdminLottoBills = function() {
   const admView = document.getElementById('v-admin');
   if (!admView || admView.offsetParent === null) return;
 
-  // หาปุ่ม "ลบบิลนี้" ที่อยู่นอกกลุ่มจัดเก็บ
   const delBtns = Array.from(admView.querySelectorAll('button')).filter(b =>
-   b.textContent.trim().includes('ลบนี้') && !b.closest('[data-bill-grouped="1"]')
+    b.textContent.trim().includes('ลบ') && !b.closest('[data-bill-grouped="1"]')
   );
   if (delBtns.length === 0) return;
 
-  // ไล่หาการ์ดบิลใบใหญ่สุดที่มีไอคอน 👤
   const billCards = [];
   let container = null;
 
   delBtns.forEach(btn => {
+    // ไล่ขึ้นไปหาการ์ดบิลใบใหญ่ที่มีคำว่า "ยอดบิล:" และมีปุ่มเดียว (ไม่ติดปุ่ม ล้างโพยทั้งหมด ด้านบน)
     let el = btn.parentElement;
     let foundCard = null;
     while (el && el !== admView) {
-      if (el.innerText && el.innerText.includes('👤') && el.innerText.includes('ยอดบิล:')) {
+      if (
+        el.innerText &&
+        el.innerText.includes('ยอดบิล:') &&
+        !el.innerText.includes('รายการซื้อตัวเลขทั้งหมด') &&
+        el.querySelectorAll('button').length === 1
+      ) {
         foundCard = el;
-        break;
       }
       el = el.parentElement;
     }
@@ -1341,11 +1344,16 @@ window.groupAdminLottoBills = function() {
 
   const groups = {};
   billCards.forEach(card => {
-    // ดึงชื่อยูสเซอร์หลังไอคอน 👤 แบบแม่นยำ
-    const mUser = card.innerText.match(/👤\s*([^\s\n]+)/);
-    let userName = mUser ? mUser[1].trim() : '';
-    userName = userName.replace(/รอตรวจรางวัล|ถูกรางวัล|ไม่ถูกรางวัล/g, '').trim();
-    if (!userName) return; // ข้ามถ้าไม่ใช่การ์ดบิลหลัก
+    // อ่านชื่อยูสเซอร์จากบรรทัดแรกสุดของการ์ดบิลใบนั้น
+    const lines = card.innerText.split('\n').map(s => s.trim()).filter(Boolean);
+    let userName = 'ลูกค้า';
+    for (const line of lines) {
+      const clean = line.replace(/👤|รอตรวจรางวัล|ถูกรางวัล|ไม่ถูกรางวัล/g, '').trim();
+      if (clean && !clean.startsWith('ยอดบิล:') && !clean.includes('[')) {
+        userName = clean.split(/\s+/)[0];
+        break;
+      }
+    }
 
     let billAmt = 0;
     const mAmt = card.innerText.match(/ยอดบิล:\s*₩?([0-9,]+)/);

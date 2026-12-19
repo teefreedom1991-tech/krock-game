@@ -946,8 +946,25 @@ async function clearAllBills(){fx('click');if(!confirm('ต้องการล
 
 async function addU(){let n=document.getElementById('a-u').value.trim(),p=document.getElementById('a-p').value.trim(),b=parseInt(document.getElementById('a-b').value)||0;if(!n||!p||n==='admin')return alert('กรอกข้อมูลให้ครบ');await db("users_vip2/"+n,'PUT',{pass:p,bal:b,on:true});document.getElementById('a-u').value='';document.getElementById('a-p').value='';loadAdmin();}
 
-async function bal(k,s){let u=await db('users_vip2/'+k),a=parseInt(prompt('จำนวน','5000'));if(a>0){u.bal=Math.max(0,(u.bal||0)+a*s);if(s>0){u.total_dep=(u.total_dep||0)+a;}else if(u.bal===0){u.total_dep=0;}await db('users_vip2/'+k,'PUT',u);loadAdmin();}}
-
+async function bal(u, s) {
+  let a = await db('users_vip2/' + u);
+  if (!a) return;
+  let p = prompt(s > 0 ? 'เติมเครดิตให้ ' + u + ' (จำนวนเงิน)' : 'ถอนเครดิตจาก ' + u + ' (จำนวนเงิน)', '1000');
+  if (p) {
+    let amt = Math.abs(Number(p)) || 0;
+    if (amt <= 0) return;
+    let v = amt * (s > 0 ? 1 : -1);
+    a.bal = Math.max(0, (Number(a.bal) || 0) + v);
+    if (s > 0) {
+      a.totalDeposit = (Number(a.totalDeposit) || 0) + amt;
+      a.baseCap = (Number(a.baseCap) || 0) + amt;
+    } else {
+      a.totalWithdraw = (Number(a.totalWithdraw) || 0) + amt;
+    }
+    await db('users_vip2/' + u, 'PUT', a);
+    loadAdmin();
+  }
+}
 async function setB(k){let u=await db("users_vip2/"+k),v=prompt('ยอดใหม่:',u.bal);if(v!==null&&!isNaN(v)&&v!==''){u.bal=Math.max(0,parseInt(v));await db("users_vip2/"+k,'PUT',u);loadAdmin();}}
 
 async function setP(k){let u=await db("users_vip2/"+k),p=prompt('รหัสใหม่:',u.pass);if(p){u.pass=p.trim();await db("users_vip2/"+k,'PUT',u);loadAdmin();}}
@@ -1185,6 +1202,106 @@ function setLtMode(m) {
   }
   if (typeof updLtDisp === 'function') updLtDisp();
   if (typeof renderLt === 'function') renderLt();
+}
+ // ระบบบัญชีรายยูสเซอร์ + ปุ่มรีเซ็ตยอดจำเฉพาะแอดมินหลัก (adminkr)
+window.renderUserLedgerPanel = async function() {
+  const admView = document.getElementById('v-admin');
+  if (!admView) return;
+  let panel = document.getElementById('user-ledger-panel');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'user-ledger-panel';
+    panel.style.cssText = 'margin:16px 0; padding:14px; background:#0f172a; border:1px solid #334155; border-radius:14px; color:#f8fafc;';
+    admView.appendChild(panel);
+  }
+  const isMainAdmin = (typeof admTok !== 'undefined' && admTok === 'vip2_admin_token');
+  const usersObj = (await db('users_vip2')) || {};
+  let rowsHtml = '';
+  let sumDep = 0, sumWd = 0, sumBal = 0;
+
+  Object.keys(usersObj).forEach(u => {
+    const d = usersObj[u];
+    if (!d || typeof d !== 'object') return;
+    const dep = Number(d.totalDeposit) || 0;
+    const wd = Number(d.totalWithdraw) || 0;
+    const curBal = Number(d.bal) || 0;
+    const houseNet = dep - (wd + curBal);
+    sumDep += dep; sumWd += wd; sumBal += curBal;
+    const netColor = houseNet >= 0 ? '#4ade80' : '#f87171';
+    const netSign = houseNet >= 0 ? '+' : '';
+    rowsHtml += `
+      <tr style="border-bottom:1px solid #1e293b;">
+        <td style="padding:8px 4px; font-weight:700; color:#fbbf24;">${u}</td>
+        <td style="padding:8px 4px; color:#38bdf8;">${dep.toLocaleString()}</td>
+        <td style="padding:8px 4px; color:#f472b6;">${wd.toLocaleString()}</td>
+        <td style="padding:8px 4px; color:#ffffff;">${curBal.toLocaleString()}</td>
+        <td style="padding:8px 4px; font-weight:800; color:${netColor};">${netSign}${houseNet.toLocaleString()}</td>
+      </tr>`;
+  });
+
+  const totalHouseNet = sumDep - (sumWd + sumBal);
+  const totalColor = totalHouseNet >= 0 ? '#4ade80' : '#f87171';
+  const resetBtnHtml = isMainAdmin
+    ? `<button type="button" onclick="resetAllUserLedgers()" style="padding:6px 12px; font-size:12px; font-weight:800; background:#dc2626; color:#ffffff; border:1px solid #fca5a5; border-radius:8px; cursor:pointer;">🔄 รีเซ็ตยอดจำทั้งหมด (ไม่ลบเครดิต)</button>`
+    : '';
+
+  panel.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+      <strong style="font-size:15px; color:#fbbf24;">📊 บัญชีเติม-ถอน & กำไรเจ้ามือรายบุคคล</strong>
+      <div style="display:flex; gap:6px;">
+        <button type="button" onclick="renderUserLedgerPanel()" style="padding:6px 10px; font-size:12px; font-weight:700; background:#2563eb; color:#ffffff; border:none; border-radius:8px; cursor:pointer;">↻ อัปเดตยอด</button>
+        ${resetBtnHtml}
+      </div>
+    </div>
+    <div style="font-size:12px; color:#cbd5e1; margin-bottom:10px; background:#1e293b; padding:8px 10px; border-radius:8px;">
+      เติมรวม: <b style="color:#38bdf8;">₩${sumDep.toLocaleString()}</b> |
+      ถอนรวม: <b style="color:#f472b6;">₩${sumWd.toLocaleString()}</b> |
+      ค้างในระบบ: <b>₩${sumBal.toLocaleString()}</b> |
+      ผลเจ้ามือสุทธิ: <b style="color:${totalColor};">${totalHouseNet >= 0 ? '+' : ''}₩${totalHouseNet.toLocaleString()}</b>
+    </div>
+    <div style="overflow-x:auto; max-height:260px;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:center;">
+        <thead>
+          <tr style="background:#1e293b; color:#94a3b8;">
+            <th style="padding:6px 4px;">ยูสเซอร์</th>
+            <th style="padding:6px 4px;">เติมสะสม</th>
+            <th style="padding:6px 4px;">ถอนสะสม</th>
+            <th style="padding:6px 4px;">เครดิตคงเหลือ</th>
+            <th style="padding:6px 4px;">เจ้ามือได้/เสีย</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml || '<tr><td colspan="5" style="padding:12px; color:#64748b;">ยังไม่มีข้อมูลยูสเซอร์</td></tr>'}</tbody>
+      </table>
+    </div>
+  `;
+};
+
+window.resetAllUserLedgers = async function() {
+  if (typeof admTok === 'undefined' || admTok !== 'vip2_admin_token') {
+    return alert('❌ เฉพาะแอดมินหลักเท่านั้นที่สามารถรีเซ็ตยอดจำได้');
+  }
+  if (!confirm('⚠️ ยืนยันรีเซ็ต "ยอดจำเติม-ถอนสะสม" ของลูกค้าทุกคนเป็น 0 เพื่อเริ่มรอบบัญชีใหม่หรือไม่?\n\n✅ เครดิตคงเหลือในกระเป๋าของลูกค้าทุกคนจะยังอยู่ครบ 100% ไม่ถูกลบ\n✅ สูตรคุมกำไรจะเริ่มนับต้นทุนใหม่จากเครดิตปัจจุบันทันที')) {
+    return;
+  }
+  const usersObj = (await db('users_vip2')) || {};
+  for (const u of Object.keys(usersObj)) {
+    const d = usersObj[u];
+    if (!d || typeof d !== 'object') continue;
+    d.totalDeposit = 0;
+    d.totalWithdraw = 0;
+    d.baseCap = Number(d.bal) || 0;
+    await db('users_vip2/' + u, 'PUT', d);
+  }
+  alert('✅ รีเซ็ตยอดจำเติม-ถอนทั้งหมดเรียบร้อยแล้ว! เริ่มนับรอบใหม่ทันที');
+  renderUserLedgerPanel();
+};
+
+const _origLoadAdmin = typeof loadAdmin === 'function' ? loadAdmin : null;
+if (_origLoadAdmin) {
+  loadAdmin = async function() {
+    await _origLoadAdmin.apply(this, arguments);
+    renderUserLedgerPanel();
+  };
 }
 </script>
 </body>

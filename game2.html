@@ -1,4 +1,4 @@
-<!DOCTYPE html>    
+<!DOCTYPE html>   
 <html lang="th"> 
 <head>
 <meta charset="UTF-8">
@@ -1426,26 +1426,39 @@ window.groupAdminLottoBills = function() {
 };
 
 setInterval(groupAdminLottoBills, 600);
-// ตัวเร่งซิงก์ห้องไฮโลสด (ให้หน้าจอลูกค้าอัปเดตแต้มและเครดิตทันทีพร้อมเจ้ามือ)
+// ตัวเร่งซิงก์ห้องไฮโลสด (ใช้ตัวแปร rid จริง + เร่งอัปเดตทุก 0.4 วินาที)
 (function fastSyncHiloRoom() {
+  var lastRoomJson = '';
   setInterval(async function() {
     var hiloView = document.getElementById('v-hilo');
     if (!hiloView || hiloView.classList.contains('hide') || hiloView.offsetParent === null) return;
-    if (typeof curRoom === 'undefined' || !curRoom) return;
+    if (typeof rid === 'undefined' || !rid) return;
     if (typeof db !== 'function') return;
 
     try {
-      var r = await db('rooms_vip2/' + curRoom);
+      var r = await db('rooms_vip2/' + rid);
       if (!r) return;
 
-      // อัปเดตลูกเต๋าทั้ง 3 ลูกทันทีหากเจ้ามือเขย่าออกผลแล้ว
-      if (r.dice && Array.isArray(r.dice) && r.dice.length === 3) {
+      var curJson = JSON.stringify({ d: r.dice || r.d || r.hl, ok: r.ok, bets: r.bets });
+      if (curJson === lastRoomJson) return;
+      lastRoomJson = curJson;
+
+      // สั่งฟังก์ชันอัปเดตห้องหลักของระบบทำงานทันที (ถ้ามี)
+      if (typeof sync === 'function') {
+        sync();
+      } else if (typeof poll === 'function') {
+        poll();
+      }
+
+      // อัปเดตลูกเต๋าทั้ง 3 ลูกบนหน้าจอทันที
+      var diceArr = r.dice || r.d || (r.hl && r.hl.dice);
+      if (Array.isArray(diceArr) && diceArr.length === 3) {
         var d1 = document.getElementById('d1');
         var d2 = document.getElementById('d2');
         var d3 = document.getElementById('d3');
-        if (d1 && String(d1.textContent).trim() !== String(r.dice[0])) d1.textContent = r.dice[0];
-        if (d2 && String(d2.textContent).trim() !== String(r.dice[1])) d2.textContent = r.dice[1];
-        if (d3 && String(d3.textContent).trim() !== String(r.dice[2])) d3.textContent = r.dice[2];
+        if (d1 && diceArr[0]) d1.textContent = diceArr[0];
+        if (d2 && diceArr[1]) d2.textContent = diceArr[1];
+        if (d3 && diceArr[2]) d3.textContent = diceArr[2];
       }
 
       // อัปเดตเครดิตล่าสุดของลูกค้าให้ตรงกับฐานข้อมูลทันที
@@ -1457,7 +1470,7 @@ setInterval(groupAdminLottoBills, 600);
         }
       }
     } catch (e) {}
-  }, 800);
+  }, 400);
 })();
 </script>
 </body>

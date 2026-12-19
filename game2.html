@@ -1064,6 +1064,14 @@ document.addEventListener('click', function(e) {
 
   async function syncNow() {
     try {
+         if (typeof rid !== 'undefined' && rid && typeof db === 'function' && typeof state !== 'undefined') {
+      const freshRoom = await db('rooms_vip2/' + rid);
+      if (freshRoom) {
+        state.rooms = state.rooms || {};
+        state.rooms[rid] = freshRoom;
+        if (freshRoom.g === 'hl' && typeof drawHL === 'function') drawHL(freshRoom);
+      }
+    }
       // 1. เช็กจากป๊อปอัป iframe (ถ้าเปิดอยู่)
       const modal = document.getElementById('ext-game-modal');
       const frame = document.getElementById('ext-game-frame');

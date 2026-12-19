@@ -1788,45 +1788,53 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     syncHubBal36();
     setInterval(syncHubBal36, 500);
 })();
- // ระบบยุบรวมโพย 36 ตัวตามชื่อยูสเซอร์ (ใช้ CSS ซ่อนแถวดิบล่วงหน้า หายกระพริบ 100%)
-(function injectHideRaw36Style() {
-  if (document.getElementById('style-hide-raw-36')) return;
-  const st = document.createElement('style');
-  st.id = 'style-hide-raw-36';
-  st.textContent = `
-    table.grp36-active tbody tr:not(.grp36-header-row):not(.grp36-show) {
-      display: none !important;
-    }
-  `;
-  document.head.appendChild(st);
-})();
-
+// ระบบยุบรวมโพย 36 ตัวตามชื่อยูสเซอร์ (บังคับซ่อนสนิท 100% ทั้งตอนโหลดและตอนกดปุ่ม)
 window._open36Users = window._open36Users || {};
 window._isGrouping36 = false;
+
+window.toggle36UserRows = function(tbody, safeKey, isOpen) {
+  tbody.querySelectorAll(`tr[data-owner36="${safeKey}"]`).forEach(r => {
+    if (isOpen) {
+      r.style.removeProperty('display');
+    } else {
+      r.style.setProperty('display', 'none', 'important');
+    }
+  });
+};
 
 window.group36AdminBets = function() {
   if (window._isGrouping36) return;
   const tables = Array.from(document.querySelectorAll('table'));
-  let targetTable = null;
   let targetTbody = null;
   for (const tb of tables) {
     if (tb.innerText && tb.innerText.includes('รายการที่แทง') && tb.innerText.includes('ยอดแทงรวม')) {
-      targetTable = tb;
       targetTbody = tb.querySelector('tbody');
       break;
     }
   }
-  if (!targetTable || !targetTbody) return;
+  if (!targetTbody) return;
 
-  // ติดคลาสให้ตารางเพื่อให้ CSS ซ่อนแถวโพยดิบทันทีตั้งแต่เสี้ยววินาทีแรก
-  targetTable.classList.add('grp36-active');
+  if (!targetTbody.dataset.clickBound36) {
+    targetTbody.dataset.clickBound36 = '1';
+    targetTbody.addEventListener('click', function(e) {
+      const headerTr = e.target.closest('tr.grp36-header-row');
+      if (!headerTr) return;
+      const u = headerTr.dataset.rawUser;
+      const safeKey = headerTr.dataset.grpKey;
+      const nextOpen = !window._open36Users[u];
+      window._open36Users[u] = nextOpen;
+      const arr = headerTr.querySelector('.g36-arr');
+      if (arr) arr.textContent = nextOpen ? '▲ ซ่อน' : '▼ ดูโพย';
+      window.toggle36UserRows(targetTbody, safeKey, nextOpen);
+    });
+  }
 
   if (!targetTbody.dataset.obs36) {
     targetTbody.dataset.obs36 = '1';
     const obs = new MutationObserver(() => {
       if (!window._isGrouping36) window.group36AdminBets();
     });
-    obs.observe(targetTbody, { childList: true, subtree: true });
+    obs.observe(targetTbody, { childList: true });
   }
 
   const rawRows = Array.from(targetTbody.querySelectorAll('tr')).filter(tr =>
@@ -1879,6 +1887,7 @@ window.group36AdminBets = function() {
         headerTr = document.createElement('tr');
         headerTr.className = 'grp36-header-row';
         headerTr.dataset.grpKey = safeKey;
+        headerTr.dataset.rawUser = u;
         headerTr.style.cssText = 'cursor:pointer; user-select:none; background:linear-gradient(135deg,#1e293b,#0f172a);';
         headerTr.innerHTML = `
           <td colspan="5" style="padding:7px 10px !important; border-bottom:1px solid #334155 !important;">
@@ -1895,24 +1904,15 @@ window.group36AdminBets = function() {
             </div>
           </td>
         `;
-
-        headerTr.onclick = () => {
-          const nextOpen = !window._open36Users[u];
-          window._open36Users[u] = nextOpen;
-          headerTr.querySelector('.g36-arr').textContent = nextOpen ? '▲ ซ่อน' : '▼ ดูโพย';
-          targetTbody.querySelectorAll(`tr[data-owner36="${safeKey}"]`).forEach(r => {
-            r.classList.toggle('grp36-show', nextOpen);
-          });
-        };
-
         targetTbody.appendChild(headerTr);
       }
 
       g.rows.forEach(r => {
         r.dataset.owner36 = safeKey;
-        r.classList.toggle('grp36-show', isOpen);
         headerTr.after(r);
       });
+
+      window.toggle36UserRows(targetTbody, safeKey, isOpen);
 
       const userRows = Array.from(targetTbody.querySelectorAll(`tr[data-owner36="${safeKey}"]`));
       let sumAmt = 0;

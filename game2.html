@@ -1370,30 +1370,30 @@ window.groupAdminLottoBills = function() {
     let wrapper = container.querySelector('#' + safeId);
     let body = null;
 
-    if (!wrapper) {
+     if (!wrapper) {
       wrapper = document.createElement('div');
       wrapper.id = safeId;
       wrapper.dataset.billGrouped = '1';
-      wrapper.style.cssText = 'margin-bottom:10px; border:1px solid #334155; border-radius:12px; background:#0f172a; overflow:hidden;';
+      wrapper.style.cssText = 'margin:0 0 5px 0 !important; padding:0 !important; border:1px solid #334155 !important; border-radius:8px !important; background:#0f172a !important; overflow:hidden !important;';
 
       const isOpen = !!window._openBillUsers[u];
       const header = document.createElement('div');
-      header.style.cssText = 'padding:12px 14px; background:linear-gradient(135deg,#1e293b,#0f172a); display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;';
+      header.style.cssText = 'margin:0 !important; padding:5px 10px !important; min-height:0 !important; border:none !important; background:linear-gradient(135deg,#1e293b,#0f172a) !important; display:flex !important; justify-content:space-between !important; align-items:center !important; gap:6px !important; cursor:pointer; user-select:none;';
       header.innerHTML = `
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
-          <span style="font-size:15px;">👤</span>
-          <strong style="color:#fbbf24; font-size:15px; white-space:nowrap;">${u}</strong>
-          <span class="grp-count" style="background:#2563eb; color:#fff; font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; line-height:1.2;">0 โพย</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap; padding:0 !important; margin:0 !important; border:none !important; background:transparent !important;">
+          <span style="font-size:13px;">👤</span>
+          <strong style="color:#fbbf24; font-size:13px; white-space:nowrap;">${u}</strong>
+          <span class="grp-count" style="background:#2563eb; color:#fff; font-size:10px; font-weight:700; padding:1px 7px; border-radius:999px; white-space:nowrap; line-height:1.2;">0 โพย</span>
         </div>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap;">
-          <span class="grp-total" style="color:#4ade80; font-weight:800; font-size:13px; white-space:nowrap;">รวม ₩0</span>
-          <span class="grp-arrow" style="color:#e2e8f0; background:#334155; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; white-space:nowrap; line-height:1.2;">${isOpen ? '▲ ซ่อน' : '▼ ดูโพย'}</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap; padding:0 !important; margin:0 !important; border:none !important; background:transparent !important;">
+          <span class="grp-total" style="color:#4ade80; font-weight:800; font-size:12px; white-space:nowrap;">รวม ₩0</span>
+          <span class="grp-arrow" style="color:#e2e8f0; background:#334155; padding:2px 6px; border-radius:5px; font-size:10px; font-weight:700; white-space:nowrap; line-height:1.2;">${isOpen ? '▲ ซ่อน' : '▼ ดูโพย'}</span>
         </div>
       `;
 
       body = document.createElement('div');
       body.className = 'grp-body';
-      body.style.cssText = `display:${isOpen ? 'block' : 'none'}; padding:10px; background:#020617; border-top:1px solid #1e293b;`;
+      body.style.cssText = `display:${isOpen ? 'block' : 'none'}; margin:0 !important; padding:6px !important; background:#020617 !important; border-top:1px solid #1e293b !important;`;
 
       header.onclick = () => {
         const nextOpen = body.style.display !== 'block';

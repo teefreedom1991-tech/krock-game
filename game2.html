@@ -1127,7 +1127,26 @@ window.chMyPass = async function() {
     alert('❌ เกิดข้อผิดพลาดในการบันทึก: ' + e.message);
   }
 }; 
-
+function styleLtSubBtns() {
+  document.querySelectorAll('#lt-sub-box .lt-t').forEach(b => {
+    const label = b.innerText.trim();
+    const isOn = Array.isArray(ltSubs) && ltSubs.includes(label);
+    b.classList.toggle('active', isOn);
+    if (isOn) {
+      b.style.setProperty('background', 'linear-gradient(135deg, #2563eb, #1d4ed8)', 'important');
+      b.style.setProperty('color', '#ffffff', 'important');
+      b.style.setProperty('-webkit-text-fill-color', '#ffffff', 'important');
+      b.style.setProperty('border', '2px solid #93c5fd', 'important');
+      b.style.setProperty('box-shadow', '0 4px 12px rgba(37, 99, 235, 0.45)', 'important');
+    } else {
+      b.style.setProperty('background', '#ffffff', 'important');
+      b.style.setProperty('color', '#0f172a', 'important');
+      b.style.setProperty('-webkit-text-fill-color', '#0f172a', 'important');
+      b.style.setProperty('border', '2px solid #cbd5e1', 'important');
+      b.style.setProperty('box-shadow', 'none', 'important');
+    }
+  });
+}
 function handleLtSubClick(btn) {
   if (typeof fx === 'function') fx('click');
   const label = btn.innerText.trim();

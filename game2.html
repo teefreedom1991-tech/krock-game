@@ -1573,7 +1573,7 @@ setInterval(groupAdminLottoBills, 600);
     if (bHigh) bHigh.style.boxShadow = (side === 'HIGH') ? '0 0 0 3px #fbbf24' : 'none';
   };
 
-  window.dice3d_shake = function() {
+  window.dice3d_shake = function() {
     if (d3dState.busy) return;
     if (typeof fx === 'function') fx('click');
     var cup = document.getElementById('d3d-cup');
@@ -1582,17 +1582,83 @@ setInterval(groupAdminLottoBills, 600);
     document.getElementById('d3d-result-box').textContent = 'เขย่าแล้ว! เลือก สูง/ต่ำ แล้วกด เปิดฝาดูแต้ม';
     d3dState.busy = true;
 
-    d3dState.dice = [
+    d3dState.dice = new Array(
       Math.floor(Math.random() * 6) + 1,
       Math.floor(Math.random() * 6) + 1,
       Math.floor(Math.random() * 6) + 1
-    ];
+    );
     renderDieFace(0, d3dState.dice[0]);
     renderDieFace(1, d3dState.dice[1]);
     renderDieFace(2, d3dState.dice[2]);
 
     setTimeout(function() {
       cup.className = 'd3d-cup-closed';
+      document.getElementById('d3d-cup-txt').textContent = 'เขย่าเรียบร้อย พร้อมเปิดฝา!';
+      d3dState.shaken = true;
+      d3dState.busy = false;
+    }, 900);
+  };
+
+  window.dice3d_reveal = async function() {
+    if (d3dState.busy) return;
+    if (!d3dState.shaken) {
+      alert('กรุณากดปุ่ม "🫨 เขย่าฝาครอบ" ก่อนเปิดฝาครับ!');
+      return;
+    }
+    if (typeof me === 'undefined' || !me || !me.name) return;
+    var curBal = Number(me.bal) || 0;
+    if (curBal < d3dState.bet) {
+      alert('เครดิตไม่เพียงพอสำหรับเดิมพัน ' + d3dState.bet.toLocaleString() + ' ฿');
+      return;
+    }
+
+    d3dState.busy = true;
+    d3dState.shaken = false;
+    if (typeof fx === 'function') fx('click');
+
+    var cup = document.getElementById('d3d-cup');
+    cup.className = 'd3d-cup-open';
+
+    var d = d3dState.dice;
+    var sum = d[0] + d[1] + d[2];
+    var isTriple = (d[0] === d[1] && d[1] === d[2]);
+    var outcome = isTriple ? 'TRIPLE' : (sum >= 11 ? 'HIGH' : 'LOW');
+    var win = (!isTriple && outcome === d3dState.side);
+
+    var resBox = document.getElementById('d3d-result-box');
+    if (win) {
+      me.bal = curBal + d3dState.bet;
+      resBox.style.color = '#4ade80';
+      resBox.textContent = '🎉 ออก ' + d.join('-') + ' (รวม ' + sum + ' แต้ม) ชนะ +' + d3dState.bet.toLocaleString() + ' ฿!';
+    } else {
+      me.bal = Math.max(0, curBal - d3dState.bet);
+      resBox.style.color = '#f87171';
+      var reason = isTriple ? 'ออกตอง ' + d[0] + ' เจ้ามือกิน!' : 'ออก ' + d.join('-') + ' (รวม ' + sum + ' แต้ม)';
+      resBox.textContent = '❌ ' + reason + ' เสีย -' + d3dState.bet.toLocaleString() + ' ฿';
+    }
+
+    if (typeof db === 'function') {
+      await db('users_vip2/' + me.name, 'PUT', me);
+    }
+    syncD3DBalanceUI();
+    d3dState.busy = false;
+  };
+
+  setInterval(function() {
+    var isLoggedInUser = (typeof me !== 'undefined' && me && me.name);
+    var floatBtn = document.getElementById('btn-float-dice3d');
+    if (!floatBtn) {
+      floatBtn = document.createElement('button');
+      floatBtn.id = 'btn-float-dice3d';
+      floatBtn.type = 'button';
+      floatBtn.style.cssText = 'display:none; position:fixed; bottom:18px; right:16px; z-index:9990; padding:12px 16px; border-radius:999px; background:linear-gradient(135deg,#dc2626,#991b1b); color:#fef08a; border:2px solid #fbbf24; font-size:14px; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,0.5); cursor:pointer;';
+      floatBtn.innerHTML = '🎲 เขย่าเต๋า 3 มิติ';
+      floatBtn.onclick = function() { window.dice3d_open(); };
+      document.body.appendChild(floatBtn);
+    }
+    floatBtn.style.display = isLoggedInUser ? 'block' : 'none';
+  }, 800);
+})();
 </script>
 </body>
 </html>

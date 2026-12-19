@@ -744,7 +744,7 @@
   }
 
   function updateUI() {
-    document.getElementById('playerBalance').innerText = state.playerBalance.toLocaleString();
+     const pbEl = document.getElementById('playerBalance'); if (pbEl) pbEl.innerText = (Number(state.playerBalance) || 0).toLocaleString();
     const totalBet = getTotalBet();
     document.getElementById('currentTotalBet').innerText = totalBet.toLocaleString();
     document.getElementById('roundCount').innerText = state.roundCount;

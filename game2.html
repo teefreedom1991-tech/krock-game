@@ -1534,6 +1534,49 @@ setInterval(groupAdminLottoBills, 600);
     }
   });
 })();
+ // ปรับกล่อง "รายการซื้อตัวเลขทั้งหมด" ให้พอดีจอมือถือ ไม่ล้นตกขอบขวา
+(function fixMobileLottoBillLayout() {
+  var st = document.createElement('style');
+  st.textContent = `
+    @media (max-width: 600px) {
+      #adm-lotto-list > div,
+      #adm-bills > div,
+      [id*="lotto"] [style*="justify-content:space-between"] {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        padding: 10px !important;
+      }
+      #adm-lotto-list > div > div,
+      #adm-bills > div > div {
+        max-width: 100% !important;
+        flex-wrap: wrap !important;
+      }
+    }
+  `;
+  document.head.appendChild(st);
+
+  setInterval(function() {
+    if (window.innerWidth > 600) return;
+    var header = Array.from(document.querySelectorAll('div, h3, strong')).find(function(el) {
+      return el.textContent && el.textContent.includes('รายการซื้อตัวเลขทั้งหมด') && el.closest('div.card, div[style*="border"]');
+    });
+    if (!header) return;
+    var box = header.closest('div.card') || header.parentElement.parentElement;
+    if (!box) return;
+    box.style.overflowX = 'hidden';
+    Array.from(box.querySelectorAll('div')).forEach(function(row) {
+      if (row.innerText && row.innerText.includes('โพย') && row.innerText.includes('รวม')) {
+        row.style.display = 'flex';
+        row.style.flexWrap = 'wrap';
+        row.style.justifyContent = 'space-between';
+        row.style.alignItems = 'center';
+        row.style.gap = '6px';
+        row.style.width = '100%';
+        row.style.boxSizing = 'border-box';
+      }
+    });
+  }, 700);
+})();
 </script>
 </body>
 </html>

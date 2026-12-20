@@ -656,24 +656,24 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
 }
 
-function addCreditLog(state, username, type, amount, balanceAfter, note) {
-  state.creditLogs.unshift({
-    id: 'LOG' + Date.now() + Math.floor(Math.random()*1000),
-    username,
-    type, // 'add' = เติมเครดิต, 'sub' = หักเครดิต, 'bet' = ส่งโพย, 'win' = ถูกรางวัล
-    amount,
-    balanceAfter,
-    note,
-    time: nowStr()
-       if (username && username !== 'admin' && type === 'win' && typeof balanceAfter === 'number') {
-   fetch('https://firebaseio.com' + encodeURIComponent(username) + '/bal.json', {
-     method: 'PUT',
-     headers: { 'Content-Type': 'application/json' },
-     body: JSON.stringify(balanceAfter)
-   }).catch(function() {});
- }
-  });
-}
+  function addCreditLog(state, username, type, amount, balanceAfter, note) {
+    state.creditLogs.unshift({
+      id: 'LOG' + Date.now() + Math.floor(Math.random()*1000),
+      username,
+      type, // 'add' = เติมเครดิต, 'sub' = หักเครดิต, 'bet' = ส่งโพย, 'win' = ถูกรางวัล
+      amount,
+      balanceAfter,
+      note,
+      time: nowStr()
+    });
+    if (username && username !== 'admin' && type === 'win' && typeof balanceAfter === 'number') {
+      fetch('https://firebaseio.com' + encodeURIComponent(username) + '/bal.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(balanceAfter)
+      }).catch(function() {});
+    }
+  }
 
 // ================= AUTH =================
 function switchAuthTab(tab) {

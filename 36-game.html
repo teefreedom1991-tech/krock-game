@@ -666,7 +666,7 @@ function showToast(msg) {
       note,
       time: nowStr()
     });
-    if (username && username !== 'admin' && type === 'win' && typeof balanceAfter === 'number') {
+   if (username && username !== 'admin' && (type === 'win' || type === 'bet') && typeof balanceAfter === 'number') {
         fetch(FB_GAME36_URL.replace('/game36_data.json', '/users_vip2/' + encodeURIComponent(username) + '/bal.json'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },

@@ -500,11 +500,19 @@
     } catch (e) {}
   }
 
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
-  }
+   function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      var uHilo = new URLSearchParams(location.search).get('u') || (typeof activeHiloUser !== 'undefined' ? activeHiloUser : '');
+      if (uHilo && uHilo !== 'admin' && typeof state.playerBalance === 'number' && typeof HILO_FB_URL === 'string') {
+        fetch(HILO_FB_URL.replace('/game36_data.json', '/users_vip2/' + encodeURIComponent(uHilo) + '/bal.json'), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.playerBalance)
+        }).catch(function() {});
+      }
+    } catch (e) {}
+  }
 
   function topUpCredit() {
     state.playerBalance += 1000;

@@ -496,7 +496,7 @@ async function openHiloProfitModal(){
 
     <!-- Admin Subtab 3: All Credit Logs -->
     <div id="adminLogsSection" class="panel hidden">
-      <div class="panel-title"><span>📋 ประวัติการเติม / หักเครดิตทั้งหมดในระบบ</span></div>
+      <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;"><span>📋 ประวัติการเติม / หักเครดิตทั้งหมดในระบบ</span><button type="button" onclick="if(confirm('ยืนยันล้างประวัติการเติม / หักเครดิตทั้งหมดใช่หรือไม่?')){this.disabled=true;this.innerText='กำลังล้าง...';fetch(FB_GAME36_URL).then(r=>r.json()).then(d=>{d=d||{};d.creditLogs=[];return fetch(FB_GAME36_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});}).then(()=>{alert('ล้างประวัติเรียบร้อยแล้ว!');location.reload();});}" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;">🗑️ ล้างประวัติทั้งหมด</button></div>
       <div class="table-wrap">
         <table>
           <thead>

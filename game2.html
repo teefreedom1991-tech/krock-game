@@ -1512,6 +1512,29 @@ setInterval(groupAdminLottoBills, 600);
     }
   }, 500);
 })();
+ // ล็อกอินอัตโนมัติเมื่อกดปุ่ม "🏠 หน้าหลัก" กลับมาจากเกมอื่น (?u=ชื่อลูกค้า)
+(async function autoReturnLoginFromGame() {
+  var uParam = new URLSearchParams(location.search).get('u');
+  if (!uParam || uParam === 'admin') return;
+  try {
+    if (typeof db === 'function') {
+      var uData = await db('users_vip2/' + uParam);
+      if (uData && typeof uData === 'object') {
+        me = { name: uParam, bal: Number(uData.bal || 0), pass: uData.pass || '' };
+        if (typeof go === 'function') {
+          go('v-lobby');
+        }
+        if (typeof renderLobby === 'function') {
+          renderLobby();
+        }
+        var navT = document.getElementById('nav-t');
+        if (navT) navT.textContent = uParam;
+        var navOut = document.getElementById('nav-out');
+        if (navOut) navOut.classList.remove('hide');
+      }
+    }
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>

@@ -1577,9 +1577,9 @@ setInterval(groupAdminLottoBills, 600);
     });
   }, 700);
 })();
- // ระบบแจ้งเตือนและบล็อกไม่ให้แอดมิน/สต๊าฟสร้างชื่อผู้ใช้ซ้ำกับของเดิม
+// ระบบแจ้งเตือนและบล็อกไม่ให้แอดมิน/สต๊าฟสร้างชื่อผู้ใช้ซ้ำกับของเดิม (เช็กตรงจากฐานข้อมูลจริง)
 (function initPreventDuplicateUser() {
-  document.addEventListener('click', function(e) {
+  document.addEventListener('click', async function(e) {
     var btn = e.target.closest('button');
     if (!btn || !btn.textContent || !btn.textContent.includes('+ สร้าง')) return;
 
@@ -1591,30 +1591,64 @@ setInterval(groupAdminLottoBills, 600);
     var newName = (inputs[0].value || '').trim();
     if (!newName) return;
 
-    // 1. เช็กห้ามใช้ภาษาไทยหรือเว้นวรรค
+    // 1. หยุดการทำงานเดิมของปุ่มไว้ก่อนเพื่อตรวจสอบ
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    // 2. เช็กห้ามใช้ภาษาไทยหรือเว้นวรรค
     if (!/^[a-zA-Z0-9_]+$/.test(newName)) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
       alert('⚠️ ชื่อผู้ใช้ต้องเป็นภาษาอังกฤษหรือตัวเลขติดกันเท่านั้น (ห้ามภาษาไทยหรือเว้นวรรค)');
       return;
     }
 
-    // 2. รวบรวมรายชื่อยูสเซอร์ทั้งหมดที่มีอยู่บนหน้าเว็บ (เทียบทั้งตัวพิมพ์เล็ก-ใหญ่)
-    var existingNames = [];
-    document.querySelectorAll('b, strong, span, div').forEach(function(el) {
-      if (el.children.length === 0 && el.textContent) {
-        var txt = el.textContent.trim();
-        if (txt.includes(' - ₩')) {
-          existingNames.push(txt.split(' - ₩')[0].trim().toLowerCase());
-        }
-      }
-    });
-
-    if (existingNames.includes(newName.toLowerCase()) || ['admin', 'adminkr', 'staffkr'].includes(newName.toLowerCase())) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      alert('❌ ชื่อผู้ใช้ "' + newName + '" มีอยู่ในระบบแล้ว!\nห้ามสร้างซ้ำเพื่อป้องกันข้อมูลและเครดิตลูกค้าเก่าถูกทับ');
+    // 3. เช็กชื่อสงวนของระบบ
+    if (['admin', 'adminkr', 'staffkr'].includes(newName.toLowerCase())) {
+      alert('❌ ชื่อผู้ใช้ "' + newName + '" เป็นชื่อระบบ ห้ามสร้างซ้ำ!');
       return;
+    }
+
+    // 4. ดึงรายชื่อยูสเซอร์ทั้งหมดจาก Firebase มาเช็กตรง ๆ (เทียบทั้งตัวพิมพ์เล็ก-ใหญ่)
+    btn.disabled = true;
+    var origTxt = btn.textContent;
+    btn.textContent = 'กำลังเช็ก...';
+
+    try {
+      var allUsers = (typeof db === 'function') ? (await db('users_vip2')) : {};
+      allUsers = allUsers || {};
+      var exists = Object.keys(allUsers).some(function(k) {
+        return k.toLowerCase() === newName.toLowerCase();
+      });
+
+      if (exists) {
+        alert('❌ ชื่อผู้ใช้ "' + newName + '" มีอยู่ในระบบแล้ว!\nห้ามสร้างซ้ำเพื่อป้องกันข้อมูลและเครดิตลูกค้าเก่าถูกทับ');
+        btn.disabled = false;
+        btn.textContent = origTxt;
+        return;
+      }
+
+      // 5. ถ้าชื่อไม่ซ้ำ ให้บันทึกสร้างยูสเซอร์ใหม่ตามปกติ
+      var newPass = (inputs[1] ? inputs[1].value : '').trim();
+      if (!newPass) {
+        alert('กรุณากรอกรหัสผ่าน');
+        btn.disabled = false;
+        btn.textContent = origTxt;
+        return;
+      }
+
+      if (typeof db === 'function') {
+        await db('users_vip2/' + newName, 'PUT', { pass: newPass, bal: 0 });
+      }
+      inputs[0].value = '';
+      if (inputs[1]) inputs[1].value = '';
+      if (typeof loadAdmin === 'function') {
+        await loadAdmin();
+      }
+      alert('✅ สร้างผู้ใช้ "' + newName + '" เรียบร้อยแล้ว');
+    } catch (err) {
+      alert('เกิดข้อผิดพลาดในการตรวจสอบรายชื่อ');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origTxt;
     }
   }, true);
 })();

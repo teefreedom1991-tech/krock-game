@@ -1577,6 +1577,47 @@ setInterval(groupAdminLottoBills, 600);
     });
   }, 700);
 })();
+ // ระบบแจ้งเตือนและบล็อกไม่ให้แอดมิน/สต๊าฟสร้างชื่อผู้ใช้ซ้ำกับของเดิม
+(function initPreventDuplicateUser() {
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('button');
+    if (!btn || !btn.textContent || !btn.textContent.includes('+ สร้าง')) return;
+
+    var parent = btn.parentElement;
+    if (!parent) return;
+    var inputs = parent.querySelectorAll('input');
+    if (inputs.length < 1) return;
+
+    var newName = (inputs[0].value || '').trim();
+    if (!newName) return;
+
+    // 1. เช็กห้ามใช้ภาษาไทยหรือเว้นวรรค
+    if (!/^[a-zA-Z0-9_]+$/.test(newName)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      alert('⚠️ ชื่อผู้ใช้ต้องเป็นภาษาอังกฤษหรือตัวเลขติดกันเท่านั้น (ห้ามภาษาไทยหรือเว้นวรรค)');
+      return;
+    }
+
+    // 2. รวบรวมรายชื่อยูสเซอร์ทั้งหมดที่มีอยู่บนหน้าเว็บ (เทียบทั้งตัวพิมพ์เล็ก-ใหญ่)
+    var existingNames = [];
+    document.querySelectorAll('b, strong, span, div').forEach(function(el) {
+      if (el.children.length === 0 && el.textContent) {
+        var txt = el.textContent.trim();
+        if (txt.includes(' - ₩')) {
+          existingNames.push(txt.split(' - ₩')[0].trim().toLowerCase());
+        }
+      }
+    });
+
+    if (existingNames.includes(newName.toLowerCase()) || ['admin', 'adminkr', 'staffkr'].includes(newName.toLowerCase())) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      alert('❌ ชื่อผู้ใช้ "' + newName + '" มีอยู่ในระบบแล้ว!\nห้ามสร้างซ้ำเพื่อป้องกันข้อมูลและเครดิตลูกค้าเก่าถูกทับ');
+      return;
+    }
+  }, true);
+})();
 </script>
 </body>
 </html>

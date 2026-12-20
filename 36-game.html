@@ -665,13 +665,13 @@ function addCreditLog(state, username, type, amount, balanceAfter, note) {
     balanceAfter,
     note,
     time: nowStr()
-        if (username && username !== 'admin' && type === 'win' && typeof balanceAfter === 'number') {
-      fetch('https://firebaseio.com' + encodeURIComponent(username) + '/bal.json', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(balanceAfter)
-      }).catch(function() {});
-    }
+       if (username && username !== 'admin' && type === 'win' && typeof balanceAfter === 'number') {
+   fetch('https://firebaseio.com' + encodeURIComponent(username) + '/bal.json', {
+     method: 'PUT',
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify(balanceAfter)
+   }).catch(function() {});
+ }
   });
 }
 

@@ -1064,7 +1064,8 @@ document.addEventListener('click', function(e) {
     } catch (e) {}
   }
 
-
+async function syncNow() {
+  try {
       // 1. เช็กจากป๊อปอัป iframe (ถ้าเปิดอยู่)
       const modal = document.getElementById('ext-game-modal');
       const frame = document.getElementById('ext-game-frame');

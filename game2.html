@@ -1428,7 +1428,61 @@ window.groupAdminLottoBills = function() {
 };
 
 setInterval(groupAdminLottoBills, 600);
+// ปุ่มเคลียร์ยอดสรุปหวย 2-3 ตัว (แสดงและกดได้เฉพาะแอดมินหลัก adminkr เท่านั้น)
+(function initClearLottoSummaryBtn() {
+  setInterval(function() {
+    var isSuperAdmin = (typeof me !== 'undefined' && me && me.name === 'adminkr');
+    var existingBtn = document.getElementById('btn-clear-lotto-sum-kr');
+    if (!isSuperAdmin) {
+      if (existingBtn) existingBtn.remove();
+      return;
+    }
+    if (existingBtn) return;
 
+    var allDivs = Array.from(document.querySelectorAll('div, span, strong'));
+    var titleEl = allDivs.find(function(el) {
+      return el.children.length === 0 && el.textContent && el.textContent.includes('สรุปยอดหวย 2-3 ตัว (จากรายการบิลทั้งหมด)');
+    });
+
+    if (titleEl) {
+      titleEl.style.display = 'flex';
+      titleEl.style.justifyContent = 'space-between';
+      titleEl.style.alignItems = 'center';
+      titleEl.style.gap = '6px';
+
+      var btn = document.createElement('button');
+      btn.id = 'btn-clear-lotto-sum-kr';
+      btn.type = 'button';
+      btn.textContent = '🗑️ เคลียร์ยอด';
+      btn.style.cssText = 'background:#dc2626; color:#fff; border:none; border-radius:6px; padding:3px 8px; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap; flex-shrink:0;';
+      btn.onclick = async function() {
+        if (!confirm('ยืนยันล้างประวัติ "สรุปยอดหวย 2-3 ตัว" และยอดค้างในวงเล็บลูกค้าทั้งหมดให้เป็น ₩0 ใช่หรือไม่?')) return;
+        btn.disabled = true;
+        btn.textContent = 'กำลังล้าง...';
+        try {
+          if (typeof db === 'function') {
+            await Promise.all([
+              db('lotto_vip2', 'PUT', {}),
+              db('lotto_bills', 'PUT', {}),
+              db('bills_vip2', 'PUT', {})
+            ]);
+          }
+          if (typeof state !== 'undefined') {
+            state.lotto = {};
+            state.bills = {};
+          }
+          alert('ล้างประวัติยอดสรุปหวย 2-3 ตัว เป็น ₩0 เรียบร้อยแล้ว!');
+          location.reload();
+        } catch (e) {
+          alert('เกิดข้อผิดพลาดในการล้างข้อมูล');
+          btn.disabled = false;
+          btn.textContent = '🗑️ เคลียร์ยอด';
+        }
+      };
+      titleEl.appendChild(btn);
+    }
+  }, 800);
+})();
 </script>
 </body>
 </html>

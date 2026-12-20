@@ -1428,7 +1428,7 @@ window.groupAdminLottoBills = function() {
 };
 
 setInterval(groupAdminLottoBills, 600);
-// ปุ่มเคลียร์ยอดสรุปหวย 2-3 ตัว + ซ่อนปุ่มเคลียร์ยอดค่าต๋งจาก Staff VIP2
+// ปุ่มเคลียร์ยอดสรุปหวย 2-3 ตัว (ล้าง lotto_bets ตรงจุด + ไม่เด้งออกหน้าแรก + ซ่อนจาก Staff VIP2)
 (function initAdminOnlyClearButtons() {
   setInterval(function() {
     var navTxt = (document.getElementById('nav-t') ? document.getElementById('nav-t').textContent : '').trim();
@@ -1480,20 +1480,18 @@ setInterval(groupAdminLottoBills, 600);
         btn.textContent = 'กำลังล้าง...';
         try {
           if (typeof db === 'function') {
-            await Promise.all([
-              db('lotto_vip2', 'PUT', {}),
-              db('lotto_bills', 'PUT', {}),
-              db('bills_vip2', 'PUT', {})
-            ]);
+            await db('lotto_bets', 'PUT', {});
           }
           if (typeof state !== 'undefined') {
-            state.lotto = {};
-            state.bills = {};
+            state.lotto_bets = {};
+          }
+          if (typeof loadAdmin === 'function') {
+            await loadAdmin();
           }
           alert('ล้างประวัติยอดสรุปหวย 2-3 ตัว เป็น ₩0 เรียบร้อยแล้ว!');
-          location.reload();
         } catch (e) {
           alert('เกิดข้อผิดพลาดในการล้างข้อมูล');
+        } finally {
           btn.disabled = false;
           btn.textContent = '🗑️ เคลียร์ยอด';
         }

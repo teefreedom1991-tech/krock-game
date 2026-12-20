@@ -1428,14 +1428,28 @@ window.groupAdminLottoBills = function() {
 };
 
 setInterval(groupAdminLottoBills, 600);
-// ปุ่มเคลียร์ยอดสรุปหวย 2-3 ตัว (แสดงและกดได้เฉพาะแอดมินหลักเท่านั้น)
-(function initClearLottoSummaryBtn() {
+// ปุ่มเคลียร์ยอดสรุปหวย 2-3 ตัว + ซ่อนปุ่มเคลียร์ยอดค่าต๋งจาก Staff VIP2
+(function initAdminOnlyClearButtons() {
   setInterval(function() {
     var navTxt = (document.getElementById('nav-t') ? document.getElementById('nav-t').textContent : '').trim();
     var uName = (typeof me !== 'undefined' && me && me.name) ? me.name : '';
-    var isSuperAdmin = (uName === 'adminkr' || uName === 'admin' || navTxt === 'Admin VIP2') && uName !== 'staff';
-    var existingBtn = document.getElementById('btn-clear-lotto-sum-kr');
+    var isSuperAdmin = (navTxt === 'Admin VIP2' || uName === 'adminkr') && navTxt !== 'Staff VIP2';
 
+    // 1. ซ่อน/แสดงปุ่ม "เคลียร์ยอด" ของกล่องรายได้ค่าต๋ง 1%
+    var feeClearBtn = Array.from(document.querySelectorAll('button')).find(function(b) {
+      return b.id !== 'btn-clear-lotto-sum-kr' &&
+        b.textContent &&
+        b.textContent.includes('เคลียร์ยอด') &&
+        b.closest('div') &&
+        b.closest('div').parentElement &&
+        b.closest('div').parentElement.innerText.includes('รายได้ค่าต๋ง 1%');
+    });
+    if (feeClearBtn) {
+      feeClearBtn.style.display = isSuperAdmin ? '' : 'none';
+    }
+
+    // 2. ซ่อน/แสดงปุ่ม "🗑️ เคลียร์ยอด" ของกล่องสรุปยอดหวย 2-3 ตัว
+    var existingBtn = document.getElementById('btn-clear-lotto-sum-kr');
     if (!isSuperAdmin) {
       if (existingBtn) existingBtn.remove();
       return;
@@ -1486,7 +1500,7 @@ setInterval(groupAdminLottoBills, 600);
       };
       titleEl.appendChild(btn);
     }
-  }, 600);
+  }, 500);
 })();
 </script>
 </body>

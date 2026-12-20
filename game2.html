@@ -1428,9 +1428,21 @@ window.groupAdminLottoBills = function() {
 };
 
 setInterval(groupAdminLottoBills, 600);
-// ปุ่มเคลียร์ยอดสรุปหวย 2-3 ตัว (ล้าง lotto_bets ตรงจุด + ไม่เด้งออกหน้าแรก + ซ่อนจาก Staff VIP2)
+// ปุ่มเคลียร์ยอดสรุปหวย + ซ่อนปุ่มเคลียร์ยอดจาก Staff + ซ่อนช่องเงินตอนสร้างยูสเซอร์ใหม่
 (function initAdminOnlyClearButtons() {
   setInterval(function() {
+    // 0. ซ่อนช่องกรอกเงินตั้งต้นตอนสร้างยูสเซอร์ใหม่ และบังคับเป็น 0 เสมอ (ให้ไปกด +เติม ทีหลัง)
+    var createBtn = Array.from(document.querySelectorAll('button')).find(function(b) {
+      return b.textContent && b.textContent.includes('+ สร้าง');
+    });
+    if (createBtn && createBtn.parentElement) {
+      var inputs = createBtn.parentElement.querySelectorAll('input');
+      if (inputs.length >= 3) {
+        inputs[2].value = '0';
+        inputs[2].style.display = 'none';
+      }
+    }
+
     var navTxt = (document.getElementById('nav-t') ? document.getElementById('nav-t').textContent : '').trim();
     var uName = (typeof me !== 'undefined' && me && me.name) ? me.name : '';
     var isSuperAdmin = (navTxt === 'Admin VIP2' || uName === 'adminkr') && navTxt !== 'Staff VIP2';

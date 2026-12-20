@@ -1512,17 +1512,28 @@ setInterval(groupAdminLottoBills, 600);
     }
   }, 500);
 })();
-// ป้องกันการคลิกขวาและคีย์ลัดเปิด F12 / ดูซอร์สโค้ด
-document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
-document.addEventListener('keydown', function(e) {
-  if (
-    e.key === 'F12' ||
-    (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
-    (e.ctrlKey && (e.key === 'U' || e.key === 'S'))
-  ) {
-    e.preventDefault();
+// ล็อก F12, ดูซอร์สโค้ด และคลิกขวา เฉพาะฝั่งลูกค้า (ฝั่งแอดมินกด F12 ได้ปกติ)
+(function protectCustomerDevTools() {
+  function isAdminUser() {
+    var uUrl = new URLSearchParams(location.search).get('u') || '';
+    var navTxt = (document.getElementById('nav-t') ? document.getElementById('nav-t').textContent : '').trim();
+    var uName = (typeof me !== 'undefined' && me && me.name) ? me.name : '';
+    return uUrl === 'admin' || uUrl === 'adminkr' || uName === 'admin' || uName === 'adminkr' || navTxt.includes('Admin');
   }
-});
+  document.addEventListener('contextmenu', function(e) {
+    if (!isAdminUser()) e.preventDefault();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (isAdminUser()) return;
+    if (
+      e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+      (e.ctrlKey && (e.key === 'U' || e.key === 'S'))
+    ) {
+      e.preventDefault();
+    }
+  });
+})();
 </script>
 </body>
 </html>

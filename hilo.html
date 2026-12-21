@@ -1198,6 +1198,35 @@ a[href*="36-game"] { display: none !important; }
       }
     });
   }
+  // ล็อก F12, คลิกขวา และดีดออกทันทีหากลูกค้าแอบเปิด DevTools จากเมนู 3 จุด
+(function protectCustomerDevTools() {
+  function isAdminUser() {
+    var uUrl = new URLSearchParams(location.search).get('u') || '';
+    var navTxt = (document.getElementById('nav-t') ? document.getElementById('nav-t').textContent : '').trim();
+    var uName = (typeof me !== 'undefined' && me && me.name) ? me.name : '';
+    return uUrl === 'admin' || uUrl === 'adminkr' || uName === 'admin' || uName === 'adminkr' || navTxt.includes('Admin');
+  }
+  document.addEventListener('contextmenu', function(e) {
+    if (!isAdminUser()) e.preventDefault();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (isAdminUser()) return;
+    if (
+      e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+      (e.ctrlKey && (e.key === 'U' || e.key === 'S'))
+    ) {
+      e.preventDefault();
+    }
+  });
+  setInterval(function() {
+    if (isAdminUser()) return;
+    var threshold = 160;
+    if (window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold) {
+      document.body.innerHTML = '<div style="color:#fff;text-align:center;padding:50px;font-family:sans-serif;">⚠️ ไม่อนุญาตให้เปิดเครื่องมือตรวจสอบหน้าเว็บ</div>';
+    }
+  }, 1000);
+})();
 </script>
 </body>
 </html>

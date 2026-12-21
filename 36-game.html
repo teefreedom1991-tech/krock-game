@@ -886,7 +886,7 @@ function finalizeDraw(customTime) {
   for (let i = 1; i <= 36; i++) itemTotals[i] = 0;
 
   state.slips.forEach(slip => {
-    if (slip.round === currentRound && slip.status === 'pending') {
+    if (slip.round <= currentRound && slip.status === 'pending') {
       slip.items.forEach(it => {
         totalPool += it.amount;
         if (itemTotals[it.itemId] !== undefined) {
@@ -975,7 +975,7 @@ if (candidateIds.length === 0) {
   // Settle all pending slips in current round
   let roundTotalPayout = 0;
   state.slips.forEach(slip => {
-    if (slip.round === currentRound && slip.status === 'pending') {
+    if (slip.round <= currentRound && slip.status === 'pending') {
       slip.winItemId = winId;
       let winPayout = 0;
       slip.items.forEach(it => {

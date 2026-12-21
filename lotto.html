@@ -307,7 +307,7 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
 <script>
 const DB="https://krock-lotto2-default-rtdb"+".firebaseio.com";
 const API_KEY="AIzaSyA3xdJLAQhO7AWZr12OoegWP2Rpu4TRnuM";
-const ADM_EMAIL="teefreedom1911@gmail.com";
+const ADM_EMAIL="admin1@krock.com";
 let auth="";
 let me=null,admTok=null,rid=null,es=null,sndOn=true,actx=null,lastSt="",chip=1000,hbTimer=null,state={users:{},rooms:{},lotto_bets:{}};
 const ico={rock:'✊',scissors:'✌️',paper:'✋'},suits='♠,♥,♦,♣'.split(','),vals='A,2,3,4,5,6,7,8,9,10,J,Q,K'.split(',');
@@ -457,7 +457,7 @@ async function login(){
   fx('click');
   let u=document.getElementById('u-in').value.trim(),p=document.getElementById('p-in').value.trim();
   if(!u||!p)return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
-  if(u==='admin'||u===ADM_EMAIL){
+   if(u==='admin1'||u===ADM_EMAIL){
       let d=".";let authUrl="https://identitytoolkit"+d+"googleapis"+d+"com/v1/accounts:signInWithPassword?key="+API_KEY;
     let res=await fetch(authUrl,{
       method:'POST',headers:{'Content-Type':'application/json'},
@@ -466,7 +466,7 @@ async function login(){
     let data=await res.json();
     if(!data.idToken)return alert('รหัสผ่าน Admin ไม่ถูกต้อง');
     admTok=data.idToken;
-    me={name:'admin'};
+   me={name:'admin1'};
     document.getElementById('nav-r').classList.remove('hide');
     document.getElementById('nav-t').innerText='Admin';
     document.getElementById('btn-adm-pass').classList.remove('hide');

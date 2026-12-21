@@ -29,7 +29,6 @@
 <div class="box">
   <h2>🎱 BINGO ออนไลน์ 2 คน</h2>
 
-  <!-- หน้าเลือกบทบาท -->
   <div id="v-menu">
     <button class="btn blue" onclick="createRoom()">👑 สร้างห้อง (เป็นเจ้ามือออกเลข)</button>
     <div style="margin:16px 0 6px;text-align:center;color:#94a3b8;font-size:14px">— หรือเข้าห้องที่เพื่อนสร้างไว้ —</div>
@@ -37,7 +36,6 @@
     <button class="btn green" onclick="joinRoom()">🎮 เข้าห้อง (เป็นผู้เล่น)</button>
   </div>
 
-  <!-- หน้าฝั่งเจ้ามือ -->
   <div id="v-host" class="hide">
     <div class="room-badge">รหัสห้อง: <b id="h-code" style="color:#facc15;font-size:24px">----</b><br><span id="h-status" style="font-size:13px;color:#94a3b8">กำลังรอเพื่อนเข้าห้อง...</span></div>
     <div style="text-align:center;font-size:14px;color:#cbd5e1">เลขที่ออกล่าสุด</div>
@@ -48,7 +46,6 @@
     <button class="btn gray" onclick="resetRound()">🔄 เริ่มกระดานใหม่</button>
   </div>
 
-  <!-- หน้าฝั่งผู้เล่น -->
   <div id="v-player" class="hide">
     <div class="room-badge">ห้อง: <b id="p-code" style="color:#facc15">----</b> | <span id="p-status" style="color:#4ade80">เชื่อมต่อแล้ว</span></div>
     <div style="text-align:center;font-size:14px;color:#cbd5e1">เจ้ามือประกาศเลข</div>
@@ -72,7 +69,6 @@ async function api(path, method="GET", body=null){
   return res.json();
 }
 
-// เจ้ามือสร้างห้อง
 async function createRoom(){
   roomId = String(Math.floor(1000 + Math.random()*9000));
   role = "host";
@@ -132,7 +128,6 @@ async function syncHost(){
   }
 }
 
-// ผู้เล่นเข้าห้อง
 async function joinRoom(){
   let code = document.getElementById("in-code").value.trim();
   if(code.length !== 4) return alert("กรุณาใส่รหัสห้อง 4 หลัก");
@@ -152,7 +147,7 @@ function genBoard(){
   let nums = Array.from({length:25}, (_,i)=>i+1).sort(()=>Math.random()-0.5);
   myBoard = nums;
   marked = Array(25).fill(false);
-  marked[12] = true; // ช่องกลาง FREE
+  marked[12] = true;
   renderBoard([]);
 }
 
@@ -182,7 +177,7 @@ async function syncPlayer(){
   if(!r) return;
   let drawn = r.drawn || [];
   if(drawn.length === 0 && marked.filter(Boolean).length > 1){
-    genBoard(); // เจ้ามือสั่งเริ่มกระดานใหม่
+    genBoard();
   }
   document.getElementById("p-last").innerText = drawn.length ? drawn[drawn.length-1] : "-";
   document.getElementById("p-hist").innerHTML = drawn.map(x=>`<span class="tag">${x}</span>`).join("");

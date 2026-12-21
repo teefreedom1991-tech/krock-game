@@ -526,7 +526,7 @@ async function joinRoom(id){fx('click');let r=(state.rooms||{})[id],u=(state.use
 
 function renderUI(){
   if(!me)return;
-  if(me.name==='admin1'){loadAdmin();return;}
+  if(me.name==='admin'){loadAdmin();return;}
   let u=(state.users||{})[me.name];
   if(u){document.getElementById('l-name').innerText=me.name;document.getElementById('l-bal').innerText=(u.bal||0).toLocaleString();document.getElementById('lt-bal').innerText=(u.bal||0).toLocaleString();document.querySelectorAll('.live-bal').forEach(el=>el.innerText=(u.bal||0).toLocaleString());}
   renderMyBills();

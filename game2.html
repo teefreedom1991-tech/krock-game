@@ -1258,14 +1258,14 @@ window.renderUserLedgerPanel = async function() {
         ${resetBtnHtml}
       </div>
     </div>
-    <div style="font-size:12px; color:#cbd5e1; margin-bottom:10px; background:#1e293b; padding:8px 10px; border-radius:8px;">
-      เติมรวม: <b style="color:#38bdf8;">₩${sumDep.toLocaleString()}</b> |
-      ถอนรวม: <b style="color:#f472b6;">₩${sumWd.toLocaleString()}</b> |
-      ค้างในระบบ: <b>₩${sumBal.toLocaleString()}</b> |
-      ผลเจ้ามือสุทธิ: <b style="color:${totalColor};">${totalHouseNet >= 0 ? '+' : ''}₩${totalHouseNet.toLocaleString()}</b>
-    </div>
-    <div style="overflow-x:auto; max-height:260px;">
-     <table style="width:100%; margin-top:0px !important; border-collapse:collapse; font-size:12px; text-align:center;">
+    <div style="font-size:12px; color:#cbd5e1; margin-bottom:4px; background:#1e293b; padding:8px 10px; border-radius:8px;">
+          เติมรวม: <b style="color:#38bdf8;">₩${sumDep.toLocaleString()}</b> | 
+          ถอนรวม: <b style="color:#f472b6;">₩${sumWd.toLocaleString()}</b> | 
+          ค้างในระบบ: <b>₩${sumBal.toLocaleString()}</b> | 
+          ผลเจ้ามือสุทธิ: <b style="color:${totalColor};">${totalHouseNet >= 0 ? '+' : ''}₩${totalHouseNet.toLocaleString()}</b>
+        </div>
+        <div style="overflow-x:auto; max-height:260px; margin-top:0 !important; padding-top:0 !important;">
+          <table style="width:100%; margin:0 !important; border-collapse:collapse; font-size:12px; text-align:center;">
         <thead>
           <tr style="background:#1e293b; color:#94a3b8;">
             <th style="padding:6px 4px;">ยูสเซอร์</th>

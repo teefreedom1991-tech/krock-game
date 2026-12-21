@@ -448,7 +448,7 @@ function startStream(){
     s.addEventListener('put',h);s.addEventListener('patch',h);
     return s;
   };
-let url=DB+"/"+(p?p+".json":".json")+(auth?"?auth="+auth:"");
+ let url=DB+"/.json"+(auth?"?auth="+auth:"");
   es={close:()=>{s1.close();s2.close();s3.close();}};
   startRoomCleaner();
 }

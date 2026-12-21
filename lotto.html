@@ -447,7 +447,7 @@ function startStream(){
     s.addEventListener('put',h);s.addEventListener('patch',h);
     return s;
   };
-  let s1=connect('users/'+me.name,'_me'),s2=connect('rooms','rooms'),s3=connect('lotto_bets','lotto_bets');
+let url=DB+"/"+(p?p+".json":".json")+(auth?"?auth="+auth:"");
   es={close:()=>{s1.close();s2.close();s3.close();}};
   startRoomCleaner();
 }

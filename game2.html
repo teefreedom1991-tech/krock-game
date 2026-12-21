@@ -1250,7 +1250,36 @@ window.renderUserLedgerPanel = async function() {
     ? `<button type="button" onclick="resetAllUserLedgers()" style="padding:6px 12px; font-size:12px; font-weight:800; background:#dc2626; color:#ffffff; border:1px solid #fca5a5; border-radius:8px; cursor:pointer;">🔄 รีเซ็ตยอดจำทั้งหมด (ไม่ลบเครดิต)</button>`
     : '';
 
-       panel.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;"><strong style="font-size:15px;color:#fbbf24;">📊 บัญชีเติม-ถอน & กำไรเจ้ามือรายบุคคล</strong><div style="display:flex;gap:6px;"><button type="button" onclick="renderUserLedgerPanel()" style="padding:6px 10px;font-size:12px;font-weight:700;background:#2563eb;color:#ffffff;border:none;border-radius:6px;cursor:pointer;">🔄 อัปเดตยอด</button>${resetBtnHtml}</div></div><div style="font-size:12px;color:#cbd5e1;margin-bottom:6px;background:#1e293b;padding:8px 10px;border-radius:8px;line-height:1.5;">เติมรวม: <b style="color:#38bdf8;">₩${sumDep.toLocaleString()}</b> | ถอนรวม: <b style="color:#f472b6;">₩${sumWd.toLocaleString()}</b> | ค้างในระบบ: <b>₩${sumBal.toLocaleString()}</b> | ผลเจ้ามือสุทธิ: <b style="color:${totalColor};">${totalHouseNet >= 0 ? '+' : ''}₩${totalHouseNet.toLocaleString()}</b></div><div style="overflow-x:auto;max-height:260px;"><table style="width:100%;margin:0;border-collapse:collapse;font-size:12px;text-align:center;"><thead><tr style="background:#1e293b;color:#94a3b8;"><th style="padding:6px 4px;">ยูสเซอร์</th><th style="padding:6px 4px;">เติมสะสม</th><th style="padding:6px 4px;">ถอนสะสม</th><th style="padding:6px 4px;">เครดิตคงเหลือ</th><th style="padding:6px 4px;">เจ้ามือได้/เสีย</th></tr></thead><tbody>${rowsHtml || '<tr><td colspan="5" style="padding:12px;color:#64748b;">ยังไม่มีข้อมูลยูสเซอร์</td></tr>'}</tbody></table></div>`;
+  panel.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+      <strong style="font-size:15px; color:#fbbf24;">📊 บัญชีเติม-ถอน & กำไรเจ้ามือรายบุคคล</strong>
+      <div style="display:flex; gap:6px;">
+        <button type="button" onclick="renderUserLedgerPanel()" style="padding:6px 10px; font-size:12px; font-weight:700; background:#2563eb; color:#ffffff; border:none; border-radius:8px; cursor:pointer;">↻ อัปเดตยอด</button>
+        ${resetBtnHtml}
+      </div>
+    </div>
+    <div style="font-size:12px; color:#cbd5e1; margin-bottom:4px; background:#1e293b; padding:8px 10px; border-radius:8px;">
+          เติมรวม: <b style="color:#38bdf8;">₩${sumDep.toLocaleString()}</b> | 
+          ถอนรวม: <b style="color:#f472b6;">₩${sumWd.toLocaleString()}</b> | 
+          ค้างในระบบ: <b>₩${sumBal.toLocaleString()}</b> | 
+          ผลเจ้ามือสุทธิ: <b style="color:${totalColor};">${totalHouseNet >= 0 ? '+' : ''}₩${totalHouseNet.toLocaleString()}</b>
+        </div>
+        <div style="overflow-x:auto; max-height:260px; margin-top:0 !important; padding-top:0 !important;">
+          <table style="width:100%; margin:0 !important; border-collapse:collapse; font-size:12px; text-align:center;">
+        <thead>
+          <tr style="background:#1e293b; color:#94a3b8;">
+            <th style="padding:6px 4px;">ยูสเซอร์</th>
+            <th style="padding:6px 4px;">เติมสะสม</th>
+            <th style="padding:6px 4px;">ถอนสะสม</th>
+            <th style="padding:6px 4px;">เครดิตคงเหลือ</th>
+            <th style="padding:6px 4px;">เจ้ามือได้/เสีย</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml || '<tr><td colspan="5" style="padding:12px; color:#64748b;">ยังไม่มีข้อมูลยูสเซอร์</td></tr>'}</tbody>
+      </table>
+    </div>
+  `;
+};
 
 window.resetAllUserLedgers = async function() {
   if (typeof admTok === 'undefined' || admTok !== 'vip2_admin_token') {

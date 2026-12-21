@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Sunset Highway Racer 2P</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',Tahoma,sans-serif}
+  body{background:#090d16;color:#fff;overflow:hidden;height:100vh;width:100vw;display:flex;flex-direction:column}
+  #game-wrap{position:relative;flex:1;width:100%;height:100%;overflow:hidden}
+  canvas{display:block;width:100%;height:100%}
+
+  /* หน้าเมนูหลัก */
+  #menu{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(30,27,75,.88),rgba(9,13,22,.97));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:20px;text-align:center}
+  .title{font-size:clamp(28px,6vw,50px);font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#facc15,#fb7185,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+  .sub{color:#cbd5e1;font-size:15px;margin-bottom:24px}
+  .btn-group{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:500px;width:100%}
+  .m-btn{flex:1;min-width:200px;padding:16px 24px;border:none;border-radius:14px;font-size:18px;font-weight:800;cursor:pointer;color:#fff;transition:.15s;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .m-btn:active{transform:scale(.95)}
+  .b-1p{background:linear-gradient(135deg,#0284c7,#3b82f6)}
+  .b-2p{background:linear-gradient(135deg,#e11d48,#f97316)}
+  .guide{margin-top:24px;background:rgba(15,23,42,.8);border:1px solid #334155;border-radius:12px;padding:14px 20px;font-size:13px;color:#e2e8f0;line-height:1.7;max-width:540px}
+
+  /* แถบวัดความเร็วและระยะทางด้านบน */
+  #hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:10;gap:10px}
+  .hud-card{background:rgba(15,23,42,.82);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:10px}
+  .speed-num{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+  .p1-c{color:#38bdf8}.p2-c{color:#fb7185}
+  .prog-wrap{flex:1;max-width:320px;background:rgba(15,23,42,.85);border:1px solid #475569;border-radius:20px;padding:6px 12px}
+  .prog-bar{height:10px;background:#1e293b;border-radius:10px;position:relative}
+  .dot{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;transform:translateX(-50%);border:2px solid #fff;transition:left .1s}
+  .dot1{background:#0ea5e9;box-shadow:0 0 10px #0ea5e9;z-index:2}
+  .dot2{background:#f43f5e;box-shadow:0 0 10px #f43f5e;z-index:1}
+  #mute-btn{pointer-events:auto;background:rgba(15,23,42,.85);border:1px solid #475569;color:#fff;border-radius:10px;padding:8px 12px;font-size:16px;cursor:pointer}
+
+  /* ปุ่มบังคับง่ายๆ ด้านล่าง */
+  .ctrl-zone{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:15}
+  .pad-group{display:flex;gap:12px;pointer-events:auto}
+  .c-btn{width:74px;height:74px;border-radius:18px;background:rgba(15,23,42,.82);border:2px solid rgba(255,255,255,.28);color:#fff;font-size:28px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+  .c-btn:active,.c-btn.active{transform:scale(.92);background:#38bdf8;color:#0f172a;border-color:#fff}
+  .c-btn small{font-size:11px;font-weight:bold;margin-top:2px}
+  .btn-gas{background:linear-gradient(180deg,#15803d,#16a34a);border-color:#86efac;width:82px;height:86px}
+  .btn-gas:active,.btn-gas.active{background:#4ade80;color:#0f172a}
+  .btn-nitro{background:radial-gradient(circle,#0284c7,#1d4ed8);border-color:#7dd3fc;border-radius:50%;width:72px;height:72px}
+  .btn-p2:active,.btn-p2.active{background:#fb7185;color:#fff}
+  .hide{display:none!important}
+
+  /* หน้าจบเกม */
+  #finish{position:absolute;inset:0;background:rgba(9,13,22,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="cv"></canvas>
+
+  <!-- แถบสถานะด้านบน -->
+  <div id="hud" class="hide">
+    <div class="hud-card">
+      <div>
+        <div style="font-size:11px;color:#94a3b8">P1 (รถฟ้า)</div>
+        <div class="speed-num p1-c"><span id="spd1">0</span> <small style="font-size:11px">KM/H</small></div>
+      </div>
+    </div>
+
+    <div class="prog-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-bottom:4px">
+        <span>START</span><span>🏁 เส้นชัย (3,500m)</span>
+      </div>
+      <div class="prog-bar">
+        <div class="dot dot1" id="d1" style="left:0%"></div>
+        <div class="dot dot2" id="d2" style="left:0%"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="hud-card">
+        <div style="text-align:right">
+          <div style="font-size:11px;color:#94a3b8" id="p2-label">คู่แข่ง (รถแดง)</div>
+          <div class="speed-num p2-c"><span id="spd2">0</span> <small style="font-size:11px">KM/H</small></div>
+        </div>
+      </div>
+      <button id="mute-btn" onclick="toggleMute()">🔊</button>
+    </div>
+  </div>
+
+  <!-- แผงปุ่มกดง่ายๆ -->
+  <div class="ctrl-zone hide" id="controls">
+    <!-- ปุ่มเลี้ยวซ้าย-ขวา P1 -->
+    <div class="pad-group" id="pad-p1-dir">
+      <div class="c-btn" id="b-left">◀<small>ซ้าย</small></div>
+      <div class="c-btn" id="b-right">▶<small>ขวา</small></div>
+    </div>
+
+    <!-- ปุ่มเร่ง-ไนโตร P1 (โหมด 1 คน) -->
+    <div class="pad-group" id="pad-p1-act">
+      <div class="c-btn btn-nitro" id="b-nitro">⚡<small>NITRO</small></div>
+      <div class="c-btn btn-gas" id="b-gas">▲<small>คันเร่ง</small></div>
+    </div>
+
+    <!-- ปุ่มเลี้ยวซ้าย-ขวา P2 (โหมด 2 คนบนจอสัมผัส) -->
+    <div class="pad-group hide" id="pad-p2-dir">
+      <div class="c-btn btn-p2" id="b2-left" style="border-color:#fb7185">◀<small>P2 ซ้าย</small></div>
+      <div class="c-btn btn-p2" id="b2-right" style="border-color:#fb7185">▶<small>P2 ขวา</small></div>
+    </div>
+  </div>
+
+  <!-- เมนูเริ่มเกม -->
+  <div id="menu">
+    <div class="title">🌅 SUNSET RACER 2P</div>
+    <div class="sub">ซิ่งถนนริมทะเลพร้อมเสียงเครื่องยนต์กระหึ่ม ปุ่มกดง่าย เล่นได้ทั้งคอมและมือถือ</div>
+    <div class="btn-group">
+      <button class="m-btn b-1p" onclick="startGame(1)">👤 แข่งกับบอท (1 คน)</button>
+      <button class="m-btn b-2p" onclick="startGame(2)">👥 แข่ง 2 คน (2 Players)</button>
+    </div>
+    <div class="guide">
+      <b>💻 คอมพิวเตอร์:</b> <b>รถฟ้า (P1)</b> กด <b>W A S D</b> + <b>Shift</b> (ไนโตร) | <b>รถแดง (P2)</b> กด <b>ลูกศร ↑ ↓ ← →</b> + <b>Enter</b> (ไนโตร)<br>
+      <b>📱 มือถือ / iPad:</b> กดปุ่ม <b>◀ ซ้าย / ▶ ขวา</b> และ <b>▲ คันเร่ง</b> ง่ายๆ ไม่ต้องหมุนพวงมาลัย (โหมด 2 คน รถเร่งให้อัตโนมัติ แตะเลี้ยวซ้าย-ขวาแข่งกันได้เลย!)
+    </div>
+  </div>
+
+  <!-- หน้าจบเกม -->
+  <div id="finish" class="hide">
+    <div style="font-size:58px;margin-bottom:8px">🏆</div>
+    <h1 id="win-txt" style="font-size:32px;margin-bottom:8px;color:#facc15">ผู้ชนะ!</h1>
+    <p id="win-sub" style="color:#cbd5e1;margin-bottom:24px"></p>
+    <button class="m-btn b-1p" style="max-width:260px" onclick="location.reload()">🔄 แข่งใหม่อีกรอบ</button>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W, H, mode = 1, running = false, finishDist = 3500;
+let keys = {}, btnState = {left:false, right:false, gas:false, nitro:false, p2left:false, p2right:false};
+let particles = [], props = [], roadOffset = 0;
+
+function resize(){ W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+// ระบบเสียงสังเคราะห์ Web Audio API (เสียงเครื่องยนต์ + ไนโตร + ชน + เข้าเส้นชัย)
+let audioCtx = null, engOsc = null, engGain = null, muted = false;
+function initAudio(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  engOsc = audioCtx.createOscillator();
+  engGain = audioCtx.createGain();
+  let filter = audioCtx.createBiquadFilter();
+  engOsc.type = 'sawtooth';
+  engOsc.frequency.value = 45;
+  filter.type = 'lowpass';
+  filter.frequency.value = 260;
+  engGain.gain.value = 0.08;
+  engOsc.connect(filter); filter.connect(engGain); engGain.connect(audioCtx.destination);
+  engOsc.start();
+}
+function toggleMute(){
+  muted = !muted;
+  document.getElementById('mute-btn').innerText = muted ? '🔇' : '🔊';
+  if(engGain) engGain.gain.value = muted ? 0 : 0.08;
+}
+function playTone(freq, type, dur, vol=0.15){
+  if(muted || !audioCtx) return;
+  let o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+function playStartBeep(){
+  playTone(440,'sine',0.15,0.2);
+  setTimeout(()=>playTone(440,'sine',0.15,0.2), 250);
+  setTimeout(()=>playTone(880,'triangle',0.35,0.25), 500);
+}
+function playWinSound(){
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,'triangle',0.25,0.22), i*120));
+}
+
+class Car {
+  constructor(id, color, accent, xOffset){
+    this.id = id; this.color = color; this.accent = accent;
+    this.x = xOffset; this.dist = 0; this.speed = 0;
+    this.maxSpeed = 265; this.nitro = 100;
+  }
+}
+let p1, p2;
+
+function startGame(m){
+  initAudio();
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  playStartBeep();
+  mode = m;
+  document.getElementById('menu').classList.add('hide');
+  document.getElementById('hud').classList.remove('hide');
+  document.getElementById('controls').classList.remove('hide');
+  document.getElementById('p2-label').innerText = m === 1 ? 'AI คู่แข่ง (รถแดง)' : 'P2 (รถแดง)';
+
+  let isTouch = ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  if(m === 2 && isTouch){
+    document.getElementById('pad-p1-act').classList.add('hide');
+    document.getElementById('pad-p2-dir').classList.remove('hide');
+  }
+
+  p1 = new Car(1, '#0284c7', '#38bdf8', -65);
+  p2 = new Car(2, '#e11d48', '#fb7185', 65);
+  props = [];
+  for(let y=0; y<H+200; y+=140){
+    props.push({y, side:-1, type: Math.random()>0.3?'palm':'lamp'});
+    props.push({y: y+70, side:1, type: Math.random()>0.3?'palm':'lamp'});
+  }
+  running = true;
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('keydown', e => { keys[e.code] = true; });
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+function bindBtn(id, prop){
+  const el = document.getElementById(id);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); btnState[prop] = true; el.classList.add('active'); });
+  const off = () => { btnState[prop] = false; el.classList.remove('active'); };
+  el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off);
+}
+bindBtn('b-left','left'); bindBtn('b-right','right'); bindBtn('b-gas','gas'); bindBtn('b-nitro','nitro');
+bindBtn('b2-left','p2left'); bindBtn('b2-right','p2right');
+
+function addSpark(x, y, color){
+  for(let i=0; i<3; i++) particles.push({x, y, vx:(Math.random()-.5)*4, vy:Math.random()*4+2, life:1, color});
+}
+
+function update(){
+  if(!running) return;
+  const roadHalf = Math.min(W * 0.35, 210);
+  const autoGas2P = (mode === 2 && !document.getElementById('pad-p2-dir').classList.contains('hide'));
+
+  let gas1 = keys['KeyW'] || btnState.gas || autoGas2P;
+  let brk1 = keys['KeyS'];
+  let nit1 = (keys['ShiftLeft'] || keys['ShiftRight'] || btnState.nitro) && p1.nitro > 0;
+  let st1 = (keys['KeyA'] || btnState.left ? -1 : 0) + (keys['KeyD'] || btnState.right ? 1 : 0);
+
+  let top1 = nit1 ? 335 : p1.maxSpeed;
+  if(gas1) p1.speed += nit1 ? 2.5 : 1.4;
+  else if(brk1) p1.speed -= 2.8;
+  else p1.speed *= 0.985;
+
+  if(nit1){ p1.nitro = Math.max(0, p1.nitro - 0.7); addSpark(W/2 + p1.x, H*0.74 + 38, '#38bdf8'); }
+  else p1.nitro = Math.min(100, p1.nitro + 0.18);
+
+  p1.speed = Math.max(0, Math.min(top1, p1.speed));
+  p1.x += st1 * (4.2 + p1.speed * 0.012);
+  if(Math.abs(p1.x) > roadHalf - 24){ p1.x = Math.sign(p1.x)*(roadHalf - 24); p1.speed *= 0.96; }
+  p1.dist += p1.speed * 0.02;
+
+  if(engOsc && !muted){
+    let avgSpd = Math.max(p1.speed, p2.speed);
+    engOsc.frequency.setTargetAtTime(42 + avgSpd * 0.45 + (nit1?35:0), audioCtx.currentTime, 0.05);
+    engGain.gain.setTargetAtTime(0.06 + (avgSpd/330)*0.08, audioCtx.currentTime, 0.05);
+  }
+
+  if(mode === 1){
+    let targetSpeed = 240 + Math.sin(Date.now()*0.002)*25;
+    if(p2.dist < p1.dist - 90) targetSpeed = 280;
+    p2.speed += p2.speed < targetSpeed ? 1.3 : -0.8;
+    p2.x += Math.sin(Date.now()*0.0016) * 1.6;
+    if(Math.abs(p2.x - p1.x) < 50 && Math.abs(p2.dist - p1.dist) < 40) p2.x += (p2.x > p1.x ? 2.5 : -2.5);
+    p2.x = Math.max(-(roadHalf-24), Math.min(roadHalf-24, p2.x));
+  } else {
+    let gas2 = keys['ArrowUp'] || autoGas2P;
+    let brk2 = keys['ArrowDown'];
+    let nit2 = (keys['Enter'] || keys['Space']) && p2.nitro > 0;
+    let st2 = (keys['ArrowLeft'] || btnState.p2left ? -1 : 0) + (keys['ArrowRight'] || btnState.p2right ? 1 : 0);
+    let top2 = nit2 ? 335 : p2.maxSpeed;
+    if(gas2) p2.speed += nit2 ? 2.5 : 1.4;
+    else if(brk2) p2.speed -= 2.8;
+    else p2.speed *= 0.985;
+    if(nit2){ p2.nitro = Math.max(0, p2.nitro - 0.7); addSpark(W/2 + p2.x, H*0.74 - (p2.dist-p1.dist)*6 + 38, '#fb7185'); }
+    else p2.nitro = Math.min(100, p2.nitro + 0.18);
+    p2.speed = Math.max(0, Math.min(top2, p2.speed));
+    p2.x += st2 * (4.2 + p2.speed * 0.012);
+    if(Math.abs(p2.x) > roadHalf - 24){ p2.x = Math.sign(p2.x)*(roadHalf - 24); p2.speed *= 0.96; }
+  }
+  p2.dist += p2.speed * 0.02;
+
+  if(Math.abs(p1.x - p2.x) < 42 && Math.abs(p1.dist - p2.dist) < 26){
+    let push = p1.x < p2.x ? -8 : 8;
+    p1.x += push; p2.x -= push;
+    p1.speed *= 0.92; p2.speed *= 0.92;
+    playTone(110, 'square', 0.12, 0.18);
+    addSpark(W/2 + (p1.x+p2.x)/2, H*0.74, '#facc15');
+  }
+
+  let moveSpd = p1.speed * 0.15;
+  roadOffset = (roadOffset + moveSpd) % 80;
+  props.forEach(pr => { pr.y += moveSpd; if(pr.y > H + 100) pr.y = -100; });
+
+  document.getElementById('spd1').innerText = Math.round(p1.speed);
+  document.getElementById('spd2').innerText = Math.round(p2.speed);
+  document.getElementById('d1').style.left = Math.min(100, (p1.dist/finishDist)*100) + '%';
+  document.getElementById('d2').style.left = Math.min(100, (p2.dist/finishDist)*100) + '%';
+
+  if(p1.dist >= finishDist || p2.dist >= finishDist){
+    running = false;
+    if(engGain) engGain.gain.value = 0;
+    playWinSound();
+    let p1Win = p1.dist >= p2.dist;
+    document.getElementById('finish').classList.remove('hide');
+    document.getElementById('win-txt').innerText = p1Win ? '🎉 รถสีฟ้า (P1) เข้าเส้นชัยชนะ!' : (mode===1 ? '🤖 บอทรถสีแดงเข้าเส้นชัยก่อน!' : '🎉 รถสีแดง (P2) เข้าเส้นชัยชนะ!');
+    document.getElementById('win-sub').innerText = `ความเร็วสูงสุด: ${Math.round(p1Win?p1.speed:p2.speed)} KM/H`;
+  }
+}
+
+function drawScenery(rx, rw){
+  let bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#1e1b4b'); bgGrad.addColorStop(0.5, '#311042'); bgGrad.addColorStop(1, '#0f172a');
+  ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0369a1'; ctx.fillRect(rx + rw + 45, 0, W, H);
+  ctx.fillStyle = '#d97706'; ctx.fillRect(rx + rw + 10, 0, 38, H);
+  ctx.fillStyle = '#b45309'; ctx.fillRect(0, 0, rx - 10, H);
+
+  let roadGrad = ctx.createLinearGradient(rx, 0, rx+rw, 0);
+  roadGrad.addColorStop(0, '#1e293b'); roadGrad.addColorStop(0.5, '#334155'); roadGrad.addColorStop(1, '#1e293b');
+  ctx.fillStyle = roadGrad; ctx.fillRect(rx, 0, rw, H);
+
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(rx - 6, 0, 6, H);
+  ctx.fillStyle = '#fb7185'; ctx.fillRect(rx + rw, 0, 6, H);
+
+  for(let y = -80 + roadOffset; y < H; y += 80){
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fillRect(rx + rw*0.33 - 2, y + 10, 4, 42);
+    ctx.fillRect(rx + rw*0.66 - 2, y + 10, 4, 42);
+  }
+
+  props.forEach(pr => {
+    let px = pr.side === -1 ? rx - 34 : rx + rw + 34;
+    if(pr.type === 'palm'){
+      ctx.fillStyle = '#78350f'; ctx.fillRect(px - 3, pr.y, 6, 26);
+      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(px, pr.y, 18, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(px - 5, pr.y - 4, 11, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(px - 2, pr.y, 4, 24);
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(px, pr.y, 7, 0, Math.PI*2); ctx.fill();
+    }
+  });
+}
+
+function drawCar(cx, cy, color, accent, label){
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.roundRect(-22, -36, 44, 78, 12); ctx.fill();
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(-24, -26, 6, 18); ctx.fillRect(18, -26, 6, 18);
+  ctx.fillRect(-24, 14, 6, 18); ctx.fillRect(18, 14, 6, 18);
+
+  let grad = ctx.createLinearGradient(-20, -38, 20, 38);
+  grad.addColorStop(0, accent); grad.addColorStop(1, color);
+  ctx.fillStyle = grad; ctx.beginPath(); ctx.roundRect(-20, -38, 40, 76, 11); ctx.fill();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.roundRect(-14, -18, 28, 16, 4); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-13, 12, 26, 10, 3); ctx.fill();
+
+  let beam = ctx.createLinearGradient(0, -38, 0, -105);
+  beam.addColorStop(0, 'rgba(254,240,138,0.45)'); beam.addColorStop(1, 'rgba(254,240,138,0)');
+  ctx.fillStyle = beam;
+  ctx.beginPath(); ctx.moveTo(-16,-38); ctx.lineTo(-28,-105); ctx.lineTo(28,-105); ctx.lineTo(16,-38); ctx.fill();
+
+  ctx.fillStyle = '#fef08a'; ctx.fillRect(-16, -38, 8, 4); ctx.fillRect(8, -38, 8, 4);
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(-21, 32, 42, 6);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(label, 0, 5);
+  ctx.restore();
+}
+
+function draw(){
+  const roadHalf = Math.min(W * 0.35, 210);
+  const rx = W/2 - roadHalf, rw = roadHalf * 2;
+  drawScenery(rx, rw);
+
+  let rem = finishDist - p1.dist;
+  if(rem < 130){
+    let fy = H*0.74 - rem * 6;
+    for(let i=0; i<rw; i+=20){
+      ctx.fillStyle = (i/20)%2===0 ? '#fff' : '#000'; ctx.fillRect(rx + i, fy, 20, 14);
+      ctx.fillStyle = (i/20)%2===0 ? '#000' : '#fff'; ctx.fillRect(rx + i, fy + 14, 20, 14);
+    }
+  }
+
+  particles.forEach((pt, i) => {
+    pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.05;
+    if(pt.life <= 0) particles.splice(i, 1);
+    else { ctx.globalAlpha = pt.life; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1; }
+  });
+
+  let p1Y = H * 0.74;
+  let p2Y = p1Y - (p2.dist - p1.dist) * 6;
+  drawCar(W/2 + p2.x, p2Y, p2.color, p2.accent, mode===1?'AI':'P2');
+  drawCar(W/2 + p1.x, p1Y, p1.color, p1.accent, 'P1');
+}
+
+function loop(){
+  update(); draw();
+  if(running) requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

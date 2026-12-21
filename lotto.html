@@ -305,7 +305,7 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
     <div style="border-top:2px solid #3b66b5;margin-top:20px;padding-top:15px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h4 style="margin:0;color:#3b66b5;">📋 รายการซื้อตัวเลขทั้งหมด</h4><button class="btn red" style="padding:5px 10px;font-size:12px;" onclick="clearAllBills()">ล้างโพยทั้งหมด</button></div><div id="admin-bills"></div></div>
 </div>
 <script>
-const DB="https://krock-lotto2-default-rtdb"+".firebaseio.com"; 
+const DB="https://krock-lotto2-default-rtdb"+".firebaseio.com";
 const API_KEY="AIzaSyA3xdJLAQhO7AWZr12OoegWP2Rpu4TRnuM";
 const ADM_EMAIL="admin@krock.com";
 let me=null,admTok=null,rid=null,es=null,sndOn=true,actx=null,lastSt="",chip=1000,hbTimer=null,state={users:{},rooms:{},lotto_bets:{}};

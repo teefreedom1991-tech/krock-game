@@ -553,15 +553,20 @@
     }
     state.playerBalance -= currentChip;
     bets[type] += currentChip;
+   saveState();
     updateUI();
   }
 
   function clearBets() {
-    if (gamePhase !== 'BETTING') return;
-    state.playerBalance += getTotalBet();
-    for (let key in bets) bets[key] = 0;
-    updateUI();
-  }
+  if (gamePhase !== 'BETTING') return;
+  const refund = getTotalBet();
+  if (refund <= 0) return;
+  for (let key in bets) bets[key] = 0;
+  state.playerBalance += refund;
+  if (typeof lastSyncedCredit !== 'undefined') lastSyncedCredit = state.playerBalance;
+  saveState();
+  updateUI();
+}
 
   function randomDiceSet() {
     return [

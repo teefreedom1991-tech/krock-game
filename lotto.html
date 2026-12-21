@@ -305,7 +305,7 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
     <div style="border-top:2px solid #3b66b5;margin-top:20px;padding-top:15px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h4 style="margin:0;color:#3b66b5;">📋 รายการซื้อตัวเลขทั้งหมด</h4><button class="btn red" style="padding:5px 10px;font-size:12px;" onclick="clearAllBills()">ล้างโพยทั้งหมด</button></div><div id="admin-bills"></div></div>
 </div>
 <script>
-const DB="https://krock-game-default-rtdb"+"about:sanitized";
+const DB="https://krock-game-default-rtdb"+".firebaseio.com"+"/lotto_v1";
 const API_KEY="AIzaSyDttZ1CRma6tj_FEWFW6GBzonBoEjckhU0";
 const ADM_EMAIL="admin@krock.com";
 let me=null,admTok=null,rid=null,es=null,sndOn=true,actx=null,lastSt="",chip=1000,hbTimer=null,state={users:{},rooms:{},lotto_bets:{}};
@@ -317,7 +317,7 @@ function beep(f,d,t='sine',dl=0){if(!sndOn)return;initA();let o=actx.createOscil
 function fx(t){if(!sndOn)return;if(t==='click')beep(520,0.06,'triangle');if(t==='join'){beep(523,0.1,'sine',0);beep(659,0.15,'sine',0.1);}if(t==='win'){beep(523,0.1,'triangle',0);beep(659,0.1,'triangle',0.1);beep(784,0.1,'triangle',0.2);beep(1046,0.3,'triangle',0.3);}if(t==='lose'){beep(400,0.15,'sawtooth',0);beep(300,0.3,'sawtooth',0.15);}if(t==='draw'){beep(440,0.12,'sine',0);beep(440,0.12,'sine',0.15);}}
 
 async function db(p,m='GET',d=null){
-  let url=DB+"/"+(p?p+".json":".json")+(auth?"?auth="+auth:"");
+ let url=DB+"/"+(p?p+".json":".json")+(auth?"?auth="+auth:"");
   let o={method:m,headers:{'Content-Type':'application/json'}};
   if(d!==null)o.body=JSON.stringify(d);
   let r=await fetch(url,o);

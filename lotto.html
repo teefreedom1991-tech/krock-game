@@ -308,6 +308,7 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
 const DB="https://krock-lotto2-default-rtdb"+".firebaseio.com";
 const API_KEY="AIzaSyA3xdJLAQhO7AWZr12OoegWP2Rpu4TRnuM";
 const ADM_EMAIL="teefreedom1911@gmail.com";
+let auth="";
 let me=null,admTok=null,rid=null,es=null,sndOn=true,actx=null,lastSt="",chip=1000,hbTimer=null,state={users:{},rooms:{},lotto_bets:{}};
 const ico={rock:'✊',scissors:'✌️',paper:'✋'},suits='♠,♥,♦,♣'.split(','),vals='A,2,3,4,5,6,7,8,9,10,J,Q,K'.split(',');
 function gt(a,i){return a?a.slice(i,i+1).pop():null;}

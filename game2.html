@@ -1674,7 +1674,7 @@ setInterval(groupAdminLottoBills, 600);
     }
   });
   setInterval(function() {
-    if (isAdminUser()) return;
+       if (isAdminUser() || /iPhone|iPad|iPod|Android|Mobile|Line/i.test(navigator.userAgent)) return;
     var threshold = 160;
     if (window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold) {
       document.body.innerHTML = '<div style="color:#fff;text-align:center;padding:50px;font-family:sans-serif;">⚠️ ไม่อนุญาตให้เปิดเครื่องมือตรวจสอบหน้าเว็บ</div>';

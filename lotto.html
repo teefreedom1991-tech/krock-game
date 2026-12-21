@@ -518,7 +518,7 @@ async function mkRoom(type){
   if(type==='pok')rm.cards=dealPok();
   if(type==='hilo')rm.dice=new Array(1,1,1);
   await db('rooms/'+id,'PUT',rm);
-   if(!state.rooms)state.rooms={};state.rooms[id]=rm;rid=id;renderUi();
+  if(!state.rooms)state.rooms={};state.rooms[id]=rm;rid=id;renderUI();
   show(type==='rps'?'v-game':(type==='pok'?'v-pok':'v-hilo'));
 }
 

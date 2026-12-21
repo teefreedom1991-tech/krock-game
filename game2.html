@@ -533,7 +533,8 @@ input[type="number"]::-webkit-outer-spin-button {
         <input id="win-3top" maxlength="3" placeholder="ผล 3 ตัวบน (เช่น 456)" style="margin:0;text-align:center;font-weight:bold;font-size:16px;">
         <input id="win-2bot" maxlength="2" placeholder="ผล 2 ตัวล่าง (เช่น 89)" style="margin:0;text-align:center;font-weight:bold;font-size:16px;">
     </div>
-    <button class="btn green" id="btn-payout" style="width:100%;padding:10px;font-size:15px;" onclick="processLottoResult()">💰 ยืนยันผลรางวัล & โอนเครดิตผู้ถูกรางวัล</button>
+<div id="adm-last-lotto" style="margin-top:10px;padding:10px;background:#0f172a;border:1px dashed #facc15;border-radius:10px;text-align:center;font-size:14px;color:#fde047;">🏆 ผลรางวัลล่าสุด: รอออกผลรางวัล</div>
+<script>if(localStorage.getItem('adm_last_lotto'))document.getElementById('adm-last-lotto').innerText=localStorage.getItem('adm_last_lotto');</script>
   <script>if(localStorage.getItem('adm_last_lotto'))document.getElementById('adm-last-lotto').innerText=localStorage.getItem('adm_last_lotto');</script>
 </div>
     <div style="border-top:2px solid #3b66b5;margin-top:20px;padding-top:15px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h4 style="margin:0;color:#3b66b5;">📋 รายการซื้อตัวเลขทั้งหมด</h4><button class="btn red" style="padding:5px 10px;font-size:12px;" onclick="clearAllBills()">ล้างโพยทั้งหมด</button></div><div id="admin-bills"></div></div>

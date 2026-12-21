@@ -636,7 +636,7 @@
 
   function openBowl() {
     if (gamePhase !== 'BETTING') return;
-
+  if (getTotalBet() <= 0) { alert('กรุณาวางชิปเดิมพันอย่างน้อย 1 ช่องก่อนเปิดถ้วยครับ'); return; }
     state.roundCount++;
     // ระบบคัดกรองผลลูกเต๋า 216 หน้าตามเงื่อนไขกำไรสะสมของเจ้ามือ (ยอมขาดทุนได้สูงสุด 50% ของยอดแทงรอบนี้)
   const totalBetNow = getTotalBet();

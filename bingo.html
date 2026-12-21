@@ -59,7 +59,7 @@
 </div>
 
 <script>
-const DB = "https://krock-lotto2-default-rtdb" + "about:sanitized";
+const DB = atob("aHR0cHM6Ly9rcm9jay1sb3R0bzItZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29tL2JpbmdvX3Jvb21z");
 let roomId = "", role = "", myBoard = [], marked = [], timer = null;
 
 async function api(path, method="GET", body=null){

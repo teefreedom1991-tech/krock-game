@@ -521,17 +521,25 @@
           <button class="btn-roll" id="rollBtn" onclick="rollDice()">🥤 เขย่า</button>
         </div>
       </div>
-      
-   <style>
-        .dice-zone { height: auto !important; min-height: 0 !important; flex: none !important; padding: 3px 8px !important; display: block !important; }
-        .dice-row { height: auto !important; min-height: 0 !important; margin-bottom: 3px !important; }
+
+        <style>
+        body, .app, .game-wrap, .main-box, .top-area, .dice-zone, .dice-box, .dice-area {
+          height: auto !important;
+          min-height: 0 !important;
+          max-height: none !important;
+          flex: none !important;
+          justify-content: flex-start !important;
+          padding-bottom: 2px !important;
+          margin-bottom: 2px !important;
+        }
+        .dice-row { margin-bottom: 2px !important; padding-bottom: 0 !important; }
         .mini-hist { display: flex !important; flex-direction: column !important; align-items: flex-end !important; justify-content: center !important; gap: 2px !important; font-size: 11px !important; line-height: 1.1 !important; }
         .mini-hist > span, .mini-hist > div { display: block !important; font-size: 13px !important; line-height: 1.1 !important; background: rgba(0,0,0,0.28); padding: 1px 6px; border-radius: 4px; letter-spacing: 2px; }
         .mini-hist > span:nth-child(n+5), .mini-hist > div:nth-child(n+5) { display: none !important; }
       </style>
       <table style="width:100%; border-collapse:collapse; margin-top:2px; border-top:1px solid rgba(255,255,255,0.15);">
         <tr>
-          <td style="padding-top:3px; vertical-align:middle; width:142px;">
+          <td style="padding-top:2px; vertical-align:middle; width:142px;">
             <table style="width:138px; background:#0f2419; border:1px solid #facc15; border-radius:6px; border-collapse:separate; border-spacing:2px;">
               <tr>
                 <td style="font-size:10px; color:#facc15; font-weight:bold; white-space:nowrap; padding-left:2px;">ชิป:</td>
@@ -546,11 +554,8 @@
               </tr>
             </table>
           </td>
-          <td style="padding-top:3px; vertical-align:middle; text-align:right;">
-            <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px;">
-              <span style="font-size:11px; color:#fde68a; font-weight:bold;">ล่าสุด:</span>
-              <div class="mini-hist" id="miniHist">-</div>
-            </div>
+          <td style="padding-top:2px; vertical-align:middle; text-align:right;">
+            <div class="mini-hist" id="miniHist" style="display:flex; justify-content:flex-end; align-items:center;">ล่าสุด: -</div>
           </td>
         </tr>
       </table>

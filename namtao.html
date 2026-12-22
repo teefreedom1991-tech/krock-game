@@ -594,7 +594,7 @@
           <div id="modeDesc" style="font-size:10px; color:#a3d9b8;">* โหมดสุ่มปกติ: ออกผลแบบสุ่มอิสระ 100% ทุกรอบ</div>
         </div>
 
-        <button class="btn-reset" onclick="resetAllData()">🔄 รีเซ็ตยอดกำไร & ประวัติทั้งหมด</button>
+        <button id="btnResetAll" class="btn-reset" style="display:none;" onclick="resetAllData()">🔄 รีเซ็ตยอดกำไร & ประวัติทั้งหมด</button>
 
         <div style="font-size:11px; color:#ffd700; font-weight:bold;">📜 ประวัติการออกผลและกำไรเจ้ามือ</div>
          <div id="adminUserFilter" style="display:flex; flex-direction:column; gap:4px; margin:6px 0; padding:6px; background:rgba(0,0,0,0.35); border-radius:6px; max-height:130px; overflow-y:auto;"></div>
@@ -1086,6 +1086,8 @@
     function updateAdminUI() {
           const fBox = document.getElementById('formulaControlBox');
          if (fBox) fBox.style.display = (currentUser === 'admin') ? 'flex' : 'none';
+       const rBtn = document.getElementById('btnResetAll');
+      if (rBtn) rBtn.style.display = (currentUser === 'admin') ? 'block' : 'none';
       document.getElementById('admTotalIn').textContent = '₩' + bankData.totalIn.toLocaleString();
       document.getElementById('admTotalOut').textContent = '₩' + bankData.totalOut.toLocaleString();
 

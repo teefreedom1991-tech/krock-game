@@ -1023,6 +1023,19 @@
       });
 
       updateAdminUI();
+       const roleCheck = String(currentUser || '').toLowerCase();
+      if (roleCheck === 'admin' || roleCheck === 'adminkr' || roleCheck === 'staff') {
+        const modal = document.getElementById('adminModal');
+        if (modal) {
+          modal.classList.add('open');
+          modal.style.background = '#07130d';
+        }
+        const closeBtn = modal ? modal.querySelector('.close-btn') : null;
+        if (closeBtn) {
+          closeBtn.textContent = '🔙 หน้าหลัก';
+          closeBtn.onclick = () => { location.href = 'index.html'; };
+        }
+      }
               const uHistBox = document.getElementById('userBetHistoryBox');
       if (uHistBox && bankData && bankData.history) {
         const allHist = Array.isArray(bankData.history) ? bankData.history : Object.values(bankData.history);

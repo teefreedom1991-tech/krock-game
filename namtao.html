@@ -522,16 +522,16 @@
         </div>
       </div>
 
-         <div class="chip-history-row">
-        <div style="display:flex; align-items:center; gap:4px; background:#0f2419; border:1px solid #facc15; border-radius:8px; padding:2px 4px;">
+             <div class="chip-history-row" style="margin-top:2px; padding-top:3px;">
+        <div style="display:flex; align-items:center; gap:3px; background:#0f2419; border:1px solid #facc15; border-radius:6px; padding:2px 5px; white-space:nowrap;">
           <span style="font-size:11px; color:#facc15; font-weight:bold;">เดิมพัน:</span>
-          <button type="button" onclick="(function(){const inp=document.getElementById('betAmtInput');let v=(parseInt(inp.value)||1000)-1000;if(v<1000)v=1000;inp.value=v;currentchip=v;})()" style="width:22px; height:22px; border:none; border-radius:5px; background:#dc2626; color:#fff; font-weight:bold; cursor:pointer; font-size:14px; line-height:1;">-</button>
-          <input id="betAmtInput" type="number" value="1000" min="1000" step="1000" oninput="currentchip = Math.max(1, parseInt(this.value) || 1000)" style="width:65px; text-align:center; background:#07130d; color:#fff; border:1px solid #2e6f40; border-radius:5px; font-size:12px; font-weight:bold; padding:2px;">
-          <button type="button" onclick="(function(){const inp=document.getElementById('betAmtInput');let v=(parseInt(inp.value)||1000)+1000;inp.value=v;currentchip=v;})()" style="width:22px; height:22px; border:none; border-radius:5px; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer; font-size:14px; line-height:1;">+</button>
+          <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');let v=(parseInt(i.value)||1000)-1000;if(v<1000)v=1000;i.value=v;currentchip=v;})()" style="width:20px; height:20px; border:none; border-radius:4px; background:#dc2626; color:#fff; font-weight:bold; cursor:pointer; font-size:13px; padding:0;">-</button>
+          <input id="betAmtInput" type="number" value="1000" min="1000" step="1000" onchange="currentchip=Math.max(1,parseInt(this.value)||1000)" onkeyup="currentchip=Math.max(1,parseInt(this.value)||1000)" style="width:55px; text-align:center; background:#07130d; color:#fff; border:1px solid #2e6f40; border-radius:4px; font-size:12px; font-weight:bold; padding:1px;">
+          <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');let v=(parseInt(i.value)||1000)+1000;i.value=v;currentchip=v;})()" style="width:20px; height:20px; border:none; border-radius:4px; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer; font-size:13px; padding:0;">+</button>
+          <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');const v=Math.max(1,parseInt(i.value)||1000);i.value=v;currentchip=v;if(typeof showToast==='function')showToast('✅ ตั้งยอดเดิมพัน '+v.toLocaleString()+' แล้ว');})()" style="height:20px; padding:0 6px; border:none; border-radius:4px; background:#eab308; color:#000; font-size:10px; font-weight:bold; cursor:pointer;">ยืนยัน</button>
         </div>
         <div class="mini-hist" id="miniHist">ล่าสุด: -</div>
       </div>
-    </div>
 
     <!-- กระดานเดิมพันหลัก -->
     <div class="board-container">

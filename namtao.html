@@ -1025,13 +1025,15 @@
           const uHistBox = document.getElementById('userBetHistoryBox');
       if (uHistBox && bankData && bankData.history) {
         const allHist = Array.isArray(bankData.history) ? bankData.history : Object.values(bankData.history);
-        const myLogs = allHist.filter(h => h && Number(h.bet) > 0 && (!currentUser || currentUser === 'admin' || h.user === currentUser || h.user === 'guest')).slice(0, 20);
+        const myLogs = allHist.filter(h => h && Number(h.bet) > 0 && h.user === (currentUser || 'guest')).slice(0, 20);
         if (myLogs.length > 0) {
           uHistBox.innerHTML = myLogs.map(h => {
-            const isWin = Number(h.payout || 0) > 0;
-            const statusTxt = isWin
-              ? `<span style="color:#4ade80; font-weight:bold;">ชนะ +${Number(h.payout).toLocaleString()}</span>`
-              : `<span style="color:#f87171; font-weight:bold;">แพ้ -${Number(h.bet).toLocaleString()}</span>`;
+             const netDiff = Number(h.payout || 0) - Number(h.bet || 0);
+            const statusTxt = netDiff > 0
+              ? `<span style="color:#4ade80; font-weight:bold;">ชนะ +${netDiff.toLocaleString()}</span>`
+              : (netDiff === 0
+                ? `<span style="color:#facc15; font-weight:bold;">เท่าทุน 0</span>`
+                : `<span style="color:#f87171; font-weight:bold;">แพ้ ${netDiff.toLocaleString()}</span>`);
             return `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); padding:4px 6px; border-radius:5px;">
               <span>${h.time || ''} | ${h.icons}</span>
               <span>แทง ${Number(h.bet).toLocaleString()}</span>

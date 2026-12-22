@@ -522,16 +522,15 @@
         </div>
       </div>
 
-      <div class="chip-history-row">
-        <div class="chips">
-          <button class="chip active" data-val="10">10</button>
-          <button class="chip" data-val="50">50</button>
-          <button class="chip" data-val="100">100</button>
-          <button class="chip" data-val="500">500</button>
-          <button class="chip" data-val="1000">1K</button>
-        </div>
-        <div class="mini-hist" id="miniHist">ล่าสุด: -</div>
-      </div>
+         <div class="chip-history-row">
+        <div style="display:flex; align-items:center; gap:4px; background:#0f2419; border:1px solid #facc15; border-radius:8px; padding:2px 4px;">
+          <span style="font-size:11px; color:#facc15; font-weight:bold;">เดิมพัน:</span>
+          <button type="button" onclick="(function(){const inp=document.getElementById('betAmtInput');let v=(parseInt(inp.value)||1000)-1000;if(v<1000)v=1000;inp.value=v;currentchip=v;})()" style="width:22px; height:22px; border:none; border-radius:5px; background:#dc2626; color:#fff; font-weight:bold; cursor:pointer; font-size:14px; line-height:1;">-</button>
+          <input id="betAmtInput" type="number" value="1000" min="1000" step="1000" oninput="currentchip = Math.max(1, parseInt(this.value) || 1000)" style="width:65px; text-align:center; background:#07130d; color:#fff; border:1px solid #2e6f40; border-radius:5px; font-size:12px; font-weight:bold; padding:2px;">
+          <button type="button" onclick="(function(){const inp=document.getElementById('betAmtInput');let v=(parseInt(inp.value)||1000)+1000;inp.value=v;currentchip=v;})()" style="width:22px; height:22px; border:none; border-radius:5px; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer; font-size:14px; line-height:1;">+</button>
+        </div>
+        <div class="mini-hist" id="miniHist">ล่าสุด: -</div>
+      </div>
     </div>
 
     <!-- กระดานเดิมพันหลัก -->

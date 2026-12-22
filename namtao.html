@@ -1028,6 +1028,7 @@
         const modal = document.getElementById('adminModal');
         if (modal) {
           modal.classList.add('open');
+          modal.style.display = 'flex';
           modal.style.background = '#07130d';
         }
         const closeBtn = modal ? modal.querySelector('.close-btn') : null;

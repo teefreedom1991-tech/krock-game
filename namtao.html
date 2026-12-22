@@ -700,7 +700,7 @@
       history: []
     };
 
-    let currentChip = 10;
+    let currentChip = 1000;
     let currentBets = {};
     let isRolling = false;
 
@@ -1038,7 +1038,7 @@
 
       const miniHist = document.getElementById('miniHist');
      const histArr = Array.isArray(bankData.history) ? bankData.history : Object.values(bankData.history || {});
-      const recent = histArr.slice(-4).reverse();
+      const recent = histArr.slice(0, 4);
       miniHist.innerHTML = 'ล่าสุด: ' + (recent.length
         ? recent.map(h => `<span class="hist-pill">${h.icons}</span>`).join('')
         : '-');

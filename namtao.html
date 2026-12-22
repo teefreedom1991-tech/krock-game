@@ -973,27 +973,28 @@
         const newBal = userBal + totalReturn;
 
         // บันทึกประวัติและยอดบัญชีเฉพาะรอบที่มีการวางเดิมพันจริง
-        if (totalBet > 0) {
-          const roundHouseProfit = totalBet - totalReturn;
-          bankData.totalIn += totalBet;
-          bankData.totalOut += totalReturn;
-          bankData.history.unshift({
-            user: currentUser,
-            time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-            icons: finalDice.map(id => ANIMALS[id].icon).join(''),
-            bet: totalBet,
-            payout: totalReturn,
-            profit: roundHouseProfit
-          });
-          if (bankData.history.length > 50) bankData.history.pop();
+        const roundHouseProfit = totalBet - totalReturn;
+      if (!Array.isArray(bankData.history)) bankData.history = Object.values(bankData.history || {});
+      bankData.history.unshift({
+        user: currentUser || 'guest',
+        time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        icons: finalDice.map(id => ANIMALS[id].icon).join(''),
+        bet: totalBet,
+        payout: totalReturn,
+        profit: totalBet > 0 ? roundHouseProfit : 0
+      });
+      if (bankData.history.length > 50) bankData.history.pop();
 
-          await Promise.all([
-            syncBalanceToCloud(newBal),
-            fbPut('namtao_bank', bankData)
-          ]);
-        } else {
-          userBal = newBal;
-        }
+      if (totalBet > 0) {
+        bankData.totalIn += totalBet;
+        bankData.totalOut += totalReturn;
+        await Promise.all([
+          syncBalanceToCloud(newBal),
+          fbPut('namtao_bank', bankData)
+        ]);
+      } else {
+        userBal = newBal;
+      }
 
         if (totalBet === 0) {
           showToast(`ผลออก: ${finalDice.map(id => ANIMALS[id].name).join(' - ')}`);

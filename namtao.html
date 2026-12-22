@@ -708,6 +708,19 @@
       } else if (balV12 !== null && balV12 !== undefined) {
         userBal = Number(balV12) || 0;
       }
+       if (!isAdmin && currentUser) {
+        const capKey = `namtao_bank/userCaps/${currentUser}`;
+        let savedCap = Number(await fbGet(capKey)) || 0;
+        if (savedCap <= 0 && userBal > 0) {
+          savedCap = userBal;
+          await fbPut(capKey, savedCap);
+        } else if (userBal > savedCap * 1.5) {
+          // กรณีแอดมินเติมเครดิตฝากเพิ่มให้เกินเพดาน 1.5 เท่า ให้ปรับฐานทุนใหม่ตามยอดฝาก
+          savedCap = userBal;
+          await fbPut(capKey, savedCap);
+        }
+        window.userTotalDeposit = savedCap;
+      }
 
       if (bData) {
         bankData = {
@@ -826,15 +839,22 @@
     }
 
     // สูตรคำนวณผลลูกเต๋า: กินเข้า-ปล่อยออก (ตั้งงบปล่อยรางวัล 50% ของกำไรสะสม)
-    function determineDiceOutcome(totalBet) {
-      if (totalBet === 0 || bankData.mode === 'fair') {
-        return [
-          Math.floor(Math.random() * 6),
-          Math.floor(Math.random() * 6),
-          Math.floor(Math.random() * 6)
-        ];
-      }
-
+     function determineDiceOutcome(totalBet) {
+      let effectiveMode = bankData.mode || 'profit';
+      if (effectiveMode === 'fair' && typeof isAdmin !== 'undefined' && !isAdmin && currentUser) {
+        const capNow = Number(userBal || 0) + Number(totalBet || 0);
+        const baseDep = Number(window.userTotalDeposit || 0);
+        if (baseDep > 0 && capNow >= baseDep * 1.5) {
+          effectiveMode = 'profit';
+        }
+      }
+      if (totalBet === 0 || effectiveMode === 'fair') {
+        return [
+          Math.floor(Math.random() * 6),
+          Math.floor(Math.random() * 6),
+          Math.floor(Math.random() * 6)
+        ];
+      }
       // จำลองหน้าลูกเต๋าทั้งหมด 216 รูปแบบ
       let outcomes = [];
       for (let i = 0; i < 6; i++) {

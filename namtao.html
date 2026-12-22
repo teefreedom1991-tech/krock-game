@@ -525,14 +525,17 @@
         <style>
              .dice-zone, .dice-zone * { border-top: none !important; border-bottom: none !important; }
         #betAmtInput { border: 1px solid #2e6f40 !important; }
-        body, .app, .game-wrap, .main-box, .top-area, .dice-zone, .dice-box, .dice-area {
+        .dice-zone {
+          height: 112px !important;
+          min-height: 112px !important;
+          max-height: 112px !important;
+          padding: 4px 8px !important;
+          display: block !important;
+        }
+        table, tbody, tr, td {
           height: auto !important;
           min-height: 0 !important;
           max-height: none !important;
-          flex: none !important;
-          justify-content: flex-start !important;
-          padding-bottom: 2px !important;
-          margin-bottom: 2px !important;
         }
         .dice-row { margin-bottom: 2px !important; padding-bottom: 0 !important; }
          .mini-hist { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-end !important; gap: 3px !important; font-size: 11px !important; white-space: nowrap !important; }

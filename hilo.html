@@ -899,7 +899,7 @@ if (activeHiloUser === 'admin') {
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <strong style="color:#34d399; font-size:1rem;">👑 บันทึกการเล่นลูกค้าทุกคน (รวมทุกเครื่อง)</strong>
         <button onclick="clearCloudHiloLogs()" style="background:#991b1b; color:#fff; border:none; border-radius:6px; padding:4px 10px; font-size:0.8rem; cursor:pointer;">ล้างประวัติรวม</button>
-        <button id="btnHiloMode" type="button" onclick="(async()=>{let m=(this.dataset.m==='random'?'formula':'random');this.dataset.m=m;this.textContent=m==='random'?'🟢 สุ่มปกติ 100%':'🔴 คุมกำไร %';this.style.background=m==='random'?'#16a34a':'#ef4444';await fetch('https://firebaseio.com',{method:'PUT',body:JSON.stringify(m)});await fetch('https://firebaseio.com',{method:'PUT',body:JSON.stringify(m)});if(typeof state!=='undefined')state.gameMode=m;})()" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:6px;">🔴 คุมกำไร %</button>
+        <button id="btnHiloMode" type="button" onclick="(async()=>{let m=(this.dataset.m==='random'?'formula':'random');this.dataset.m=m;this.textContent=m==='random'?'🟢 สุ่มปกติ 100%':'🔴 คุมกำไร %';this.style.background=m==='random'?'#16a34a':'#ef4444';const u=['https://','krock-game-default-rtdb','.firebaseio.com'].join('');await fetch(u+'/hilo_bank/gameMode.json',{method:'PUT',body:JSON.stringify(m)});await fetch(u+'/settings_vip2/hilo_mode.json',{method:'PUT',body:JSON.stringify(m)});if(typeof state!=='undefined')state.gameMode=m;})()" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:6px;">🔴 คุมกำไร %</button>
       </div>
       <div style="max-height:240px; overflow-y:auto;">
         <table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:center;">
@@ -920,6 +920,18 @@ if (activeHiloUser === 'admin') {
       </div>
     `;
     containerEl.appendChild(adminLogDiv);
+       const murl = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
+        fetch(murl + '/hilo_bank/gameMode.json')
+          .then(r => r.json())
+          .then(m => {
+            const cur = m || 'formula';
+            const b = document.getElementById('btnHiloMode');
+            if (b) {
+              b.dataset.m = cur;
+              b.textContent = cur === 'random' ? '🟢 สุ่มปกติ 100%' : '🔴 คุมกำไร %';
+              b.style.background = cur === 'random' ? '#16a34a' : '#ef4444';
+            }
+          });
   }
    const mainBox = document.getElementById('adminAllUsersHiloLog');
   if (mainBox && mainBox.parentElement) {

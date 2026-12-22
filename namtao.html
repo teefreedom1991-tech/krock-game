@@ -992,8 +992,9 @@
           syncBalanceToCloud(newBal),
           fbPut('namtao_bank', bankData)
         ]);
-      } else {
+    } else {
         userBal = newBal;
+        fbPut('namtao_bank/history', bankData.history);
       }
 
         if (totalBet === 0) {

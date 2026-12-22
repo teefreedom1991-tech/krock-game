@@ -539,27 +539,22 @@
         .mini-hist > span, .mini-hist > div { display: inline-flex !important; align-items: center !important; font-size: 12px !important; line-height: 1 !important; background: rgba(0,0,0,0.3); padding: 2px 4px; border-radius: 4px; letter-spacing: 1px; }
         .mini-hist > span:nth-child(n+5), .mini-hist > div:nth-child(n+5) { display: none !important; }
       </style>
-          <table style="width:100%; border-collapse:collapse; margin-top:-55px !important; position:relative; z-index:10; pointer-events:none;">
-        <tr>
-          <td style="padding-top:0px; vertical-align:top; width:138px;">
-           <table style="width:138px; margin-top:-15px; background:#0f2419; border:1px solid #facc15; border-radius:6px; border-collapse:separate; border-spacing:2px;"><table style="width:138px; margin-top:-15px; pointer-events:auto; background:#0f2419; border:1px solid #facc15; border-radius:6px; border-collapse:separate; border-spacing:2px;">
-                       <tr>
-                <td style="font-size:10px; color:#facc15; font-weight:bold; white-space:nowrap; padding-left:2px;">ชิป:</td>
-                <td style="width:18px;"><button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');let v=(parseInt(i.value)||1000)-1000;if(v<1000)v=1000;i.value=v;currentChip=v;localStorage.setItem('namtao_chip',v);})()" style="width:18px !important; min-width:18px !important; height:17px !important; border:none; border-radius:3px; background:#dc2626; color:#fff; font-weight:bold; cursor:pointer; font-size:12px; padding:0; display:block; line-height:1;">-</button></td>
-                <td><input id="betAmtInput" type="number" value="1000" min="1000" step="1000" oninput="currentChip=Math.max(1,parseInt(this.value)||1000);localStorage.setItem('namtao_chip',currentChip);" onchange="currentChip=Math.max(1,parseInt(this.value)||1000);localStorage.setItem('namtao_chip',currentChip);" style="width:54px !important; min-width:54px !important; height:17px !important; text-align:center; background:#07130d; color:#fff; border:1px solid #2e6f40; border-radius:3px; font-size:11px; font-weight:bold; padding:0; display:block;"></td>
-                <td style="width:18px;"><button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');let v=(parseInt(i.value)||1000)+1000;i.value=v;currentChip=v;localStorage.setItem('namtao_chip',v);})()" style="width:18px !important; min-width:18px !important; height:17px !important; border:none; border-radius:3px; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer; font-size:12px; padding:0; display:block; line-height:1;">+</button></td>
-              </tr>
-              <tr>
-                <td colspan="4">
-                  <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');const v=Math.max(1,parseInt(i.value)||1000);i.value=v;currentChip=v;localStorage.setItem('namtao_chip',v);if(typeof showToast==='function')showToast('✅ ตั้งชิป '+v.toLocaleString()+' แล้ว');})()" style="width:100% !important; min-width:0 !important; height:16px !important; padding:0 !important; border:none; border-radius:3px; background:#eab308; color:#000; font-size:10px; font-weight:bold; cursor:pointer; display:block; line-height:1;">ยืนยันชิป</button>
-                </td>
-              </tr>
-          </td>
-          <td style="padding-top:2px; vertical-align:middle; text-align:right;">
-            <div class="mini-hist" id="miniHist" style="display:flex; justify-content:flex-end; align-items:center;">ล่าสุด: -</div>
-          </td>
-        </tr>
-      </table>
+             <div style="width:100%; margin-top:-48px !important; position:relative; z-index:10; pointer-events:none; box-sizing:border-box;">
+        <div style="width:100%; pointer-events:auto; background:#0f2419; border:1px solid #facc15; border-radius:8px; padding:4px 8px; box-sizing:border-box; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; flex-direction:column; gap:3px; width:145px; flex:none;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:3px;">
+              <span style="font-size:11px; color:#facc15; font-weight:bold; white-space:nowrap;">ชิป:</span>
+              <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');let v=(parseInt(i.value)||1000)-1000;if(v<1000)v=1000;i.value=v;currentChip=v;localStorage.setItem('namtao_chip',v);})()" style="width:20px !important; min-width:20px !important; height:19px !important; border:none; border-radius:4px; background:#dc2626; color:#fff; font-weight:bold; cursor:pointer; font-size:13px; padding:0; line-height:1;">-</button>
+              <input id="betAmtInput" type="number" value="1000" min="1000" step="1000" oninput="currentChip=Math.max(1,parseInt(this.value)||1000);localStorage.setItem('namtao_chip',currentChip);" onchange="currentChip=Math.max(1,parseInt(this.value)||1000);localStorage.setItem('namtao_chip',currentChip);" style="width:58px !important; min-width:58px !important; height:19px !important; text-align:center; background:#07130d; color:#fff; border:1px solid #2e6f40; border-radius:4px; font-size:11px; font-weight:bold; padding:0;">
+              <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');let v=(parseInt(i.value)||1000)+1000;i.value=v;currentChip=v;localStorage.setItem('namtao_chip',v);})()" style="width:20px !important; min-width:20px !important; height:19px !important; border:none; border-radius:4px; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer; font-size:13px; padding:0; line-height:1;">+</button>
+            </div>
+            <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');const v=Math.max(1,parseInt(i.value)||1000);i.value=v;currentChip=v;localStorage.setItem('namtao_chip',v);if(typeof showToast==='function')showToast('✅ ตั้งชิป '+v.toLocaleString()+' แล้ว');})()" style="width:100% !important; min-width:0 !important; height:18px !important; padding:0 !important; border:none; border-radius:4px; background:#eab308; color:#000; font-size:10px; font-weight:bold; cursor:pointer; line-height:1;">ยืนยันชิป</button>
+          </div>
+          <div style="flex:1; display:flex; justify-content:flex-end; align-items:center; overflow:hidden;">
+            <div class="mini-hist" id="miniHist" style="display:flex; align-items:center; justify-content:flex-end; gap:3px;">ล่าสุด: -</div>
+          </div>
+        </div>
+      </div>
       
     <!-- กระดานเดิมพันหลัก -->
     <div class="board-container">

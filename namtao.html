@@ -594,7 +594,7 @@
           <div id="modeDesc" style="font-size:10px; color:#a3d9b8;">* โหมดสุ่มปกติ: ออกผลแบบสุ่มอิสระ 100% ทุกรอบ</div>
         </div>
 
-        <button id="btnResetAll" class="btn-reset" style="display:none;" onclick="resetAllData()">🔄 รีเซ็ตยอดกำไร & ประวัติทั้งหมด</button>
+        <button class="btn-reset" onclick="resetAllData()">🔄 รีเซ็ตยอดกำไร & ประวัติทั้งหมด</button>
 
         <div style="font-size:11px; color:#ffd700; font-weight:bold;">📜 ประวัติการออกผลและกำไรเจ้ามือ</div>
          <div id="adminUserFilter" style="display:flex; flex-direction:column; gap:4px; margin:6px 0; padding:6px; background:rgba(0,0,0,0.35); border-radius:6px; max-height:130px; overflow-y:auto;"></div>
@@ -1023,59 +1023,21 @@
       });
 
       updateAdminUI();
-       const roleCheck = String(currentUser || '').toLowerCase();
-      if (roleCheck === 'admin' || roleCheck === 'adminkr' || roleCheck === 'staff') {
-        const modal = document.getElementById('adminModal');
-        if (modal) {
-          modal.classList.add('open');
-          modal.style.display = 'flex';
-          modal.style.background = '#07130d';
-        }
-        const closeBtn = modal ? modal.querySelector('.close-btn') : null;
-        if (closeBtn) {
-          closeBtn.textContent = '🔙 หน้าหลัก';
-          closeBtn.onclick = () => { location.href = 'index.html'; };
-        }
-      }
-              const uHistBox = document.getElementById('userBetHistoryBox');
+          const uHistBox = document.getElementById('userBetHistoryBox');
       if (uHistBox && bankData && bankData.history) {
         const allHist = Array.isArray(bankData.history) ? bankData.history : Object.values(bankData.history);
-        const isStaffOrAdmin = (currentUser === 'admin' || currentUser === 'staff');
-        const titleEl = uHistBox.previousElementSibling;
-        if (titleEl && titleEl.firstElementChild) {
-          titleEl.firstElementChild.textContent = isStaffOrAdmin
-            ? '👑 ประวัติเจ้ามือ & รายการลูกค้าล่าสุด (20 รอบ)'
-            : '📜 ประวัติการเล่นของฉัน (20 รอบล่าสุด)';
-        }
-        const logs = isStaffOrAdmin
-          ? allHist.filter(h => h && Number(h.bet) > 0).slice(0, 20)
-          : allHist.filter(h => h && Number(h.bet) > 0 && h.user === (currentUser || 'guest')).slice(0, 20);
-
-        if (logs.length > 0) {
-          uHistBox.innerHTML = logs.map(h => {
-            if (isStaffOrAdmin) {
-              const p = Number(h.profit || 0);
-              const pTxt = p > 0
-                ? `<span style="color:#4ade80; font-weight:bold;">เจ้ามือ +${p.toLocaleString()}</span>`
-                : `<span style="color:#f87171; font-weight:bold;">เจ้ามือ ${p.toLocaleString()}</span>`;
-              return `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); padding:4px 6px; border-radius:5px;">
-                <span>[${h.user || 'guest'}] ${h.time || ''} | ${h.icons}</span>
-                <span>แทง ${Number(h.bet).toLocaleString()}</span>
-                ${pTxt}
-              </div>`;
-            } else {
-              const netDiff = Number(h.payout || 0) - Number(h.bet || 0);
-              const statusTxt = netDiff > 0
-                ? `<span style="color:#4ade80; font-weight:bold;">ชนะ +${netDiff.toLocaleString()}</span>`
-                : (netDiff === 0
-                  ? `<span style="color:#facc15; font-weight:bold;">เท่าทุน 0</span>`
-                  : `<span style="color:#f87171; font-weight:bold;">แพ้ ${netDiff.toLocaleString()}</span>`);
-              return `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); padding:4px 6px; border-radius:5px;">
-                <span>${h.time || ''} | ${h.icons}</span>
-                <span>แทง ${Number(h.bet).toLocaleString()}</span>
-                ${statusTxt}
-              </div>`;
-            }
+        const myLogs = allHist.filter(h => h && Number(h.bet) > 0 && (!currentUser || currentUser === 'admin' || h.user === currentUser || h.user === 'guest')).slice(0, 20);
+        if (myLogs.length > 0) {
+          uHistBox.innerHTML = myLogs.map(h => {
+            const isWin = Number(h.payout || 0) > 0;
+            const statusTxt = isWin
+              ? `<span style="color:#4ade80; font-weight:bold;">ชนะ +${Number(h.payout).toLocaleString()}</span>`
+              : `<span style="color:#f87171; font-weight:bold;">แพ้ -${Number(h.bet).toLocaleString()}</span>`;
+            return `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); padding:4px 6px; border-radius:5px;">
+              <span>${h.time || ''} | ${h.icons}</span>
+              <span>แทง ${Number(h.bet).toLocaleString()}</span>
+              ${statusTxt}
+            </div>`;
           }).join('');
         }
       }
@@ -1124,8 +1086,6 @@
     function updateAdminUI() {
           const fBox = document.getElementById('formulaControlBox');
          if (fBox) fBox.style.display = (currentUser === 'admin') ? 'flex' : 'none';
-       const rBtn = document.getElementById('btnResetAll');
-      if (rBtn) rBtn.style.display = (currentUser === 'admin') ? 'block' : 'none';
       document.getElementById('admTotalIn').textContent = '₩' + bankData.totalIn.toLocaleString();
       document.getElementById('admTotalOut').textContent = '₩' + bankData.totalOut.toLocaleString();
 
@@ -1199,30 +1159,6 @@
       window.renderAdminByUser(window.selectedAdminUser || 'ALL');
     }
     initBoard();
-        (function autoOpenAdminFull() {
-      let tries = 0;
-      const timer = setInterval(() => {
-        tries++;
-        const topText = (document.body.innerText || '').slice(0, 150).toLowerCase();
-        const u = String(new URLSearchParams(location.search).get('u') || (typeof currentUser !== 'undefined' ? currentUser : '')).toLowerCase();
-        if (u === 'admin' || u === 'adminkr' || u === 'staff' || topText.includes('admin') || topText.includes('staff')) {
-          if (typeof openAdmin === 'function') openAdmin();
-          const modal = document.getElementById('adminModal');
-          if (modal) {
-            modal.classList.add('open');
-            modal.style.display = 'flex';
-            modal.style.background = '#07130d';
-            const closeBtn = modal.querySelector('.close-btn');
-            if (closeBtn) {
-              closeBtn.textContent = '🔙 หน้าหลัก';
-              closeBtn.onclick = () => { location.href = 'index.html'; };
-            }
-          }
-          clearInterval(timer);
-        }
-        if (tries > 20) clearInterval(timer);
-      }, 200);
-    })();
   </script>
 </body>
 </html>

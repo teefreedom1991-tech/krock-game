@@ -852,6 +852,43 @@ if (activeHiloUser === 'admin') {
   if (oldStatsTable && oldStatsTable.closest('.container')) {
     oldStatsTable.closest('.container').style.display = 'none';
   }
+  // กล่องควบคุมระบบออกรางวัลไฮโล (แสดงเฉพาะ admin เท่านั้น)
+      const hContainer = document.querySelector('.container');
+      if (hContainer && !document.getElementById('hiloSuperControl')) {
+        const ctrlBox = document.createElement('div');
+        ctrlBox.id = 'hiloSuperControl';
+        ctrlBox.style.cssText = 'margin-top:12px; background:#0f172a; border:1px solid #38bdf8; border-radius:12px; padding:12px; color:#fff;';
+        ctrlBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:13px; font-weight:bold; color:#38bdf8;">🎛️ ควบคุมระบบออกรางวัลไฮโล</span>
+            <span id="hiloModeBadge" style="font-size:12px; font-weight:bold; color:#facc15;">กำลังโหลด...</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" onclick="setHiloFormulaMode('random')" style="flex:1; padding:10px; border:none; border-radius:8px; background:#22c55e; color:#000; font-weight:bold; cursor:pointer;">🟢 สุ่มปกติ (100%)</button>
+            <button type="button" onclick="setHiloFormulaMode('formula')" style="flex:1; padding:10px; border:none; border-radius:8px; background:#ef4444; color:#fff; font-weight:bold; cursor:pointer;">🔴 คุมกำไร (ตามสูตร %)</button>
+          </div>
+        `;
+        hContainer.appendChild(ctrlBox);
+
+        window.setHiloFormulaMode = async function(m) {
+          const badge = document.getElementById('hiloModeBadge');
+          if (badge) badge.textContent = 'กำลังบันทึก...';
+          try {
+            await fetch('https://firebaseio.com', { method: 'PUT', body: JSON.stringify(m) });
+            await fetch('https://firebaseio.com', { method: 'PUT', body: JSON.stringify(m) });
+            if (typeof state !== 'undefined') state.gameMode = m;
+            if (badge) badge.innerHTML = m === 'random' ? '<span style="color:#4ade80;">🟢 สุ่มปกติ 100%</span>' : '<span style="color:#f87171;">🔴 คุมกำไรตามสูตร %</span>';
+          } catch (e) { alert('บันทึกไม่สำเร็จ'); }
+        };
+
+        fetch('https://firebaseio.com')
+          .then(r => r.json())
+          .then(m => {
+            const cur = m || 'formula';
+            const badge = document.getElementById('hiloModeBadge');
+            if (badge) badge.innerHTML = cur === 'random' ? '<span style="color:#4ade80;">🟢 สุ่มปกติ 100%</span>' : '<span style="color:#f87171;">🔴 คุมกำไรตามสูตร %</span>';
+          });
+      }
 
   const containerEl = document.querySelector('.container');
   if (containerEl && !document.getElementById('adminAllUsersHiloLog')) {

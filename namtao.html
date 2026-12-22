@@ -496,7 +496,7 @@
     <div class="top-bar">
       <div class="stat-box">
         <span class="stat-label" id="userLabel">👤 กำลังโหลด...</span>
-        <span class="stat-val" id="balanceDisplay">฿0</span>
+        <span class="stat-val" id="balanceDisplay">₩0</span>
       </div>
       <div class="stat-box" style="text-align:center;">
         <span class="stat-label">ยอดเดิมพันรอบนี้</span>
@@ -1000,7 +1000,7 @@
     }
 
     function updateUI() {
-      document.getElementById('balanceDisplay').textContent = '฿' + userBal.toLocaleString();
+      document.getElementById('balanceDisplay').textContent = '₩' + userBal.toLocaleString();
       const totalBet = Object.values(currentBets).reduce((a, b) => a + b, 0);
       document.getElementById('totalBetDisplay').textContent = totalBet.toLocaleString();
 
@@ -1085,12 +1085,12 @@
     function updateAdminUI() {
           const fBox = document.getElementById('formulaControlBox');
          if (fBox) fBox.style.display = (currentUser === 'admin') ? 'flex' : 'none';
-      document.getElementById('admTotalIn').textContent = '฿' + bankData.totalIn.toLocaleString();
-      document.getElementById('admTotalOut').textContent = '฿' + bankData.totalOut.toLocaleString();
+      document.getElementById('admTotalIn').textContent = '₩' + bankData.totalIn.toLocaleString();
+      document.getElementById('admTotalOut').textContent = '₩' + bankData.totalOut.toLocaleString();
 
       const net = bankData.totalIn - bankData.totalOut;
       const netEl = document.getElementById('admNetProfit');
-      netEl.textContent = (net >= 0 ? '+฿' : '-฿') + Math.abs(net).toLocaleString();
+      netEl.textContent = (net >= 0 ? '+₩' : '-₩') + Math.abs(net).toLocaleString();
       netEl.className = 'val ' + (net >= 0 ? 'plus' : 'minus');
 
       const fairBtn = document.getElementById('modeFairBtn');
@@ -1105,7 +1105,7 @@
         fairBtn.className = 'btn-mode';
         profitBtn.className = 'btn-mode active-profit';
         const budget = net > 0 ? Math.floor(net * 0.5) : 0;
-        desc.textContent = `* โหมดสูตรคุมกำไร: ปล่อยรางวัลเล็กๆ ${bankData.releaseRate}% (งบปล่อยรางวัลตอนนี้: ฿${budget.toLocaleString()})`;
+        desc.textContent = `* โหมดสูตรคุมกำไร: ปล่อยรางวัลเล็กๆ ${bankData.releaseRate}% (งบปล่อยรางวัลตอนนี้: ₩${budget.toLocaleString()})`;
       }
 
       const listEl = document.getElementById('adminHistoryList');

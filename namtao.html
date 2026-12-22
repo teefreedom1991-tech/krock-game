@@ -528,7 +528,7 @@
       <div class="grid-pairs" id="pairsGrid"></div>
 
      <div class="section-tag"><span>ตองเจาะจงรูปสัตว์ (จ่าย 150 เท่า)</span></div>
-    <div class="grid-triples" id="triplesGrid" style="display:grid !important; grid-template-columns:repeat(6, 1fr) !important; gap:3px;"></div>
+    <div class="grid-triples" id="" style="display:grid !important; grid-template-columns:repeat(6, 1fr) !important; gap:3px;"></div>
     </div>
 
     <div class="toast-msg" id="toastMsg">กำลังเชื่อมต่อข้อมูลเครดิต...</div>
@@ -723,7 +723,7 @@
       `).join('');
 
             const triplesGrid = document.getElementById('triplesGrid');
-      triplesGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(6, 1fr) !important; gap:3px;';
+         triplesGrid.style.cssText = 'display:grid !important; grid-template-columns:repeat(6, 1fr) !important; gap:3px;';
       triplesGrid.innerHTML = ANIMALS.map(a => `
         <div class="bet-cell" id="cell_triple_${a.id}" onclick="placeBet('triple_${a.id}')" style="width:100% !important;">
           <span class="triple-icon">${a.icon}${a.icon}${a.icon}</span>

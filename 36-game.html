@@ -1564,7 +1564,7 @@ window.addEventListener('storage', (e) => {
   function updateGame36ModeBtn() {
       const btn = document.getElementById('btnToggle36Mode');
       if (!btn) return;
-       const u = (typeof currentuser !== 'undefined' && currentuser) || new URLSearchParams(location.search).get('u') || localStorage.getItem('krock_active_user') || '';
+            const u = (typeof currentuser !== 'undefined' && currentuser ? (currentuser.name || currentuser.username || currentuser) : '') || new URLSearchParams(location.search).get('u') || localStorage.getItem('krock_active_user') || '';
       if (u !== 'admin') {
         btn.style.display = 'none';
         return;

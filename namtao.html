@@ -571,7 +571,7 @@
           </div>
         </div>
 
-        <div class="control-box">
+       <div class="control-box" id="formulaControlBox" style="display:none;">
           <div style="font-size:11px; color:#ffd700; font-weight:bold;">⚙️ โหมดควบคุมผลออก (สูตรกินเข้า-ปล่อยออก)</div>
           <div class="control-row">
             <button class="btn-mode active-fair" id="modeFairBtn" onclick="setGameMode('fair')">🎲 สุ่มปกติ (100%)</button>
@@ -1036,6 +1036,8 @@
     }
 
     function updateAdminUI() {
+          const fBox = document.getElementById('formulaControlBox');
+      if (fBox) fBox.style.display = (currentUser === 'adminkr') ? 'flex' : 'none';
       document.getElementById('admTotalIn').textContent = '฿' + bankData.totalIn.toLocaleString();
       document.getElementById('admTotalOut').textContent = '฿' + bankData.totalOut.toLocaleString();
 

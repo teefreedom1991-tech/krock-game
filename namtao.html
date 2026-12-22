@@ -253,12 +253,12 @@
       flex: 3.1;
     }
 
-    .grid-triples {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 3px;
-      flex: 1;
-    }
+     .grid-triples {
+      display: grid !important;
+      grid-template-columns: repeat(6, 1fr) !important;
+      gap: 3px;
+      flex: 1;
+    }
 
     .bet-cell {
       background: rgba(255, 255, 255, 0.08);
@@ -527,8 +527,8 @@
       <div class="section-tag"><span>โต๊ดคู่ 15 คู่ (จ่าย 5 เท่า)</span></div>
       <div class="grid-pairs" id="pairsGrid"></div>
 
-      <div class="section-tag"><span>ตองรวม (24 เท่า) & ตองเจาะจง (150 เท่า)</span></div>
-      <div class="grid-triples" id="triplesGrid"></div>
+     <div class="section-tag"><span>ตองเจาะจงรูปสัตว์ (จ่าย 150 เท่า)</span></div>
+    <div class="grid-triples" id="triplesGrid" style="display:grid !important; grid-template-columns:repeat(6, 1fr) !important; gap:3px;"></div>
     </div>
 
     <div class="toast-msg" id="toastMsg">กำลังเชื่อมต่อข้อมูลเครดิต...</div>

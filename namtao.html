@@ -782,6 +782,8 @@
 
     function placeBet(key) {
       if (isRolling) return;
+         const inpAmt = document.getElementById('betAmtInput');
+      if (inpAmt) currentchip = Math.max(1, parseInt(inpAmt.value) || 1000);
       if (userBal < currentChip) {
         showToast('⚠️ เครดิตไม่พอ กรุณาลดชิปหรือเติมเครดิตที่หน้าหลัก');
         return;

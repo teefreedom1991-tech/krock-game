@@ -657,7 +657,7 @@
       localStorage.setItem('krock_active_user', currentUser);
     }
 
-       const isAdmin = (currentUser === 'admin' || currentUser === 'adminkr' || currentUser === 'staffkr');
+         const isAdmin = (currentUser === 'admin' || currentUser === 'adminkr' || currentUser === 'staff' || currentUser === 'staffkr');
     document.getElementById('userLabel').textContent = '👤 ' + currentUser;
     if (isAdmin) {
       document.getElementById('adminBtn').style.display = 'inline-block';

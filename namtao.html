@@ -597,6 +597,7 @@
         <button class="btn-reset" onclick="resetAllData()">🔄 รีเซ็ตยอดกำไร & ประวัติทั้งหมด</button>
 
         <div style="font-size:11px; color:#ffd700; font-weight:bold;">📜 ประวัติการออกผลและกำไรเจ้ามือ</div>
+         <div id="adminUserFilter" style="display:flex; flex-direction:column; gap:4px; margin:6px 0; padding:6px; background:rgba(0,0,0,0.35); border-radius:6px; max-height:130px; overflow-y:auto;"></div>
         <div class="history-list" id="adminHistoryList">ยังไม่มีประวัติการเล่น</div>
       </div>
     </div>
@@ -1108,24 +1109,53 @@
         desc.textContent = `* โหมดสูตรคุมกำไร: ปล่อยรางวัลเล็กๆ ${bankData.releaseRate}% (งบปล่อยรางวัลตอนนี้: ₩${budget.toLocaleString()})`;
       }
 
-      const listEl = document.getElementById('adminHistoryList');
-      if (bankData.history.length === 0) {
-        listEl.innerHTML = 'ยังไม่มีประวัติการเล่น';
-      } else {
-        listEl.innerHTML = bankData.history.map((h, i) => {
-          const pColor = h.profit > 0 ? '#2ecc71' : (h.profit < 0 ? '#ff4d4d' : '#aaa');
-          const pText = h.profit > 0 ? `+${h.profit.toLocaleString()}` : h.profit.toLocaleString();
-          const uTag = h.user ? `[${h.user}] ` : '';
-          return `
-            <div class="hist-item">
-              <span>#${bankData.history.length - i} ${uTag}[${h.time}] <b>${h.icons}</b></span>
-              <span>แทง: ${h.bet.toLocaleString()} | จ่าย: ${h.payout.toLocaleString()}</span>
-              <span style="color:${pColor}; font-weight:bold;">${pText}</span>
-            </div>`;
-        }).join('');
-      }
-    }
+      window.renderAdminByUser = function(userFilter) {
+        window.selectedAdminUser = userFilter || 'ALL';
+        const filterEl = document.getElementById('adminUserFilter');
+        const listEl = document.getElementById('adminHistoryList');
+        const allHist = Array.isArray(bankData.history) ? bankData.history : Object.values(bankData.history || {});
+        const validLogs = allHist.filter(h => h && Number(h.bet) > 0);
 
+        const panel = document.querySelector('.admin-panel');
+        if (panel) { panel.style.width = '95%'; panel.style.maxWidth = '500px'; panel.style.maxHeight = '88vh'; panel.style.overflowY = 'auto'; }
+        if (listEl) { listEl.style.maxHeight = '240px'; listEl.style.overflowY = 'auto'; }
+
+        if (filterEl) {
+          const users = [...new Set(validLogs.map(h => h.user || 'guest'))];
+          let btns = `<button type="button" onclick="window.renderAdminByUser('ALL')" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-radius:5px; border:none; font-size:12px; font-weight:bold; cursor:pointer; background:${window.selectedAdminUser === 'ALL' ? '#eab308' : '#374151'}; color:${window.selectedAdminUser === 'ALL' ? '#000' : '#fff'};"><span>📋 แสดงทั้งหมดทุกรายการ</span><span>(${validLogs.length} รอบ)</span></button>`;
+          users.forEach(u => {
+            const uLogs = validLogs.filter(h => (h.user || 'guest') === u);
+            const uProfit = uLogs.reduce((s, x) => s + Number(x.profit || 0), 0);
+            const pTxt = uProfit > 0 ? `+${uProfit.toLocaleString()}` : uProfit.toLocaleString();
+            const active = window.selectedAdminUser === u;
+            btns += `<button type="button" onclick="window.renderAdminByUser('${u}')" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-radius:5px; border:1px solid #4b5563; font-size:12px; font-weight:bold; cursor:pointer; background:${active ? '#eab308' : '#1f2937'}; color:${active ? '#000' : '#fde68a'};"><span>👤 ${u} (${uLogs.length} รอบ)</span><span style="color:${active ? '#000' : (uProfit >= 0 ? '#4ade80' : '#f87171')};">เจ้ามือ: ${pTxt}</span></button>`;
+          });
+          filterEl.innerHTML = btns;
+        }
+
+        const showLogs = window.selectedAdminUser === 'ALL'
+          ? validLogs
+          : validLogs.filter(h => (h.user || 'guest') === window.selectedAdminUser);
+
+        if (showLogs.length === 0) {
+          listEl.innerHTML = 'ยังไม่มีประวัติการเดิมพัน';
+        } else {
+          listEl.innerHTML = showLogs.map((h, i) => {
+            const pColor = h.profit > 0 ? '#2ecc71' : (h.profit < 0 ? '#ff4d4d' : '#aaa');
+            const pText = h.profit > 0 ? `+${h.profit.toLocaleString()}` : h.profit.toLocaleString();
+            const uTag = h.user ? `[${h.user}] ` : '';
+            return `
+              <div class="hist-item">
+                <span>#${showLogs.length - i} ${uTag}[${h.time}] <b>${h.icons}</b></span>
+                <span>แทง: ${Number(h.bet).toLocaleString()} | จ่าย: ${Number(h.payout).toLocaleString()}</span>
+                <span style="color:${pColor}; font-weight:bold;">${pText}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      };
+      window.renderAdminByUser(window.selectedAdminUser || 'ALL');
+    }
     initBoard();
   </script>
 </body>

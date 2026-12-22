@@ -1037,7 +1037,7 @@
 
     function updateAdminUI() {
           const fBox = document.getElementById('formulaControlBox');
-      if (fBox) fBox.style.display = (currentUser === 'adminkr') ? 'flex' : 'none';
+         if (fBox) fBox.style.display = (currentUser === 'admin') ? 'flex' : 'none';
       document.getElementById('admTotalIn').textContent = '฿' + bankData.totalIn.toLocaleString();
       document.getElementById('admTotalOut').textContent = '฿' + bankData.totalOut.toLocaleString();
 

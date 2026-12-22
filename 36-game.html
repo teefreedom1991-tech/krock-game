@@ -376,6 +376,7 @@ async function openHiloProfitModal(){
           <div class="panel-title"><span>🎛️ แผงควบคุมการออกรางวัลกลาง (งวดที่ #<span id="adminRoundNum">1</span>)</span></div>
           <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
             <button id="toggleBetBtn" class="btn btn-outline" onclick="toggleBettingStatus()">🔒 ปิดรับแทงชั่วคราว</button>
+            <button id="btnToggle36Mode" type="button" onclick="toggleGame36Mode()" style="display:none; padding:6px 12px; border-radius:8px; border:1px solid #10b981; background:#065f46; color:#fde68a; font-size:12px; font-weight:bold; cursor:pointer;">🔴 โหมด: คุมกำไรตามสูตร</button>
           </div>
           <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
             <input type="text" id="adminCustomRoundInput" class="form-control" placeholder="เลขงวดใหม่ เช่น 1 หรือ 10/12" style="width:160px; padding:6px 10px; font-size:0.85rem;">

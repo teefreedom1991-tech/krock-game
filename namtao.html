@@ -1016,12 +1016,6 @@
         }
       });
 
-      const miniHist = document.getElementById('miniHist');
-     const histArr = Array.isArray(bankData.history) ? bankData.history : Object.values(bankData.history || {});
-      const recent = histArr.slice(0, 4);
-      miniHist.innerHTML = 'ล่าสุด: ' + (recent.length
-        ? recent.map(h => `<span class="hist-pill">${h.icons}</span>`).join('')
-        : '-');
       updateAdminUI();
           const uHistBox = document.getElementById('userBetHistoryBox');
       if (uHistBox && bankData && bankData.history) {

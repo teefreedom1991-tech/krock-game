@@ -791,8 +791,9 @@
       if (isRolling) return;
          const inpAmt = document.getElementById('betAmtInput');
        if (inpAmt) currentChip = Math.max(1, parseInt(inpAmt.value) || 1000);
-        if (key.startsWith('pair_') && !bets[key]) {
-        const pairCount = Object.keys(bets).filter(k => k.startsWith('pair_') && bets[k] > 0).length;
+          const isPair = key.includes('-') || key.startsWith('pair') || key.startsWith('p_');
+      if (isPair && !currentBets[key]) {
+        const pairCount = Object.keys(currentBets).filter(k => (k.includes('-') || k.startsWith('pair') || k.startsWith('p_')) && currentBets[k] > 0).length;
         if (pairCount >= 7) return showToast('⚠️ โต๊ดคู่แทงได้สูงสุด 7 คู่ต่อรอบครับ');
       }
       if (userBal < currentChip) {

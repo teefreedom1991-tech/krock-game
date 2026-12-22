@@ -1561,33 +1561,42 @@ window.addEventListener('storage', (e) => {
   }
 });
   // ฟังก์ชันสลับโหมดออกรางวัล 36 ตัว (คุมกำไรตามสูตร <-> สุ่มอิสระ 100%)
-function updateGame36ModeBtn() {
-  const state = loadState();
-  const btn = document.getElementById('btnToggle36Mode');
-  if (!btn) return;
-  if (state.game36Mode === 'random') {
-    btn.textContent = '🎲 โหมด: สุ่มอิสระ 100%';
-    btn.style.background = '#991b1b';
-    btn.style.borderColor = '#f87171';
-    btn.style.color = '#ffffff';
-  } else {
-    btn.textContent = '🛡️ โหมด: คุมกำไรตามสูตร';
-    btn.style.background = '#065f46';
-    btn.style.borderColor = '#10b981';
-    btn.style.color = '#fde68a';
-  }
-}
+  function updateGame36ModeBtn() {
+      const btn = document.getElementById('btnToggle36Mode');
+      if (!btn) return;
+      const u = new URLSearchParams(location.search).get('u') || localStorage.getItem('krock_active_user') || '';
+      if (u !== 'admin') {
+        btn.style.display = 'none';
+        return;
+      }
+      btn.style.display = 'inline-block';
+      const state = loadState();
+      if (state.game36Mode === 'random') {
+        btn.textContent = '🟢 โหมด: สุ่มอิสระ 100%';
+        btn.style.background = '#991b1b';
+        btn.style.borderColor = '#f87171';
+        btn.style.color = '#ffffff';
+      } else {
+        btn.textContent = '🔴 โหมด: คุมกำไรตามสูตร';
+        btn.style.background = '#065f46';
+        btn.style.borderColor = '#10b981';
+        btn.style.color = '#fde68a';
+      }
+    }
 
-window.toggleGame36Mode = function() {
-  const state = loadState();
-  state.game36Mode = (state.game36Mode === 'random') ? 'formula' : 'random';
-  saveState(state);
-  updateGame36ModeBtn();
-  if (typeof showToast === 'function') {
-    showToast(state.game36Mode === 'random' ? '🎲 เปลี่ยนเป็น: โหมดสุ่มอิสระ 100% (ไม่ล็อกผล)' : '🛡️ เปลี่ยนเป็น: โหมดคุมกำไรตามสูตร');
-  }
-};
-
+    window.toggleGame36Mode = async function() {
+      const state = loadState();
+      state.game36Mode = (state.game36Mode === 'random') ? 'formula' : 'random';
+      saveState(state);
+      updateGame36ModeBtn();
+      try {
+        const murl = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
+        await fetch(murl + '/settings_vip2/g36_mode.json', { method: 'PUT', body: JSON.stringify(state.game36Mode) });
+      } catch (e) {}
+      if (typeof showToast === 'function') {
+        showToast(state.game36Mode === 'random' ? '🟢 เปลี่ยนเป็น: โหมดสุ่มอิสระ 100% (ไม่ล็อกผล)' : '🔴 เปลี่ยนเป็น: โหมดคุมกำไรตามสูตร');
+      }
+    };
 // ซิงค์สถานะปุ่มโหมดอัตโนมัติทุก 2 วินาที
   setInterval(async () => {
   try {

@@ -1117,8 +1117,9 @@
         const validLogs = allHist.filter(h => h && Number(h.bet) > 0);
 
         const panel = document.querySelector('.admin-panel');
-        if (panel) { panel.style.width = '95%'; panel.style.maxWidth = '500px'; panel.style.maxHeight = '88vh'; panel.style.overflowY = 'auto'; }
-        if (listEl) { listEl.style.maxHeight = '240px'; listEl.style.overflowY = 'auto'; }
+       const oldScroll = listEl ? listEl.scrollTop : 0;
+        if (panel) { panel.style.width = '95%'; panel.style.maxWidth = '500px'; panel.style.height = '85vh'; panel.style.maxHeight = '85vh'; panel.style.overflowY = 'auto'; }
+        if (listEl) { listEl.style.height = '240px'; listEl.style.minHeight = '240px'; listEl.style.maxHeight = '240px'; listEl.style.overflowY = 'auto'; }
 
         if (filterEl) {
           const users = [...new Set(validLogs.map(h => h.user || 'guest'))];
@@ -1152,6 +1153,7 @@
               </div>
             `;
           }).join('');
+           listEl.scrollTop = oldScroll;
         }
       };
       window.renderAdminByUser(window.selectedAdminUser || 'ALL');

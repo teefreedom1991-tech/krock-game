@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>น้ำเต้าปูปลา - ระบบกระดานและหลังบ้านเจ้ามือ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+      background: #06140c;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100dvh;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 410px;
+      height: 100dvh;
+      background: radial-gradient(circle at top, #144d2e 0%, #0a2918 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 6px 8px;
+      border-left: 1px solid #1e6b40;
+      border-right: 1px solid #1e6b40;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-screen {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, #155231 0%, #071d11 100%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 2px solid #d4af37;
+      border-radius: 14px;
+      padding: 20px 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+
+    .login-logo { text-align: center; font-size: 36px; margin-bottom: 4px; }
+    .login-title { text-align: center; font-size: 18px; font-weight: bold; color: #ffd700; margin-bottom: 4px; }
+    .login-sub { text-align: center; font-size: 11px; color: #a3d9b8; margin-bottom: 14px; }
+
+    .input-group { margin-bottom: 10px; }
+    .input-group label { display: block; font-size: 11px; color: #d4af37; margin-bottom: 4px; }
+    .input-group input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #2e8555;
+      background: #0d2b1b;
+      color: #fff;
+      font-size: 14px;
+      user-select: text;
+    }
+    .input-group input:focus { outline: none; border-color: #ffd700; }
+
+    .btn-login {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(180deg, #ffd700 0%, #c59b08 100%);
+      color: #1a1200;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .login-err { color: #ff6b6b; font-size: 11px; text-align: center; margin-top: 8px; min-height: 16px; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid #d4af37;
+      border-radius: 8px;
+      padding: 4px 7px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+      gap: 4px;
+    }
+
+    .stat-box { display: flex; flex-direction: column; }
+    .stat-label { font-size: 9px; color: #a3d9b8; }
+    .stat-val { font-size: 13px; font-weight: bold; color: #ffd700; }
+
+    .top-btns { display: flex; gap: 4px; align-items: center; }
+
+    .admin-btn {
+      background: linear-gradient(180deg, #ffd700 0%, #c59b08 100%);
+      color: #1a1200;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+    }
+
+    .logout-btn {
+      background: #2c3e35;
+      color: #fff;
+      border: 1px solid #4e6e5d;
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .dice-zone {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid #267347;
+      border-radius: 8px;
+      padding: 5px 8px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    .dice-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .dice-group { display: flex; gap: 6px; }
+
+    .die {
+      width: 44px;
+      height: 44px;
+      background: #fffdf5;
+      border: 2px solid #d4af37;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -2px 4px rgba(0,0,0,0.2);
+    }
+
+    .die.shaking { animation: shake 0.15s infinite; }
+
+    @keyframes shake {
+      0% { transform: rotate(0deg) scale(1.05); }
+      25% { transform: rotate(-10deg) scale(1.05); }
+      75% { transform: rotate(10deg) scale(1.05); }
+      100% { transform: rotate(0deg) scale(1.05); }
+    }
+
+    .die-icon { font-size: 20px; line-height: 1; }
+    .die-name { font-size: 9px; color: #222; font-weight: bold; margin-top: 1px; }
+
+    .action-btns { display: flex; gap: 4px; }
+
+    .btn-roll {
+      background: linear-gradient(180deg, #ff4d4d 0%, #b30000 100%);
+      color: #fff;
+      border: 1px solid #ff9999;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-roll:disabled { opacity: 0.5; }
+
+    .btn-clear {
+      background: #2c3e35;
+      color: #ddd;
+      border: 1px solid #4e6e5d;
+      border-radius: 7px;
+      padding: 8px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .chip-history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(255,255,255,0.15);
+    }
+
+    .chips { display: flex; gap: 3px; }
+
+    .chip {
+      padding: 2px 6px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: bold;
+      border: 1px solid #888;
+      background: #1b3b2b;
+      color: #fff;
+      cursor: pointer;
+    }
+    .chip.active { background: #ffd700; color: #000; border-color: #fff; }
+
+    .mini-hist { display: flex; align-items: center; gap: 2px; font-size: 10px; color: #a3d9b8; }
+    .hist-pill { background: rgba(0,0,0,0.5); padding: 1px 3px; border-radius: 4px; font-size: 10px; }
+
+    .board-container { flex: 1; display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+    .section-tag { font-size: 10px; color: #ffd700; display: flex; justify-content: space-between; padding: 0 2px; }
+
+    .grid-singles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; flex: 1.15; }
+    .grid-pairs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; flex: 3.1; }
+    .grid-triples { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; flex: 1; }
+
+    .bet-cell {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid #2e8555;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      padding: 1px;
+    }
+    .bet-cell:active { background: rgba(255, 215, 0, 0.25); }
+    .bet-cell.has-bet { background: rgba(212, 175, 55, 0.22); border-color: #ffd700; }
+    .bet-cell.win-flash {
+      background: rgba(46, 204, 113, 0.55) !important;
+      border-color: #fff !important;
+      box-shadow: 0 0 8px #2ecc71;
+    }
+
+    .cell-icon { font-size: 16px; line-height: 1.1; }
+    .pair-icon { font-size: 13px; line-height: 1.1; }
+    .triple-icon { font-size: 11px; line-height: 1.1; }
+    .cell-title { font-size: 9px; color: #e0f2e9; white-space: nowrap; }
+
+    .bet-badge {
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 9px;
+      font-weight: bold;
+      padding: 0 4px;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    }
+
+    .toast-msg {
+      text-align: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: #ffd700;
+      background: rgba(0,0,0,0.5);
+      border-radius: 5px;
+      padding: 3px;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 150;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .admin-panel {
+      width: 100%;
+      height: 94dvh;
+      background: #102a1c;
+      border: 2px solid #ffd700;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #2e6b48;
+      padding-bottom: 5px;
+      flex-shrink: 0;
+    }
+    .admin-header h3 { font-size: 14px; color: #ffd700; }
+
+    .close-btn {
+      background: #ff4d4d;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .admin-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex-shrink: 0; }
+    .tab-btn {
+      padding: 6px 4px;
+      border-radius: 6px;
+      border: 1px solid #2e6b48;
+      background: #0b2115;
+      color: #a3d9b8;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #ffd700; color: #000; border-color: #fff; }
+
+    .tab-content { display: none; flex: 1; flex-direction: column; gap: 7px; overflow-y: auto; min-height: 0; }
+    .tab-content.active { display: flex; }
+
+    .profit-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .p-card {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid #2c6e49;
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .p-card .lbl { font-size: 10px; color: #a3d9b8; }
+    .p-card .val { font-size: 13px; font-weight: bold; margin-top: 2px; }
+    .val.plus { color: #2ecc71; }
+    .val.minus { color: #ff4d4d; }
+
+    .control-box {
+      background: rgba(255, 215, 0, 0.08);
+      border: 1px solid #d4af37;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .control-row { display: flex; gap: 5px; }
+
+    .btn-mode {
+      flex: 1;
+      padding: 7px 4px;
+      border-radius: 6px;
+      border: 1px solid #555;
+      background: #1d3b2b;
+      color: #ccc;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-mode.active-fair { background: #2980b9; color: #fff; border-color: #7fb3d5; }
+    .btn-mode.active-profit { background: #27ae60; color: #fff; border-color: #82e0aa; }
+
+    .btn-reset {
+      width: 100%;
+      background: #c0392b;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .create-user-form {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid #2e8555;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-row { display: flex; gap: 5px; }
+    .form-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #3c8c5e;
+      background: #081c11;
+      color: #fff;
+      font-size: 12px;
+      user-select: text;
+    }
+
+    .btn-create {
+      background: #27ae60;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .user-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .user-card {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid #2c6e49;
+      border-radius: 7px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .user-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .user-card-actions { display: flex; gap: 4px; }
+    .user-card-actions input {
+      width: 75px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      border: 1px solid #555;
+      background: #0b2115;
+      color: #ffd700;
+      font-size: 11px;
+      user-select: text;
+    }
+
+    .btn-sm { padding: 4px 7px; border: none; border-radius: 5px; font-size: 10px; font-weight: bold; cursor: pointer; color: #fff; }
+    .btn-add { background: #27ae60; }
+    .btn-sub { background: #e67e22; }
+    .btn-del { background: #c0392b; margin-left: auto; }
+
+    .link-box {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid #d4af37;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .link-url {
+      background: #06140c;
+      border: 1px solid #2e8555;
+      padding: 6px;
+      border-radius: 5px;
+      color: #7fb3d5;
+      word-break: break-all;
+      font-size: 10px;
+      user-select: text;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.35);
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 11px;
+    }
+    .hist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <div class="login-screen" id="loginScreen">
+      <div class="login-card">
+        <div class="login-logo">🍐🦀🐟</div>
+        <div class="login-title">น้ำเต้าปูปลาออนไลน์</div>
+        <div class="login-sub">กรุณากรอกยูสเซอร์และรหัสผ่านเพื่อเข้าเล่น</div>
+
+        <div class="input-group">
+          <label>ชื่อผู้ใช้ (Username)</label>
+          <input type="text" id="loginUser" placeholder="กรอกชื่อผู้ใช้..." autocomplete="off" />
+        </div>
+
+        <div class="input-group">
+          <label>รหัสผ่าน (Password)</label>
+          <input type="password" id="loginPass" placeholder="กรอกรหัสผ่าน..." />
+        </div>
+
+        <button class="btn-login" onclick="handleLogin()">เข้าสู่ระบบ</button>
+        <div class="login-err" id="loginErr"></div>
+      </div>
+    </div>
+
+    <div class="top-bar">
+      <div class="stat-box">
+        <span class="stat-label">ผู้ใช้: <b id="navUser" style="color:#fff;">-</b></span>
+        <span class="stat-val" id="balanceDisplay">0</span>
+      </div>
+      <div class="stat-box" style="text-align:center;">
+        <span class="stat-label">เดิมพันรอบนี้</span>
+        <span class="stat-val" id="totalBetDisplay" style="color:#fff;">0</span>
+      </div>
+      <div class="top-btns">
+        <button class="admin-btn" id="adminOpenBtn" onclick="openAdmin()">👑 เจ้ามือ</button>
+        <button class="logout-btn" onclick="handleLogout()">ออก</button>
+      </div>
+    </div>
+
+    <div class="dice-zone">
+      <div class="dice-row">
+        <div class="dice-group">
+          <div class="die" id="die0"><span class="die-icon">🍐</span><span class="die-name">น้ำเต้า</span></div>
+          <div class="die" id="die1"><span class="die-icon">🦀</span><span class="die-name">ปู</span></div>
+          <div class="die" id="die2"><span class="die-icon">🐟</span><span class="die-name">ปลา</span></div>
+        </div>
+        <div class="action-btns">
+          <button class="btn-clear" onclick="clearBets()">ล้าง</button>
+          <button class="btn-roll" id="rollBtn" onclick="rollDice()">🎲 เขย่า</button>
+        </div>
+      </div>
+
+      <div class="chip-history-row">
+        <div class="chips">
+          <button class="chip active" data-val="10">10</button>
+          <button class="chip" data-val="50">50</button>
+          <button class="chip" data-val="100">100</button>
+          <button class="chip" data-val="500">500</button>
+          <button class="chip" data-val="1000">1K</button>
+        </div>
+        <div class="mini-hist" id="miniHist">ล่าสุด: -</div>
+      </div>
+    </div>
+
+    <div class="board-container">
+      <div class="section-tag"><span>เต็งเดี่ยว (จ่าย 1-3 เท่า)</span><span>แตะเพื่อวางชิป</span></div>
+      <div class="grid-singles" id="singlesGrid"></div>
+
+      <div class="section-tag"><span>โต๊ดคู่ 15 คู่ (จ่าย 5 เท่า)</span></div>
+      <div class="grid-pairs" id="pairsGrid"></div>
+
+      <div class="section-tag"><span>ตองรวม (24 เท่า) & ตองเจาะจง (150 เท่า)</span></div>
+      <div class="grid-triples" id="triplesGrid"></div>
+    </div>
+
+    <div class="toast-msg" id="toastMsg">เลือกชิปแล้วแตะช่องสัตว์ที่ต้องการเดิมพัน</div>
+
+    <div class="modal-overlay" id="adminModal">
+      <div class="admin-panel">
+        <div class="admin-header">
+          <h3>👑 หลังบ้านเจ้ามือ & จัดการสมาชิก</h3>
+          <button class="close-btn" onclick="closeAdmin()">ปิด</button>
+        </div>
+
+        <div class="admin-tabs">
+          <button class="tab-btn active" onclick="switchAdminTab('profit', this)">💰 กำไร & ล็อกผล</button>
+          <button class="tab-btn" onclick="switchAdminTab('users', this)">👤 เปิดยูส/เครดิต</button>
+          <button class="tab-btn" onclick="switchAdminTab('links', this)">🔗 ทางเข้า & ประวัติ</button>
+        </div>
+
+        <div class="tab-content active" id="tab_profit">
+          <div class="profit-cards">
+            <div class="p-card">
+              <div class="lbl">ยอดแทงรวม</div>
+              <div class="val" id="admTotalIn">0</div>
+            </div>
+            <div class="p-card">
+              <div class="lbl">ยอดจ่ายรวม</div>
+              <div class="val" id="admTotalOut">0</div>
+            </div>
+            <div class="p-card">
+              <div class="lbl">กำไรสุทธิเจ้ามือ</div>
+              <div class="val plus" id="admNetProfit">0</div>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div style="font-size:11px; color:#ffd700; font-weight:bold;">⚙️ โหมดควบคุมผลออก (ล็อกกำไรเจ้ามือ)</div>
+            <div class="control-row">
+              <button class="btn-mode active-fair" id="modeFairBtn" onclick="setGameMode('fair')">🎲 สุ่มปกติ (100%)</button>
+              <button class="btn-mode" id="modeProfitBtn" onclick="setGameMode('profit')">💰 หาผลที่เจ้ามือกำไร</button>
+            </div>
+            <div id="modeDesc" style="font-size:10px; color:#a3d9b8;">* โหมดสุ่มปกติ: ออกผลแบบสุ่มอิสระทุกรอบ</div>
+          </div>
+
+          <button class="btn-reset" onclick="resetProfitAndHistory()">🔄 รีเซ็ตยอดกำไร & ประวัติการออกผล</button>
+
+          <div style="font-size:11px; color:#ffd700; font-weight:bold;">📜 ประวัติการออกผลล่าสุด</div>
+          <div class="history-list" id="adminHistoryList">ยังไม่มีประวัติการเล่น</div>
+        </div>
+
+        <div class="tab-content" id="tab_users">
+          <div class="create-user-form">
+            <div style="font-size:11px; color:#ffd700; font-weight:bold;">➕ เปิดยูสเซอร์ใหม่ให้ลูกค้า</div>
+            <div class="form-row">
+              <input type="text" id="newUsername" placeholder="ชื่อยูส (เช่น user01)" />
+              <input type="text" id="newPassword" placeholder="รหัสผ่าน" />
+            </div>
+            <div class="form-row">
+              <input type="number" id="newCredit" placeholder="เครดิตเริ่มต้น (เช่น 1000)" value="1000" />
+              <button class="btn-create" style="flex:1;" onclick="createNewUser()">สร้างยูสเซอร์</button>
+            </div>
+          </div>
+
+          <div style="font-size:11px; color:#ffd700; font-weight:bold;">📋 รายชื่อสมาชิกทั้งหมด (<span id="userCount">0</span>)</div>
+          <div class="user-list" id="adminUserList"></div>
+        </div>
+
+        <div class="tab-content" id="tab_links">
+          <div class="link-box">
+            <div style="color:#ffd700; font-weight:bold;">🔗 ลิงก์ทางเข้าเล่น (ส่งให้ลูกค้า)</div>
+            <div class="link-url" id="playerLinkText">-</div>
+            <button class="btn-create" onclick="copyText('playerLinkText')">คัดลอกลิงก์ลูกค้า</button>
+          </div>
+
+          <div class="link-box">
+            <div style="color:#ffd700; font-weight:bold;">👑 ลิงก์ทางเข้าเจ้ามือ (เฉพาะแอดมิน)</div>
+            <div class="link-url" id="adminLinkText">-</div>
+            <button class="btn-create" style="background:#d4af37; color:#000;" onclick="copyText('adminLinkText')">คัดลอกลิงก์เจ้ามือ</button>
+          </div>
+
+          <div class="create-user-form">
+            <div style="font-size:11px; color:#ffd700; font-weight:bold;">🔑 เปลี่ยนรหัสผ่านแอดมิน (admin / adminkr)</div>
+            <div class="form-row">
+              <input type="text" id="newAdminPass" placeholder="ตั้งรหัสผ่านแอดมินใหม่..." />
+              <button class="btn-create" onclick="changeAdminPass()">บันทึกรหัส</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ANIMALS = [
+      { id: 0, name: 'น้ำเต้า', icon: '🍐' },
+      { id: 1, name: 'ปู',     icon: '🦀' },
+      { id: 2, name: 'ปลา',    icon: '🐟' },
+      { id: 3, name: 'เสือ',   icon: '🐯' },
+      { id: 4, name: 'ไก่',    icon: '🐓' },
+      { id: 5, name: 'กุ้ง',   icon: '🦐' }
+    ];
+
+    const PAIRS = [];
+    for (let i = 0; i < ANIMALS.length; i++) {
+      for (let j = i + 1; j < ANIMALS.length; j++) {
+        PAIRS.push({ key: `pair_${i}_${j}`, a: ANIMALS[i], b: ANIMALS[j] });
+      }
+    }
+
+    let db = JSON.parse(localStorage.getItem('namtao_db_v2')) || {
+      adminPass: '1234',
+      totalIn: 0,
+      totalOut: 0,
+      mode: 'fair',
+      history: [],
+      users: {
+        'admin':   { pass: '1234', balance: 100000, role: 'admin' },
+        'adminkr': { pass: '1234', balance: 100000, role: 'admin' },
+        'demo':    { pass: '1234', balance: 5000,   role: 'player' }
+      }
+    };
+
+    let currentUser = sessionStorage.getItem('namtao_logged_user') || null;
+    let currentChip = 10;
+    let currentBets = {};
+    let isRolling = false;
+
+    function saveDB() { localStorage.setItem('namtao_db_v2', JSON.stringify(db)); }
+
+    function isAdminUser() {
+      if (!currentUser || !db.users[currentUser]) return false;
+      const uUrl = new URLSearchParams(location.search).get('u') || '';
+      return db.users[currentUser].role === 'admin' || currentUser === 'admin' || currentUser === 'adminkr' || uUrl === 'admin' || uUrl === 'adminkr';
+    }
+
+    function checkEntryRoute() {
+      const params = new URLSearchParams(location.search);
+      const uParam = params.get('u');
+      if (uParam && db.users[uParam]) {
+        document.getElementById('loginUser').value = uParam;
+      }
+
+      const baseUrl = location.origin + location.pathname;
+      document.getElementById('playerLinkText').textContent = baseUrl;
+      document.getElementById('adminLinkText').textContent = baseUrl + '?u=admin';
+
+      if (currentUser && db.users[currentUser]) {
+        document.getElementById('loginScreen').style.display = 'none';
+        updateUI();
+      } else {
+        document.getElementById('loginScreen').style.display = 'flex';
+      }
+    }
+
+    function handleLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value.trim();
+      const errEl = document.getElementById('loginErr');
+
+      if (!u || !p) { errEl.textContent = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน'; return; }
+      if (!db.users[u] || db.users[u].pass !== p) { errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'; return; }
+
+      currentUser = u;
+      sessionStorage.setItem('namtao_logged_user', u);
+      errEl.textContent = '';
+      document.getElementById('loginScreen').style.display = 'none';
+      updateUI();
+    }
+
+    function handleLogout() {
+      if (isRolling) return;
+      currentBets = {};
+      currentUser = null;
+      sessionStorage.removeItem('namtao_logged_user');
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    function initBoard() {
+      const singlesGrid = document.getElementById('singlesGrid');
+      singlesGrid.innerHTML = ANIMALS.map(a => `
+        <div class="bet-cell" id="cell_single_${a.id}" onclick="placeBet('single_${a.id}')">
+          <span class="cell-icon">${a.icon}</span>
+          <span class="cell-title">${a.name}</span>
+        </div>`).join('');
+
+      const pairsGrid = document.getElementById('pairsGrid');
+      pairsGrid.innerHTML = PAIRS.map(p => `
+        <div class="bet-cell" id="cell_${p.key}" onclick="placeBet('${p.key}')">
+          <span class="pair-icon">${p.a.icon}${p.b.icon}</span>
+          <span class="cell-title">${p.a.name}-${p.b.name}</span>
+        </div>`).join('');
+
+      const triplesGrid = document.getElementById('triplesGrid');
+      let tripleHTML = `
+        <div class="bet-cell" id="cell_triple_any" onclick="placeBet('triple_any')" style="border-color:#ffd700;">
+          <span class="triple-icon">🎲🎲🎲</span>
+          <span class="cell-title">ตองรวม</span>
+        </div>`;
+      tripleHTML += ANIMALS.map(a => `
+        <div class="bet-cell" id="cell_triple_${a.id}" onclick="placeBet('triple_${a.id}')">
+          <span class="triple-icon">${a.icon}${a.icon}${a.icon}</span>
+          <span class="cell-title">ตอง${a.name}</span>
+        </div>`).join('');
+      triplesGrid.innerHTML = tripleHTML;
+
+      document.querySelectorAll('.chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          ch.classList.add('active');
+          currentChip = parseInt(ch.dataset.val);
+        });
+      });
+
+      checkEntryRoute();
+    }
+
+    function placeBet(key) {
+      if (isRolling || !currentUser) return;
+      const userObj = db.users[currentUser];
+      if (userObj.balance < currentChip) {
+        showToast('⚠️ เครดิตไม่พอ กรุณาติดต่อแอดมินเติมเครดิต');
+        return;
+      }
+      userObj.balance -= currentChip;
+      currentBets[key] = (currentBets[key] || 0) + currentChip;
+      saveDB();
+      updateUI();
+    }
+
+    function clearBets() {
+      if (isRolling || !currentUser) return;
+      let refund = Object.values(currentBets).reduce((a, b) => a + b, 0);
+      db.users[currentUser].balance += refund;
+      currentBets = {};
+      clearHighlights();
+      saveDB();
+      updateUI();
+      showToast('คืนยอดเดิมพันเรียบร้อยแล้ว');
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll('.bet-cell').forEach(el => el.classList.remove('win-flash'));
+    }
+
+    function calculatePayout(dice, bets) {
+      let totalReturn = 0;
+      let winningKeys = [];
+
+      for (const [key, amount] of Object.entries(bets)) {
+        if (amount <= 0) continue;
+
+        if (key.startsWith('single_')) {
+          const id = parseInt(key.split('_')[1]);
+          const count = dice.filter(d => d === id).length;
+          if (count > 0) {
+            totalReturn += amount + (amount * count);
+            winningKeys.push(key);
+          }
+        } else if (key.startsWith('pair_')) {
+          const parts = key.split('_');
+          const a = parseInt(parts[1]), b = parseInt(parts[2]);
+          if (dice.includes(a) && dice.includes(b)) {
+            totalReturn += amount + (amount * 5);
+            winningKeys.push(key);
+          }
+        } else if (key === 'triple_any') {
+          if (dice[0] === dice[1] && dice[1] === dice[2]) {
+            totalReturn += amount + (amount * 24);
+            winningKeys.push(key);
+          }
+        } else if (key.startsWith('triple_')) {
+          const id = parseInt(key.split('_')[1]);
+          if (dice[0] === id && dice[1] === id && dice[2] === id) {
+            totalReturn += amount + (amount * 150);
+            winningKeys.push(key);
+          }
+        }
+      }
+      return { totalReturn, winningKeys };
+    }
+
+    function determineDiceOutcome(totalBet) {
+      if (totalBet === 0 || db.mode === 'fair') {
+        return [
+          Math.floor(Math.random() * 6),
+          Math.floor(Math.random() * 6),
+          Math.floor(Math.random() * 6)
+        ];
+      }
+
+      let outcomes = [];
+      for (let i = 0; i < 6; i++) {
+        for (let j = 0; j < 6; j++) {
+          for (let k = 0; k < 6; k++) {
+            const dice = [i, j, k];
+            const { totalReturn } = calculatePayout(dice, currentBets);
+            const houseProfit = totalBet - totalReturn;
+            outcomes.push({ dice, houseProfit });
+          }
+        }
+      }
+
+      outcomes.sort((a, b) => b.houseProfit - a.houseProfit);
+      const profitable = outcomes.filter(o => o.houseProfit > 0);
+      const pool = profitable.length > 0 ? profitable.slice(0, 15) : outcomes.slice(0, 6);
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      return chosen.dice;
+    }
+
+    function rollDice() {
+      if (isRolling || !currentUser) return;
+      const totalBet = Object.values(currentBets).reduce((a, b) => a + b, 0);
+
+      isRolling = true;
+      clearHighlights();
+      document.getElementById('rollBtn').disabled = true;
+
+      const dieEls = [document.getElementById('die0'), document.getElementById('die1'), document.getElementById('die2')];
+      dieEls.forEach(d => d.classList.add('shaking'));
+
+      const animInterval = setInterval(() => {
+        dieEls.forEach(el => {
+          const r = ANIMALS[Math.floor(Math.random() * 6)];
+          el.innerHTML = `<span class="die-icon">${r.icon}</span><span class="die-name">${r.name}</span>`;
+        });
+      }, 80);
+
+      setTimeout(() => {
+        clearInterval(animInterval);
+        dieEls.forEach(d => d.classList.remove('shaking'));
+
+        const finalDice = determineDiceOutcome(totalBet);
+        finalDice.forEach((id, idx) => {
+          const a = ANIMALS[id];
+          dieEls[idx].innerHTML = `<span class="die-icon">${a.icon}</span><span class="die-name">${a.name}</span>`;
+        });
+
+        const { totalReturn, winningKeys } = calculatePayout(finalDice, currentBets);
+        winningKeys.forEach(k => {
+          const cell = document.getElementById(`cell_${k}`);
+          if (cell) cell.classList.add('win-flash');
+        });
+
+        db.users[currentUser].balance += totalReturn;
+
+        if (totalBet > 0) {
+          const roundHouseProfit = totalBet - totalReturn;
+          db.totalIn += totalBet;
+          db.totalOut += totalReturn;
+          db.history.unshift({
+            time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            user: currentUser,
+            icons: finalDice.map(id => ANIMALS[id].icon).join(''),
+            bet: totalBet,
+            payout: totalReturn,
+            profit: roundHouseProfit
+          });
+          if (db.history.length > 60) db.history.pop();
+        } else {
+          db.history.unshift({
+            time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            user: currentUser,
+            icons: finalDice.map(id => ANIMALS[id].icon).join(''),
+            bet: 0,
+            payout: 0,
+            profit: 0
+          });
+        }
+
+        if (totalBet === 0) {
+          showToast(`ผลออก: ${finalDice.map(id => ANIMALS[id].name).join(' - ')}`);
+        } else if (totalReturn > 0) {
+          showToast(`🎉 ยินดีด้วย! ถูกรางวัลรับเงินรวม ${totalReturn.toLocaleString()} บาท`);
+        } else {
+          showToast(`เสียใจด้วย รอบนี้ไม่ถูกรางวัล`);
+        }
+
+        currentBets = {};
+        isRolling = false;
+        document.getElementById('rollBtn').disabled = false;
+        saveDB();
+        updateUI();
+      }, 900);
+    }
+
+    function showToast(msg) { document.getElementById('toastMsg').textContent = msg; }
+
+    function updateUI() {
+      if (!currentUser || !db.users[currentUser]) return;
+      document.getElementById('navUser').textContent = currentUser;
+      document.getElementById('balanceDisplay').textContent = db.users[currentUser].balance.toLocaleString();
+
+      const totalBet = Object.values(currentBets).reduce((a, b) => a + b, 0);
+      document.getElementById('totalBetDisplay').textContent = totalBet.toLocaleString();
+
+      document.getElementById('adminOpenBtn').style.display = isAdminUser() ? 'inline-block' : 'none';
+
+      document.querySelectorAll('.bet-cell').forEach(cell => {
+        const key = cell.id.replace('cell_', '');
+        const amt = currentBets[key] || 0;
+        const oldBadge = cell.querySelector('.bet-badge');
+        if (oldBadge) oldBadge.remove();
+
+        if (amt > 0) {
+          cell.classList.add('has-bet');
+          const badge = document.createElement('span');
+          badge.className = 'bet-badge';
+          badge.textContent = amt >= 1000 ? (amt / 1000) + 'k' : amt;
+          cell.appendChild(badge);
+        } else {
+          cell.classList.remove('has-bet');
+        }
+      });
+
+      const miniHist = document.getElementById('miniHist');
+      const recent = db.history.slice(0, 4);
+      miniHist.innerHTML = 'ล่าสุด:' + (recent.length
+        ? recent.map(h => `<span class="hist-pill">${h.icons}</span>`).join('')
+        : '-');
+
+      if (isAdminUser()) updateAdminUI();
+    }
+
+    function openAdmin() {
+      if (!isAdminUser()) return;
+      updateAdminUI();
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    function closeAdmin() { document.getElementById('adminModal').classList.remove('open'); }
+
+    function switchAdminTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('tab_' + tabName).classList.add('active');
+      updateAdminUI();
+    }
+
+    function setGameMode(mode) { db.mode = mode; saveDB(); updateAdminUI(); }
+
+    function resetProfitAndHistory() {
+      if (!confirm('ยืนยันรีเซ็ตยอดกำไรเจ้ามือและประวัติการออกผลทั้งหมด?')) return;
+      db.totalIn = 0;
+      db.totalOut = 0;
+      db.history = [];
+      saveDB();
+      updateUI();
+      showToast('รีเซ็ตยอดกำไรและประวัติเรียบร้อยแล้ว');
+    }
+
+    function createNewUser() {
+      const u = document.getElementById('newUsername').value.trim();
+      const p = document.getElementById('newPassword').value.trim();
+      const c = parseInt(document.getElementById('newCredit').value) || 0;
+
+      if (!u || !p) { alert('กรุณากรอกชื่อยูสเซอร์และรหัสผ่าน'); return; }
+      if (db.users[u]) { alert('ชื่อยูสเซอร์นี้มีอยู่ในระบบแล้ว กรุณาใช้ชื่ออื่น'); return; }
+
+      db.users[u] = { pass: p, balance: c, role: 'player' };
+      document.getElementById('newUsername').value = '';
+      document.getElementById('newPassword').value = '';
+      saveDB();
+      updateAdminUI();
+      alert(`เปิดยูสเซอร์ "${u}" สำเร็จ!`);
+    }
+
+    function adjustUserCredit(username, isAdd) {
+      const inputEl = document.getElementById('amt_' + username);
+      const val = parseInt(inputEl.value) || 0;
+      if (val <= 0) { alert('กรุณาระบุจำนวนเครดิตที่มากกว่า 0'); return; }
+      if (isAdd) {
+        db.users[username].balance += val;
+      } else {
+        db.users[username].balance = Math.max(0, db.users[username].balance - val);
+      }
+      inputEl.value = '';
+      saveDB();
+      updateUI();
+    }
+
+    function deleteUser(username) {
+      if (username === 'admin' || username === 'adminkr') { alert('ไม่สามารถลบไอดีแอดมินหลักได้'); return; }
+      if (!confirm(`ยืนยันการลบยูสเซอร์ "${username}" ออกจากระบบ?`)) return;
+      delete db.users[username];
+      saveDB();
+      updateAdminUI();
+    }
+
+    function changeAdminPass() {
+      const newP = document.getElementById('newAdminPass').value.trim();
+      if (!newP) { alert('กรุณากรอกรหัสผ่านใหม่'); return; }
+      db.adminPass = newP;
+      if (db.users['admin']) db.users['admin'].pass = newP;
+      if (db.users['adminkr']) db.users['adminkr'].pass = newP;
+      document.getElementById('newAdminPass').value = '';
+      saveDB();
+      alert('เปลี่ยนรหัสผ่านแอดมินเรียบร้อยแล้ว');
+    }
+
+    function copyText(elId) {
+      const txt = document.getElementById(elId).textContent;
+      navigator.clipboard.writeText(txt).then(() => { alert('คัดลอกลิงก์แล้ว: ' + txt); });
+    }
+
+    function updateAdminUI() {
+      document.getElementById('admTotalIn').textContent = db.totalIn.toLocaleString();
+      document.getElementById('admTotalOut').textContent = db.totalOut.toLocaleString();
+
+      const net = db.totalIn - db.totalOut;
+      const netEl = document.getElementById('admNetProfit');
+      netEl.textContent = (net >= 0 ? '+' : '') + net.toLocaleString();
+      netEl.className = 'val ' + (net >= 0 ? 'plus' : 'minus');
+
+      const fairBtn = document.getElementById('modeFairBtn');
+      const profitBtn = document.getElementById('modeProfitBtn');
+      const desc = document.getElementById('modeDesc');
+
+      if (db.mode === 'fair') {
+        fairBtn.className = 'btn-mode active-fair';
+        profitBtn.className = 'btn-mode';
+        desc.textContent = '* โหมดสุ่มปกติ: ออกผลแบบสุ่มอิสระ 100% ทุกรอบ';
+      } else {
+        fairBtn.className = 'btn-mode';
+        profitBtn.className = 'btn-mode active-profit';
+        desc.textContent = '* โหมดเจ้ามือกิน: ระบบจะคำนวณ 216 หน้าเต๋าและเลือกออกผลที่เจ้ามือได้กำไรสูงสุด';
+      }
+
+      const userKeys = Object.keys(db.users);
+      document.getElementById('userCount').textContent = userKeys.length;
+      document.getElementById('adminUserList').innerHTML = userKeys.map(u => {
+        const info = db.users[u];
+        const isAdm = info.role === 'admin';
+        return `
+          <div class="user-card">
+            <div class="user-card-top">
+              <span><b>${u}</b> ${isAdm ? '👑' : ''} <small style="color:#888;">(รหัส: ${info.pass})</small></span>
+              <span style="color:#ffd700; font-weight:bold;">${info.balance.toLocaleString()} ฿</span>
+            </div>
+            <div class="user-card-actions">
+              <input type="number" id="amt_${u}" placeholder="จำนวนเงิน" />
+              <button class="btn-sm btn-add" onclick="adjustUserCredit('${u}', true)">+ เติม</button>
+              <button class="btn-sm btn-sub" onclick="adjustUserCredit('${u}', false)">- หัก</button>
+              ${!isAdm ? `<button class="btn-sm btn-del" onclick="deleteUser('${u}')">ลบ</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      const listEl = document.getElementById('adminHistoryList');
+      if (db.history.length === 0) {
+        listEl.innerHTML = 'ยังไม่มีประวัติการเล่น';
+      } else {
+        listEl.innerHTML = db.history.map((h, i) => {
+          const pColor = h.profit > 0 ? '#2ecc71' : (h.profit < 0 ? '#ff4d4d' : '#aaa');
+          const pText = h.profit > 0 ? `+${h.profit.toLocaleString()}` : h.profit.toLocaleString();
+          return `
+            <div class="hist-item">
+              <span>#${db.history.length - i} [${h.time}] <b>${h.user}</b> ${h.icons}</span>
+              <span>แทง:${h.bet.toLocaleString()} จ่าย:${h.payout.toLocaleString()}</span>
+              <span style="color:${pColor}; font-weight:bold;">${pText}</span>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    (function protectCustomerDevtools() {
+      function isDesktop() {
+        return window.innerWidth > 1024 && !('ontouchstart' in window || navigator.maxTouchPoints > 0);
+      }
+
+      if (!isDesktop()) return;
+
+      document.addEventListener('contextmenu', function(e) {
+        if (!isAdminUser()) e.preventDefault();
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (isAdminUser()) return;
+        if (
+          e.key === 'F12' ||
+          (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+          (e.ctrlKey && (e.key === 'U' || e.key === 'S'))
+        ) {
+          e.preventDefault();
+        }
+      });
+
+      setInterval(function() {
+        if (!isDesktop() || isAdminUser()) return;
+        var threshold = 160;
+        if (window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold) {
+          document.body.innerHTML = '<div style="color:#fff;text-align:center;padding:50px;font-family:sans-serif;">⚠️ ไม่อนุญาตให้เปิดเครื่องมือตรวจสอบหน้าเว็บ</div>';
+        }
+      }, 1000);
+    })();
+
+    initBoard();
+  </script>
+</body>
+</html>

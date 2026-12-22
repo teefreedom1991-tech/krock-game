@@ -523,6 +523,8 @@
       </div>
 
         <style>
+             .dice-zone, .dice-zone * { border-top: none !important; border-bottom: none !important; }
+        #betAmtInput { border: 1px solid #2e6f40 !important; }
         body, .app, .game-wrap, .main-box, .top-area, .dice-zone, .dice-box, .dice-area {
           height: auto !important;
           min-height: 0 !important;
@@ -1035,11 +1037,11 @@
       });
 
       const miniHist = document.getElementById('miniHist');
-      const recent = bankData.history.slice(0, 4);
-      miniHist.innerHTML = 'ล่าสุด:' + (recent.length
-        ? recent.map(h => `<span class="hist-pill">${h.icons}</span>`).join('')
-        : '-');
-
+     const histArr = Array.isArray(bankData.history) ? bankData.history : Object.values(bankData.history || {});
+      const recent = histArr.slice(-4).reverse();
+      miniHist.innerHTML = 'ล่าสุด: ' + (recent.length
+        ? recent.map(h => `<span class="hist-pill">${h.icons}</span>`).join('')
+        : '-');
       updateAdminUI();
     }
 

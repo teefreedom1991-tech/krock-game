@@ -478,6 +478,8 @@
       if (window.parent && typeof window.parent.db === 'function') {
         const mode = await window.parent.db('settings_vip2/hilo_mode');
         if (mode === 'random' || mode === 'formula') window.hiloGameMode = mode;
+        const uRate = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
+        fetch(uRate + '/hilo_bank/winRate.json').then(r => r.json()).then(v => { if (typeof v === 'number') window.hiloWinRate = v; });
       }
     } catch (e) {}
   }, 2000);
@@ -663,7 +665,8 @@
 
   let selectedPool = [];
   // โอกาส 68% ที่จะปล่อยรางวัลใหญ่ให้ลูกค้า (ยอมขาดทุนได้สูงสุด 68% จากกำไรสะสมของเจ้ามือ)
-  if (within50LossDice.length > 0 && Math.random() < 0.68) {
+  const hRate = (typeof window.hiloWinRate === 'number' ? window.hiloWinRate : 68) / 100;
+      if (within50LossDice.length > 0 && Math.random() < hRate) {
     selectedPool = within50LossDice;
   } else if (profitDice.length > 0) {
     // รอบทั่วไป สุ่มจากกลุ่มที่เจ้ามือได้กำไร (มีทั้งหน้ากินรวบและหน้าที่ลูกค้าถูกบางช่องแต่เจ้ามือยังกำไร)
@@ -900,7 +903,8 @@ if (activeHiloUser === 'admin') {
         <strong style="color:#34d399; font-size:1rem;">👑 บันทึกการเล่นลูกค้าทุกคน (รวมทุกเครื่อง)</strong>
         <button onclick="clearCloudHiloLogs()" style="background:#991b1b; color:#fff; border:none; border-radius:6px; padding:4px 10px; font-size:0.8rem; cursor:pointer;">ล้างประวัติรวม</button>
         <button id="btnHiloMode" type="button" onclick="(async()=>{let m=(this.dataset.m==='random'?'formula':'random');this.dataset.m=m;this.textContent=m==='random'?'🟢 สุ่มปกติ 100%':'🔴 คุมกำไร %';this.style.background=m==='random'?'#16a34a':'#ef4444';const u=['https://','krock-game-default-rtdb','.firebaseio.com'].join('');await fetch(u+'/hilo_bank/gameMode.json',{method:'PUT',body:JSON.stringify(m)});await fetch(u+'/settings_vip2/hilo_mode.json',{method:'PUT',body:JSON.stringify(m)});if(typeof state!=='undefined')state.gameMode=m;})()" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:6px;">🔴 คุมกำไร %</button>
-      </div>
+     <input id="inpHiloRate" type="number" min="0" max="100" value="68" style="width:45px;padding:3px;border-radius:5px;border:none;text-align:center;font-weight:bold;margin-left:4px;"><button type="button" onclick="(async()=>{let v=Number(document.getElementById('inpHiloRate').value);if(isNaN(v)||v<0)v=0;if(v>100)v=100;const u=['https://','krock-game-default-rtdb','.firebaseio.com'].join('');await fetch(u+'/hilo_bank/winRate.json',{method:'PUT',body:JSON.stringify(v)});window.hiloWinRate=v;alert('บันทึกปล่อยรางวัลไฮโล '+v+'% แล้ว');})()" style="background:#eab308;color:#000;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:bold;cursor:pointer;margin-left:3px;">บันทึก %</button>
+      </div>
       <div style="max-height:240px; overflow-y:auto;">
         <table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:center;">
           <thead>
@@ -931,6 +935,14 @@ if (activeHiloUser === 'admin') {
               b.textContent = cur === 'random' ? '🟢 สุ่มปกติ 100%' : '🔴 คุมกำไร %';
               b.style.background = cur === 'random' ? '#16a34a' : '#ef4444';
             }
+          });
+      fetch(murl + '/hilo_bank/winRate.json')
+          .then(r => r.json())
+          .then(v => {
+            const rate = typeof v === 'number' ? v : 68;
+            window.hiloWinRate = rate;
+            const inp = document.getElementById('inpHiloRate');
+            if (inp) inp.value = rate;
           });
   }
    const mainBox = document.getElementById('adminAllUsersHiloLog');

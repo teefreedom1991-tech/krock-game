@@ -1199,21 +1199,28 @@
     }
     initBoard();
         (function autoOpenAdminFull() {
-      const u = String(new URLSearchParams(location.search).get('u') || localStorage.getItem('krock_active_user') || currentUser || '').toLowerCase();
-      if (u === 'admin' || u === 'adminkr' || u === 'staff') {
-        if (typeof openAdmin === 'function') openAdmin();
-        const modal = document.getElementById('adminModal');
-        if (modal) {
-          modal.classList.add('open');
-          modal.style.display = 'flex';
-          modal.style.background = '#07130d';
-          const closeBtn = modal.querySelector('.close-btn');
-          if (closeBtn) {
-            closeBtn.textContent = '🔙 หน้าหลัก';
-            closeBtn.onclick = () => { location.href = 'index.html'; };
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries++;
+        const topText = (document.body.innerText || '').slice(0, 150).toLowerCase();
+        const u = String(new URLSearchParams(location.search).get('u') || (typeof currentUser !== 'undefined' ? currentUser : '')).toLowerCase();
+        if (u === 'admin' || u === 'adminkr' || u === 'staff' || topText.includes('admin') || topText.includes('staff')) {
+          if (typeof openAdmin === 'function') openAdmin();
+          const modal = document.getElementById('adminModal');
+          if (modal) {
+            modal.classList.add('open');
+            modal.style.display = 'flex';
+            modal.style.background = '#07130d';
+            const closeBtn = modal.querySelector('.close-btn');
+            if (closeBtn) {
+              closeBtn.textContent = '🔙 หน้าหลัก';
+              closeBtn.onclick = () => { location.href = 'index.html'; };
+            }
           }
+          clearInterval(timer);
         }
-      }
+        if (tries > 20) clearInterval(timer);
+      }, 200);
     })();
   </script>
 </body>

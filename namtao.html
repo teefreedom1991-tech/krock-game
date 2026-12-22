@@ -525,31 +525,23 @@
            <style>
         .dice-zone { height: 108px !important; min-height: 108px !important; max-height: 108px !important; padding: 4px 8px !important; overflow: hidden !important; }
         .mini-hist { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-end !important; gap: 3px !important; font-size: 11px !important; white-space: nowrap !important; }
-        .mini-hist > span, .mini-hist > div { display: inline-flex !important; align-items: center !important; font-size: 12px !important; line-height: 1 !important; background: rgba(0,0,0,0.3); padding: 2px 4px; border-radius: 4px; letter-spacing: 1px; }
+        .mini-hist > span, .mini-hist > div { display: inline-flex !important; align-items: center !important; font-size: 11px !important; line-height: 1 !important; background: rgba(0,0,0,0.3); padding: 2px 3px; border-radius: 4px; }
         .mini-hist > span:nth-child(n+5), .mini-hist > div:nth-child(n+5) { display: none !important; }
       </style>
       <div style="width:100%; height:44px !important; min-height:44px !important; max-height:44px !important; margin:4px 0 !important; padding:3px 6px !important; background:#0f2419 !important; border:1px solid #facc15 !important; border-radius:8px !important; box-sizing:border-box !important; display:flex !important; justify-content:space-between !important; align-items:center !important; gap:6px !important; overflow:hidden !important; flex:none !important;">
-        <div style="width:142px !important; height:36px !important; max-height:36px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; flex:none !important;">
+        <div style="width:136px !important; height:36px !important; max-height:36px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; flex:none !important;">
+          <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');const v=Math.max(1,parseInt(i.value)||1000);i.value=v;currentChip=v;localStorage.setItem('namtao_chip',v);if(typeof showToast==='function')showToast('✅ ตั้งชิป '+v.toLocaleString()+' แล้ว');})()" style="width:100% !important; min-width:0 !important; height:16px !important; max-height:16px !important; padding:0 !important; border:none; border-radius:3px; background:#eab308; color:#000; font-size:10px; font-weight:bold; cursor:pointer; line-height:1; flex:none !important;">ยืนยันชิป</button>
           <div style="height:17px !important; max-height:17px !important; display:flex !important; align-items:center !important; justify-content:space-between !important; gap:2px !important;">
             <span style="font-size:10px; color:#facc15; font-weight:bold; white-space:nowrap;">ชิป:</span>
             <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');let v=(parseInt(i.value)||1000)-1000;if(v<1000)v=1000;i.value=v;currentChip=v;localStorage.setItem('namtao_chip',v);})()" style="width:18px !important; min-width:18px !important; height:17px !important; max-height:17px !important; border:none; border-radius:3px; background:#dc2626; color:#fff; font-weight:bold; cursor:pointer; font-size:12px; padding:0; line-height:1; flex:none !important;">-</button>
-            <input id="betAmtInput" type="number" value="1000" min="1000" step="1000" oninput="currentChip=Math.max(1,parseInt(this.value)||1000);localStorage.setItem('namtao_chip',currentChip);" onchange="currentChip=Math.max(1,parseInt(this.value)||1000);localStorage.setItem('namtao_chip',currentChip);" style="width:54px !important; min-width:54px !important; height:17px !important; max-height:17px !important; text-align:center; background:#07130d; color:#fff; border:1px solid #2e6f40; border-radius:3px; font-size:11px; font-weight:bold; padding:0; flex:none !important;">
+            <input id="betAmtInput" type="number" value="1000" min="1000" step="1000" oninput="currentChip=Math.max(1,parseInt(this.value)||1000);localStorage.setItem('namtao_chip',currentChip);" onchange="currentChip=Math.max(1,parseInt(this.value)||1000);localStorage.setItem('namtao_chip',currentChip);" style="width:52px !important; min-width:52px !important; height:17px !important; max-height:17px !important; text-align:center; background:#07130d; color:#fff; border:1px solid #2e6f40; border-radius:3px; font-size:11px; font-weight:bold; padding:0; flex:none !important;">
             <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');let v=(parseInt(i.value)||1000)+1000;i.value=v;currentChip=v;localStorage.setItem('namtao_chip',v);})()" style="width:18px !important; min-width:18px !important; height:17px !important; max-height:17px !important; border:none; border-radius:3px; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer; font-size:12px; padding:0; line-height:1; flex:none !important;">+</button>
           </div>
-          <button type="button" onclick="(function(){const i=document.getElementById('betAmtInput');const v=Math.max(1,parseInt(i.value)||1000);i.value=v;currentChip=v;localStorage.setItem('namtao_chip',v);if(typeof showToast==='function')showToast('✅ ตั้งชิป '+v.toLocaleString()+' แล้ว');})()" style="width:100% !important; min-width:0 !important; height:16px !important; max-height:16px !important; padding:0 !important; border:none; border-radius:3px; background:#eab308; color:#000; font-size:10px; font-weight:bold; cursor:pointer; line-height:1; flex:none !important;">ยืนยันชิป</button>
         </div>
         <div style="flex:1 !important; height:36px !important; display:flex !important; align-items:center !important; justify-content:flex-end !important; overflow:hidden !important;">
           <div class="mini-hist" id="miniHist">ล่าสุด: -</div>
         </div>
       </div>
-                <td style="vertical-align:middle; text-align:right;">
-                  <div class="mini-hist" id="miniHist" style="display:flex; align-items:center; justify-content:flex-end; gap:3px;">ล่าสุด: -</div>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
       
     <!-- กระดานเดิมพันหลัก -->
     <div class="board-container">

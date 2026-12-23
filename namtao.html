@@ -911,7 +911,10 @@
     async function rollDice() {
       if (isRolling) return;
       const totalBet = Object.values(currentBets).reduce((a, b) => a + b, 0);
-
+        if (totalBet <= 0) {
+    alert("กรุณาวางเดิมพันก่อนเขย่าครับ!");
+    return;
+  }
       isRolling = true;
       clearHighlights();
       document.getElementById('rollBtn').disabled = true;

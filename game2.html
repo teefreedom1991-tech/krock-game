@@ -422,8 +422,8 @@ input[type="number"]::-webkit-outer-spin-button {
           <button class="btn green" style="width:100%;margin:0;padding:12px 6px;font-size:13px;font-weight:bold;" onclick="localStorage.setItem('krock_active_user',me?.name||'');location.href='hilo.html?v='+Date.now()+'&u='+encodeURIComponent(me?.name||'')+'&c='+(me?.bal??'')">🎲 ไฮโล</button>
         </div>
     </div>
-    <b>ห้องที่เปิดรอคู่แข่งอยู่ (อัปเดตสด):</b>
-    <div id="r-list" style="margin-top:10px;"></div>
+    <b style="display:none;">ห้องที่เปิดรอคู่แข่งอยู่ (อัปเดตสด):</b>
+   <div id="r-list" style="margin-top:10px; display:none;"></div>
 </div>
 <div id="v-game" class="box hide">
 <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:15px;"><span>💰 เครดิตคงเหลือของฉัน</span><b>₩<span class="live-bal">0</span></b></div>

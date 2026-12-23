@@ -431,7 +431,13 @@ async function openHiloProfitModal(){
         </div>
       </div>
       <div class="panel">
-        <div class="panel-title"><span>📑 รายการโพยทั้งหมดในงวดปัจจุบัน</span></div>
+               <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span id="adminSlipsTitle">📋 รายการโพยทั้งหมดในงวดปัจจุบัน</span>
+          <div style="display:flex; gap:5px;">
+            <button type="button" id="btnFilterCurRound" onclick="window.adminShowAllSlips=false;renderAdmin();" style="padding:4px 10px; border-radius:6px; border:none; font-size:0.8rem; font-weight:bold; cursor:pointer; background:#facc15; color:#000;">งวดปัจจุบัน</button>
+            <button type="button" id="btnFilterAllRound" onclick="window.adminShowAllSlips=true;renderAdmin();" style="padding:4px 10px; border-radius:6px; border:1px solid #475569; font-size:0.8rem; font-weight:bold; cursor:pointer; background:#1e293b; color:#fff;">📜 โพยเก่าทั้งหมด</button>
+          </div>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1260,7 +1266,16 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
   const netProfitEl = document.getElementById('statAllNetProfit');
   netProfitEl.textContent = (allNetProfit >= 0 ? '+' : '') + allNetProfit.toLocaleString() + ' ฿';
   netProfitEl.className = allNetProfit >= 0 ? 'text-success' : 'text-danger';
-          document.getElementById('adminCurrentSlipsBody').innerHTML = roundSlips.length ? roundSlips.map(s => {
+              const showAll = !!window.adminShowAllSlips;
+      const targetSlips = showAll ? [...state.slips].reverse() : roundSlips;
+      const titleEl = document.getElementById('adminSlipsTitle');
+      const btnCur = document.getElementById('btnFilterCurRound');
+      const btnAll = document.getElementById('btnFilterAllRound');
+      if (titleEl) titleEl.textContent = showAll ? `📜 ประวัติโพยทั้งหมดทุกงวด (${targetSlips.length} โพย)` : `📋 รายการโพยทั้งหมดในงวดปัจจุบัน (${targetSlips.length} โพย)`;
+      if (btnCur) { btnCur.style.background = !showAll ? '#facc15' : '#1e293b'; btnCur.style.color = !showAll ? '#000' : '#fff'; }
+      if (btnAll) { btnAll.style.background = showAll ? '#facc15' : '#1e293b'; btnAll.style.color = showAll ? '#000' : '#fff'; }
+
+      document.getElementById('adminCurrentSlipsBody').innerHTML = targetSlips.length ? targetSlips.map(s => {
       const badgesHtml = (s.items || []).map(i => {
         const it = ITEMS_36.find(x => x.id === i.itemId);
         if (!it) return '';

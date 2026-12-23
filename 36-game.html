@@ -741,15 +741,19 @@ function switchPlayerTab(tab) {
   renderAll();
 }
 
-function switchAdminTab(tab) {
-  ['draw', 'deposit', 'logs'].forEach(t => {
-    document.getElementById('aTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
-  });
-  document.getElementById('adminDrawSection').classList.toggle('hidden', tab !== 'draw');
-  document.getElementById('adminDepositSection').classList.toggle('hidden', tab !== 'deposit');
-  document.getElementById('adminLogsSection').classList.toggle('hidden', tab !== 'logs');
-  renderAll();
-}
+ function switchAdminTab(tab) {
+      ['draw', 'deposit', 'logs'].forEach(t => {
+        const btn = document.getElementById('aTab' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (btn) btn.classList.toggle('active', t === tab);
+      });
+      const sDraw = document.getElementById('adminDrawSection');
+      const sDep = document.getElementById('adminDepositSection');
+      const sLog = document.getElementById('adminLogsSection');
+      if (sDraw) { sDraw.classList.toggle('hidden', tab !== 'draw'); sDraw.style.display = (tab === 'draw') ? 'block' : 'none'; }
+      if (sDep) { sDep.classList.toggle('hidden', tab !== 'deposit'); sDep.style.display = (tab === 'deposit') ? 'block' : 'none'; }
+      if (sLog) { sLog.classList.toggle('hidden', tab !== 'logs'); sLog.style.display = (tab === 'logs') ? 'block' : 'none'; }
+      if (typeof renderUI === 'function') renderUI();
+    }
 
 // ================= PLAYER ACTIONS =================
 function selectBoardItem(id) {

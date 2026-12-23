@@ -434,11 +434,8 @@ async function openHiloProfitModal(){
                <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <span id="adminSlipsTitle">📋 รายการโพยทั้งหมดในงวดปัจจุบัน</span>
           <div style="display:flex; gap:5px;">
-            <button type="button" id="btnFilterCurRound" onclick="window.adminShowAllSlips=false;renderAdmin();" style="padding:4px 10px; border-radius:6px; border:none; font-size:0.8rem; font-weight:bold; cursor:pointer; background:#facc15; color:#000;">งวดปัจจุบัน</button>
-            <button type="button" id="btnFilterAllRound" onclick="window.adminShowAllSlips=true;renderAdmin();" style="padding:4px 10px; border-radius:6px; border:1px solid #475569; font-size:0.8rem; font-weight:bold; cursor:pointer; background:#1e293b; color:#fff;">📜 โพยเก่าทั้งหมด</button>
-          </div>
-        </div>
-        <div class="table-wrap">
+           <button type="button" id="btnFilterCurRound" onclick="window.adminShowAllSlips=false;renderUI();" style="padding:4px 10px; border-radius:6px; border:none; font-size:0.8rem; font-weight:bold; cursor:pointer; background:#facc15; color:#000;">งวดปัจจุบัน</button>
+            <button type="button" id="btnFilterAllRound" onclick="window.adminShowAllSlips=true;renderUI();" style="padding:4px 10px; border-radius:6px; border:1px solid #475569; font-size:0.8rem; font-weight:bold; cursor:pointer; background:#1e293b; color:#fff;">📜 โพยเก่าทั้งหมด</button>
           <table>
             <thead>
               <tr>

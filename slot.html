@@ -4,222 +4,62 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Slot Game - Krock Game</title>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Prompt', sans-serif;
-      background: linear-gradient(135deg, #1a1a2e, #16213e);
-      color: #ffffff;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 15px;
-    }
-
-    .top-bar {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(15, 52, 96, 0.9);
-      padding: 10px 15px;
-      border-radius: 12px;
-      border: 1px solid #e94560;
-      margin-bottom: 20px;
-    }
-    .back-btn {
-      background: #e94560;
-      color: #fff;
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      transition: 0.2s;
-    }
-    .back-btn:hover { background: #ff2e63; }
-    .credit-box {
-      font-size: 15px;
-      font-weight: 600;
-      color: #f9d423;
-    }
-
-    .slot-container {
-      width: 100%;
-      max-width: 420px;
-      background: #0f3460;
-      border: 3px solid #f9d423;
-      border-radius: 18px;
-      padding: 25px 20px;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    .slot-title {
-      font-size: 22px;
-      font-weight: 700;
-      color: #f9d423;
-      margin-bottom: 20px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-    }
-
-    .reels-wrapper {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      background: #1a1a2e;
-      padding: 15px;
-      border-radius: 14px;
-      border: 2px solid #e94560;
-      margin-bottom: 20px;
-    }
-    .reel {
-      width: 85px;
-      height: 85px;
-      background: #ffffff;
-      border-radius: 12px;
-      font-size: 46px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: inset 0 4px 8px rgba(0,0,0,0.2);
-      user-select: none;
-    }
-
-    .bet-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #1a1a2e;
-      padding: 10px 15px;
-      border-radius: 10px;
-      margin-bottom: 18px;
-    }
-    .bet-controls label { font-size: 14px; color: #ccc; }
-    .bet-buttons {
-      display: flex;
-      gap: 6px;
-    }
-    .bet-chip {
-      background: #16213e;
-      color: #fff;
-      border: 1px solid #4ecca3;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-family: 'Prompt', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .bet-chip.active {
-      background: #4ecca3;
-      color: #111;
-    }
-
-    .spin-btn {
-      width: 100%;
-      padding: 14px;
-      font-family: 'Prompt', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(90deg, #e94560, #ff2e63);
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
-      transition: 0.2s;
-    }
-    .spin-btn:hover { transform: translateY(-2px); }
-    .spin-btn:disabled {
-      background: #555;
-      box-shadow: none;
-      transform: none;
-      cursor: not-allowed;
-    }
-
-    .status-msg {
-      min-height: 28px;
-      margin-top: 15px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #4ecca3;
-    }
-
-    .paytable {
-      margin-top: 20px;
-      padding-top: 15px;
-      border-top: 1px dashed rgba(255,255,255,0.2);
-      font-size: 13px;
-      color: #ddd;
-    }
-    .paytable-title {
-      font-weight: 600;
-      color: #f9d423;
-      margin-bottom: 8px;
-      text-align: left;
-    }
-    .pay-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 3px 0;
-    }
-  </style>
 </head>
-<body>
+<body style="margin: 0; padding: 15px; min-height: 100vh; background-color: #121225; color: #ffffff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;">
 
-  <div class="top-bar">
-    <a href="game2.html" class="back-btn">⬅️ หน้าหลัก</a>
-    <div class="credit-box">💰 เครดิต: <span id="userCreditDisplay">0</span></div>
+  <!-- แถบด้านบน -->
+  <div style="width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; background-color: #1f2847; padding: 12px 16px; border-radius: 12px; border: 2px solid #e94560; margin-bottom: 20px; box-sizing: border-box;">
+    <a href="game2.html" style="background-color: #e94560; color: #ffffff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: bold;">⬅️ หน้าหลัก</a>
+    <div style="font-size: 16px; font-weight: bold; color: #ffd700;">💰 เครดิต: <span id="userCreditDisplay">1,000</span></div>
   </div>
 
-  <div class="slot-container">
-    <div class="slot-title">🎰 สล็อตนำโชค (SLOT)</div>
+  <!-- ตัวตู้สล็อต -->
+  <div style="width: 100%; max-width: 400px; background-color: #1a2238; border: 3px solid #ffd700; border-radius: 20px; padding: 25px 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.6); box-sizing: border-box;">
+    
+    <div style="font-size: 24px; font-weight: bold; color: #ffd700; margin-bottom: 20px; letter-spacing: 1px;">🎰 สล็อตนำโชค 🎰</div>
 
-    <div class="reels-wrapper">
-      <div class="reel" id="reel1">🍒</div>
-      <div class="reel" id="reel2">🍒</div>
-      <div class="reel" id="reel3">🍒</div>
+    <!-- ช่องวงล้อ 3 ช่องเรียงแนวนอน -->
+    <div style="display: flex; justify-content: center; gap: 12px; background-color: #0d1321; padding: 16px; border-radius: 15px; border: 2px solid #e94560; margin-bottom: 20px;">
+      <div id="reel1" style="width: 85px; height: 85px; background-color: #ffffff; border-radius: 12px; font-size: 48px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 4px 8px rgba(0,0,0,0.3); user-select: none;">🍒</div>
+      <div id="reel2" style="width: 85px; height: 85px; background-color: #ffffff; border-radius: 12px; font-size: 48px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 4px 8px rgba(0,0,0,0.3); user-select: none;">🍒</div>
+      <div id="reel3" style="width: 85px; height: 85px; background-color: #ffffff; border-radius: 12px; font-size: 48px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 4px 8px rgba(0,0,0,0.3); user-select: none;">🍒</div>
     </div>
 
-    <div class="bet-controls">
-      <label>เดิมพัน:</label>
-      <div class="bet-buttons">
-        <button class="bet-chip active" onclick="setBet(10, this)">10</button>
-        <button class="bet-chip" onclick="setBet(20, this)">20</button>
-        <button class="bet-chip" onclick="setBet(50, this)">50</button>
-        <button class="bet-chip" onclick="setBet(100, this)">100</button>
+    <!-- ปุ่มเลือกยอดเดิมพัน -->
+    <div style="display: flex; justify-content: space-between; align-items: center; background-color: #0d1321; padding: 10px 14px; border-radius: 10px; margin-bottom: 18px;">
+      <span style="font-size: 14px; color: #cccccc; font-weight: bold;">เดิมพัน:</span>
+      <div style="display: flex; gap: 6px;">
+        <button class="bet-btn" onclick="setBet(10, this)" style="background-color: #4ecca3; color: #111111; border: none; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer;">10</button>
+        <button class="bet-btn" onclick="setBet(20, this)" style="background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer;">20</button>
+        <button class="bet-btn" onclick="setBet(50, this)" style="background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer;">50</button>
+        <button class="bet-btn" onclick="setBet(100, this)" style="background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer;">100</button>
       </div>
     </div>
 
-    <button class="spin-btn" id="spinBtn" onclick="spinSlot()">หมุนสล็อต (SPIN)</button>
+    <!-- ปุ่มกดหมุน -->
+    <button id="spinBtn" onclick="spinSlot()" style="width: 100%; padding: 15px; font-size: 18px; font-weight: bold; color: #ffffff; background: linear-gradient(90deg, #e94560, #ff2e63); border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 15px rgba(233, 69, 96, 0.5);">หมุนสล็อต (SPIN)</button>
 
-    <div class="status-msg" id="statusMsg">เลือกยอดเดิมพันแล้วกดหมุน</div>
+    <!-- ข้อความแจ้งผล -->
+    <div id="statusMsg" style="min-height: 28px; margin-top: 15px; font-size: 16px; font-weight: bold; color: #4ecca3;">เลือกยอดเดิมพันแล้วกดหมุน</div>
 
-    <div class="paytable">
-      <div class="paytable-title">🏆 ตารางอัตราจ่ายรางวัล</div>
-      <div class="pay-row"><span>7️⃣ 7️⃣ 7️⃣</span> <span>จ่าย x50 เท่า</span></div>
-      <div class="pay-row"><span>💎 💎 💎</span> <span>จ่าย x20 เท่า</span></div>
-      <div class="pay-row"><span>🔔 🔔 🔔</span> <span>จ่าย x10 เท่า</span></div>
-      <div class="pay-row"><span>🍋 🍋 🍋</span> <span>จ่าย x5 เท่า</span></div>
-      <div class="pay-row"><span>🍒 🍒 🍒</span> <span>จ่าย x3 เท่า</span></div>
-      <div class="pay-row"><span>🍒 🍒 ❌ (ออก 2 ตัวแรก)</span> <span>จ่าย x1.5 เท่า</span></div>
+    <!-- ตารางอัตราจ่าย -->
+    <div style="margin-top: 20px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.2); font-size: 13px; color: #dddddd; text-align: left;">
+      <div style="font-weight: bold; color: #ffd700; margin-bottom: 8px;">🏆 ตารางอัตราจ่ายรางวัล</div>
+      <div style="display: flex; justify-content: space-between; padding: 3px 0;"><span>7️⃣ 7️⃣ 7️⃣</span> <span>จ่าย x50 เท่า</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 3px 0;"><span>💎 💎 💎</span> <span>จ่าย x20 เท่า</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 3px 0;"><span>🔔 🔔 🔔</span> <span>จ่าย x10 เท่า</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 3px 0;"><span>🍋 🍋 🍋</span> <span>จ่าย x5 เท่า</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 3px 0;"><span>🍒 🍒 🍒</span> <span>จ่าย x3 เท่า</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 3px 0;"><span>🍒 🍒 ❌ (ออก 2 ตัวแรก)</span> <span>จ่าย x1.5 เท่า</span></div>
     </div>
+
   </div>
 
   <script>
-    const SlotSystem = {
-      getCredit: function() {
-        const saved = localStorage.getItem('credit'); 
-        return saved !== null ? Number(saved) : 1000;
-      },
-      saveCredit: function(newCredit) {
-        localStorage.setItem('credit', newCredit);
-        document.getElementById('userCreditDisplay').innerText = newCredit.toLocaleString();
-      }
-    };
+    // ระบบเครดิตทดสอบ (แยกอิสระก่อนนำไปเชื่อมระบบจริง)
+    let demoCredit = 1000;
+    let currentBet = 10;
+    let isSpinning = false;
 
     const SYMBOLS = [
       { icon: '🍒', weight: 35, payout: 3 },
@@ -229,19 +69,22 @@
       { icon: '7️⃣', weight: 5,  payout: 50 }
     ];
 
-    let currentBet = 10;
-    let isSpinning = false;
+    function updateCreditUI() {
+      document.getElementById('userCreditDisplay').innerText = demoCredit.toLocaleString();
+    }
 
-    window.onload = function() {
-      const current = SlotSystem.getCredit();
-      document.getElementById('userCreditDisplay').innerText = current.toLocaleString();
-    };
-
-    function setBet(amount, btnElement) {
+    function setBet(amount, btn) {
       if (isSpinning) return;
       currentBet = amount;
-      document.querySelectorAll('.bet-chip').forEach(btn => btn.classList.remove('active'));
-      btnElement.classList.add('active');
+      const allBtns = document.querySelectorAll('.bet-btn');
+      allBtns.forEach(b => {
+        b.style.backgroundColor = '#232946';
+        b.style.color = '#ffffff';
+        b.style.border = '1px solid #4ecca3';
+      });
+      btn.style.backgroundColor = '#4ecca3';
+      btn.style.color = '#111111';
+      btn.style.border = 'none';
     }
 
     function getRandomSymbol() {
@@ -257,21 +100,24 @@
     function spinSlot() {
       if (isSpinning) return;
 
-      let credit = SlotSystem.getCredit();
       const msgEl = document.getElementById('statusMsg');
+      const spinBtn = document.getElementById('spinBtn');
 
-      if (credit < currentBet) {
-        msgEl.innerText = '❌ เครดิตไม่พอสำหรับเดิมพัน!';
+      if (demoCredit < currentBet) {
+        msgEl.innerText = '❌ เครดิตไม่พอ! (รีเฟรชหน้าเว็บเพื่อเติมเครดิตทดสอบ)';
         msgEl.style.color = '#ff4d4d';
         return;
       }
 
-      credit -= currentBet;
-      SlotSystem.saveCredit(credit);
+      // หักเครดิต
+      demoCredit -= currentBet;
+      updateCreditUI();
 
       isSpinning = true;
-      document.getElementById('spinBtn').disabled = true;
-      msgEl.innerText = 'กำลังหมุน...';
+      spinBtn.disabled = true;
+      spinBtn.style.background = '#555555';
+      spinBtn.style.boxShadow = 'none';
+      msgEl.innerText = 'กำลังหมุนวงล้อ...';
       msgEl.style.color = '#ffffff';
 
       const result = [
@@ -294,6 +140,7 @@
           document.getElementById('reel3').innerText = result[2].icon;
           clearInterval(interval);
 
+          // ตรวจผลรางวัล
           const [r1, r2, r3] = result;
           let winAmount = 0;
 
@@ -304,17 +151,19 @@
           }
 
           if (winAmount > 0) {
-            const updatedCredit = SlotSystem.getCredit() + winAmount;
-            SlotSystem.saveCredit(updatedCredit);
+            demoCredit += winAmount;
+            updateCreditUI();
             msgEl.innerText = `🎉 ชนะรางวัล! รับเพิ่ม +${winAmount.toLocaleString()} เครดิต`;
-            msgEl.style.color = '#f9d423';
+            msgEl.style.color = '#ffd700';
           } else {
             msgEl.innerText = 'ไม่ถูกรางวัล ลองใหม่อีกครั้ง';
             msgEl.style.color = '#aaaaaa';
           }
 
           isSpinning = false;
-          document.getElementById('spinBtn').disabled = false;
+          spinBtn.disabled = false;
+          spinBtn.style.background = 'linear-gradient(90deg, #e94560, #ff2e63)';
+          spinBtn.style.boxShadow = '0 4px 15px rgba(233, 69, 96, 0.5)';
         }
       }, 50);
     }

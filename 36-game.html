@@ -1286,7 +1286,9 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
       }).join('');
       return '<tr><td colspan="5" style="padding:6px 0; border:none;">' +
         '<div style="background:rgba(15,23,42,0.75); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:left;">' +
-            ${(() => {
+             '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px;">' +
+              '<span><b style="color:#fbbf24;">👤 ' + s.username + '</b> <span class="text-muted" style="font-size:0.78rem; margin-left:4px;">(' + s.time + ')</span></span>' +
+              ((() => {
                 const hMatch = (state.history || []).find(h => Number(h.round) === Number(s.round));
                 const settled = (s.status === 'win' || s.status === 'lose' || Number(s.round) < Number(state.round));
                 let wAmt = Number(s.payout || 0);
@@ -1298,9 +1300,7 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
                 return wAmt > 0
                   ? '<span style="color:#4ade80;font-weight:bold;">🏆 ถูกรางวัล (+' + wAmt.toLocaleString() + ' ฿)</span>'
                   : '<span style="color:#f87171;font-weight:bold;">❌ ไม่ถูกรางวัล</span>';
-              })()}
-            '<span>👤 <b style="color:#fbbf24;">' + s.username + '</b> <span class="text-muted" style="font-size:0.78rem; margin-left:4px;">(' + s.time + ')</span></span>' +
-            '<span class="text-primary" style="font-weight:bold;">⏳ รอออกรางวัล</span>' +
+              })()) +
           '</div>' +
           '<div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:8px;">' + badgesHtml + '</div>' +
           '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:6px; font-size:0.88rem;">' +

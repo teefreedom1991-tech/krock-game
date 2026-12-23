@@ -1207,6 +1207,7 @@ async function pushHiloAllToCloud(newBalance, latestRoundItem) {
             body: JSON.stringify({ ...latestRoundItem, ts: Date.now() })
           });
         }
+    } catch (e) {
     console.error('Hilo Save Error:', e);
   }
 }

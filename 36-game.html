@@ -1272,30 +1272,41 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
       if (btnCur) { btnCur.style.background = !showAll ? '#facc15' : '#1e293b'; btnCur.style.color = !showAll ? '#000' : '#fff'; }
       if (btnAll) { btnAll.style.background = showAll ? '#facc15' : '#1e293b'; btnAll.style.color = showAll ? '#000' : '#fff'; }
 
-      document.getElementById('adminCurrentSlipsBody').innerHTML = targetSlips.length ? targetSlips.map(s => {
-      const badgesHtml = (s.items || []).map(i => {
-        const it = ITEMS_36.find(x => x.id === i.itemId);
-        if (!it) return '';
-        return '<span style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); padding:5px 8px; border-radius:6px; font-size:0.82rem; white-space:nowrap;">' +
-          '<span><b>#' + it.id + '</b> ' + it.icon + ' ' + it.name + '</span>' +
-          '<span class="text-primary" style="font-weight:bold; margin-left:6px;">' + Number(i.amount || 0).toLocaleString() + '฿</span>' +
-        '</span>';
-      }).join('');
-      return '<tr><td colspan="5" style="padding:6px 0; border:none;">' +
-        '<div style="background:rgba(15,23,42,0.75); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:left;">' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px; font-size:0.85rem;">' +
-            '<span>👤 <b style="color:#fbbf24;">' + s.username + '</b> <span class="text-muted" style="font-size:0.78rem; margin-left:4px;">(' + s.time + ')</span></span>' +
-            '<span class="text-primary" style="font-weight:bold;">⏳ รอออกรางวัล</span>' +
-          '</div>' +
-          '<div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:8px;">' + badgesHtml + '</div>' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:6px; font-size:0.88rem;">' +
-            '<span class="text-muted">ยอดแทงรวมทั้งโพย:</span>' +
-            '<span class="text-primary" style="font-weight:bold; font-size:0.95rem;">' + Number(s.total || 0).toLocaleString() + ' ฿</span>' +
-          '</div>' +
-        '</div>' +
-      '</td></tr>';
-    }).join('') : '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีโพยในงวดปัจจุบัน</td></tr>';
-
+  document.getElementById('adminCurrentSlipsBody').innerHTML = targetSlips.length ? targetSlips.map(s => {
+        const histMatch = (state.history || []).find(h => Number(h.round) === Number(s.round));
+        let isSettled = (s.status === 'win' || s.status === 'lose' || Number(s.round) < Number(state.round));
+        let winAmt = Number(s.payout || 0);
+        if (histMatch && s.status !== 'win' && s.status !== 'lose') {
+          const hit = (s.items || []).find(i => Number(i.itemId) === Number(histMatch.itemId));
+          if (hit) winAmt = Number(hit.amount || 0) * 30;
+        }
+        const statusBadge = !isSettled
+          ? `<span style="color:#facc15;font-weight:bold;">⏳ รอออกรางวัล</span>`
+          : (winAmt > 0
+            ? `<span style="color:#4ade80;font-weight:bold;">🏆 ถูกรางวัล (+${winAmt.toLocaleString()} ฿)</span>`
+            : `<span style="color:#f87171;font-weight:bold;">❌ ไม่ถูกรางวัล</span>`);
+        const badgesHtml = (s.items || []).map(i => {
+          const it = ITEMS_36.find(x => x.id === i.itemId);
+          if (!it) return '';
+          return `<span style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:4px 8px;font-size:0.82rem;">
+            <span><b>#${it.id}</b> ${it.icon} ${it.name}</span>
+            <span class="text-primary" style="font-weight:bold;margin-left:6px;">${Number(i.amount || 0).toLocaleString()} ฿</span>
+          </span>`;
+        }).join('');
+        return `<tr><td colspan="5" style="padding:4px 0;border:none;">
+          <div style="background:rgba(15,23,42,0.75);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:left;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:8px;flex-wrap:wrap;gap:4px;">
+              <span><b style="color:#fbbf24;">👤 ${s.username}</b> <span class="text-muted" style="font-size:0.78rem;margin-left:4px;">(งวด #${s.round || '-'} | ${s.time})</span></span>
+              ${statusBadge}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;">${badgesHtml}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--border);padding-top:6px;">
+              <span class="text-muted">ยอดแทงรวมทั้งโพย:</span>
+              <span class="text-primary" style="font-weight:bold;font-size:0.95rem;">${Number(s.total || 0).toLocaleString()} ฿</span>
+            </div>
+          </div>
+        </td></tr>`;
+      }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">ยังไม่มีโพยในรายการนี้</td></tr>`;
     // Admin Users Select & Table
     const sel = document.getElementById('adminTargetUser');
     const prevSel = sel.value;

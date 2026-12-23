@@ -959,76 +959,98 @@ let lastSyncedCredit = null;
 let lastSyncedBank = null;
 let lastSyncedRoundCount = state.roundCount || 0;
 
-// ฟังก์ชันวาดตารางประวัติรวมให้แอดมินดู
-function renderAdminCloudLogs(logs) {
-  const tbody = document.getElementById('adminHiloAllLogsBody');
-  const box = document.getElementById('adminAllUsersHiloLog');
-  if (!tbody) return;
+  // ฟังก์ชันวาดตารางประวัติรวมให้แอดมินดู (แยกคลิกดูรายยูสเซอร์ + ถังข้อมูลแยกจากลูกค้า)
+    window.selectedHiloAdminUser = 'ALL';
+    function renderAdminCloudLogs(logs) {
+      const tbody = document.getElementById('adminHiloAllLogsBody');
+      const box = document.getElementById('adminAllUsersHiloLog');
+      if (!tbody) return;
 
-  let totalBet = 0, totalWin = 0;
-  if (logs && logs.length > 0) {
-    logs.forEach(item => {
-      totalBet += Number(item.bet || 0);
-      totalWin += Number(item.win || 0);
-    });
-  }
-  const houseNet = totalBet - totalWin;
-  const netColor = houseNet >= 0 ? '#4ade80' : '#f87171';
-  const netSign = houseNet >= 0 ? '+' : '-';
+      const allLogs = Array.isArray(logs) ? logs : (logs ? Object.values(logs) : []);
+      window._cachedHiloAdminLogs = allLogs;
 
-  if (box) {
-    let sumEl = document.getElementById('adminHiloSummaryBox');
-    if (!sumEl) {
-      sumEl = document.createElement('div');
-      sumEl.id = 'adminHiloSummaryBox';
-      sumEl.style.cssText = 'background:#0f172a;color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:12px;border:1px solid #f59e0b;';
-      box.insertBefore(sumEl, box.firstChild);
+      let totalBet = 0, totalWin = 0;
+      allLogs.forEach(item => {
+        totalBet += Number(item.bet || 0);
+        totalWin += Number(item.win || 0);
+      });
+
+      const houseNet = totalBet - totalWin;
+      const netColor = houseNet >= 0 ? '#4ade80' : '#f87171';
+      const netSign = houseNet > 0 ? '+' : '';
+
+      if (box) {
+        let sumEl = document.getElementById('adminHiloSummaryBox');
+        if (!sumEl) {
+          sumEl = document.createElement('div');
+          sumEl.id = 'adminHiloSummaryBox';
+          sumEl.style.cssText = 'background:#0f172a;color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:10px;border:1px solid #facc15;font-size:0.9rem;';
+          box.insertBefore(sumEl, box.firstChild);
+        }
+        sumEl.innerHTML = `
+          <div style="font-weight:bold;color:#fde047;margin-bottom:8px;border-bottom:1px solid #334155;padding-bottom:6px;">📊 สรุปยอดไฮโล (ทุกรายการของแอดมิน: ${allLogs.length} รอบ)</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>ยอดคนแทงไฮโลรวม:</span><span style="color:#fbbf24;font-weight:bold;">${totalBet.toLocaleString()}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>ยอดจ่ายรางวัลรวม:</span><span style="color:#f87171;font-weight:bold;">${totalWin.toLocaleString()}</span></div>
+          <div style="display:flex;justify-content:space-between;border-top:1px dashed #475569;padding-top:6px;font-weight:bold;font-size:1rem;"><span>กำไร/ขาดทุนสุทธิแอดมิน:</span><span style="color:${netColor};">${netSign}${houseNet.toLocaleString()}</span></div>
+        `;
+
+        // สร้างแถวรายชื่อยูสเซอร์เรียงลงมาให้คลิกเลือกดูทีละคน
+        let userFilterEl = document.getElementById('adminHiloUserList');
+        if (!userFilterEl) {
+          userFilterEl = document.createElement('div');
+          userFilterEl.id = 'adminHiloUserList';
+          userFilterEl.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin-bottom:10px;padding:6px;background:rgba(0,0,0,0.35);border-radius:6px;max-height:140px;overflow-y:auto;';
+          const tableWrap = tbody.closest('div');
+          if (tableWrap) box.insertBefore(userFilterEl, tableWrap);
+        }
+
+        const users = [...new Set(allLogs.map(x => x.user || 'guest'))];
+        let uBtns = `<button type="button" onclick="window.selectedHiloAdminUser='ALL';renderAdminCloudLogs(window._cachedHiloAdminLogs);" style="width:100%;display:flex;justify-content:space-between;padding:6px 10px;border-radius:5px;border:none;font-size:12px;font-weight:bold;cursor:pointer;background:${window.selectedHiloAdminUser === 'ALL' ? '#eab308' : '#374151'};color:${window.selectedHiloAdminUser === 'ALL' ? '#000' : '#fff'};"><span>📋 แสดงทั้งหมดทุกรายการ</span><span>(${allLogs.length} รอบ)</span></button>`;
+        users.forEach(u => {
+          const uLogs = allLogs.filter(x => (x.user || 'guest') === u);
+          const uNet = uLogs.reduce((s, x) => s + (Number(x.bet || 0) - Number(x.win || 0)), 0);
+          const uSign = uNet > 0 ? '+' : '';
+          const active = window.selectedHiloAdminUser === u;
+          uBtns += `<button type="button" onclick="window.selectedHiloAdminUser='${u}';renderAdminCloudLogs(window._cachedHiloAdminLogs);" style="width:100%;display:flex;justify-content:space-between;padding:6px 10px;border-radius:5px;border:1px solid #4b5563;font-size:12px;font-weight:bold;cursor:pointer;background:${active ? '#eab308' : '#1f2937'};color:${active ? '#000' : '#fde68a'};"><span>👤 ${u} (${uLogs.length} รอบ)</span><span style="color:${active ? '#000' : (uNet >= 0 ? '#4ade80' : '#f87171')};">เจ้ามือ: ${uSign}${uNet.toLocaleString()}</span></button>`;
+        });
+        userFilterEl.innerHTML = uBtns;
+      }
+
+      const showLogs = window.selectedHiloAdminUser === 'ALL'
+        ? allLogs
+        : allLogs.filter(x => (x.user || 'guest') === window.selectedHiloAdminUser);
+
+      if (showLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:10px;color:#94a3b8;">ยังไม่มีประวัติการเล่น</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = showLogs.map(item => {
+        const houseNetRow = Number(item.bet || 0) - Number(item.win || 0);
+        const color = houseNetRow > 0 ? '#4ade80' : (houseNetRow < 0 ? '#f87171' : '#cbd5e1');
+        const sign = houseNetRow > 0 ? '+' : '';
+        return `
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+            <td style="padding:6px;">${item.time || '-'}</td>
+            <td style="padding:6px;font-weight:bold;color:#fbbf24;">${item.user || '-'}</td>
+            <td style="padding:6px;">${(item.dice || []).join('-')} (${item.label || ''})</td>
+            <td style="padding:6px;">${Number(item.bet || 0).toLocaleString()}</td>
+            <td style="padding:6px;">${Number(item.win || 0).toLocaleString()}</td>
+            <td style="padding:6px;font-weight:bold;color:${color};">${sign}${houseNetRow.toLocaleString()}</td>
+          </tr>
+        `;
+      }).join('');
     }
-    sumEl.innerHTML = `
-      <div style="font-size:13px;font-weight:bold;color:#fbbf24;margin-bottom:8px;">📊 สรุปยอดไฮโล (เฉพาะรายการที่แสดงในรอบนี้)</div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>ยอดคนแทงไฮโลรวม:</span><b style="color:#facc15;">${totalBet.toLocaleString()} ฿</b></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>ยอดจ่ายรางวัลรวม:</span><b style="color:#fb923c;">${totalWin.toLocaleString()} ฿</b></div>
-      <div style="display:flex;justify-content:space-between;font-size:15px;border-top:1px solid #334155;padding-top:6px;"><span>กำไร/ขาดทุนสุทธิแอดมิน:</span><b style="color:${netColor};">${netSign}${Math.abs(houseNet).toLocaleString()} ฿</b></div>
-    `;
-  }
 
-  if (!logs || logs.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="padding:10px; color:#94a3b8;">ยังไม่มีรายการเล่นบน Cloud</td></tr>';
-    return;
-  }
-  tbody.innerHTML = logs.map(item => {
-    const houseNetRow = Number(item.bet || 0) - Number(item.win || 0);
-    const color = houseNetRow > 0 ? '#34d399' : (houseNetRow < 0 ? '#f87171' : '#cbd5e1');
-    const sign = houseNetRow > 0 ? '+' : '';
-    return `
-      <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
-        <td style="padding:5px;">${item.time || '-'}</td>
-        <td style="padding:5px; font-weight:bold; color:#fbbf24;">${item.user || '-'}</td>
-        <td style="padding:5px;">${(item.dice || []).join('-')} (${item.label || ''})</td>
-        <td style="padding:5px;">${Number(item.bet || 0).toLocaleString()}</td>
-        <td style="padding:5px;">${Number(item.win || 0).toLocaleString()}</td>
-        <td style="padding:5px; font-weight:bold; color:${color};">${sign}${houseNetRow.toLocaleString()}</td>
-      </tr>
-    `;
-  }).join('');
-}
-
-// ฟังก์ชันล้างประวัติรวมสำหรับแอดมิน (ยังคงยอดกำไรสะสมไว้)
-window.clearCloudHiloLogs = async function() {
-  if (!confirm('ต้องการล้างตารางประวัติการเล่นทั้งหมดหรือไม่? (ยอดกำไรสะสมด้านบนยังคงอยู่)')) return;
-  try {
-    const res = await fetch(HILO_BANK_URL);
-    const bankData = (await res.json()) || {};
-    bankData.logs = [];
-    await fetch(HILO_BANK_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bankData)
-    });
-    renderAdminCloudLogs([]);
-  } catch (e) { console.error(e); }
-};
-
+    // ฟังก์ชันล้างประวัติเฉพาะฝั่งแอดมิน (ไม่กระทบประวัติหน้าลูกค้า 100%)
+    window.clearCloudHiloLogs = async function() {
+      if (!confirm('⚠️ ยืนยันล้างประวัติฝั่งแอดมินทั้งหมดใช่ไหม? (ประวัติในหน้าลูกค้าจะยังอยู่ครบตามเดิม)')) return;
+      try {
+        const adminLogUrl = HILO_BANK_URL.replace('hilo_bank.json', 'hilo_admin_logs.json');
+        await fetch(adminLogUrl, { method: 'DELETE' });
+        renderAdminCloudLogs([]);
+      } catch (e) { console.error(e); }
+    };
 window.resetDealerProfitOnly = async function() {
   if (!confirm('⚠️ ยืนยันรีเซ็ต "กำไรสะสมเจ้ามือ" ด้านบนให้เป็น 0 ใช่หรือไม่?')) return;
   try {
@@ -1139,8 +1161,12 @@ async function syncHiloAllFromCloud() {
       } else if (lastSyncedBank === null) {
         lastSyncedBank = bankData.dealerProfit;
       }
-      if (activeHiloUser === 'admin') {
-        renderAdminCloudLogs(bankData.logs || []);
+    if (activeHilouser === 'admin') {
+        const adminLogUrl = HILO_BANK_URL.replace('hilo_bank.json', 'hilo_admin_logs.json');
+        const logRes = await fetch(adminLogUrl);
+        const logObj = (await logRes.json()) || {};
+        const logArr = Object.values(logObj).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        renderAdminCloudLogs(logArr);
       }
     } else if (lastSyncedBank === null) {
       lastSyncedBank = state.dealerProfit || 0;
@@ -1163,23 +1189,24 @@ async function pushHiloAllToCloud(newBalance, latestRoundItem) {
     });
     lastSyncedCredit = Number(newBalance);
 
-    // 2. อัปเดตกองกลางเจ้ามือ + เพิ่มประวัติรอบล่าสุดขึ้น Cloud
-    const bankRes = await fetch(HILO_BANK_URL);
-    const bankData = (await bankRes.json()) || { dealerProfit: 0, logs: [] };
-    bankData.dealerProfit = Number(state.dealerProfit || 0);
-    if (!Array.isArray(bankData.logs)) bankData.logs = [];
-    if (latestRoundItem) {
-      bankData.logs.unshift(latestRoundItem);
-      if (bankData.logs.length > 50) bankData.logs.pop();
-    }
-    await fetch(HILO_BANK_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bankData)
-    });
-    lastSyncedBank = bankData.dealerProfit;
-    if (activeHiloUser === 'admin') renderAdminCloudLogs(bankData.logs);
-  } catch (e) {
+     const bankRes = await fetch(HILO_BANK_URL);
+        const bankData = (await bankRes.json()) || { dealerProfit: 0 };
+        bankData.dealerProfit = Number(state.dealerProfit || 0);
+        await fetch(HILO_BANK_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bankData)
+        });
+        lastSyncedBank = bankData.dealerProfit;
+
+        if (latestRoundItem) {
+          const adminLogUrl = HILO_BANK_URL.replace('hilo_bank.json', 'hilo_admin_logs.json');
+          await fetch(adminLogUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...latestRoundItem, ts: Date.now() })
+          });
+        }
     console.error('Hilo Save Error:', e);
   }
 }

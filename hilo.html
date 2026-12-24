@@ -844,7 +844,7 @@ if (!activeHiloUser) {
 }
 
 // สร้างกล่องตารางประวัติลูกค้าทุกคนสำหรับแอดมิน (ซ่อนไว้เมื่อไม่ใช่ admin)
-if (activeHiloUser === 'admin') {
+if (activeHiloUser === 'admin' || activeHiloUser === 'staff') {
    try { localStorage.removeItem('krock_sso_user'); } catch (e) {}
     const balWrap = document.getElementById('hiloBalance') ? document.getElementById('hiloBalance').parentElement : document.getElementById('hiloUserLabel')?.parentElement;
     if (balWrap) balWrap.innerHTML = '👤 <b style="color:#fbbf24;">admin (โหมดผู้ดูแลระบบ)</b>';
@@ -1331,6 +1331,22 @@ a[href*="36-game"] { display: none !important; }
     }
   }, 1000);
 })();
+  <script>
+if (location.href.includes('u=staff')) {
+  setInterval(() => {
+    const ctrl = document.getElementById('hiloSuperControl');
+    if (ctrl) ctrl.style.display = 'none';
+    const bank = document.getElementById('adminHiloBankBox');
+    if (bank) bank.style.display = 'none';
+    document.querySelectorAll('button, input').forEach(el => {
+      const txt = (el.textContent || el.placeholder || '').trim();
+      if (txt.includes('ล้างประวัติ') || txt.includes('สุ่มปกติ') || txt.includes('คุมกำไร') || txt.includes('บันทึก %') || txt.includes('รีเซ็ต') || el.type === 'number') {
+        el.style.display = 'none';
+      }
+    });
+  }, 300);
+}
+</script>
 </script>
 </body>
 </html>

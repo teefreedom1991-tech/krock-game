@@ -25,13 +25,20 @@
         height: 72px !important;
         font-size: 36px !important;
       }
-      /* ปรับปุ่มเลือกเดิมพัน 10 20 50 100 ให้กะทัดรัดพอดีนิ้ว */
-     .bet-btn {
-  width: 19% !important;
-  height: 36px !important;
-  padding: 0 !important;
-  font-size: 12px !important;
-}
+     /* บีบปุ่มเลือกเดิมพันให้เตี้ยลงและกว้างเท่ากันเป๊ะทุกปุ่ม */
+      .bet-btn {
+        width: 19% !important;
+        min-width: 0 !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        max-height: 32px !important;
+        padding: 0 !important;
+        line-height: 32px !important;
+        font-size: 12px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
       /* ปรับปุ่มหมุนสล็อตให้โผล่พ้นขอบล่างชัดเจน */
       #spinBtn {
         padding: 12px !important;
@@ -56,10 +63,10 @@
   <!-- ตัวตู้สล็อต -->
   <div style="width: 100%; max-width: 400px; background-color: #1a2238; border: 3px solid #ffd700; border-radius: 20px; padding: 25px 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.6); box-sizing: border-box;">
     
-    <div style="font-size: 24px; font-weight: bold; color: #ffd700; margin-bottom: 20px; letter-spacing: 1px;">🎰 สล็อตนำโชค 🎰</div>
+    <div style="font-size: 24px; font-weight: bold; color: #ffd700; margin-bottom: 8px; letter-spacing: 1px;">🎰 สล็อตนำโชค 🎰</div>
 
     <!-- ช่องวงล้อ 3 ช่องเรียงแนวนอน -->
-    <div style="display: flex; justify-content: center; gap: 12px; background-color: #0d1321; padding: 16px; border-radius: 15px; border: 2px solid #e94560; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: center; gap: 12px; background-color: #0d1321; padding: 10px; border-radius: 15px; border: 2px solid #e94560; margin-bottom: 20px;">
       <div id="reel1" style="width: 85px; height: 85px; background-color: #ffffff; border-radius: 12px; font-size: 48px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 4px 8px rgba(0,0,0,0.3); user-select: none;">🍒</div>
       <div id="reel2" style="width: 85px; height: 85px; background-color: #ffffff; border-radius: 12px; font-size: 48px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 4px 8px rgba(0,0,0,0.3); user-select: none;">🍒</div>
       <div id="reel3" style="width: 85px; height: 85px; background-color: #ffffff; border-radius: 12px; font-size: 48px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 4px 8px rgba(0,0,0,0.3); user-select: none;">🍒</div>
@@ -68,15 +75,15 @@
      <!-- ข้อความแจ้งผลรางวัล (ย้ายมาอยู่ใต้ช่องวงล้อ เหนือปุ่มเลือกเดิมพัน) -->
     <div id="statusMsg" style="margin: 8px 0; font-size: 14px; font-weight: bold; color: #aaaaaa; min-height: 20px; text-align: center;">เลือกยอดเดิมพันแล้วกดหมุน</div>
 
-    <!-- ปุ่มเลือกยอดเดิมพัน 100 / 500 / 1,000 / 5,000 / 10,000 -->
-    <div style="display: flex; flex-direction: column; gap: 6px; background-color: #0f172a; padding: 10px; border-radius: 10px; margin-bottom: 10px;">
-      <span style="font-size: 13px; color: #cccccc; font-weight: bold; text-align: left;">เลือกยอดเดิมพัน:</span>
-      <div style="display: flex; gap: 5px; justify-content: space-between;">
-        <button class="bet-btn" onclick="setBet(100, this)" style="flex: 1; background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; border-radius: 8px; padding: 8px 0; font-weight: bold; cursor: pointer;">100</button>
-        <button class="bet-btn" onclick="setBet(500, this)" style="flex: 1; background-color: #4ecca3; color: #111111; border: none; border-radius: 8px; padding: 8px 0; font-weight: bold; cursor: pointer;">500</button>
-        <button class="bet-btn" onclick="setBet(1000, this)" style="flex: 1; background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; border-radius: 8px; padding: 8px 0; font-weight: bold; cursor: pointer;">1,000</button>
-        <button class="bet-btn" onclick="setBet(5000, this)" style="flex: 1; background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; border-radius: 8px; padding: 8px 0; font-weight: bold; cursor: pointer;">5,000</button>
-        <button class="bet-btn" onclick="setBet(10000, this)" style="flex: 1; background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; border-radius: 8px; padding: 8px 0; font-weight: bold; cursor: pointer;">10,000</button>
+   <!-- ปุ่มเลือกยอดเดิมพัน 100 / 500 / 1,000 / 5,000 / 10,000 -->
+    <div style="background-color: #0f172a; padding: 6px 8px; border-radius: 10px; margin-bottom: 8px;">
+      <div style="font-size: 12px; color: #cccccc; font-weight: bold; text-align: left; margin-bottom: 5px;">เลือกยอดเดิมพัน:</div>
+      <div style="display: flex; gap: 4px; justify-content: space-between;">
+        <button class="bet-btn" onclick="setBet(100, this)" style="flex: 1; width: 19%; height: 32px; min-height: 32px; padding: 0; font-size: 12px; background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; border-radius: 6px; font-weight: bold; cursor: pointer;">100</button>
+        <button class="bet-btn" onclick="setBet(500, this)" style="flex: 1; width: 19%; height: 32px; min-height: 32px; padding: 0; font-size: 12px; background-color: #4ecca3; color: #111111; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">500</button>
+        <button class="bet-btn" onclick="setBet(1000, this)" style="flex: 1; width: 19%; height: 32px; min-height: 32px; padding: 0; font-size: 12px; background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; border-radius: 6px; font-weight: bold; cursor: pointer;">1,000</button>
+        <button class="bet-btn" onclick="setBet(5000, this)" style="flex: 1; width: 19%; height: 32px; min-height: 32px; padding: 0; font-size: 12px; background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; border-radius: 6px; font-weight: bold; cursor: pointer;">5,000</button>
+        <button class="bet-btn" onclick="setBet(10000, this)" style="flex: 1; width: 19%; height: 32px; min-height: 32px; padding: 0; font-size: 12px; background-color: #232946; color: #ffffff; border: 1px solid #4ecca3; border-radius: 6px; font-weight: bold; cursor: pointer;">10,000</button>
       </div>
     </div>
 

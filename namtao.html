@@ -1167,8 +1167,8 @@
 (function initNamtaoSound() {
   let audioCtx = null;
   let isMuted = false;
-  let wasWinShowing = false;
-  let hasRolledAtLeastOnce = false;
+  let lastHistoryStamp = '';
+  let initialized = false;
 
   function getCtx() {
     if (!audioCtx) {
@@ -1251,8 +1251,6 @@
     getCtx();
     const rollBtn = e.target.closest('#rollBtn, .btn-roll');
     if (rollBtn && !rollBtn.disabled) {
-      hasRolledAtLeastOnce = true;
-      wasWinShowing = true; // บังคับให้รอข้อความเก่าเคลียร์หายไปก่อนถึงจะนับรอบใหม่
       playShakeSound();
       return;
     }
@@ -1261,19 +1259,25 @@
     }
   }, true);
 
+  // ตรวจจับรายการประวัติล่าสุด (เช่น "21:05:15 | ...") + คำว่า "ชนะ"
   setInterval(() => {
-    if (!hasRolledAtLeastOnce) return;
     const bodyText = document.body.innerText || '';
-    const isWinNow = (
-      bodyText.includes('ยินดีด้วย') ||
-      bodyText.includes('คุณถูกรางวัล') ||
-      (bodyText.includes('ถูกรางวัล') && !bodyText.includes('ไม่ถูกรางวัล'))
-    );
+    const match = bodyText.match(/(\d{2}:\d{2}:\d{2})\s*\|[^\n]*\n[^\n]*\n?\s*(ชนะ|แพ้)/);
+    if (!match) return;
 
-    if (isWinNow && !wasWinShowing) {
-      playWinSound();
+    const currentStamp = match[1] + '_' + match[2];
+    if (!initialized) {
+      lastHistoryStamp = currentStamp;
+      initialized = true;
+      return;
     }
-    wasWinShowing = isWinNow;
+
+    if (currentStamp !== lastHistoryStamp) {
+      lastHistoryStamp = currentStamp;
+      if (match[2] === 'ชนะ') {
+        playWinSound();
+      }
+    }
   }, 150);
 
   window.addEventListener('DOMContentLoaded', () => {

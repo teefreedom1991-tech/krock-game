@@ -1429,7 +1429,7 @@ function startDailyAutoDrawClock() {
       const alreadyDrawnToday = (state.lastAutoDrawDate === todayKey) && isLatestResultToday;
       const hasPendingSlips = (state.slips || []).some(s => s.round === state.round);
       const isLastDrawToday = (state.lastAutoDrawDate === todayKey);
-          const shouldDrawNow = hasSyncedFirebaseOnce && !isAutoDrawingLock && (
+         const shouldDrawNow = hasSyncedFirebaseOnce && !isAutoDrawingLock && isPast18Today && !alreadyDrawnToday;
         (isPast18Today && (!alreadyDrawnToday || hasPendingSlips)) ||
         (hasPendingSlips && !isLastDrawToday && state.lastAutoDrawDate && state.lastAutoDrawDate !== todayKey)
       );
@@ -1448,8 +1448,7 @@ function startDailyAutoDrawClock() {
         fetch(checkUrl)
           .then(function(res) { return res.json(); })
           .then(function(cloudData) {
-         const cloudHasPendingSlips = cloudData && Array.isArray(cloudData.slips) && cloudData.slips.some(s => s.round === cloudData.round);
-const cloudDrawn = cloudData && !cloudHasPendingSlips && (
+       const cloudDrawn = cloudData && (
   cloudData.lastAutoDrawDate === todayKey ||
   (cloudData.lastResult && cloudData.lastResult.time && cloudData.lastResult.time.startsWith(dd + '/' + mm))
 );

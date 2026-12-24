@@ -143,6 +143,17 @@ async function updateCreditUI() {
     }
 
      // หักเครดิตและรอฐานข้อมูลยืนยันก่อนเริ่มหมุน
+   async function spinSlot() {
+  if (isSpinning) return;
+
+  const msgEl = document.getElementById('statusMsg');
+  const spinBtn = document.getElementById('spinBtn');
+
+  if (demoCredit < currentBet) {
+    msgEl.innerText = '❌ เครดิตไม่พอ! (รีเฟรชหน้าเว็บเพื่อเติมเครดิตทดสอบ)';
+    msgEl.style.color = '#ff4d4d';
+    return;
+  }
     isSpinning = true;
     spinBtn.disabled = true;
     spinBtn.style.background = '#555555';

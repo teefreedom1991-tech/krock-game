@@ -168,23 +168,30 @@
         const lossAllowedPool = [];
         const maxLoss = Math.max(0, dealerProfit * 0.5);
 
-        // สุ่มตรวจ 36 รูปแบบตัวแทนเพื่อความรวดเร็วตอนรัน 50,000 รอบ
-        for (let s = 0; s < 36; s++) {
-          const d = ALL_DICE[Math.floor(Math.random() * 216)];
+           // สแกนครบทั้ง 216 รูปแบบเหมือนโค้ดจริงใน namtao.html
+        const candidates = [];
+        for (const d of ALL_DICE) {
           const pay = calcRoundPayout(d, style, avgBet);
           const net = avgBet - pay;
-              if (net >= 0) profitPool.push(d);
-          else if (Math.abs(net) <= maxLoss) lossAllowedPool.push(d);
+          candidates.push({ d, net });
         }
+        candidates.sort((a, b) => b.net - a.net);
 
-        if (lossAllowedPool.length > 0 && Math.random() < (rate / 100)) {
-          chosen = lossAllowedPool[Math.floor(Math.random() * lossAllowedPool.length)];
-        } else if (profitPool.length > 0) {
-          chosen = profitPool[Math.floor(Math.random() * profitPool.length)];
+        if (rate === 0) {
+          const bestNet = candidates[0].net;
+          const bestPool = candidates.filter(c => c.net === bestNet);
+          chosen = bestPool[Math.floor(Math.random() * bestPool.length)].d;
         } else {
-          chosen = ALL_DICE[Math.floor(Math.random() * 216)];
+          const profitPool = candidates.filter(c => c.net >= 0).map(c => c.d);
+          const lossAllowedPool = candidates.filter(c => c.net < 0 && Math.abs(c.net) <= maxLoss).map(c => c.d);
+          if (lossAllowedPool.length > 0 && Math.random() < (rate / 100)) {
+            chosen = lossAllowedPool[Math.floor(Math.random() * lossAllowedPool.length)];
+          } else if (profitPool.length > 0) {
+            chosen = profitPool[Math.floor(Math.random() * profitPool.length)];
+          } else {
+            chosen = candidates[0].d;
+          }
         }
-      }
 
       const pay = calcRoundPayout(chosen, style, avgBet);
       const netDealer = avgBet - pay;

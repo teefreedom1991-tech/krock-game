@@ -1163,5 +1163,136 @@
     }
     initBoard();
   </script>
+    <script>
+(function initNamtaoSound() {
+  let audioCtx = null;
+  let isMuted = false;
+
+  function getCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  // 1. เสียงเขย่าลูกเต๋า (กุกกัก ๆ กระทบถ้วย/จาน)
+  function playShakeSound() {
+    if (isMuted) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+
+    const hits = [0, 0.11, 0.21, 0.32, 0.42, 0.54, 0.65, 0.78, 0.92, 1.08];
+    hits.forEach((delay, idx) => {
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const baseFreq = 260 + (idx % 3) * 95 + Math.random() * 60;
+      osc.frequency.setValueAtTime(baseFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(90, t + 0.055);
+
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.32, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.065);
+    });
+  }
+
+  // 2. เสียงถูกรางวัลได้เงิน (ติ๊ง-ต่อง-วิ้ง! เสียงเหรียญชนะรางวัล)
+  function playWinSound() {
+    if (isMuted) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+
+    const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5 E5 G5 C6 E6
+    notes.forEach((freq, i) => {
+      const t = ctx.currentTime + i * 0.085;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.28, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.38);
+    });
+  }
+
+  // 3. เสียงวางชิปเบา ๆ เวลากดแทง
+  function playChipSound() {
+    if (isMuted) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(620, t);
+    osc.frequency.exponentialRampToValueAtTime(300, t + 0.04);
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.05);
+  }
+
+  // ดักจับการกดปุ่มเขย่า และกดวางชิป
+  document.addEventListener('click', function(e) {
+    getCtx(); // ปลดล็อกเสียงบนมือถือตั้งแต่แตะครั้งแรก
+    const rollBtn = e.target.closest('#rollBtn, .btn-roll');
+    if (rollBtn && !rollBtn.disabled) {
+      playShakeSound();
+      return;
+    }
+    if (e.target.closest('.bet-card, .chip-btn, [onclick*="placeBet"], [onclick*="selectBet"]')) {
+      playChipSound();
+    }
+  }, true);
+
+  // ดักจับข้อความแสดงผลถูกรางวัล (เมื่อชนะรางวัลจะเล่นเสียงได้เงินทันที)
+  let lastWinPlayed = 0;
+  setInterval(() => {
+    const bodyText = document.body.innerText || '';
+    const hasWinMsg = (
+      bodyText.includes('ยินดีด้วย') ||
+      bodyText.includes('คุณถูกรางวัล') ||
+      (bodyText.includes('ถูกรางวัล') && !bodyText.includes('ไม่ถูกรางวัล'))
+    );
+    if (hasWinMsg && Date.now() - lastWinPlayed > 2500) {
+      lastWinPlayed = Date.now();
+      playWinSound();
+    }
+  }, 250);
+
+  // เพิ่มปุ่มเปิด/ปิดเสียงเล็ก ๆ ไว้มุมขวาบน (ข้างปุ่มหน้าหลัก)
+  window.addEventListener('DOMContentLoaded', () => {
+    const topActions = document.querySelector('.top-actions');
+    if (topActions && !document.getElementById('btnNamtaoMute')) {
+      const btn = document.createElement('button');
+      btn.id = 'btnNamtaoMute';
+      btn.type = 'button';
+      btn.textContent = '🔊';
+      btn.style.cssText = 'background:#334155; color:#fff; border:1px solid #475569; border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; margin-right:6px;';
+      btn.onclick = () => {
+        isMuted = !isMuted;
+        btn.textContent = isMuted ? '🔇' : '🔊';
+      };
+      topActions.insertBefore(btn, topActions.firstChild);
+    }
+  });
+})();
+</script>
 </body>
 </html>

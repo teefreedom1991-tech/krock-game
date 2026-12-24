@@ -243,15 +243,24 @@ async function updateCreditUI() {
       btn.style.border = 'none';
     }
 
-    function getRandomSymbol() {
-      const totalWeight = SYMBOLS.reduce((sum, item) => sum + item.weight, 0);
-      let rand = Math.random() * totalWeight;
-      for (let item of SYMBOLS) {
-        if (rand < item.weight) return item;
-        rand -= item.weight;
-      }
-      return SYMBOLS[0];
+  let lastSpinBet = 0;
+  function getRandomSymbol() {
+    // ตรวจจับการเพิ่มเบทกระโดด (> 2.5 เท่า) หรือแทงไม้หนัก (>= 5,000)
+    const isBetJump = (lastSpinBet > 0 && currentBet >= lastSpinBet * 2.5) || currentBet >= 5000;
+    const pool = isBetJump ? [
+      { icon: '🍒', weight: 28, payout: 3 },
+      { icon: '🍋', weight: 36, payout: 5 },
+      { icon: '🔔', weight: 36, payout: 10 }
+    ] : SYMBOLS;
+
+    const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
+    let rand = Math.random() * totalWeight;
+    for (let item of pool) {
+      if (rand < item.weight) return item;
+      rand -= item.weight;
     }
+    return pool[0];
+  }
 // ระบบเสียงสังเคราะห์ (Web Audio API)
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null;
@@ -333,6 +342,7 @@ function playSlotSound(type) {
 
     msgEl.innerText = 'กำลังหมุนวงล้อ...';
     msgEl.style.color = '#ffffff';
+    lastSpinBet = currentBet;
     playSlotSound('spin');
       const result = [
         getRandomSymbol(),

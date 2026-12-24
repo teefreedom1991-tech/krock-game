@@ -1167,8 +1167,8 @@
 (function initNamtaoSound() {
   let audioCtx = null;
   let isMuted = false;
-  let rollId = 0;
-  let playedForRollId = 0;
+  let creditAfterBet = null;
+  let waitingResult = false;
   let rollStartTime = 0;
 
   function getCtx() {
@@ -1178,6 +1178,13 @@
     }
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     return audioCtx;
+  }
+
+  // อ่านตัวเลขยอดเครดิตปัจจุบันบนหน้าจอ (เช่น ₩3,354,000 -> 3354000)
+  function readCurrentCredit() {
+    const txt = document.body.innerText || '';
+    const m = txt.match(/₩\s*([\d,]+)/);
+    return m ? Number(m[1].replace(/,/g, '')) : null;
   }
 
   // 1. เสียงเขย่าลูกเต๋า (กุกกัก ๆ)
@@ -1207,7 +1214,7 @@
     });
   }
 
-  // 2. เสียงถูกรางวัลได้เงิน (ดัง 1 ครั้งทุกรอบที่ชนะ)
+  // 2. เสียงถูกรางวัลได้เงิน (ดังเฉพาะตอนเครดิตเด้งเพิ่มขึ้นจริงเท่านั้น)
   function playWinSound() {
     if (isMuted) return;
     const ctx = getCtx();
@@ -1258,9 +1265,12 @@
     if (btn && !btn.disabled) {
       const txt = (btn.textContent || '').trim();
       if (btn.id === 'rollBtn' || btn.classList.contains('btn-roll') || txt.includes('เขย่า')) {
-        rollId++;
-        rollStartTime = Date.now();
         playShakeSound();
+        waitingResult = true;
+        rollStartTime = Date.now();
+        creditAfterBet = null;
+        // จับยอดเครดิตหลังหักเงินเดิมพัน (รอ 0.2 วินาทีหลังกดปุ่มเขย่า)
+        setTimeout(() => { creditAfterBet = readCurrentCredit(); }, 200);
         return;
       }
     }
@@ -1269,24 +1279,15 @@
     }
   }, true);
 
-  // เช็กผลรางวัลหลังเขย่าเสร็จ (รอ 1.3 วิให้รอบเก่าเคลียร์ แล้วเช็กคำว่า ยินดีด้วย)
+  // เช็กว่ายอดเครดิตเพิ่มขึ้นจากตอนกำลังเขย่าหรือไม่ (ชนะ = เครดิตเพิ่ม / แพ้ = เครดิตเท่าเดิม)
   setInterval(() => {
-    if (rollId === 0 || playedForRollId === rollId) return;
-    if (Date.now() - rollStartTime < 1300) return;
-
-    const bodyText = document.body.innerText || '';
-    const isWin = (
-      bodyText.includes('ยินดีด้วย') ||
-      bodyText.includes('คุณถูกรางวัล') ||
-      (bodyText.includes('ถูกรางวัล') && !bodyText.includes('ไม่ถูกรางวัล'))
-    );
-
-    if (isWin) {
-      playedForRollId = rollId;
+    if (!waitingResult || creditAfterBet === null) return;
+    const nowCredit = readCurrentCredit();
+    if (nowCredit !== null && nowCredit > creditAfterBet) {
+      waitingResult = false;
       playWinSound();
-    } else if (Date.now() - rollStartTime > 3500) {
-      // ถ้ารอบนี้แพ้ (ครบ 3.5 วิแล้วยังไม่ขึ้นยินดีด้วย) ให้ปิดรอบนี้ไปเลย
-      playedForRollId = rollId;
+    } else if (Date.now() - rollStartTime > 4000) {
+      waitingResult = false;
     }
   }, 150);
 

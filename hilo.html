@@ -843,8 +843,8 @@ if (!activeHiloUser) {
   if (userLabelEl) userLabelEl.textContent = activeHiloUser;
 }
 
- // สร้างกล่องตารางประวัติลูกค้าทุกคนสำหรับแอดมิน (ซ่อนไว้เมื่อไม่ใช่ admin)
-  if (activeHiloUser === 'admin' || activeHiloUser === 'staff') {
+// สร้างกล่องตารางประวัติลูกค้าทุกคนสำหรับแอดมิน (ซ่อนไว้เมื่อไม่ใช่ admin)
+  if (activeHiloUser === 'admin' || activeHiloUser === 'staff') {
     const isStaffOnly = (activeHiloUser === 'staff');
     try { localStorage.removeItem('krock_sso_user'); } catch (e) {}
     const balWrap = document.getElementById('hiloBalance') ? document.getElementById('hiloBalance').parentElement : document.querySelector('.topbar .pill');
@@ -871,23 +871,20 @@ if (!activeHiloUser) {
 
     // กล่องควบคุมระบบออกรางวัลไฮโล (แสดงเฉพาะ admin เท่านั้น)
     const hContainer = document.querySelector('.container');
-    if (hContainer && !document.getElementById('hiloSuperControl')) {
-      const ctrlBox = document.createElement('div');
-      ctrlBox.id = 'hiloSuperControl';
-      ctrlBox.style.cssText = 'margin-top:12px; background:#0f172a; border:1px solid #38bdf8; border-radius:12px; padding:12px; color:#fff;';
-      if (isStaffOnly) ctrlBox.style.display = 'none';
-      ctrlBox.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:13px; font-weight:bold; color:#38bdf8;">🎛️ ควบคุมระบบออกรางวัลไฮโล</span>
-          <span id="hiloModeBadge" style="font-size:12px; font-weight:bold; color:#facc15;">กำลังโหลด...</span>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button type="button" onclick="setHiloFormulaMode('random')" style="flex:1; padding:10px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer;">🎲 สุ่มปกติ 100%</button>
-          <button type="button" onclick="setHiloFormulaMode('formula')" style="flex:1; padding:10px; border:none; border-radius:8px; background:#ef4444; color:#fff; font-weight:bold; cursor:pointer;">🎯 คุมกำไรตามสูตร</button>
-        </div>
-      `;
-      hContainer.appendChild(ctrlBox);
-    }
+    if (!isStaffOnly && hContainer && !document.getElementById('hiloSuperControl')) {
+        ctrlBox.style.cssText = 'margin-top:12px; background:#0f172a; border:1px solid #38bdf8; border-radius:12px; padding:12px; color:#fff;';
+        ctrlBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:13px; font-weight:bold; color:#38bdf8;">🎛️ ควบคุมระบบออกรางวัลไฮโล</span>
+            <span id="hiloModeBadge" style="font-size:12px; font-weight:bold; color:#facc15;">กำลังโหลด...</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" onclick="setHiloFormulaMode('random')" style="flex:1; padding:10px; border:none; border-radius:8px; background:#22c55e; color:#000; font-weight:bold; cursor:pointer;">🟢 สุ่มปกติ (100%)</button>
+            <button type="button" onclick="setHiloFormulaMode('formula')" style="flex:1; padding:10px; border:none; border-radius:8px; background:#ef4444; color:#fff; font-weight:bold; cursor:pointer;">🔴 คุมกำไร (ตามสูตร %)</button>
+          </div>
+        `;
+        hContainer.appendChild(ctrlBox);
+
         window.setHiloFormulaMode = async function(m) {
           const badge = document.getElementById('hiloModeBadge');
           if (badge) badge.textContent = 'กำลังบันทึก...';

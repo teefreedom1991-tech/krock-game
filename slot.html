@@ -313,7 +313,34 @@ function playSlotSound(type) {
             msgEl.innerText = 'ไม่ถูกรางวัล ลองใหม่อีกครั้ง';
             msgEl.style.color = '#aaaaaa';
           }
-
+  // บันทึกประวัติการเล่นสล็อตขึ้น Firebase เพื่อให้หน้าแอดมิน game2.html ดึงไปสรุปยอด
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const userObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+      const playerName = urlParams.get('u') || localStorage.getItem('krock_active_user') || userObj.username || 'guest';
+      
+      if (playerName && playerName !== 'admin') {
+        const now = new Date();
+        const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+        const houseProfit = currentBet - winAmount; // เจ้ามือได้ (+), เจ้ามือเสีย (-)
+        const fbBase = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
+        
+        fetch(fbBase + '/slot_logs.json', {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            time: timeStr,
+            ts: Date.now(),
+            user: playerName,
+            result: r1.icon + r2.icon + r3.icon,
+            bet: currentBet,
+            payout: winAmount,
+            profit: houseProfit
+          })
+        }).catch(function () {});
+      }
+    } catch (e) {}
           isSpinning = false;
           spinBtn.disabled = false;
           spinBtn.style.background = 'linear-gradient(90deg, #e94560, #ff2e63)';

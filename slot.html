@@ -246,7 +246,7 @@ async function updateCreditUI() {
   let lastSpinBet = 0;
   function getRandomSymbol() {
     // ตรวจจับการเพิ่มเบทกระโดด (> 2.5 เท่า) หรือแทงไม้หนัก (>= 5,000)
-    const isBetJump = (lastSpinBet > 0 && currentBet >= lastSpinBet * 2.5) || currentBet >= 5000;
+   const isBetJump = (lastSpinBet > 0 && currentBet >= lastSpinBet * 2.5);
     const pool = isBetJump ? [
       { icon: '🍒', weight: 28, payout: 3 },
       { icon: '🍋', weight: 36, payout: 5 },

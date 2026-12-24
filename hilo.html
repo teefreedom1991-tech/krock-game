@@ -844,34 +844,22 @@ if (!activeHiloUser) {
 }
 
 // สร้างกล่องตารางประวัติลูกค้าทุกคนสำหรับแอดมิน (ซ่อนไว้เมื่อไม่ใช่ admin)
-  if (activeHiloUser === 'admin' || activeHiloUser === 'staff') {
-    const isStaffOnly = (activeHiloUser === 'staff');
-    try { localStorage.removeItem('krock_sso_user'); } catch (e) {}
-    const balWrap = document.getElementById('hiloBalance') ? document.getElementById('hiloBalance').parentElement : document.querySelector('.topbar .pill');
-    if (balWrap) balWrap.innerHTML = '👮 <b style="color:#fbbf24;">' + activeHiloUser + ' (โหมดผู้ดูแลระบบ)</b>';
-    const adminBox = document.getElementById('adminHiloBankBox');
-    if (adminBox) adminBox.style.display = isStaffOnly ? 'none' : 'inline-block';
+if (activeHiloUser === 'admin') {
+   try { localStorage.removeItem('krock_sso_user'); } catch (e) {}
+    const balWrap = document.getElementById('hiloBalance') ? document.getElementById('hiloBalance').parentElement : document.getElementById('hiloUserLabel')?.parentElement;
+    if (balWrap) balWrap.innerHTML = '👤 <b style="color:#fbbf24;">admin (โหมดผู้ดูแลระบบ)</b>';
+  const adminBox = document.getElementById('adminHiloBankBox');
+  if (adminBox) adminBox.style.display = 'inline-block';
 
-    const oldStatsTable = document.getElementById('historyBody');
-    if (oldStatsTable && oldStatsTable.closest('.container')) {
-      oldStatsTable.closest('.container').style.display = 'none';
-    }
-
-    // ซ่อนปุ่มคุมสูตรและล้างประวัติทั้งหมดหากเป็น staff
-    if (isStaffOnly) {
-      setInterval(() => {
-        document.querySelectorAll('button, input').forEach(el => {
-          const txt = (el.textContent || el.placeholder || '').trim();
-          if (txt.includes('ล้างประวัติ') || txt.includes('สุ่มปกติ') || txt.includes('บันทึก %') || txt.includes('รีเซ็ต') || el.placeholder === '40' || el.type === 'number') {
-            el.style.display = 'none';
-          }
-        });
-      }, 400);
-    }
-
-    // กล่องควบคุมระบบออกรางวัลไฮโล (แสดงเฉพาะ admin เท่านั้น)
-    const hContainer = document.querySelector('.container');
-    if (!isStaffOnly && hContainer && !document.getElementById('hiloSuperControl')) {
+   const oldStatsTable = document.getElementById('historyBody');
+  if (oldStatsTable && oldStatsTable.closest('.container')) {
+    oldStatsTable.closest('.container').style.display = 'none';
+  }
+  // กล่องควบคุมระบบออกรางวัลไฮโล (แสดงเฉพาะ admin เท่านั้น)
+      const hContainer = document.querySelector('.container');
+      if (hContainer && !document.getElementById('hiloSuperControl')) {
+        const ctrlBox = document.createElement('div');
+        ctrlBox.id = 'hiloSuperControl';
         ctrlBox.style.cssText = 'margin-top:12px; background:#0f172a; border:1px solid #38bdf8; border-radius:12px; padding:12px; color:#fff;';
         ctrlBox.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">

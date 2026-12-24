@@ -1104,8 +1104,7 @@ function renderAll() {
   const state = loadState();
   if (!state.users) state.users = {};
   const userObj = state.users[currentUser] || { role: 'player', credit: 0 };
-  const isAdmin = userObj.role === 'admin';
-
+const isAdmin = (userObj.role === 'admin' || userObj.role === 'staff' || currentUser === 'staff');
   // Navbar
  
   const badge = document.getElementById('roundBadge');

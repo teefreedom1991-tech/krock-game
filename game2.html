@@ -1722,7 +1722,7 @@ setInterval(groupAdminLottoBills, 600);
     document.getElementById('slot-rep-refresh').onclick = loadSlotLogs;
     document.getElementById('slot-rep-clear').onclick = async () => {
       if (!confirm('⚠️ ยืนยันการล้างประวัติการเล่นสล็อตทั้งหมด?')) return;
-      await fetch(FB_URL + '/slot_logs.json', { method: 'DELETE' });
+    await fetch(FB_URL + '/game36_data/slot_logs.json', { method: 'DELETE' });
       allSlotLogs = [];
       selectedSlotUser = 'ALL';
       renderSlotReport();
@@ -1740,7 +1740,7 @@ setInterval(groupAdminLottoBills, 600);
     const tbody = document.getElementById('slot-log-tbody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="padding:14px;color:#94a3b8;">กำลังโหลดข้อมูล...</td></tr>';
     try {
-      const res = await fetch(FB_URL + '/slot_logs.json?t=' + Date.now());
+      const res = await fetch(FB_URL + '/game36_data/slot_logs.json?t=' + Date.now());
       const data = await res.json();
       allSlotLogs = data ? Object.values(data).sort((a, b) => (b.ts || 0) - (a.ts || 0)) : [];
     } catch (e) {

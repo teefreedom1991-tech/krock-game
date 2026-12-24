@@ -54,16 +54,15 @@
 </head>
 <body style="margin: 0; padding: 15px; min-height: 100vh; background-color: #121225; color: #ffffff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;">
 
-  <!-- แถบด้านบน -->
-  <div style="width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; background-color: #1f2847; padding: 12px 16px; border-radius: 12px; border: 2px solid #e94560; margin-bottom: 20px; box-sizing: border-box;">
-    <a href="game2.html" style="background-color: #e94560; color: #ffffff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: bold;">⬅️ หน้าหลัก</a>
-    <div style="font-size: 16px; font-weight: bold; color: #ffd700;">💰 เครดิต: <span id="userCreditDisplay">1,000</span></div>
-  </div>
 
   <!-- ตัวตู้สล็อต -->
   <div style="width: 100%; max-width: 400px; background-color: #1a2238; border: 3px solid #ffd700; border-radius: 20px; padding: 25px 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.6); box-sizing: border-box;">
     
-    <div style="font-size: 24px; font-weight: bold; color: #ffd700; margin-bottom: 8px; letter-spacing: 1px;">🎰 สล็อตนำโชค 🎰</div>
+       <!-- หัวข้อและยอดเครดิตในกรอบเดียวกัน -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 215, 0, 0.25);">
+      <div style="font-size: 18px; font-weight: bold; color: #ffd700;">🎰 สล็อตนำโชค</div>
+      <div style="font-size: 14px; font-weight: bold; color: #ffd700; background: #0f172a; padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(255, 215, 0, 0.4);">💰 <span id="userCreditDisplay">1,000</span></div>
+    </div>
 
     <!-- ช่องวงล้อ 3 ช่องเรียงแนวนอน -->
     <div style="display: flex; justify-content: center; gap: 12px; background-color: #0d1321; padding: 10px; border-radius: 15px; border: 2px solid #e94560; margin-bottom: 20px;">
@@ -90,9 +89,7 @@
     <!-- ปุ่มกดหมุน -->
     <button id="spinBtn" onclick="spinSlot()" style="width: 100%; padding: 14px; font-size: 18px; font-weight: bold; color: #ffffff; background: linear-gradient(90deg, #e94560, #ff2e63); border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 15px rgba(233, 69, 96, 0.5);">หมุนสล็อต (SPIN)</button>
 
-    <!-- ข้อความแจ้งผล -->
-    <div id="statusMsg" style="min-height: 28px; margin-top: 15px; font-size: 16px; font-weight: bold; color: #4ecca3;">เลือกยอดเดิมพันแล้วกดหมุน</div>
-
+  
     <!-- ตารางอัตราจ่าย -->
     <div style="margin-top: 20px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.2); font-size: 13px; color: #dddddd; text-align: left;">
       <div style="font-weight: bold; color: #ffd700; margin-bottom: 8px;">🏆 ตารางอัตราจ่ายรางวัล</div>

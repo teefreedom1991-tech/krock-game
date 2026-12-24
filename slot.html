@@ -325,7 +325,7 @@ function playSlotSound(type) {
         const houseProfit = currentBet - winAmount; // เจ้ามือได้ (+), เจ้ามือเสีย (-)
         const fbBase = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
         
-        fetch(fbBase + '/slot_logs.json', {
+       fetch(fbBase + '/users_vip2/' + encodeURIComponent(playerName) + '/slot_logs.json', {
           method: 'POST',
           keepalive: true,
           headers: { 'Content-Type': 'application/json' },

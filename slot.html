@@ -57,11 +57,25 @@
 
   <script>
     // ระบบเครดิตทดสอบ (แยกอิสระก่อนนำไปเชื่อมระบบจริง)
-  const urlParams = new URLSearchParams(window.location.search);
-const ssoUser = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-let demoCredit = urlParams.get('c') !== null 
-    ? Number(urlParams.get('c')) 
-    : (ssoUser.credit !== undefined ? Number(ssoUser.credit) : 1000);
+function loadSyncedCredit() {
+  try {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('c') !== null && !isNaN(Number(urlParams.get('c')))) {
+      return Number(urlParams.get('c'));
+    }
+    const ssoUser = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+    if (ssoUser && ssoUser.credit !== undefined && !isNaN(Number(ssoUser.credit))) {
+      return Number(ssoUser.credit);
+    }
+  } catch (e) {}
+  return 1000;
+}
+
+let demoCredit = loadSyncedCredit();
+window.addEventListener('DOMContentLoaded', () => {
+  demoCredit = loadSyncedCredit();
+  updateCreditUI();
+});
     let currentBet = 10;
     let isSpinning = false;
 
@@ -74,10 +88,24 @@ let demoCredit = urlParams.get('c') !== null
     ];
 
 function updateCreditUI() {
-  document.getElementById('userCreditDisplay').innerText = demoCredit.toLocaleString();
-  let userObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-  userObj.credit = demoCredit;
-  localStorage.setItem('krock_sso_user', JSON.stringify(userObj));
+  const display = document.getElementById('userCreditDisplay');
+  if (display) display.innerText = demoCredit.toLocaleString();
+  try {
+    let userObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+    userObj.credit = demoCredit;
+    localStorage.setItem('krock_sso_user', JSON.stringify(userObj));
+
+    const activeUser = localStorage.getItem('krock_active_user') || userObj.username;
+    let db36 = JSON.parse(localStorage.getItem('mangkorn36_db') || '{}');
+    if (activeUser && db36.users && db36.users[activeUser]) {
+      db36.users[activeUser].credit = demoCredit;
+      localStorage.setItem('mangkorn36_db', JSON.stringify(db36));
+    }
+
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'creditUpdate', credit: demoCredit, balance: demoCredit }, '*');
+    }
+  } catch (e) {}
 }
     function setBet(amount, btn) {
       if (isSpinning) return;

@@ -1167,8 +1167,9 @@
 (function initNamtaoSound() {
   let audioCtx = null;
   let isMuted = false;
-  let lastHistoryStamp = '';
-  let initialized = false;
+  let rollId = 0;
+  let playedForRollId = 0;
+  let rollStartTime = 0;
 
   function getCtx() {
     if (!audioCtx) {
@@ -1179,6 +1180,7 @@
     return audioCtx;
   }
 
+  // 1. เสียงเขย่าลูกเต๋า (กุกกัก ๆ)
   function playShakeSound() {
     if (isMuted) return;
     const ctx = getCtx();
@@ -1205,6 +1207,7 @@
     });
   }
 
+  // 2. เสียงถูกรางวัลได้เงิน (ดัง 1 ครั้งทุกรอบที่ชนะ)
   function playWinSound() {
     if (isMuted) return;
     const ctx = getCtx();
@@ -1229,6 +1232,7 @@
     });
   }
 
+  // 3. เสียงวางชิปเบา ๆ เวลากดแทง
   function playChipSound() {
     if (isMuted) return;
     const ctx = getCtx();
@@ -1247,39 +1251,46 @@
     osc.stop(t + 0.05);
   }
 
+  // ดักจับการกดปุ่มเขย่า และวางชิป
   document.addEventListener('click', function(e) {
     getCtx();
-    const rollBtn = e.target.closest('#rollBtn, .btn-roll');
-    if (rollBtn && !rollBtn.disabled) {
-      playShakeSound();
-      return;
+    const btn = e.target.closest('button');
+    if (btn && !btn.disabled) {
+      const txt = (btn.textContent || '').trim();
+      if (btn.id === 'rollBtn' || btn.classList.contains('btn-roll') || txt.includes('เขย่า')) {
+        rollId++;
+        rollStartTime = Date.now();
+        playShakeSound();
+        return;
+      }
     }
     if (e.target.closest('.bet-card, .chip-btn, [onclick*="placeBet"], [onclick*="selectBet"]')) {
       playChipSound();
     }
   }, true);
 
-  // ตรวจจับรายการประวัติล่าสุด (เช่น "21:05:15 | ...") + คำว่า "ชนะ"
+  // เช็กผลรางวัลหลังเขย่าเสร็จ (รอ 1.3 วิให้รอบเก่าเคลียร์ แล้วเช็กคำว่า ยินดีด้วย)
   setInterval(() => {
+    if (rollId === 0 || playedForRollId === rollId) return;
+    if (Date.now() - rollStartTime < 1300) return;
+
     const bodyText = document.body.innerText || '';
-    const match = bodyText.match(/(\d{2}:\d{2}:\d{2})\s*\|[^\n]*\n[^\n]*\n?\s*(ชนะ|แพ้)/);
-    if (!match) return;
+    const isWin = (
+      bodyText.includes('ยินดีด้วย') ||
+      bodyText.includes('คุณถูกรางวัล') ||
+      (bodyText.includes('ถูกรางวัล') && !bodyText.includes('ไม่ถูกรางวัล'))
+    );
 
-    const currentStamp = match[1] + '_' + match[2];
-    if (!initialized) {
-      lastHistoryStamp = currentStamp;
-      initialized = true;
-      return;
-    }
-
-    if (currentStamp !== lastHistoryStamp) {
-      lastHistoryStamp = currentStamp;
-      if (match[2] === 'ชนะ') {
-        playWinSound();
-      }
+    if (isWin) {
+      playedForRollId = rollId;
+      playWinSound();
+    } else if (Date.now() - rollStartTime > 3500) {
+      // ถ้ารอบนี้แพ้ (ครบ 3.5 วิแล้วยังไม่ขึ้นยินดีด้วย) ให้ปิดรอบนี้ไปเลย
+      playedForRollId = rollId;
     }
   }, 150);
 
+  // ปุ่มเปิด/ปิดเสียงมุมขวาบน
   window.addEventListener('DOMContentLoaded', () => {
     const topActions = document.querySelector('.top-actions');
     if (topActions && !document.getElementById('btnNamtaoMute')) {

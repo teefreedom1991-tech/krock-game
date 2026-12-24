@@ -1669,6 +1669,7 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
       <div style="max-width:720px;margin:10px auto;background:#0f2e1d;border:2px solid #eab308;border-radius:14px;padding:14px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,0.7);">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(234,179,8,0.3);padding-bottom:10px;margin-bottom:12px;">
           <div style="font-size:16px;font-weight:bold;color:#facc15;">🎰 สรุปยอดสล็อต (<span id="slot-rep-title">ทุกรายการ: 0 รอบ</span>)</div>
+             <button id="slot-rep-rtp" style="display:none;background:#16a34a;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">⚙️ เรท: 90%</button>
           <div style="display:flex;gap:6px;">
             <button id="slot-rep-refresh" style="background:#0284c7;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">🔄 รีเฟรช</button>
             <button id="slot-rep-clear" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">🗑️ ล้างประวัติ</button>
@@ -1730,20 +1731,55 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
     };
   }
 
-  function checkIsSuperAdmin() {
-    const notStaff = (typeof admTok === 'undefined' || admTok !== 'vip2_staff_token');
-    const uName = (typeof me !== 'undefined' && me && me.name) ? me.name.toLowerCase() : '';
+  function checkIsSuperAdmin() {
     const navTitle = document.getElementById('nav-t') ? document.getElementById('nav-t').innerText.trim() : '';
-    const ctrlBox = document.getElementById('super-admin-control');
-    const hasCtrl = ctrlBox && ctrlBox.style.display !== 'none';
-    return notStaff && (uName === 'admin' || uName === 'adminkr' || navTitle === 'Admin VIP2' || hasCtrl);
+    const notStaff = (typeof admTok === 'undefined' || admTok !== 'vip2_staff_token') && !navTitle.includes('Staff');
+    return notStaff && navTitle === 'Admin VIP2';
   }
 
   async function openSlotAdminModal() {
     ensureSlotModal();
     document.getElementById('slot-admin-modal').style.display = 'block';
+    const isAdmin = checkIsSuperAdmin();
+
     const clearBtn = document.getElementById('slot-rep-clear');
-    if (clearBtn) clearBtn.style.display = checkIsSuperAdmin() ? 'inline-block' : 'none';
+    if (clearBtn) clearBtn.style.display = isAdmin ? 'inline-block' : 'none';
+
+    const rtpBtn = document.getElementById('slot-rep-rtp');
+    if (rtpBtn) {
+      rtpBtn.style.display = isAdmin ? 'inline-block' : 'none';
+      let currentRtp = 90;
+      try {
+        const res = await fetch(FB_URL + '/game36_data/slot_rtp.json?t=' + Date.now());
+        const val = await res.json();
+        if (val !== null && !isNaN(Number(val))) currentRtp = Number(val);
+      } catch (e) {}
+
+      const updateRtpBtn = (v) => {
+        rtpBtn.innerText = '⚙️ เรท: ' + v + '%';
+        rtpBtn.style.background = v <= 65 ? '#dc2626' : (v >= 100 ? '#ea580c' : '#16a34a');
+      };
+      updateRtpBtn(currentRtp);
+
+      rtpBtn.onclick = async () => {
+        if (!checkIsSuperAdmin()) return;
+        const input = prompt('🎯 ตั้งค่าเปอร์เซ็นต์คืนกำไรสล็อต (RTP %)\n• 40 - 65% = คุมกำไร (ออกยาก)\n• 85 - 95% = มาตรฐานสมดุล\n• 100 - 150% = แตกง่าย (แจกลูกค้า)\n\nกรอกตัวเลขเปอร์เซ็นต์ (1 - 200):', currentRtp);
+        if (input === null) return;
+        const num = Number(input.trim());
+        if (isNaN(num) || num < 1 || num > 200) {
+          return alert('⚠️ กรุณากรอกตัวเลขระหว่าง 1 ถึง 200 เท่านั้น');
+        }
+        currentRtp = num;
+        updateRtpBtn(currentRtp);
+        await fetch(FB_URL + '/game36_data/slot_rtp.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(currentRtp)
+        });
+        alert('✅ บันทึกเรทสล็อตเป็น ' + currentRtp + '% เรียบร้อยแล้ว');
+      };
+    }
+
     selectedSlotUser = 'ALL';
     await loadSlotLogs();
   }

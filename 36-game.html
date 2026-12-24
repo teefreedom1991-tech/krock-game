@@ -886,7 +886,7 @@ function spinRandomResult() {
 function finalizeDraw(customTime) {
   const state = loadState();
   const currentRound = state.round;
-
+if (customTime && state.lastResult && state.lastResult.time === customTime) return;
   // 1. รวมยอดเดิมพันทั้งหมดในรอบนี้ และยอดแทงแยกตามตัวสัตว์ (1-36)
   let totalPool = 0;
   const itemTotals = {};
@@ -1426,7 +1426,7 @@ function startDailyAutoDrawClock() {
     const dd = String(now.getDate()).padStart(2, '0');
     const mm = String(now.getMonth() + 1).padStart(2, '0');
      const isLatestResultToday = state.lastResult && state.lastResult.time && state.lastResult.time.startsWith(`${dd}/${mm}`);
-      const alreadyDrawnToday = (state.lastAutoDrawDate === todayKey) && isLatestResultToday;
+     const alreadyDrawnToday = (state.lastAutoDrawDate === todayKey) && isLastResultToday;
       const hasPendingSlips = (state.slips || []).some(s => s.round === state.round);
       const isLastDrawToday = (state.lastAutoDrawDate === todayKey);
          const shouldDrawNow = hasSyncedFirebaseOnce && !isAutoDrawingLock && isPast18Today && !alreadyDrawnToday;

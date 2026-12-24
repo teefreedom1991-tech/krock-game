@@ -1016,11 +1016,11 @@ function closeExtGame() {
 }
 // ดักจับปุ่ม มังกร 36 ตัว และ เกมไฮโล ให้เปิดซ้อนในหน้าหลักทันที
 document.addEventListener('click', function(e) {
-  const link = e.target.closest('a[href="36-game.html"], a[href="hilo.html"]');
+  const link = e.target.closest('a[href="36-game.html"], a[href="hilo.html"], a[href="slot.html"]');
   if (link) {
     e.preventDefault();
     const url = link.getAttribute('href');
-    const title = url === '36-game.html' ? '🐲 มังกร 36 ตัว' : '🎲 เกมไฮโล';
+    const title = url === '36-game.html' ? 'ห้อง 36 ตัว' : (url === 'slot.html' ? 'เกมสล็อต' : 'เกมไฮโล');
     openExtGame(url + '?v=' + Date.now(), title);
   }
 });

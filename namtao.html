@@ -1163,10 +1163,11 @@
     }
     initBoard();
   </script>
-    <script>
+<script>
 (function initNamtaoSound() {
   let audioCtx = null;
   let isMuted = false;
+  let canPlayWinThisRound = false;
 
   function getCtx() {
     if (!audioCtx) {
@@ -1177,7 +1178,7 @@
     return audioCtx;
   }
 
-  // 1. เสียงเขย่าลูกเต๋า (กุกกัก ๆ กระทบถ้วย/จาน)
+  // 1. เสียงเขย่าลูกเต๋า (กุกกัก ๆ)
   function playShakeSound() {
     if (isMuted) return;
     const ctx = getCtx();
@@ -1204,13 +1205,13 @@
     });
   }
 
-  // 2. เสียงถูกรางวัลได้เงิน (ติ๊ง-ต่อง-วิ้ง! เสียงเหรียญชนะรางวัล)
+  // 2. เสียงถูกรางวัลได้เงิน (ดังแค่ครั้งเดียวต่อรอบที่ชนะ)
   function playWinSound() {
     if (isMuted) return;
     const ctx = getCtx();
     if (!ctx) return;
 
-    const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5 E5 G5 C6 E6
+    const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
     notes.forEach((freq, i) => {
       const t = ctx.currentTime + i * 0.085;
       const osc = ctx.createOscillator();
@@ -1250,10 +1251,13 @@
 
   // ดักจับการกดปุ่มเขย่า และกดวางชิป
   document.addEventListener('click', function(e) {
-    getCtx(); // ปลดล็อกเสียงบนมือถือตั้งแต่แตะครั้งแรก
+    getCtx();
     const rollBtn = e.target.closest('#rollBtn, .btn-roll');
     if (rollBtn && !rollBtn.disabled) {
       playShakeSound();
+      // เปิดสิทธิ์ให้เล่นเสียงชนะได้ 1 ครั้งหลังเขย่าเสร็จ (หน่วง 1.1 วินาทีเพื่อข้ามข้อความเก่า)
+      canPlayWinThisRound = false;
+      setTimeout(() => { canPlayWinThisRound = true; }, 1100);
       return;
     }
     if (e.target.closest('.bet-card, .chip-btn, [onclick*="placeBet"], [onclick*="selectBet"]')) {
@@ -1261,22 +1265,22 @@
     }
   }, true);
 
-  // ดักจับข้อความแสดงผลถูกรางวัล (เมื่อชนะรางวัลจะเล่นเสียงได้เงินทันที)
-  let lastWinPlayed = 0;
+  // ตรวจจับผลชนะ (เล่นแล้วล็อกทันที ไม่ดังซ้ำอีกจนกว่าจะกดเขย่ารอบใหม่)
   setInterval(() => {
+    if (!canPlayWinThisRound) return;
     const bodyText = document.body.innerText || '';
     const hasWinMsg = (
       bodyText.includes('ยินดีด้วย') ||
       bodyText.includes('คุณถูกรางวัล') ||
       (bodyText.includes('ถูกรางวัล') && !bodyText.includes('ไม่ถูกรางวัล'))
     );
-    if (hasWinMsg && Date.now() - lastWinPlayed > 2500) {
-      lastWinPlayed = Date.now();
+    if (hasWinMsg) {
+      canPlayWinThisRound = false;
       playWinSound();
     }
-  }, 250);
+  }, 200);
 
-  // เพิ่มปุ่มเปิด/ปิดเสียงเล็ก ๆ ไว้มุมขวาบน (ข้างปุ่มหน้าหลัก)
+  // ปุ่มเปิด/ปิดเสียงมุมขวาบน
   window.addEventListener('DOMContentLoaded', () => {
     const topActions = document.querySelector('.top-actions');
     if (topActions && !document.getElementById('btnNamtaoMute')) {

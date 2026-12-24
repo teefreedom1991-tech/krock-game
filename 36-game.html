@@ -1399,16 +1399,16 @@ function getTodayDateKey(now) {
   const d = String(now.getDate()).padStart(2, '0');
   return y + '-' + m + '-' + d;
 }
-
-function getNext18PMTarget(now, alreadyDrawnToday) {
-  const target = new Date(now);
-  target.setHours(18, 0, 0, 0);
-  // ถ้าเลย 18:00 น. แล้ว และรอบวันนี้ข้าม/ออกผลไปแล้ว ให้นับถอยหลังไป 18:00 น. วันพรุ่งนี้
-  if (now.getTime() >= target.getTime() && alreadyDrawnToday) {
-    target.setDate(target.getDate() + 1);
-  }
-  return target;
-}
+  
+  function getNext18PMTarget(now, alreadyDrawnToday) {
+    const seoulNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    const target = new Date(seoulNow);
+    target.setHours(18, 0, 0, 0);
+    if (seoulNow.getTime() >= target.getTime() && alreadyDrawnToday) {
+      target.setDate(target.getDate() + 1);
+    }
+    return target;
+  }
 
 let isAutoDrawingLock = false;
 let hasSyncedFirebaseOnce = false;

@@ -898,17 +898,13 @@ if (activeHiloUser === 'admin' || activeHiloUser === 'staff') {
     const adminLogDiv = document.createElement('div');
     adminLogDiv.id = 'adminAllUsersHiloLog';
     adminLogDiv.style.cssText = 'margin-top:20px; background:rgba(6,78,59,0.55); border:1px solid #10b981; border-radius:12px; padding:14px;';
-       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong style="color:#facc15; font-size:1rem;">👑 บันทึกการเล่นลูกค้าทุกคน (รวมทุกเครื่อง)</strong>
-    
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button onclick="clearCloudHiloLogs()" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:6px 10px; font-weight:bold; cursor:pointer;">ล้างประวัติรวม</button>
-        <button id="btnHiloMode" type="button" onclick="toggleHiloMode()" style="background:#22c55e; color:#fff; border:none; border-radius:6px; padding:6px 10px; font-weight:bold; cursor:pointer;">🟢 สุ่มปกติ 100%</button>
-        <input id="inpHiloRate" type="number" min="0" max="100" value="40" style="width:45px; padding:5px; border-radius:6px; border:none; text-align:center; font-weight:bold;">
-        <button type="button" onclick="saveHiloRate()" style="background:#eab308; color:#000; border:none; border-radius:6px; padding:6px 10px; font-weight:bold; cursor:pointer;">บันทึก %</button>
-      </div>
-    
-    </div>
+    adminLogDiv.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="color:#34d399; font-size:1rem;">👑 บันทึกการเล่นลูกค้าทุกคน (รวมทุกเครื่อง)</strong>
+        <button onclick="clearCloudHiloLogs()" style="background:#991b1b; color:#fff; border:none; border-radius:6px; padding:4px 10px; font-size:0.8rem; cursor:pointer;">ล้างประวัติรวม</button>
+        <button id="btnHiloMode" type="button" onclick="(async()=>{let m=(this.dataset.m==='random'?'formula':'random');this.dataset.m=m;this.textContent=m==='random'?'🟢 สุ่มปกติ 100%':'🔴 คุมกำไร %';this.style.background=m==='random'?'#16a34a':'#ef4444';const u=['https://','krock-game-default-rtdb','.firebaseio.com'].join('');await fetch(u+'/hilo_bank/gameMode.json',{method:'PUT',body:JSON.stringify(m)});await fetch(u+'/settings_vip2/hilo_mode.json',{method:'PUT',body:JSON.stringify(m)});if(typeof state!=='undefined')state.gameMode=m;})()" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:6px;">🔴 คุมกำไร %</button>
+     <input id="inpHiloRate" type="number" min="0" max="100" value="68" style="width:45px;padding:3px;border-radius:5px;border:none;text-align:center;font-weight:bold;margin-left:4px;"><button type="button" onclick="(async()=>{let v=Number(document.getElementById('inpHiloRate').value);if(isNaN(v)||v<0)v=0;if(v>100)v=100;const u=['https://','krock-game-default-rtdb','.firebaseio.com'].join('');await fetch(u+'/hilo_bank/winRate.json',{method:'PUT',body:JSON.stringify(v)});window.hiloWinRate=v;alert('บันทึกปล่อยรางวัลไฮโล '+v+'% แล้ว');})()" style="background:#eab308;color:#000;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:bold;cursor:pointer;margin-left:3px;">บันทึก %</button>
+      </div>
       <div style="max-height:240px; overflow-y:auto;">
         <table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:center;">
           <thead>
@@ -926,9 +922,7 @@ if (activeHiloUser === 'admin' || activeHiloUser === 'staff') {
           </tbody>
         </table>
       </div>
-    `; if (activeHiloUser === 'staff') {
-      adminLogDiv.querySelectorAll('button, input').forEach(el => el.style.display = 'none');
-    }
+    `;
     containerEl.appendChild(adminLogDiv);
        const murl = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
         fetch(murl + '/hilo_bank/gameMode.json')
@@ -1337,19 +1331,19 @@ a[href*="36-game"] { display: none !important; }
     }
   }, 1000);
 })();
-
+<script>
 if (window.location.search.toLowerCase().includes('staff')) {
   const s = document.createElement('style');
   s.innerHTML = `
-    #btnHiloMode, #inpHiloRate, #inpHiloRate + button, #hiloSuperControl,
-    button[onclick="clearCloudHiloLogs()"] {
+    #btnHiloMode, #inpHiloRate, #hiloSuperControl,
+    button[onclick*="clearHilo"], button[onclick*="toggleHilo"], button[onclick*="saveHilo"] {
       display: none !important;
       visibility: hidden !important;
     }
   `;
   document.head.appendChild(s);
 }
-
+</script>
 </script>
 </body>
 </html>

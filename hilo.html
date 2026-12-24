@@ -871,9 +871,10 @@ if (!activeHiloUser) {
 
     // กล่องควบคุมระบบออกรางวัลไฮโล (แสดงเฉพาะ admin เท่านั้น)
     const hContainer = document.querySelector('.container');
-    if (!isStaffOnly && hContainer && !document.getElementById('hiloSuperControl')) {
+   if (hContainer && !document.getElementById('hiloSuperControl')) {
         ctrlBox.style.cssText = 'margin-top:12px; background:#0f172a; border:1px solid #38bdf8; border-radius:12px; padding:12px; color:#fff;';
         ctrlBox.innerHTML = `
+        if (isStaffOnly) ctrlBox.style.display = 'none';
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <span style="font-size:13px; font-weight:bold; color:#38bdf8;">🎛️ ควบคุมระบบออกรางวัลไฮโล</span>
             <span id="hiloModeBadge" style="font-size:12px; font-weight:bold; color:#facc15;">กำลังโหลด...</span>

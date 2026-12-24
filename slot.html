@@ -57,7 +57,11 @@
 
   <script>
     // ระบบเครดิตทดสอบ (แยกอิสระก่อนนำไปเชื่อมระบบจริง)
-   let demoCredit = localStorage.getItem('shared_credit') !== null ? Number(localStorage.getItem('shared_credit')) : 1000;
+  const urlParams = new URLSearchParams(window.location.search);
+const ssoUser = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+let demoCredit = urlParams.get('c') !== null 
+    ? Number(urlParams.get('c')) 
+    : (ssoUser.credit !== undefined ? Number(ssoUser.credit) : 1000);
     let currentBet = 10;
     let isSpinning = false;
 
@@ -69,9 +73,11 @@
       { icon: '7️⃣', weight: 5,  payout: 50 }
     ];
 
-   function updateCreditUI() {
-  localStorage.setItem('shared_credit', demoCredit);
+function updateCreditUI() {
   document.getElementById('userCreditDisplay').innerText = demoCredit.toLocaleString();
+  let userObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+  userObj.credit = demoCredit;
+  localStorage.setItem('krock_sso_user', JSON.stringify(userObj));
 }
     function setBet(amount, btn) {
       if (isSpinning) return;

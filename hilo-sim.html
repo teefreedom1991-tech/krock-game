@@ -139,12 +139,10 @@ function evalRound(dice, betHigh, betNum, numChoice) {
   const sum = dice[0] + dice[1] + dice[2];
   const isTriple = (dice[0] === dice[1] && dice[1] === dice[2]);
   let payout = 0;
-  // สูง-ต่ำ (ตองเจ้ามือกินเรียบตามกติกาไฮโล)
   if (!isTriple) {
     if (betHigh && sum >= 12 && sum <= 17) payout += betHigh * 2;
     if (!betHigh && sum >= 4 && sum <= 10) payout += betHigh * 2;
   }
-  // เต็งเลข
   if (betNum > 0) {
     const matches = dice.filter(d => d === numChoice).length;
     if (matches > 0) payout += betNum * (matches + 1);
@@ -171,7 +169,6 @@ function runHiloSim() {
     const pickNum = Math.floor(Math.random() * 6) + 1;
     const roundBet = betHL + betNum;
 
-    // เช็ก Auto-Shield 50% เหมือนโค้ดจริงบรรทัด 691
     let effectiveMode = mode;
     if (effectiveMode === 'random' && playerCap >= baseCap * 1.5) {
       effectiveMode = 'formula';
@@ -216,27 +213,39 @@ function runHiloSim() {
     else playerWinCount++;
 
     const s = chosenDice[0] + chosenDice[1] + chosenDice[2];
-     if (chosenDice[0] === chosenDice[1] && chosenDice[1] === chosenDice[2]) tripleCount++;
+    if (chosenDice[0] === chosenDice[1] && chosenDice[1] === chosenDice[2]) tripleCount++;
     else if (s >= 12) highCount++;
-    else if (s <= 10) lowCount++;
+     else if (s <= 10) lowCount++;
     else tripleCount++;
   }
 
   const pct = totalBet > 0 ? ((dealerProfit / totalBet) * 100).toFixed(2) : '0.00';
-
   document.getElementById('outTotalBet').textContent = totalBet.toLocaleString();
   document.getElementById('outTotalPay').textContent = totalPay.toLocaleString();
   document.getElementById('outDealerProfit').textContent = (dealerProfit >= 0 ? '+' : '') + dealerProfit.toLocaleString();
   document.getElementById('outDealerProfit').className = 'stat-val ' + (dealerProfit >= 0 ? 'green' : 'red');
   document.getElementById('outDealerPct').textContent = pct + '%';
 
-  document.getElementById('simTableBody').innerHTML = `
-    <tr><td>👑 รอบที่เจ้ามือชนะ / เสมอ (กิน)</td><td class="green"><b>${dealerWinCount.toLocaleString()} รอบ</b></td><td>${((dealerWinCount / rounds) * 100).toFixed(1)}%</td><td>เจ้ามือได้กำไร</td></tr>
-    <tr><td>👤 รอบที่ลูกค้าชนะ (เจ้ามือจ่าย)</td><td class="red"><b>${playerWinCount.toLocaleString()} รอบ</b></td><td>${((playerWinCount / rounds) * 100).toFixed(1)}%</td><td>จ่ายคืนลูกค้า</td></tr>
-    <tr><td>🎲 ผลออก ต่ำ (4 - 10)</td><td>${lowCount.toLocaleString()} รอบ</td><td>${((lowCount / rounds) * 100).toFixed(1)}%</td><td>-</td></tr>
-    <tr><td>🎲 ผลออก สูง (12 - 17)</td><td>${highCount.toLocaleString()} รอบ</td><td>${((highCount / rounds) * 100).toFixed(1)}%</td><td>-</td></tr>
-    <tr><td>🔥 ผลออก ตอง / 11 ไฮโล</td><td class="yellow">${tripleCount.toLocaleString()} รอบ</td><td>${((tripleCount / rounds) * 100).toFixed(1)}%</td><td>เจ้ามือกินสูง-ต่ำ</td></tr>
-  `;
+  const rowsData = [
+    ['👑 รอบที่เจ้ามือชนะ / เสมอ (กิน)', dealerWinCount.toLocaleString() + ' รอบ', ((dealerWinCount / rounds) * 100).toFixed(1) + '%', 'เจ้ามือได้กำไร', 'green'],
+    ['👤 รอบที่ลูกค้าชนะ (เจ้ามือจ่าย)', playerWinCount.toLocaleString() + ' รอบ', ((playerWinCount / rounds) * 100).toFixed(1) + '%', 'จ่ายคืนลูกค้า', 'red'],
+    ['🎲 ผลออก ต่ำ (4 - 10)', lowCount.toLocaleString() + ' รอบ', ((lowCount / rounds) * 100).toFixed(1) + '%', '-', ''],
+    ['🎲 ผลออก สูง (12 - 17)', highCount.toLocaleString() + ' รอบ', ((highCount / rounds) * 100).toFixed(1) + '%', '-', ''],
+    ['🔥 ผลออก ตอง / 11 ไฮโล', tripleCount.toLocaleString() + ' รอบ', ((tripleCount / rounds) * 100).toFixed(1) + '%', 'เจ้ามือกินสูง-ต่ำ', 'yellow']
+  ];
+
+  const tbody = document.getElementById('simTableBody');
+  tbody.innerHTML = '';
+  rowsData.forEach(r => {
+    const tr = document.createElement('tr');
+    r.slice(0, 4).forEach((val, idx) => {
+      const td = document.createElement('td');
+      if (idx === 1 && r[4]) td.className = r[4];
+      td.textContent = val;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
 }
 
 runHiloSim();

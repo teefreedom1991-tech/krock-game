@@ -57,7 +57,7 @@
 
   <script>
     // ระบบเครดิตทดสอบ (แยกอิสระก่อนนำไปเชื่อมระบบจริง)
-    let demoCredit = 1000;
+   let demoCredit = localStorage.getItem('shared_credit') !== null ? Number(localStorage.getItem('shared_credit')) : 1000;
     let currentBet = 10;
     let isSpinning = false;
 
@@ -69,10 +69,10 @@
       { icon: '7️⃣', weight: 5,  payout: 50 }
     ];
 
-    function updateCreditUI() {
-      document.getElementById('userCreditDisplay').innerText = demoCredit.toLocaleString();
-    }
-
+   function updateCreditUI() {
+  localStorage.setItem('shared_credit', demoCredit);
+  document.getElementById('userCreditDisplay').innerText = demoCredit.toLocaleString();
+}
     function setBet(amount, btn) {
       if (isSpinning) return;
       currentBet = amount;

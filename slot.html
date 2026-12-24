@@ -127,98 +127,76 @@ window.addEventListener('DOMContentLoaded', () => {
     let currentBet = 500;
     let isSpinning = false;
 
- const SLOT_MODES = {
-    normal: [
-      { icon: '🍒', weight: 46, payout: 3 },
-      { icon: '🍋', weight: 32, payout: 5 },
-      { icon: '🔔', weight: 14, payout: 10 },
-      { icon: '⭐', weight: 6, payout: 20 },
-      { icon: '💎', weight: 2, payout: 50 }
-    ],
-    easy: [
-      { icon: '🍒', weight: 52, payout: 3 },
-      { icon: '🍋', weight: 34, payout: 5 },
-      { icon: '🔔', weight: 10, payout: 10 },
-      { icon: '⭐', weight: 3, payout: 20 },
-      { icon: '💎', weight: 1, payout: 50 }
-    ],
-    tight: [
-      { icon: '🍒', weight: 38, payout: 3 },
-      { icon: '🍋', weight: 32, payout: 5 },
-      { icon: '🔔', weight: 20, payout: 10 },
-      { icon: '⭐', weight: 8, payout: 20 },
-      { icon: '💎', weight: 2, payout: 50 }
-    ]
-  };
-  let currentSlotMode = 'normal';
-  let SYMBOLS = SLOT_MODES.normal;
+ let currentSlotRtp = 90;
+  let SYMBOLS = [
+    { icon: '🍒', weight: 46, payout: 3 },
+    { icon: '🍋', weight: 32, payout: 5 },
+    { icon: '🔔', weight: 14, payout: 10 },
+    { icon: '⭐', weight: 6, payout: 20 },
+    { icon: '💎', weight: 2, payout: 50 }
+  ];
 
-  (function initSlotModeControl() {
+  // คำนวณน้ำหนักสัญลักษณ์ตามเปอร์เซ็นต์ RTP (1% - 200%) ที่แอดมินตั้งไว้
+  function applyRtpWeights(rtpPercent) {
+    const p = Math.max(1, Math.min(200, Number(rtpPercent) || 90));
+    if (p <= 45) {
+      SYMBOLS = [
+        { icon: '🍒', weight: 34, payout: 3 },
+        { icon: '🍋', weight: 32, payout: 5 },
+        { icon: '🔔', weight: 22, payout: 10 },
+        { icon: '⭐', weight: 10, payout: 20 },
+        { icon: '💎', weight: 2, payout: 50 }
+      ];
+    } else if (p <= 70) {
+      SYMBOLS = [
+        { icon: '🍒', weight: 40, payout: 3 },
+        { icon: '🍋', weight: 32, payout: 5 },
+        { icon: '🔔', weight: 18, payout: 10 },
+        { icon: '⭐', weight: 8, payout: 20 },
+        { icon: '💎', weight: 2, payout: 50 }
+      ];
+    } else if (p <= 105) {
+      SYMBOLS = [
+        { icon: '🍒', weight: 46, payout: 3 },
+        { icon: '🍋', weight: 32, payout: 5 },
+        { icon: '🔔', weight: 14, payout: 10 },
+        { icon: '⭐', weight: 6, payout: 20 },
+        { icon: '💎', weight: 2, payout: 50 }
+      ];
+    } else if (p <= 135) {
+      SYMBOLS = [
+        { icon: '🍒', weight: 52, payout: 3 },
+        { icon: '🍋', weight: 34, payout: 5 },
+        { icon: '🔔', weight: 10, payout: 10 },
+        { icon: '⭐', weight: 3, payout: 20 },
+        { icon: '💎', weight: 1, payout: 50 }
+      ];
+    } else {
+      SYMBOLS = [
+        { icon: '🍒', weight: 60, payout: 3 },
+        { icon: '🍋', weight: 30, payout: 5 },
+        { icon: '🔔', weight: 7, payout: 10 },
+        { icon: '⭐', weight: 2, payout: 20 },
+        { icon: '💎', weight: 1, payout: 50 }
+      ];
+    }
+  }
+
+  // ซิงค์ค่าเปอร์เซ็นต์จาก Firebase (/game36_data/slot_rtp.json) อัตโนมัติทุก 5 วินาที
+  (function syncSlotRtpLoop() {
     const fbBase = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
-    const urlParams = new URLSearchParams(window.location.search);
-    const u = (urlParams.get('u') || localStorage.getItem('krock_active_user') || '').toLowerCase();
-    const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-    const ssoName = (sso.username || '').toLowerCase();
-    const isAdmin = (u === 'admin' || u === 'adminkr' || ssoName === 'admin' || ssoName === 'adminkr');
-
-    async function syncModeFromDB() {
+    async function fetchRtp() {
       try {
-        const res = await fetch(fbBase + '/game36_data/slot_mode.json?t=' + Date.now());
-        const mode = await res.json();
-        if (mode && SLOT_MODES[mode]) {
-          currentSlotMode = mode;
-          SYMBOLS = SLOT_MODES[mode];
-          updateAdminModeBtnUI();
+        const res = await fetch(fbBase + '/game36_data/slot_rtp.json?t=' + Date.now());
+        const val = await res.json();
+        if (val !== null && !isNaN(Number(val))) {
+          currentSlotRtp = Number(val);
+          applyRtpWeights(currentSlotRtp);
         }
       } catch (e) {}
     }
-
-    function updateAdminModeBtnUI() {
-      const btn = document.getElementById('admin-slot-mode-btn');
-      if (!btn) return;
-      if (currentSlotMode === 'easy') {
-        btn.innerHTML = '🔥 เรท: แตกง่าย (กดสลับ)';
-        btn.style.background = '#ea580c';
-      } else if (currentSlotMode === 'tight') {
-        btn.innerHTML = '🛡️ เรท: คุมกำไร (กดสลับ)';
-        btn.style.background = '#dc2626';
-      } else {
-        btn.innerHTML = '🟢 เรท: ปกติ 92% (กดสลับ)';
-        btn.style.background = '#16a34a';
-      }
-    }
-
-    if (isAdmin) {
-      window.addEventListener('DOMContentLoaded', () => {
-        const box = document.querySelector('body > div');
-        if (box) {
-          const bar = document.createElement('div');
-          bar.style.cssText = 'margin-bottom:8px;text-align:center;';
-          const btn = document.createElement('button');
-          btn.id = 'admin-slot-mode-btn';
-          btn.type = 'button';
-          btn.style.cssText = 'color:#fff;border:1px solid rgba(255,255,255,0.4);padding:5px 12px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;';
-          btn.onclick = async () => {
-            const order = ['normal', 'easy', 'tight'];
-            const nextMode = order[(order.indexOf(currentSlotMode) + 1) % order.length];
-            currentSlotMode = nextMode;
-            SYMBOLS = SLOT_MODES[nextMode];
-            updateAdminModeBtnUI();
-            await fetch(fbBase + '/game36_data/slot_mode.json', {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(nextMode)
-            });
-          };
-          bar.appendChild(btn);
-          box.insertBefore(bar, box.firstChild);
-          updateAdminModeBtnUI();
-        }
-      });
-    }
-
-    syncModeFromDB();
-    setInterval(syncModeFromDB, 5000);
+    fetchRtp();
+    setInterval(fetchRtp, 5000);
   })();
 async function updateCreditUI() {
   const display = document.getElementById('userCreditDisplay');

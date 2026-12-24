@@ -87,7 +87,7 @@ window.addEventListener('DOMContentLoaded', () => {
       { icon: '7️⃣', weight: 5,  payout: 50 }
     ];
 
-function updateCreditUI() {
+async function updateCreditUI() {
   const display = document.getElementById('userCreditDisplay');
   if (display) display.innerText = demoCredit.toLocaleString();
   try {
@@ -98,21 +98,25 @@ function updateCreditUI() {
     const urlParams = new URLSearchParams(window.location.search);
     const u = urlParams.get('u') || localStorage.getItem('krock_active_user') || userObj.username || '';
 
-    // บันทึกลงฐานข้อมูลออนไลน์ Firebase ทันทีเหมือนเกมไฮโล (ป้องกันการรีเฟรชแล้วเด้งกลับยอดเดิม)
-    if (u && u !== 'admin' && typeof demoCredit === 'number') {
-      const fbBase = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
-      fetch(fbBase + '/users_vip2/' + encodeURIComponent(u) + '/bal.json', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(demoCredit)
-      }).catch(function () {});
-    }
-
-    // อัปเดตตัวเลขหน้าหลัก game2.html ทันที
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'creditUpdate', credit: demoCredit, balance: demoCredit }, '*');
     }
-  } catch (e) {}
+
+    // รอให้ฐานข้อมูล Firebase บันทึกยอดเสร็จจริงก่อนส่งค่า true กลับไป
+    if (u && u !== 'admin' && typeof demoCredit === 'number') {
+      const fbBase = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
+      const res = await fetch(fbBase + '/users_vip2/' + encodeURIComponent(u) + '/bal.json', {
+        method: 'PUT',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(demoCredit)
+      });
+      return res.ok;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
     function setBet(amount, btn) {
       if (isSpinning) return;
@@ -138,29 +142,33 @@ function updateCreditUI() {
       return SYMBOLS[0];
     }
 
-    function spinSlot() {
-      if (isSpinning) return;
+     // หักเครดิตและรอฐานข้อมูลยืนยันก่อนเริ่มหมุน
+    isSpinning = true;
+    spinBtn.disabled = true;
+    spinBtn.style.background = '#555555';
+    spinBtn.style.boxShadow = 'none';
+    msgEl.innerText = 'กำลังบันทึกยอดเดิมพัน...';
+    msgEl.style.color = '#facc15';
 
-      const msgEl = document.getElementById('statusMsg');
-      const spinBtn = document.getElementById('spinBtn');
+    const prevCredit = demoCredit;
+    demoCredit -= currentBet;
+    const isSaved = await updateCreditUI();
 
-      if (demoCredit < currentBet) {
-        msgEl.innerText = '❌ เครดิตไม่พอ! (รีเฟรชหน้าเว็บเพื่อเติมเครดิตทดสอบ)';
-        msgEl.style.color = '#ff4d4d';
-        return;
-      }
+    if (!isSaved) {
+      demoCredit = prevCredit;
+      const display = document.getElementById('userCreditDisplay');
+      if (display) display.innerText = demoCredit.toLocaleString();
+      isSpinning = false;
+      spinBtn.disabled = false;
+      spinBtn.style.background = 'linear-gradient(90deg, #e94560, #ff2e63)';
+      spinBtn.style.boxShadow = '0 4px 15px rgba(233, 69, 96, 0.5)';
+      msgEl.innerText = '⚠️ เชื่อมต่อระบบไม่สำเร็จ กรุณากดหมุนใหม่';
+      msgEl.style.color = '#ff4d4d';
+      return;
+    }
 
-      // หักเครดิต
-      demoCredit -= currentBet;
-      updateCreditUI();
-
-      isSpinning = true;
-      spinBtn.disabled = true;
-      spinBtn.style.background = '#555555';
-      spinBtn.style.boxShadow = 'none';
-      msgEl.innerText = 'กำลังหมุนวงล้อ...';
-      msgEl.style.color = '#ffffff';
-
+    msgEl.innerText = 'กำลังหมุนวงล้อ...';
+    msgEl.style.color = '#ffffff';
       const result = [
         getRandomSymbol(),
         getRandomSymbol(),
@@ -197,6 +205,7 @@ function updateCreditUI() {
             msgEl.innerText = `🎉 ชนะรางวัล! รับเพิ่ม +${winAmount.toLocaleString()} เครดิต`;
             msgEl.style.color = '#ffd700';
           } else {
+           updateCreditUI();
             msgEl.innerText = 'ไม่ถูกรางวัล ลองใหม่อีกครั้ง';
             msgEl.style.color = '#aaaaaa';
           }
@@ -208,6 +217,12 @@ function updateCreditUI() {
         }
       }, 50);
     }
+   window.addEventListener('beforeunload', (e) => {
+  if (isSpinning) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
   </script>
 
 </body>

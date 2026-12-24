@@ -95,13 +95,20 @@ function updateCreditUI() {
     userObj.credit = demoCredit;
     localStorage.setItem('krock_sso_user', JSON.stringify(userObj));
 
-    const activeUser = localStorage.getItem('krock_active_user') || userObj.username;
-    let db36 = JSON.parse(localStorage.getItem('mangkorn36_db') || '{}');
-    if (activeUser && db36.users && db36.users[activeUser]) {
-      db36.users[activeUser].credit = demoCredit;
-      localStorage.setItem('mangkorn36_db', JSON.stringify(db36));
+    const urlParams = new URLSearchParams(window.location.search);
+    const u = urlParams.get('u') || localStorage.getItem('krock_active_user') || userObj.username || '';
+
+    // บันทึกลงฐานข้อมูลออนไลน์ Firebase ทันทีเหมือนเกมไฮโล (ป้องกันการรีเฟรชแล้วเด้งกลับยอดเดิม)
+    if (u && u !== 'admin' && typeof demoCredit === 'number') {
+      const fbBase = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
+      fetch(fbBase + '/users_vip2/' + encodeURIComponent(u) + '/bal.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(demoCredit)
+      }).catch(function () {});
     }
 
+    // อัปเดตตัวเลขหน้าหลัก game2.html ทันที
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'creditUpdate', credit: demoCredit, balance: demoCredit }, '*');
     }

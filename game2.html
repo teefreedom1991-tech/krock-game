@@ -1916,6 +1916,40 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
     }
   }, 1000);
 })();
+ <script>
+(function initSlotStatusRow() {
+  async function updateSlotStatus() {
+    try {
+      const res = await fetch('https://firebaseio.com' + Date.now());
+      const val = await res.json();
+      const rtp = (val !== null && !isNaN(Number(val))) ? Number(val) : 100;
+
+      // ค้นหาแถว น้ำเต้าปูปลา เพื่อแทรกแถว เกมสล็อต ต่อท้าย
+      const spans = Array.from(document.querySelectorAll('span'));
+      const bauRow = spans.find(s => s.textContent && s.textContent.includes('น้ำเต้าปูปลา:'))?.parentElement;
+      if (!bauRow) return;
+
+      let slotRow = document.getElementById('adminSlotStatusRow');
+      if (!slotRow) {
+        slotRow = document.createElement('div');
+        slotRow.id = 'adminSlotStatusRow';
+        slotRow.style.cssText = bauRow.style.cssText || 'display:flex; justify-content:space-between; font-size:13px;';
+        bauRow.parentElement.appendChild(slotRow);
+      }
+
+      const statusText = (rtp >= 95)
+        ? `🟢 สุ่มอิสระ (${rtp}%)`
+        : `🎯 คุมกำไร (เรทจ่าย ${rtp}%)`;
+      const statusColor = (rtp >= 95) ? '#4ade80' : '#facc15';
+
+      slotRow.innerHTML = `<span>🎰 เกมสล็อต:</span><span style="color:${statusColor}; font-weight:bold;">${statusText}</span>`;
+    } catch (e) {}
+  }
+
+  updateSlotStatus();
+  setInterval(updateSlotStatus, 5000);
+})();
+</script>
 </script>
 </body>
 </html>

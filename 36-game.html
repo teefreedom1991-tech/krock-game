@@ -1656,7 +1656,7 @@ function updateAdminCountdownAndHistory() {
   const clockEl = document.getElementById('adminCountdownClock');
   if (clockEl) {
     const now = new Date();
-    const bkkNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
+    const bkkNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
     const targetDraw = new Date(bkkNow);
     targetDraw.setHours(18, 0, 0, 0);
     if (bkkNow >= targetDraw) {

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦀 เครื่องคำนวณกำไรเจ้ามือ & จำลองสูตรน้ำเต้าปูปลา (Simulator)</title>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function buildNamtaoSim() {
+  const css = [
+    'body { font-family: "Segoe UI", Tahoma, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }',
+    '.container { max-width: 980px; margin: 0 auto; background: #1e293b; border-radius: 16px; padding: 24px; border: 1px solid #334155; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }',
+    'h1 { margin-top: 0; color: #facc15; font-size: 1.4rem; }',
+    '.sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px; }',
+    '.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }',
+    '.card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 16px; }',
+    '.card label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 8px; font-weight: bold; }',
+    'input, select { width: 100%; box-sizing: border-box; background: #1e293b; border: 1px solid #475569; color: #fff; padding: 10px; border-radius: 8px; font-size: 1.05rem; font-weight: bold; }',
+    '.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }',
+    '.presets button { background: #334155; color: #e2e8f0; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }',
+    '.presets button:hover { background: #475569; }',
+    '.btn-run { width: 100%; background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-bottom: 20px; }',
+    '.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }',
+    '.stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; text-align: center; }',
+    '.stat-title { font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; }',
+    '.stat-val { font-size: 1.35rem; font-weight: bold; }',
+    '.green { color: #4ade80; } .red { color: #f87171; } .yellow { color: #facc15; } .blue { color: #38bdf8; }',
+    'table { width: 100%; border-collapse: collapse; background: #0f172a; border-radius: 10px; overflow: hidden; }',
+    'th, td { padding: 12px; text-align: center; border-bottom: 1px solid #1e293b; font-size: 0.9rem; }',
+    'th { background: #334155; color: #facc15; }',
+    '.note { margin-top: 16px; background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.3); color: #fde047; padding: 12px; border-radius: 8px; font-size: 0.85rem; line-height: 1.5; }'
+  ].join('\n');
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  const app = document.getElementById('app');
+  app.innerHTML = [
+    '<div class="container">',
+    '  <h1>🦀 เครื่องคำนวณกำไรเจ้ามือ & จำลองสูตรน้ำเต้าปูปลา (ตรงตามโค้ดจริง 100%)</h1>',
+    '  <div class="sub">จำลองการเขย่าลูกเต๋า 3 ลูก (216 รูปแบบ) ตามสูตร <b>releaseRate</b> และระบบ <b>Auto-Shield 50%</b> ของ namtao.html</div>',
+    '  <div class="grid-3">',
+    '    <div class="card">',
+    '      <label>🎛️ โหมดการทำงานของระบบ</label>',
+    '      <select id="simMode">',
+    '        <option value="profit" selected>🔴 โหมดควบคุมเปอร์เซ็นต์ / คุมกำไร (Profit)</option>',
+    '        <option value="fair">🟢 โหมดสุ่มอิสระ (เสี่ยงดวง 100%) + Auto-Shield 50%</option>',
+    '        <option value="pure">🎲 โหมดสุ่มบริสุทธิ์ 100% (ปิด Auto-Shield เพื่อดูโอกาสขาดทุน)</option>',
+    '      </select>',
+    '      <label style="margin-top:12px;">⚙️ ค่าเปอร์เซ็นต์ปล่อยรางวัล (releaseRate: 0 - 100)</label>',
+    '      <input type="number" id="simRate" value="35" min="0" max="100">',
+    '      <div class="presets">',
+    '        <button data-rate="0">0% (กินหนักสุด)</button>',
+    '        <button data-rate="20">20% (กินสูง)</button>',
+    '        <button data-rate="35">35% (สมดุล)</button>',
+    '        <button data-rate="60">60% (แจกง่าย)</button>',
+    '        <button data-rate="100">100% (ปล่อยตามดวง)</button>',
+    '      </div>',
+    '    </div>',
+    '    <div class="card">',
+    '      <label>💰 ยอดเดิมพันเฉลี่ยของลูกค้า / 1 รอบ</label>',
+    '      <input type="number" id="simBet" value="1000" min="10">',
+    '      <div class="presets">',
+    '        <button data-bet="100">100</button>',
+    '        <button data-bet="500">500</button>',
+    '        <button data-bet="1000">1,000</button>',
+    '        <button data-bet="5000">5,000</button>',
+    '      </div>',
+    '      <label style="margin-top:12px;">🎯 รูปแบบการแทงจำลองของลูกค้า</label>',
+    '      <select id="betStyle">',
+    '        <option value="mixed" selected>ผสม (เต็งเดี่ยว 1-3x + โต๊ดคู่ 5x + ลุ้นตอง 150x)</option>',
+    '        <option value="single">แทงเต็งเดี่ยว 1 ตัวอย่างเดียว (จ่าย 1-3 เท่า)</option>',
+    '        <option value="pair">แทงโต๊ดคู่ 1 คู่อย่างเดียว (จ่าย 5 เท่า)</option>',
+    '      </select>',
+    '    </div>',
+    '    <div class="card">',
+    '      <label>🔄 จำนวนรอบที่ต้องการจำลอง (รอบ)</label>',
+    '      <input type="number" id="simRounds" value="10000" min="10" max="100000">',
+    '      <div class="presets">',
+    '        <button data-rounds="100">100 รอบ</button>',
+    '        <button data-rounds="1000">1,000 รอบ</button>',
+    '        <button data-rounds="10000">10,000 รอบ</button>',
+    '        <button data-rounds="50000">50,000 รอบ</button>',
+    '      </div>',
+    '    </div>',
+    '  </div>',
+    '  <button class="btn-run" id="btnRunSim">▶ กดสุ่มจำลองผลลัพธ์น้ำเต้าปูปลาใหม่ (ทดสอบสูตรจริง)</button>',
+    '  <div class="stat-grid">',
+    '    <div class="stat-box"><div class="stat-title">ยอดแทงรวมทั้งหมด</div><div class="stat-val blue" id="outTotalBet">0</div></div>',
+    '    <div class="stat-box"><div class="stat-title">ยอดจ่ายรางวัลคืนลูกค้า</div><div class="stat-val red" id="outTotalPay">0</div></div>',
+    '    <div class="stat-box"><div class="stat-title">กำไร/ขาดทุนสุทธิเจ้ามือ</div><div class="stat-val green" id="outDealerProfit">0</div></div>',
+    '    <div class="stat-box"><div class="stat-title">อัตราเจ้ามือได้กำไรจริง (%)</div><div class="stat-val yellow" id="outDealerPct">0%</div></div>',
+    '  </div>',
+    '  <table><thead><tr><th>ประเภทผลลัพธ์</th><th>จำนวนครั้งที่ออก</th><th>คิดเป็นสัดส่วน (%)</th><th>ความหมาย / อัตราจ่าย</th></tr></thead><tbody id="simTableBody"></tbody></table>',
+    '  <div class="note">💡 <b>สรุปสถิติตามโค้ดจริงของ <code>namtao.html</code>:</b><br>• ในการสุ่มปกติ 216 รูปแบบ โอกาสออก <b>ตอง (150 เท่า)</b> มี 6 ใน 216 รูปแบบ (<b>~2.78%</b> หรือประมาณ 278 ครั้งใน 10,000 รอบ), ออก <b>เบิ้ล 2 ตัว</b> มี 90 รูปแบบ (<b>~41.67%</b>) และออก <b>ไม่ซ้ำ 3 ตัว</b> มี 120 รูปแบบ (<b>~55.56%</b>)<br>• เมื่อเปิด <b>โหมดควบคุมเปอร์เซ็นต์ (Profit)</b> ยิ่งตั้งเลข <b>ต่ำ</b> (เช่น <code>20%</code> หรือ <code>35%</code>) ระบบจะลดการออกตองและหน้าเต๋าที่จ่ายหนักเพื่อรักษากำไรเจ้ามือครับ</div>',
+    '</div>'
+  ].join('\n');
+
+  const ALL_DICE = [];
+  for (let i = 0; i < 6; i++) {
+    for (let j = 0; j < 6; j++) {
+      for (let k = 0; k < 6; k++) {
+        ALL_DICE.push([i, j, k]);
+      }
+    }
+  }
+
+  function calcRoundPayout(dice, style, roundBet) {
+    let payout = 0;
+    const isTriple = (dice[0] === dice[1] && dice[1] === dice[2]);
+    if (style === 'single') {
+      const pick = Math.floor(Math.random() * 6);
+      const cnt = dice.filter(d => d === pick).length;
+      if (cnt > 0) payout += roundBet * (cnt + 1);
+    } else if (style === 'pair') {
+      const a = Math.floor(Math.random() * 6);
+      let b = Math.floor(Math.random() * 6);
+      if (a === b) b = (b + 1) % 6;
+      if (dice.includes(a) && dice.includes(b)) payout += roundBet * 6;
+    } else {
+      // ผสม: เต็ง 60%, โต๊ดคู่ 30%, ตองเจาะจง 10%
+      const betS = Math.round(roundBet * 0.6);
+      const betP = Math.round(roundBet * 0.3);
+      const betT = roundBet - betS - betP;
+
+      const pickS = Math.floor(Math.random() * 6);
+      const cntS = dice.filter(d => d === pickS).length;
+      if (cntS > 0) payout += betS * (cntS + 1);
+
+      const pA = Math.floor(Math.random() * 6);
+      let pB = Math.floor(Math.random() * 6);
+      if (pA === pB) pB = (pB + 1) % 6;
+      if (dice.includes(pA) && dice.includes(pB)) payout += betP * 6;
+
+      const pickT = Math.floor(Math.random() * 6);
+      if (isTriple && dice[0] === pickT) payout += betT * 151;
+    }
+    return payout;
+  }
+
+  function runSim() {
+    const mode = document.getElementById('simMode').value;
+    const rate = Math.max(0, Math.min(100, Number(document.getElementById('simRate').value) || 0));
+    const avgBet = Math.max(10, Number(document.getElementById('simBet').value) || 1000);
+    const style = document.getElementById('betStyle').value;
+    const rounds = Math.max(10, Number(document.getElementById('simRounds').value) || 10000);
+
+    let totalBet = 0, totalPay = 0, dealerProfit = 0;
+    let dealerWinCount = 0, playerWinCount = 0;
+    let tripleCount = 0, pairCount = 0, uniqueCount = 0;
+    let playerCap = 20000;
+    const baseDep = 20000;
+
+    for (let r = 0; r < rounds; r++) {
+      let effectiveMode = mode;
+      if (effectiveMode === 'fair' && playerCap >= baseDep * 1.5) {
+        effectiveMode = 'profit';
+      }
+
+      let chosen;
+      if (effectiveMode === 'fair' || effectiveMode === 'pure') {
+        chosen = ALL_DICE[Math.floor(Math.random() * 216)];
+      } else {
+        const profitPool = [];
+        const lossAllowedPool = [];
+        const maxLoss = Math.max(0, dealerProfit * 0.5);
+
+        // สุ่มตรวจ 36 รูปแบบตัวแทนเพื่อความรวดเร็วตอนรัน 50,000 รอบ
+        for (let s = 0; s < 36; s++) {
+          const d = ALL_DICE[Math.floor(Math.random() * 216)];
+          const pay = calcRoundPayout(d, style, avgBet);
+          const net = avgBet - pay;
+              if (net >= 0) profitPool.push(d);
+          else if (Math.abs(net) <= maxLoss) lossAllowedPool.push(d);
+        }
+
+        if (lossAllowedPool.length > 0 && Math.random() < (rate / 100)) {
+          chosen = lossAllowedPool[Math.floor(Math.random() * lossAllowedPool.length)];
+        } else if (profitPool.length > 0) {
+          chosen = profitPool[Math.floor(Math.random() * profitPool.length)];
+        } else {
+          chosen = ALL_DICE[Math.floor(Math.random() * 216)];
+        }
+      }
+
+      const pay = calcRoundPayout(chosen, style, avgBet);
+      const netDealer = avgBet - pay;
+
+      totalBet += avgBet;
+      totalPay += pay;
+      dealerProfit += netDealer;
+      playerCap = Math.max(1000, playerCap - netDealer);
+
+      if (netDealer >= 0) dealerWinCount++;
+      else playerWinCount++;
+
+      const uniq = new Set(chosen).size;
+      if (uniq === 1) tripleCount++;
+      else if (uniq === 2) pairCount++;
+      else uniqueCount++;
+    }
+
+    const pct = totalBet > 0 ? ((dealerProfit / totalBet) * 100).toFixed(2) : '0.00';
+    document.getElementById('outTotalBet').textContent = totalBet.toLocaleString();
+    document.getElementById('outTotalPay').textContent = totalPay.toLocaleString();
+    document.getElementById('outDealerProfit').textContent = (dealerProfit >= 0 ? '+' : '') + dealerProfit.toLocaleString();
+    document.getElementById('outDealerProfit').className = 'stat-val ' + (dealerProfit >= 0 ? 'green' : 'red');
+    document.getElementById('outDealerPct').textContent = pct + '%';
+
+    const rows = [
+      ['👑 รอบที่เจ้ามือชนะ / เสมอ (กิน)', dealerWinCount.toLocaleString() + ' รอบ', ((dealerWinCount / rounds) * 100).toFixed(2) + '%', 'เจ้ามือได้กำไร', 'green'],
+      ['👤 รอบที่ลูกค้าชนะ (เจ้ามือจ่าย)', playerWinCount.toLocaleString() + ' รอบ', ((playerWinCount / rounds) * 100).toFixed(2) + '%', 'จ่ายรางวัลคืนลูกค้า', 'red'],
+      ['🔥 ผลออก ตอง 3 ตัวเหมือนกัน', tripleCount.toLocaleString() + ' ครั้ง', ((tripleCount / rounds) * 100).toFixed(2) + '%', 'จ่าย 150 เท่า (หากแทงตรงตัว)', 'yellow'],
+      ['🎲 ผลออก เบิ้ล 2 ตัว (คู่)', pairCount.toLocaleString() + ' ครั้ง', ((pairCount / rounds) * 100).toFixed(2) + '%', 'เต็งจ่าย 2 เท่า / โต๊ด 5 เท่า', ''],
+      ['🎲 ผลออก ไม่ซ้ำ 3 ตัว', uniqueCount.toLocaleString() + ' ครั้ง', ((uniqueCount / rounds) * 100).toFixed(2) + '%', 'เต็งจ่าย 1 เท่า / โต๊ด 5 เท่า', '']
+    ];
+
+    const tbody = document.getElementById('simTableBody');
+    tbody.innerHTML = '';
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      r.slice(0, 4).forEach((val, idx) => {
+        const td = document.createElement('td');
+        if (idx === 1 && r[4]) td.className = r[4];
+        td.textContent = val;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { document.getElementById('simRate').value = b.dataset.rate; runSim(); });
+  document.querySelectorAll('[data-bet]').forEach(b => b.onclick = () => { document.getElementById('simBet').value = b.dataset.bet; runSim(); });
+  document.querySelectorAll('[data-rounds]').forEach(b => b.onclick = () => { document.getElementById('simRounds').value = b.dataset.rounds; runSim(); });
+  document.getElementById('btnRunSim').onclick = runSim;
+  runSim();
+})();
+</script>
+</body>
+</html>

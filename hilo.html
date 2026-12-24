@@ -900,14 +900,14 @@ if (activeHiloUser === 'admin' || activeHiloUser === 'staff') {
     adminLogDiv.style.cssText = 'margin-top:20px; background:rgba(6,78,59,0.55); border:1px solid #10b981; border-radius:12px; padding:14px;';
        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <strong style="color:#facc15; font-size:1rem;">👑 บันทึกการเล่นลูกค้าทุกคน (รวมทุกเครื่อง)</strong>
-      ${activeHiloUser === 'admin' ? `
+    
       <div style="display:flex; gap:6px; align-items:center;">
         <button onclick="clearCloudHiloLogs()" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:6px 10px; font-weight:bold; cursor:pointer;">ล้างประวัติรวม</button>
         <button id="btnHiloMode" type="button" onclick="toggleHiloMode()" style="background:#22c55e; color:#fff; border:none; border-radius:6px; padding:6px 10px; font-weight:bold; cursor:pointer;">🟢 สุ่มปกติ 100%</button>
         <input id="inpHiloRate" type="number" min="0" max="100" value="40" style="width:45px; padding:5px; border-radius:6px; border:none; text-align:center; font-weight:bold;">
         <button type="button" onclick="saveHiloRate()" style="background:#eab308; color:#000; border:none; border-radius:6px; padding:6px 10px; font-weight:bold; cursor:pointer;">บันทึก %</button>
       </div>
-      ` : ''}
+    
     </div>
       <div style="max-height:240px; overflow-y:auto;">
         <table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:center;">
@@ -926,7 +926,9 @@ if (activeHiloUser === 'admin' || activeHiloUser === 'staff') {
           </tbody>
         </table>
       </div>
-    `;
+    `; if (activeHiloUser === 'staff') {
+      adminLogDiv.querySelectorAll('button, input').forEach(el => el.style.display = 'none');
+    }
     containerEl.appendChild(adminLogDiv);
        const murl = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
         fetch(murl + '/hilo_bank/gameMode.json')

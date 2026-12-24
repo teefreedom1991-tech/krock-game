@@ -1449,11 +1449,11 @@ function startDailyAutoDrawClock() {
         fetch(checkUrl)
           .then(function(res) { return res.json(); })
           .then(function(cloudData) {
-            const cloudDrawn = cloudData && (
-              cloudData.lastAutoDrawDate === todayKey ||
-              (cloudData.lastResult && cloudData.lastResult.time && cloudData.lastResult.time.startsWith(dd + '/' + mm))
-            );
-
+         const cloudHasPendingSlips = cloudData && Array.isArray(cloudData.slips) && cloudData.slips.some(s => s.round === cloudData.round);
+const cloudDrawn = cloudData && !cloudHasPendingSlips && (
+  cloudData.lastAutoDrawDate === todayKey ||
+  (cloudData.lastResult && cloudData.lastResult.time && cloudData.lastResult.time.startsWith(dd + '/' + mm))
+);
             if (cloudDrawn) {
               // มีเครื่องอื่นออกรางวัลของวันนี้ไปแล้ว ให้ดึงผลล่าสุดมาแสดงแทน
               localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));

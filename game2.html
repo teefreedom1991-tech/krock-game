@@ -1731,19 +1731,16 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
     };
   }
 
-  function checkIsSuperAdmin() {
-    const notStaff = (typeof admTok === 'undefined' || admTok !== 'vip2_staff_token');
-    const uName = (typeof me !== 'undefined' && me && me.name) ? me.name.toLowerCase() : '';
+  function checkIsSuperAdmin() {
     const navTitle = document.getElementById('nav-t') ? document.getElementById('nav-t').innerText.trim() : '';
-    const ctrlBox = document.getElementById('super-admin-control');
-    const hasCtrl = ctrlBox && ctrlBox.style.display !== 'none';
-    return notStaff && (uName === 'admin' || uName === 'adminkr' || navTitle === 'Admin VIP2' || hasCtrl);
+    const notStaff = (typeof admTok === 'undefined' || admTok !== 'vip2_staff_token') && !navTitle.includes('Staff');
+    return notStaff && navTitle === 'Admin VIP2';
   }
 
   async function openSlotAdminModal() {
     ensureSlotModal();
     document.getElementById('slot-admin-modal').style.display = 'block';
-    const clearBtn = document.getElementById('slot-rep-clear');
+     if (clearBtn) clearBtn.style.display = checkIsSuperAdmin() ? 'inline-block' : 'none';
   const modeBtn = document.getElementById('slot-rep-mode');
     if (modeBtn) {
       modeBtn.style.display = checkIsSuperAdmin() ? 'inline-block' : 'none';

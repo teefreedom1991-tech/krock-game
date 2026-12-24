@@ -1776,8 +1776,7 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
     selectedSlotUser = 'ALL';
     await loadSlotLogs();
   }
-    await loadSlotLogs();
-  }
+ 
   async function loadSlotLogs() {
     const tbody = document.getElementById('slot-log-tbody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="padding:14px;color:#94a3b8;">กำลังโหลดข้อมูล...</td></tr>';

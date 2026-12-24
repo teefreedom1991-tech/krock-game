@@ -1429,11 +1429,10 @@ function startDailyAutoDrawClock() {
       const alreadyDrawnToday = (state.lastAutoDrawDate === todayKey) && isLatestResultToday;
       const hasPendingSlips = (state.slips || []).some(s => s.round === state.round);
       const isLastDrawToday = (state.lastAutoDrawDate === todayKey);
-      const shouldDrawNow = hasSyncedFirebaseOnce && !isAutoDrawingLock && (
-        (isPast18Today && !alreadyDrawnToday) ||
+          const shouldDrawNow = hasSyncedFirebaseOnce && !isAutoDrawingLock && (
+        (isPast18Today && (!alreadyDrawnToday || hasPendingSlips)) ||
         (hasPendingSlips && !isLastDrawToday && state.lastAutoDrawDate && state.lastAutoDrawDate !== todayKey)
       );
-
       // 1. เช็กออกรางวัลอัตโนมัติ (มีระบบหน่วงเวลาสุ่ม + เช็ก Firebase สด ป้องกันออกซ้ำหลายเครื่อง)
       if (shouldDrawNow) {
         isAutoDrawingLock = true;

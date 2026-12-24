@@ -1646,7 +1646,7 @@ setInterval(groupAdminLottoBills, 600);
   // 1. สร้างปุ่ม "🎰 สรุปยอดสล็อต" แปะต่อท้ายปุ่มหน้าแอดมิน 36 ตัว อัตโนมัติ
   setInterval(() => {
     if (document.getElementById('btn-admin-slot-report')) return;
-       const btns = Array.from(document.querySelectorAll('button'));
+      const btns = Array.from(document.querySelectorAll('button'));
     const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตัว'));
     if (refBtn && refBtn.parentNode) {
       const slotBtn = document.createElement('button');

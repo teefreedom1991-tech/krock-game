@@ -181,6 +181,24 @@
   document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { document.getElementById('rounds').value = b.dataset.n; run(); });
   document.getElementById('go').onclick = run;
   run();
+   document.body.style.cssText = 'font-family:sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:16px;';
+  document.querySelectorAll('.box').forEach(e => e.style.cssText = 'max-width:920px;margin:0 auto;background:#1e293b;border-radius:14px;padding:20px;border:1px solid #334155;');
+  document.querySelectorAll('h1').forEach(e => e.style.cssText = 'margin:0 0 6px;color:#facc15;font-size:1.3rem;');
+  document.querySelectorAll('.sub').forEach(e => e.style.cssText = 'color:#94a3b8;font-size:0.85rem;margin-bottom:16px;');
+  document.querySelectorAll('.grid').forEach(e => e.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px;');
+  document.querySelectorAll('.card').forEach(e => e.style.cssText = 'background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px;');
+  document.querySelectorAll('label').forEach(e => e.style.cssText = 'display:block;font-size:0.82rem;color:#cbd5e1;margin:8px 0 6px;font-weight:bold;');
+  document.querySelectorAll('input,select').forEach(e => e.style.cssText = 'width:100%;box-sizing:border-box;background:#1e293b;border:1px solid #475569;color:#fff;padding:9px;border-radius:8px;font-size:1rem;font-weight:bold;');
+  document.querySelectorAll('.btns').forEach(e => e.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;');
+  document.querySelectorAll('.btns button').forEach(e => e.style.cssText = 'background:#334155;color:#e2e8f0;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:bold;');
+  document.querySelectorAll('.run').forEach(e => e.style.cssText = 'width:100%;background:#16a34a;color:#fff;border:none;padding:13px;border-radius:10px;font-size:1.05rem;font-weight:bold;cursor:pointer;margin-bottom:16px;');
+  document.querySelectorAll('.stats').forEach(e => e.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px;');
+  document.querySelectorAll('.stat').forEach(e => e.style.cssText = 'background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;text-align:center;');
+  document.querySelectorAll('.st-t').forEach(e => e.style.cssText = 'font-size:0.78rem;color:#94a3b8;margin-bottom:4px;');
+  document.querySelectorAll('.st-v').forEach(e => e.style.cssText = 'font-size:1.25rem;font-weight:bold;color:#4ade80;');
+  document.querySelectorAll('table').forEach(e => e.style.cssText = 'width:100%;border-collapse:collapse;background:#0f172a;border-radius:10px;overflow:hidden;');
+  document.querySelectorAll('th').forEach(e => e.style.cssText = 'padding:10px;text-align:center;background:#334155;color:#facc15;font-size:0.88rem;');
+  document.querySelectorAll('td').forEach(e => e.style.cssText = 'padding:10px;text-align:center;border-bottom:1px solid #1e293b;font-size:0.88rem;');
  })();
 </script>
 </body>

@@ -1670,6 +1670,7 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(234,179,8,0.3);padding-bottom:10px;margin-bottom:12px;">
           <div style="font-size:16px;font-weight:bold;color:#facc15;">🎰 สรุปยอดสล็อต (<span id="slot-rep-title">ทุกรายการ: 0 รอบ</span>)</div>
           <div style="display:flex;gap:6px;">
+                  <button id="slot-rep-mode" style="display:none;background:#16a34a;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">🟢 เรท: ปกติ</button>
             <button id="slot-rep-refresh" style="background:#0284c7;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">🔄 รีเฟรช</button>
             <button id="slot-rep-clear" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">🗑️ ล้างประวัติ</button>
             <button id="slot-rep-close" style="background:#475569;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">✖ ปิด</button>
@@ -1743,8 +1744,32 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
     ensureSlotModal();
     document.getElementById('slot-admin-modal').style.display = 'block';
     const clearBtn = document.getElementById('slot-rep-clear');
-    if (clearBtn) clearBtn.style.display = checkIsSuperAdmin() ? 'inline-block' : 'none';
-    selectedSlotUser = 'ALL';
+  const modeBtn = document.getElementById('slot-rep-mode');
+    if (modeBtn) {
+      modeBtn.style.display = checkIsSuperAdmin() ? 'inline-block' : 'none';
+      const modes = [
+        { key: 'normal', label: '🟢 เรท: ปกติ', bg: '#16a34a' },
+        { key: 'easy', label: '🔥 เรท: แตกง่าย', bg: '#ea580c' },
+        { key: 'tight', label: '🛡️ เรท: คุมกำไร', bg: '#dc2626' }
+      ];
+      let curIdx = 0;
+      fetch(FB_URL + '/game36_data/slot_mode.json?t=' + Date.now()).then(r => r.json()).then(m => {
+        const found = modes.findIndex(x => x.key === m);
+        if (found >= 0) curIdx = found;
+        modeBtn.innerText = modes[curIdx].label;
+        modeBtn.style.background = modes[curIdx].bg;
+      });
+      modeBtn.onclick = async () => {
+        curIdx = (curIdx + 1) % modes.length;
+        modeBtn.innerText = modes[curIdx].label;
+        modeBtn.style.background = modes[curIdx].bg;
+        await fetch(FB_URL + '/game36_data/slot_mode.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(modes[curIdx].key)
+        });
+      };
+    }
     await loadSlotLogs();
   }
   async function loadSlotLogs() {

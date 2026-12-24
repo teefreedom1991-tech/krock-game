@@ -1331,21 +1331,24 @@ a[href*="36-game"] { display: none !important; }
     }
   }, 1000);
 })();
-  <script>
+<script>
 if (location.href.includes('u=staff')) {
   setInterval(() => {
     const ctrl = document.getElementById('hiloSuperControl');
     if (ctrl) ctrl.style.display = 'none';
-    const bank = document.getElementById('adminHiloBankBox');
-    if (bank) bank.style.display = 'none';
-    document.querySelectorAll('button, input').forEach(el => {
-      const txt = (el.textContent || el.placeholder || '').trim();
-      if (txt.includes('ล้างประวัติ') || txt.includes('สุ่มปกติ') || txt.includes('คุมกำไร') || txt.includes('บันทึก %') || txt.includes('รีเซ็ต') || el.type === 'number') {
-        el.style.display = 'none';
+    const rateInput = document.getElementById('inpHiloRate');
+    if (rateInput) rateInput.style.display = 'none';
+    const modeBtn = document.getElementById('btnHiloMode');
+    if (modeBtn) modeBtn.style.display = 'none';
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      if (txt.includes('ล้างประวัติ') || txt.includes('สุ่มปกติ') || txt.includes('คุมกำไร') || txt.includes('บันทึก %')) {
+        btn.style.display = 'none';
       }
     });
   }, 300);
 }
+</script>
 </script>
 </script>
 </body>

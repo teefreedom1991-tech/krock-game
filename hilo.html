@@ -924,6 +924,7 @@ if (activeHiloUser === 'admin' || activeHiloUser === 'staff') {
       </div>
     `;
     containerEl.appendChild(adminLogDiv);
+   if (activeHiloUser === 'staff') adminLogDiv.querySelectorAll('button, input').forEach(el => el.style.display = 'none');
        const murl = ['https://', 'krock-game-default-rtdb', '.firebaseio.com'].join('');
         fetch(murl + '/hilo_bank/gameMode.json')
           .then(r => r.json())

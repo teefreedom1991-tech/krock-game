@@ -1161,7 +1161,7 @@ async function syncHiloAllFromCloud() {
       } else if (lastSyncedBank === null) {
         lastSyncedBank = bankData.dealerProfit;
       }
-    if (activeHiloUser === 'admin') {
+   if (activeHiloUser === 'admin' || activeHiloUser === 'staff') {
         const adminLogUrl = HILO_BANK_URL.replace('hilo_bank.json', 'hilo_admin_logs.json');
         const logRes = await fetch(adminLogUrl);
         const logObj = (await logRes.json()) || {};

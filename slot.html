@@ -127,57 +127,62 @@ window.addEventListener('DOMContentLoaded', () => {
     let currentBet = 500;
     let isSpinning = false;
 
- let currentSlotRtp = 90;
+  let currentSlotRtp = 90;
   let SYMBOLS = [
-    { icon: '🍒', weight: 46, payout: 3 },
-    { icon: '🍋', weight: 32, payout: 5 },
-    { icon: '🔔', weight: 14, payout: 10 },
-    { icon: '⭐', weight: 6, payout: 20 },
-    { icon: '💎', weight: 2, payout: 50 }
+    { icon: '🍒', weight: 40, payout: 3 },
+    { icon: '🍋', weight: 25, payout: 5 },
+    { icon: '🔔', weight: 13, payout: 10 },
+    { icon: '💎', weight: 12, payout: 20 },
+    { icon: '⭐', weight: 10, payout: 50 }
   ];
 
-  // คำนวณน้ำหนักสัญลักษณ์ตามเปอร์เซ็นต์ RTP (1% - 200%) ที่แอดมินตั้งไว้
+  // คำนวณน้ำหนักสัญลักษณ์ตามเปอร์เซ็นต์ RTP (1% - 200%) โดยเรทมาตรฐานใช้สูตร 1:1,000
   function applyRtpWeights(rtpPercent) {
     const p = Math.max(1, Math.min(200, Number(rtpPercent) || 90));
     if (p <= 45) {
+      // โหมดคุมกำไรสูงสุด (ดาวแตก 1 ใน 8,000 รอบ)
       SYMBOLS = [
-        { icon: '🍒', weight: 34, payout: 3 },
-        { icon: '🍋', weight: 32, payout: 5 },
-        { icon: '🔔', weight: 22, payout: 10 },
-        { icon: '⭐', weight: 10, payout: 20 },
-        { icon: '💎', weight: 2, payout: 50 }
+        { icon: '🍒', weight: 42, payout: 3 },
+        { icon: '🍋', weight: 28, payout: 5 },
+        { icon: '🔔', weight: 16, payout: 10 },
+        { icon: '💎', weight: 9, payout: 20 },
+        { icon: '⭐', weight: 5, payout: 50 }
       ];
     } else if (p <= 70) {
+      // โหมดคุมกำไรปานกลาง (ดาวแตก 1 ใน 2,915 รอบ)
       SYMBOLS = [
-        { icon: '🍒', weight: 40, payout: 3 },
-        { icon: '🍋', weight: 32, payout: 5 },
-        { icon: '🔔', weight: 18, payout: 10 },
-        { icon: '⭐', weight: 8, payout: 20 },
-        { icon: '💎', weight: 2, payout: 50 }
+        { icon: '🍒', weight: 41, payout: 3 },
+        { icon: '🍋', weight: 27, payout: 5 },
+        { icon: '🔔', weight: 15, payout: 10 },
+        { icon: '💎', weight: 10, payout: 20 },
+        { icon: '⭐', weight: 7, payout: 50 }
       ];
     } else if (p <= 105) {
+      // โหมดมาตรฐานสมดุล (ดาวแตก 1 ใน 1,000 รอบเป๊ะ)
       SYMBOLS = [
-        { icon: '🍒', weight: 46, payout: 3 },
-        { icon: '🍋', weight: 32, payout: 5 },
-        { icon: '🔔', weight: 14, payout: 10 },
-        { icon: '⭐', weight: 6, payout: 20 },
-        { icon: '💎', weight: 2, payout: 50 }
+        { icon: '🍒', weight: 40, payout: 3 },
+        { icon: '🍋', weight: 25, payout: 5 },
+        { icon: '🔔', weight: 13, payout: 10 },
+        { icon: '💎', weight: 12, payout: 20 },
+        { icon: '⭐', weight: 10, payout: 50 }
       ];
     } else if (p <= 135) {
+      // โหมดแตกง่าย (ดาวแตก 1 ใน 579 รอบ)
       SYMBOLS = [
-        { icon: '🍒', weight: 52, payout: 3 },
-        { icon: '🍋', weight: 34, payout: 5 },
-        { icon: '🔔', weight: 10, payout: 10 },
-        { icon: '⭐', weight: 3, payout: 20 },
-        { icon: '💎', weight: 1, payout: 50 }
+        { icon: '🍒', weight: 38, payout: 3 },
+        { icon: '🍋', weight: 24, payout: 5 },
+        { icon: '🔔', weight: 13, payout: 10 },
+        { icon: '💎', weight: 13, payout: 20 },
+        { icon: '⭐', weight: 12, payout: 50 }
       ];
     } else {
+      // โหมดแจกหนัก (ดาวแตก 1 ใน 364 รอบ)
       SYMBOLS = [
-        { icon: '🍒', weight: 60, payout: 3 },
-        { icon: '🍋', weight: 30, payout: 5 },
-        { icon: '🔔', weight: 7, payout: 10 },
-        { icon: '⭐', weight: 2, payout: 20 },
-        { icon: '💎', weight: 1, payout: 50 }
+        { icon: '🍒', weight: 36, payout: 3 },
+        { icon: '🍋', weight: 22, payout: 5 },
+        { icon: '🔔', weight: 14, payout: 10 },
+        { icon: '💎', weight: 14, payout: 20 },
+        { icon: '⭐', weight: 14, payout: 50 }
       ];
     }
   }

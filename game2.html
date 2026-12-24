@@ -1658,6 +1658,13 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
       refBtn.parentNode.insertBefore(slotBtn, refBtn.nextSibling);
     }
   }, 1000);
+   // ดักจับการกดปุ่ม 🎰 สล็อต โดยตรง (แก้ปัญหากดแล้วไม่เด้ง)
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (btn && (btn.id === 'btn-admin-slot-report' || (btn.textContent && btn.textContent.trim() === '🎰 สล็อต'))) {
+      openSlotAdminModal();
+    }
+  }, true);
 
   // 2. สร้างหน้าต่าง Popup ตารางสรุปยอดสล็อต (โทนสีเดียวกับหน้าแอดมินไฮโล)
   function ensureSlotModal() {

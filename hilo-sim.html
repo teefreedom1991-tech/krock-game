@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎲 เครื่องคำนวณกำไรเจ้ามือ & จำลองสูตรไฮโล (Simulator)</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+  .container { max-width: 980px; margin: 0 auto; background: #1e293b; border-radius: 16px; padding: 24px; border: 1px solid #334155; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+  h1 { margin-top: 0; color: #facc15; font-size: 1.4rem; display: flex; align-items: center; gap: 8px; }
+  .sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+  .card label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 8px; font-weight: bold; }
+  input[type="number"], select { width: 100%; box-sizing: border-box; background: #1e293b; border: 1px solid #475569; color: #fff; padding: 10px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .presets button { background: #334155; color: #e2e8f0; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+  .presets button:hover { background: #475569; }
+  .btn-run { width: 100%; background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(34,197,94,0.3); }
+  .btn-run:hover { filter: brightness(1.08); }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; text-align: center; }
+  .stat-title { font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; }
+  .stat-val { font-size: 1.35rem; font-weight: bold; }
+  .green { color: #4ade80; } .red { color: #f87171; } .yellow { color: #facc15; } .blue { color: #38bdf8; }
+  table { width: 100%; border-collapse: collapse; background: #0f172a; border-radius: 10px; overflow: hidden; }
+  th, td { padding: 12px; text-align: center; border-bottom: 1px solid #1e293b; font-size: 0.9rem; }
+  th { background: #334155; color: #facc15; }
+  .note { margin-top: 16px; background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.3); color: #fde047; padding: 12px; border-radius: 8px; font-size: 0.85rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎲 เครื่องคำนวณกำไรเจ้ามือ & จำลองสูตรไฮโล (ตรงตามโค้ดจริง 100%)</h1>
+  <div class="sub">จำลองการทอยลูกเต๋า 3 ลูก (216 หน้า) ตามสูตร <b>hiloWinRate</b> และระบบ <b>Auto-Shield 50%</b> ของเกมจริง</div>
+
+  <div class="grid-3">
+    <div class="card">
+      <label>🎛️ โหมดการทำงานของระบบ</label>
+      <select id="simMode">
+        <option value="formula" selected>🔴 โหมดคุมกำไรตามสูตร (Formula)</option>
+        <option value="random">🟢 โหมดสุ่มปกติ 100% + Auto-Shield 50%</option>
+      </select>
+      <label style="margin-top:12px;">⚙️ ค่าเปอร์เซ็นต์ที่ตั้งในหน้าแอดมิน (0 - 100)</label>
+      <input type="number" id="simRate" value="40" min="0" max="100">
+      <div class="presets">
+        <button onclick="setRate(0)">0% (กินหนักสุด)</button>
+        <button onclick="setRate(20)">20% (กินสูง)</button>
+        <button onclick="setRate(40)">40% (ค่าปัจจุบัน)</button>
+        <button onclick="setRate(68)">68% (ค่ามาตรฐาน)</button>
+        <button onclick="setRate(100)">100% (ปล่อยตามดวง)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>💰 ยอดแทงเฉลี่ยของลูกค้า / 1 รอบ</label>
+      <input type="number" id="simBet" value="500" min="10">
+      <div class="presets">
+        <button onclick="document.getElementById('simBet').value=100">100</button>
+        <button onclick="document.getElementById('simBet').value=500">500</button>
+        <button onclick="document.getElementById('simBet').value=1000">1,000</button>
+        <button onclick="document.getElementById('simBet').value=5000">5,000</button>
+      </div>
+      <label style="margin-top:12px;">🎯 รูปแบบการแทงจำลองของลูกค้า</label>
+      <select id="betStyle">
+        <option value="mixed" selected>ผสม (สูง/ต่ำ + เต็งเลข 1-6)</option>
+        <option value="highlow">แทงสูง-ต่ำ อย่างเดียว (จ่าย 1 เท่า)</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <label>🔄 จำนวนรอบที่ต้องการจำลอง (รอบ)</label>
+      <input type="number" id="simRounds" value="1000" min="10" max="100000">
+      <div class="presets">
+        <button onclick="document.getElementById('simRounds').value=100">100 รอบ</button>
+        <button onclick="document.getElementById('simRounds').value=1000">1,000 รอบ</button>
+        <button onclick="document.getElementById('simRounds').value=10000">10,000 รอบ</button>
+        <button onclick="document.getElementById('simRounds').value=50000">50,000 รอบ</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-run" onclick="runHiloSim()">▶ กดสุ่มจำลองผลลัพธ์ไฮโลใหม่ (ทดสอบสูตรจริง)</button>
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-title">ยอดแทงรวมทั้งหมด</div>
+      <div class="stat-val blue" id="outTotalBet">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-title">ยอดจ่ายรางวัลคืนลูกค้า</div>
+      <div class="stat-val red" id="outTotalPay">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-title">กำไรสุทธิเจ้ามือ (บาท)</div>
+      <div class="stat-val green" id="outDealerProfit">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-title">อัตราเจ้ามือได้กำไรจริง (%)</div>
+      <div class="stat-val yellow" id="outDealerPct">0%</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ประเภทผลลัพธ์</th>
+        <th>จำนวนครั้งที่ออก</th>
+        <th>คิดเป็นสัดส่วน (%)</th>
+        <th>ความหมายต่อเจ้ามือ</th>
+      </tr>
+    </thead>
+    <tbody id="simTableBody"></tbody>
+  </table>
+
+  <div class="note">
+    💡 <b>อธิบายการทำงานตามโค้ดจริงของ <code>hilo.html</code>:</b><br>
+    • ในสูตรของเกมจริง ตัวเลข <b><code>hiloWinRate</code></b> คือ <b>% โอกาสที่ระบบยอมให้เลือกหน้าเต๋าที่ลูกค้าชนะได้ (โดยจำกัดขาดทุนไม่เกิน 50% ของกำไรสะสม)</b> ส่วนที่เหลือระบบจะเลือกหน้าเต๋าที่เจ้ามือได้กำไร<br>
+    • ดังนั้นในเกมไฮโลของคุณ <b>ยิ่งตั้งเลขต่ำ (เช่น <code>20%</code> หรือ <code>40%</code>) เจ้ามือยิ่งกินเยอะและได้กำไรสูง</b> ส่วนถ้าตั้ง <code>68% - 100%</code> จะปล่อยให้ลูกค้ามีโอกาสชนะมากขึ้นครับ
+  </div>
+</div>
+
+<script>
+const ALL_DICE = [];
+for (let a = 1; a <= 6; a++) {
+  for (let b = 1; b <= 6; b++) {
+    for (let c = 1; c <= 6; c++) {
+      ALL_DICE.push([a, b, c]);
+    }
+  }
+}
+
+function setRate(v) {
+  document.getElementById('simRate').value = v;
+  runHiloSim();
+}
+
+function evalRound(dice, betHigh, betNum, numChoice) {
+  const sum = dice[0] + dice[1] + dice[2];
+  const isTriple = (dice[0] === dice[1] && dice[1] === dice[2]);
+  let payout = 0;
+  // สูง-ต่ำ (ตองเจ้ามือกินเรียบตามกติกาไฮโล)
+  if (!isTriple) {
+    if (betHigh && sum >= 12 && sum <= 17) payout += betHigh * 2;
+    if (!betHigh && sum >= 4 && sum <= 10) payout += betHigh * 2;
+  }
+  // เต็งเลข
+  if (betNum > 0) {
+    const matches = dice.filter(d => d === numChoice).length;
+    if (matches > 0) payout += betNum * (matches + 1);
+  }
+  return payout;
+}
+
+function runHiloSim() {
+  const mode = document.getElementById('simMode').value;
+  const rate = Math.max(0, Math.min(100, Number(document.getElementById('simRate').value) || 0));
+  const avgBet = Math.max(10, Number(document.getElementById('simBet').value) || 500);
+  const style = document.getElementById('betStyle').value;
+  const rounds = Math.max(10, Number(document.getElementById('simRounds').value) || 1000);
+
+  let totalBet = 0, totalPay = 0, dealerProfit = 0;
+  let dealerWinCount = 0, playerWinCount = 0, tripleCount = 0, highCount = 0, lowCount = 0;
+  let playerCap = 10000;
+  const baseCap = 10000;
+
+  for (let i = 0; i < rounds; i++) {
+    const betHL = style === 'mixed' ? Math.round(avgBet * 0.7) : avgBet;
+    const betNum = style === 'mixed' ? (avgBet - betHL) : 0;
+    const pickHL = Math.random() < 0.5;
+    const pickNum = Math.floor(Math.random() * 6) + 1;
+    const roundBet = betHL + betNum;
+
+    // เช็ก Auto-Shield 50% เหมือนโค้ดจริงบรรทัด 691
+    let effectiveMode = mode;
+    if (effectiveMode === 'random' && playerCap >= baseCap * 1.5) {
+      effectiveMode = 'formula';
+    }
+
+    let chosenDice;
+    if (effectiveMode === 'random') {
+      chosenDice = ALL_DICE[Math.floor(Math.random() * 216)];
+    } else {
+      const profitDice = [];
+      const within50LossDice = [];
+      const maxLossAllowed = Math.max(0, dealerProfit * 0.5);
+
+      for (const d of ALL_DICE) {
+        const pay = evalRound(d, betHL, betNum, pickNum);
+        const net = roundBet - pay;
+        if (net >= 0) profitDice.push(d);
+        else if (Math.abs(net) <= maxLossAllowed) within50LossDice.push(d);
+      }
+
+      const hRate = rate / 100;
+      let pool = [];
+      if (within50LossDice.length > 0 && Math.random() < hRate) {
+        pool = within50LossDice;
+      } else if (profitDice.length > 0) {
+        pool = profitDice;
+      } else {
+        pool = [ALL_DICE[Math.floor(Math.random() * 216)]];
+      }
+      chosenDice = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    const pay = evalRound(chosenDice, betHL, betNum, pickNum);
+    const netDealer = roundBet - pay;
+
+    totalBet += roundBet;
+    totalPay += pay;
+    dealerProfit += netDealer;
+    playerCap = Math.max(1000, playerCap - netDealer);
+
+    if (netDealer >= 0) dealerWinCount++;
+    else playerWinCount++;
+
+    const s = chosenDice[0] + chosenDice[1] + chosenDice[2];
+     if (chosenDice[0] === chosenDice[1] && chosenDice[1] === chosenDice[2]) tripleCount++;
+    else if (s >= 12) highCount++;
+    else if (s <= 10) lowCount++;
+    else tripleCount++;
+  }
+
+  const pct = totalBet > 0 ? ((dealerProfit / totalBet) * 100).toFixed(2) : '0.00';
+
+  document.getElementById('outTotalBet').textContent = totalBet.toLocaleString();
+  document.getElementById('outTotalPay').textContent = totalPay.toLocaleString();
+  document.getElementById('outDealerProfit').textContent = (dealerProfit >= 0 ? '+' : '') + dealerProfit.toLocaleString();
+  document.getElementById('outDealerProfit').className = 'stat-val ' + (dealerProfit >= 0 ? 'green' : 'red');
+  document.getElementById('outDealerPct').textContent = pct + '%';
+
+  document.getElementById('simTableBody').innerHTML = `
+    <tr><td>👑 รอบที่เจ้ามือชนะ / เสมอ (กิน)</td><td class="green"><b>${dealerWinCount.toLocaleString()} รอบ</b></td><td>${((dealerWinCount / rounds) * 100).toFixed(1)}%</td><td>เจ้ามือได้กำไร</td></tr>
+    <tr><td>👤 รอบที่ลูกค้าชนะ (เจ้ามือจ่าย)</td><td class="red"><b>${playerWinCount.toLocaleString()} รอบ</b></td><td>${((playerWinCount / rounds) * 100).toFixed(1)}%</td><td>จ่ายคืนลูกค้า</td></tr>
+    <tr><td>🎲 ผลออก ต่ำ (4 - 10)</td><td>${lowCount.toLocaleString()} รอบ</td><td>${((lowCount / rounds) * 100).toFixed(1)}%</td><td>-</td></tr>
+    <tr><td>🎲 ผลออก สูง (12 - 17)</td><td>${highCount.toLocaleString()} รอบ</td><td>${((highCount / rounds) * 100).toFixed(1)}%</td><td>-</td></tr>
+    <tr><td>🔥 ผลออก ตอง / 11 ไฮโล</td><td class="yellow">${tripleCount.toLocaleString()} รอบ</td><td>${((tripleCount / rounds) * 100).toFixed(1)}%</td><td>เจ้ามือกินสูง-ต่ำ</td></tr>
+  `;
+}
+
+runHiloSim();
+</script>
+</body>
+</html>

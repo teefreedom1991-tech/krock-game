@@ -4,6 +4,45 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Slot Game - Krock Game</title>
+ <style>
+    @media (max-width: 600px) {
+      body {
+        padding: 8px !important;
+        min-height: auto !important;
+      }
+      /* ซ่อนปุ่มหน้าหลักที่ซ้ำซ้อนเมื่อเปิดในกรอบเกม */
+      a[href="game2.html"] {
+        display: none !important;
+      }
+      /* บีบแถบด้านบนและตัวตู้สล็อตให้กระชับ */
+      body > div {
+        padding: 10px !important;
+        margin-bottom: 8px !important;
+      }
+      /* ลดความสูงช่องวงล้อ */
+      #reel1, #reel2, #reel3 {
+        width: 72px !important;
+        height: 72px !important;
+        font-size: 36px !important;
+      }
+      /* ปรับปุ่มเลือกเดิมพัน 10 20 50 100 ให้กะทัดรัดพอดีนิ้ว */
+      .bet-btn {
+        height: 38px !important;
+        padding: 4px 10px !important;
+        font-size: 14px !important;
+      }
+      /* ปรับปุ่มหมุนสล็อตให้โผล่พ้นขอบล่างชัดเจน */
+      #spinBtn {
+        padding: 12px !important;
+        font-size: 16px !important;
+        margin-top: 8px !important;
+      }
+      #statusMsg {
+        margin-top: 6px !important;
+        font-size: 13px !important;
+      }
+    }
+  </style>
 </head>
 <body style="margin: 0; padding: 15px; min-height: 100vh; background-color: #121225; color: #ffffff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;">
 

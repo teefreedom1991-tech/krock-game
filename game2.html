@@ -1720,9 +1720,11 @@ setInterval(groupAdminLottoBills, 600);
 
     document.getElementById('slot-rep-close').onclick = () => { modal.style.display = 'none'; };
     document.getElementById('slot-rep-refresh').onclick = loadSlotLogs;
-    document.getElementById('slot-rep-clear').onclick = async () => {
+      document.getElementById('slot-rep-clear').onclick = async () => {
+      const isSuperAdmin = (typeof me !== 'undefined' && me && me.name === 'admin') && (typeof admTok === 'undefined' || admTok !== 'vip2_staff_token');
+      if (!isSuperAdmin) return alert('⛔ เฉพาะแอดมินหลักเท่านั้นที่ล้างประวัติได้');
       if (!confirm('⚠️ ยืนยันการล้างประวัติการเล่นสล็อตทั้งหมด?')) return;
-    await fetch(FB_URL + '/game36_data/slot_logs.json', { method: 'DELETE' });
+      await fetch(FB_URL + '/game36_data/slot_logs.json', { method: 'DELETE' });
       allSlotLogs = [];
       selectedSlotUser = 'ALL';
       renderSlotReport();
@@ -1732,10 +1734,12 @@ setInterval(groupAdminLottoBills, 600);
   async function openSlotAdminModal() {
     ensureSlotModal();
     document.getElementById('slot-admin-modal').style.display = 'block';
+    const clearBtn = document.getElementById('slot-rep-clear');
+    const isSuperAdmin = (typeof me !== 'undefined' && me && me.name === 'admin') && (typeof admTok === 'undefined' || admTok !== 'vip2_staff_token');
+    if (clearBtn) clearBtn.style.display = isSuperAdmin ? 'inline-block' : 'none';
     selectedSlotUser = 'ALL';
     await loadSlotLogs();
   }
-
   async function loadSlotLogs() {
     const tbody = document.getElementById('slot-log-tbody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="padding:14px;color:#94a3b8;">กำลังโหลดข้อมูล...</td></tr>';

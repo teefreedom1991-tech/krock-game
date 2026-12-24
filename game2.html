@@ -1647,7 +1647,7 @@ setInterval(groupAdminLottoBills, 600);
   setInterval(() => {
     if (document.getElementById('btn-admin-slot-report')) return;
     const btns = Array.from(document.querySelectorAll('button'));
-const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตัว') && b.parentNode && (b.parentNode.textContent.includes('น้ำเต้า') || b.parentNode.textContent.includes('ไฮโล')));
+const refBtn = btns.find(b => b.offsetParent !== null && b.textContent && b.textContent.includes('36 ตัว') && b.parentNode && b.parentNode.textContent.includes('น้ำเต้า'));
     if (refBtn && refBtn.parentNode) {
       const slotBtn = document.createElement('button');
       slotBtn.id = 'btn-admin-slot-report';

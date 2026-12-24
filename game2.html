@@ -413,13 +413,14 @@ input[type="number"]::-webkit-outer-spin-button {
       <button type="button" onclick="const el=document.getElementById('r-bet'); el.value=(Number(el.value)||0)+10000;" style="width:42px; height:42px; border-radius:10px; border:2px solid #fbbf24; background:#ffffff !important; color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; font-size:20px; font-weight:900; cursor:pointer; flex-shrink:0;">+</button>
     </div>
     <div style="display: flex; flex-direction: column; align-items: center; width: 100%; margin: 10px auto; float: none; clear: both;">
-      <button class="btn green" style="width:100%;margin:0;padding:12px 4px;font-size:14px;" onclick="mkRoom('rps')">✌️ เป่ายิ้งฉุบ</button>
+      <button class="btn blue" style="width:100%;margin:0;padding:12px 6px;font-size:13px;" onclick="openLotto()">🔢 เลข 2-3 ตัว</button>
+     <button class="btn green" style="width:100%;margin:0;padding:12px 4px;font-size:14px;" onclick="mkRoom('rps')">✌️ เป่ายิ้งฉุบ</button>
       <button class="btn purple" style="width:100%;margin:6px 0 0;padding:12px 4px;font-size:14px;" onclick="mkRoom('pok')">🃏 ป๊อกเด้ง</button>
      <button class="btn" style="width:100%;margin:6px 0;padding:12px 4px;font-size:14px;background:#16a34a;color:#fff;font-weight:bold;" onclick="localStorage.setItem('krock_active_user',(typeof me!=='undefined'&&me&&me.name)?me.name:'');location.href='namtao.html?u='+encodeURIComponent((typeof me!=='undefined'&&me&&me.name)?me.name:'')">🍐 น้ำเต้าปูปลา</button>
       <button class="btn amber" style="width:100%;margin:6px 0 0;padding:12px 4px;font-size:14px;" onclick="mkRoom('hilo')">🎲 ไฮโล</button>
-          <button class="btn blue" style="width:100%;margin:0;padding:12px 6px;font-size:13px;" onclick="openLotto()">🔢 เลข 2-3 ตัว</button>
           <button class="btn" style="width:100%;margin:0;padding:12px 6px;font-size:13px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:bold;" onclick="localStorage.setItem('krock_active_user',me?.name||'');location.href='36-game.html?v='+Date.now()+'&u='+encodeURIComponent(me?.name||'')+'&c='+(me?.bal??'')">🎯 มังกร 36 ตัว</button>
           <button class="btn green" style="width:100%;margin:0;padding:12px 6px;font-size:13px;font-weight:bold;" onclick="localStorage.setItem('krock_active_user',me?.name||'');location.href='hilo.html?v='+Date.now()+'&u='+encodeURIComponent(me?.name||'')+'&c='+(me?.bal??'')">🎲 ไฮโล</button>
+     <button type="button" class="btn" style="width:100%; margin-top:8px; background:linear-gradient(135deg,#9333ea,#6b21a8); color:#fff; font-weight:bold;" onclick="openExtGame('slot.html?v=' + Date.now(), 'เกมสล็อต')">🎰 สล็อต</button>
         </div>
     </div>
     <b style="display:none;">ห้องที่เปิดรอคู่แข่งอยู่ (อัปเดตสด):</b>

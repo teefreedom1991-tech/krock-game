@@ -2029,6 +2029,77 @@ setInterval(group36AdminBets, 1000);
   }, 1000);
 })();
 </script>
+  <script>
+(function initClearOld36Slips() {
+  function isMainAdmin36() {
+    const u = (new URLSearchParams(location.search).get('u') || '').toLowerCase();
+    return u === 'admin' || u === 'adminkr';
+  }
+
+  function injectClearButton() {
+    if (!isMainAdmin36() || document.getElementById('btnClearOld36Slips')) return;
+
+    // หาหัวข้อ "ประวัติโพยทั้งหมดทุกงวด"
+    const headings = Array.from(document.querySelectorAll('div, h2, h3, h4, span'));
+    const titleEl = headings.find(el =>
+      el.children.length === 0 && (el.textContent || '').includes('ประวัติโพยทั้งหมดทุกงวด')
+    );
+    if (!titleEl || !titleEl.parentElement) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'btnClearOld36Slips';
+    btn.type = 'button';
+    btn.textContent = '🗑️ ล้างโพยงวดเก่า (เก็บงวดปัจจุบัน)';
+    btn.style.cssText = 'background:#dc2626;color:#fff;border:1px solid #f87171;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:10px;box-shadow:0 2px 8px rgba(0,0,0,0.3);';
+
+    btn.onclick = async () => {
+      if (typeof loadState !== 'function' || typeof saveState !== 'function') {
+        alert('ไม่พบฟังก์ชันฐานข้อมูลของหน้านี้');
+        return;
+      }
+
+      const state = loadState();
+      const allSlips = state.slips || [];
+      const currentRound = state.round;
+
+      // เก็บไว้เฉพาะโพยของงวดปัจจุบัน (ที่ยังรอออกรางวัล)
+      const activeSlips = allSlips.filter(s => s.round === currentRound);
+      const oldCount = allSlips.length - activeSlips.length;
+
+      if (oldCount <= 0) {
+        alert('ไม่มีโพยงวดเก่าให้ลบครับ (ตอนนี้มีเฉพาะโพยงวดปัจจุบัน #' + currentRound + ')');
+        return;
+      }
+
+      const ok = confirm(
+        'ยืนยันการลบโพยงวดเก่าที่ออกรางวัลไปแล้วทั้งหมด ' + oldCount + ' โพย?\n\n' +
+        '✅ โพยงวดปัจจุบัน (งวดที่ #' + currentRound + ') จำนวน ' + activeSlips.length + ' โพย จะยังคงอยู่ครบถ้วน'
+      );
+      if (!ok) return;
+
+      state.slips = activeSlips;
+      saveState(state);
+
+      if (typeof FB_GAME36_URL !== 'undefined' && FB_GAME36_URL) {
+        try {
+          await fetch(FB_GAME36_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          });
+        } catch (e) {}
+      }
+
+      if (typeof renderAll === 'function') renderAll();
+      alert('✅ ลบโพยงวดเก่าเรียบร้อยแล้ว (' + oldCount + ' โพย)');
+    };
+
+    titleEl.parentElement.appendChild(btn);
+  }
+
+  setInterval(injectClearButton, 1000);
+})();
+</script>
 </body>
 </html>
     

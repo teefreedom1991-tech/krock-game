@@ -2069,49 +2069,6 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
 })();
   
 </script>
-<script>
-(function initCollapsibleCustomerBills() {
-  function collapseMyBills() {
-    const box = document.getElementById('lt-my-bills');
-    if (!box) return;
 
-    Array.from(box.children).forEach(card => {
-      if (card.dataset.collapsibleReady === '1') return;
-
-      // หาแถวรายการตัวเลขทั้งหมดในโพย (ยกเว้นแถวแรกที่เป็นหัวข้อ รอตรวจรางวัล + วันที่)
-      const rows = Array.from(card.children);
-      if (rows.length <= 3) return; // ถ้ามีแค่ 1-2 รายการ ไม่ต้องหด
-
-      card.dataset.collapsibleReady = '1';
-
-      // ซ่อนรายการตั้งแต่แถวที่ 2 เป็นต้นไป
-      const itemRows = rows.slice(1);
-      itemRows.forEach(r => { r.style.display = 'none'; });
-
-      // สร้างแถบสรุปและปุ่มกดเปิด/ปิด
-      const toggleBar = document.createElement('div');
-      toggleBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;cursor:pointer;user-select:none;';
-      toggleBar.innerHTML = `
-        <span style="font-size:12px;color:#334155;font-weight:bold;">🧾 ทั้งหมด ${itemRows.length} รายการ</span>
-        <span class="bill-toggle-btn" style="background:#2563eb;color:#fff;font-size:11px;padding:4px 10px;border-radius:6px;font-weight:bold;">▼ ดูรายการ</span>
-      `;
-      card.appendChild(toggleBar);
-
-      let isExpanded = false;
-      toggleBar.onclick = () => {
-        isExpanded = !isExpanded;
-        itemRows.forEach(r => { r.style.display = isExpanded ? '' : 'none'; });
-        const btnSpan = toggleBar.querySelector('.bill-toggle-btn');
-        if (btnSpan) {
-          btnSpan.textContent = isExpanded ? '▲ ซ่อนรายการ' : '▼ ดูรายการ';
-          btnSpan.style.background = isExpanded ? '#64748b' : '#2563eb';
-        }
-      };
-    });
-  }
-
-  setInterval(collapseMyBills, 300);
-})();
-</script>
 </body>
 </html>

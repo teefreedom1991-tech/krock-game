@@ -1310,5 +1310,29 @@
 })();
 </script>
 </script>
+    <script>
+(function hideResetFromStaffNamtao() {
+  function isStaffAccount() {
+    const u = (new URLSearchParams(location.search).get('u') || '').toLowerCase();
+    const me = (typeof currentUser !== 'undefined' && currentUser ? String(currentUser) : '').toLowerCase();
+    const saved = (localStorage.getItem('krock_user') || localStorage.getItem('username') || '').toLowerCase();
+    const all = `${u} ${me} ${saved}`;
+    return all.includes('staff');
+  }
+
+  function hideResetBtn() {
+    if (!isStaffAccount()) return;
+    const btns = Array.from(document.querySelectorAll('button'));
+    btns.forEach(b => {
+      const txt = (b.textContent || '').trim();
+      if (txt.includes('รีเซ็ตยอดกำไร') || txt.includes('ประวัติทั้งหมด')) {
+        b.style.display = 'none';
+      }
+    });
+  }
+
+  setInterval(hideResetBtn, 400);
+})();
+</script>
 </body>
 </html>

@@ -1413,86 +1413,91 @@ let isAutoDrawingLock = false;
 let hasSyncedFirebaseOnce = false;
 
 function startDailyAutoDrawClock() {
-  setInterval(function() {
-    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
-    const state = loadState();
-    const timerEl = document.getElementById('dailyCountdownTimer');
-    const todayKey = getTodayDateKey(now);
+  setInterval(function() {
+    // 1. คำนวณเวลานับถอยหลังหา 18:00 น. เกาหลี (16:00 น. ไทย) ทันที ไม่มีทางค้าง 00:00:00
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    const target18 = new Date(now);
+    target18.setHours(18, 0, 0, 0);
+    if (now.getTime() >= target18.getTime()) {
+      target18.setDate(target18.getDate() + 1);
+    }
 
-    const today18 = new Date(now);
-    today18.setHours(18, 0, 0, 0);
-    const isPast18Today = now.getTime() >= today18.getTime();
-    const dd = String(now.getDate()).padStart(2, '0');
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-     const isLatestResultToday = state.lastResult && state.lastResult.time && state.lastResult.time.startsWith(`${dd}/${mm}`);
-    const alreadyDrawnToday = (state.lastAutoDrawDate === todayKey) || isLastResultToday;
+    const diffMs = Math.max(0, target18.getTime() - now.getTime());
+    const totalSec = Math.floor(diffMs / 1000);
+    const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
+
+    const timerEl = document.getElementById('dailyCountdownTimer');
+    if (timerEl) {
+      timerEl.textContent = hrs + ':' + mins + ':' + secs;
+    }
+
+    // 2. ระบบตรวจเช็กและออกรางวัลอัตโนมัติ (ครอบ try-catch ป้องกันการสะดุด)
+    try {
+      const state = typeof loadState === 'function' ? loadState() : {};
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const todayKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(now) : (now.getFullYear() + '-' + mm + '-' + dd);
+
+      const today18 = new Date(now);
+      today18.setHours(18, 0, 0, 0);
+      const isPast18Today = now.getTime() >= today18.getTime();
+
+      const isLatestResultToday = Boolean(state.lastResult && state.lastResult.time && state.lastResult.time.startsWith(dd + '/' + mm));
+      const alreadyDrawnToday = (state.lastAutoDrawDate === todayKey) || isLatestResultToday;
       const hasPendingSlips = (state.slips || []).some(s => s.round === state.round);
       const isLastDrawToday = (state.lastAutoDrawDate === todayKey);
-         const shouldDrawNow = hasSyncedFirebaseOnce && !isAutoDrawingLock && isPast18Today && !alreadyDrawnToday;
 
-      // 1. เช็กออกรางวัลอัตโนมัติ (มีระบบหน่วงเวลาสุ่ม + เช็ก Firebase สด ป้องกันออกซ้ำหลายเครื่อง)
+      const shouldDrawNow = hasSyncedFirebaseOnce && !isAutoDrawingLock && isPast18Today && !alreadyDrawnToday && (hasPendingSlips || !isLastDrawToday);
+
       if (shouldDrawNow) {
         isAutoDrawingLock = true;
-      const randomDelay = 300 + Math.floor(Math.random() * 3200);
+        const randomDelay = 300 + Math.floor(Math.random() * 3200);
 
-      setTimeout(function() {
-        const checkUrl = (typeof FB_GAME36_URL !== 'undefined') ? FB_GAME36_URL : null;
-        if (!checkUrl) {
-          isAutoDrawingLock = false;
-          return;
-        }
+        setTimeout(function() {
+          const checkUrl = (typeof FB_GAME36_URL !== 'undefined') ? FB_GAME36_URL : null;
+          if (!checkUrl) {
+            isAutoDrawingLock = false;
+            return;
+          }
 
-        fetch(checkUrl)
-          .then(function(res) { return res.json(); })
-          .then(function(cloudData) {
-       const cloudDrawn = cloudData && (
-  cloudData.lastAutoDrawDate === todayKey ||
-  (cloudData.lastResult && cloudData.lastResult.time && cloudData.lastResult.time.startsWith(dd + '/' + mm))
-);
-            if (cloudDrawn) {
-              // มีเครื่องอื่นออกรางวัลของวันนี้ไปแล้ว ให้ดึงผลล่าสุดมาแสดงแทน
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
-              if (typeof renderAll === 'function') renderAll();
-            } else {
-              // ยังไม่มีใครออกรางวัลของวันนี้ สั่งสุ่มออกรางวัลได้
-               if (typeof finalizeDraw === 'function') {
-        finalizeDraw(dd + '/' + mm + ' 18:00:00');
-      }
-              }
-              const updatedState = loadState();
-              updatedState.lastAutoDrawDate = todayKey;
-              const tomorrow18 = new Date(today18);
-              tomorrow18.setDate(tomorrow18.getDate() + 1);
-              updatedState.nextAutoDrawTime = tomorrow18.getTime();
-              saveState(updatedState);
-          
-            setTimeout(function() { isAutoDrawingLock = false; }, 5000);
-          })
-          .catch(function() {
-            isAutoDrawingLock = false;
-          });
-      }, randomDelay);
-      return;
-    }
-    
-    // 2. คำนวณเวลานับถอยหลังสู่รอบ 18:00 น. ถัดไป
-    const nextTarget = getNext18PMTarget(now, alreadyDrawnToday);
-    const diffMs = Math.max(0, nextTarget.getTime() - now.getTime());
+          fetch(checkUrl)
+            .then(function(res) { return res.json(); })
+            .then(function(cloudData) {
+              const cloudDrawn = cloudData && (
+                cloudData.lastAutoDrawDate === todayKey ||
+                (cloudData.lastResult && cloudData.lastResult.time && cloudData.lastResult.time.startsWith(dd + '/' + mm))
+              );
 
-    if (state.nextAutoDrawTime !== nextTarget.getTime()) {
-      state.nextAutoDrawTime = nextTarget.getTime();
-      saveState(state);
-    }
+              if (cloudDrawn) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+                if (typeof renderAll === 'function') renderAll();
+              } else {
+                if (typeof finalizeDraw === 'function') {
+                  finalizeDraw(dd + '/' + mm + ' 18:00:00');
+                }
+              }
 
-    const totalSec = Math.floor(diffMs / 1000);
-    const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-    const secs = String(totalSec % 60).padStart(2, '0');
+              const updatedState = loadState();
+              updatedState.lastAutoDrawDate = todayKey;
+              updatedState.nextAutoDrawTime = target18.getTime();
+              saveState(updatedState);
 
-    if (timerEl) {
-      timerEl.textContent = hrs + ':' + mins + ':' + secs;
-    }
+              setTimeout(function() { isAutoDrawingLock = false; }, 5000);
+            })
+            .catch(function() {
+              isAutoDrawingLock = false;
+            });
+        }, randomDelay);
+        return;
+      }
 
+      if (state.nextAutoDrawTime !== target18.getTime()) {
+        state.nextAutoDrawTime = target18.getTime();
+        saveState(state);
+      }
+    } catch (e) {}
     // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)
     const submitBtn = document.getElementById('submitSlipBtn');
     const isLocked30Min = diffMs > 0 && diffMs <= (30 * 60 * 1000);

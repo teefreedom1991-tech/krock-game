@@ -1941,21 +1941,30 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
     );
   }
 
-  // นับยอดเข้าชม +1 ทันทีทุกครั้งที่เปิดหน้าเว็บ (ไม่สน IP)
-   // เช็กว่าเป็นแอดมินหรือสต๊าฟหรือไม่ (เพื่อไม่ให้นับยอดเข้าชม)
-  function isStaffOrAdmin() {
+   function isStaffOrAdmin() {
     const u = (new URLSearchParams(location.search).get('u') || '').toLowerCase();
     const me = (typeof me_name !== 'undefined' && me_name ? String(me_name) : '').toLowerCase();
-    const nav = (document.getElementById('nav-t')?.textContent || '').toLowerCase();
-    const saved = (localStorage.getItem('krock_user') || localStorage.getItem('username') || '').toLowerCase();
-    const all = `${u} ${me} ${nav} ${saved}`;
-    return all.includes('admin') || all.includes('staff');
+    const bodyTxt = (document.body.innerText || '').toLowerCase();
+    const all = `${u} ${me} ${bodyTxt}`;
+    return (
+      all.includes('admin') ||
+      all.includes('staff') ||
+      all.includes('ระบบแอดมิน') ||
+      all.includes('สต๊าฟ') ||
+      all.includes('สตาฟ')
+    );
   }
 
   async function recordVisit() {
-    // หน่วงรอ 1.5 วินาทีให้หน้าเว็บโหลดชื่อบัญชีที่ล็อกอินให้เรียบร้อยก่อนเช็ก
-    await new Promise(r => setTimeout(r, 1500));
-    if (isStaffOrAdmin()) return; // ถ้าเป็นแอดมินหรือสต๊าฟ ข้ามไม่นับยอดทันที
+    // หน่วงรอ 2 วินาทีให้หน้าเว็บโหลดข้อมูลผู้ใช้ให้เสร็จสมบูรณ์ก่อน
+    await new Promise(r => setTimeout(r, 2000));
+
+    // 1. ถ้ายังอยู่หน้าล็อกอิน (ยังไม่เข้าสู่ระบบ) ไม่ต้องนับ
+    const bodyTxt = document.body.innerText || '';
+    if (bodyTxt.includes('เข้าสู่ระบบ') && !bodyTxt.includes('ออกจากระบบ')) return;
+
+    // 2. ถ้าเป็นแอดมินหรือสต๊าฟ ไม่ต้องนับเด็ดขาด
+    if (isStaffOrAdmin()) return;
 
     const today = getTodayKey();
     try {
@@ -1978,7 +1987,6 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
       ]);
     } catch (e) {}
   }
-
   // สร้างปุ่มดูสถิติให้เห็นเฉพาะแอดมินหลักเท่านั้น
   function setupAdminButton() {
     if (!isMainAdmin() || document.getElementById('btnVisitStats')) return;

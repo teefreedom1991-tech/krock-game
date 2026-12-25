@@ -1942,11 +1942,17 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
   }
 
   // นับยอดเข้าชม +1 ทันทีทุกครั้งที่เปิดหน้าเว็บ (ไม่สน IP)
-  async function recordVisit() {
-  if (sessionStorage.getItem('counted_this_load')) return;
-sessionStorage.setItem('counted_this_load', '1');
+  async function recordVisit() {
     const today = getTodayKey();
     try {
+      // 1. ลองบันทึกผ่าน Firebase SDK ของหน้าเว็บโดยตรง (สิทธิ์ผ่านชัวร์สุด)
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        const ref = firebase.database().ref('rooms/visit_stats');
+        await ref.child('total').transaction(c => (Number(c) || 0) + 1);
+        await ref.child('daily/' + today).transaction(c => (Number(c) || 0) + 1);
+        return;
+      }
+      // 2. สำรอง: บันทึกผ่าน REST API
       const [resTotal, resDay] = await Promise.all([
         fetch(`${DB_BASE}/total.json`),
         fetch(`${DB_BASE}/daily/${today}.json`)
@@ -1954,11 +1960,21 @@ sessionStorage.setItem('counted_this_load', '1');
       const curTotal = Number(await resTotal.json()) || 0;
       const curDay = Number(await resDay.json()) || 0;
 
-      await Promise.all([
-        fetch(`${DB_BASE}/total.json`, { method: 'PUT', body: JSON.stringify(curTotal + 1) }),
-        fetch(`${DB_BASE}/daily/${today}.json`, { method: 'PUT', body: JSON.stringify(curDay + 1) })
-      ]);
-    } catch (e) {}
+      const putRes = await fetch(`${DB_BASE}/total.json`, {
+        method: 'PUT',
+        body: JSON.stringify(curTotal + 1)
+      });
+      if (!putRes.ok) {
+        alert('บันทึกยอดเข้าชมไม่ได้: ' + putRes.status + ' ' + (await putRes.text()));
+        return;
+      }
+      await fetch(`${DB_BASE}/daily/${today}.json`, {
+        method: 'PUT',
+        body: JSON.stringify(curDay + 1)
+      });
+    } catch (e) {
+      alert('Error นับยอด: ' + e.message);
+    }
   }
 
   // สร้างปุ่มดูสถิติให้เห็นเฉพาะแอดมินหลักเท่านั้น

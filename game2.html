@@ -2069,29 +2069,30 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
 })();
   
 </script>
- 
 <script>
 (function initCollapsibleCustomerBills() {
   function collapseHistoryCards() {
-    // หาการ์ดโพยสีขาวทุกใบที่มีสถานะตรวจรางวัลและรายการตัวเลข (◆)
-    const allDivs = Array.from(document.querySelectorAll('div'));
-    allDivs.forEach(card => {
-      if (card.dataset.collapsibleReady === '1') return;
+    // หาป้ายสถานะ (.badge) ของโพยแต่ละใบในหน้าลูกค้า
+    const badges = Array.from(document.querySelectorAll('.badge'));
+    badges.forEach(badge => {
+      const statusTxt = (badge.textContent || '').trim();
+      if (!statusTxt.includes('รอตรวจรางวัล') && !statusTxt.includes('ถูกรางวัล') && !statusTxt.includes('ไม่ถูกรางวัล')) return;
 
-      const txt = card.innerText || '';
-      const hasStatus = txt.includes('รอตรวจรางวัล') || txt.includes('ถูกรางวัล') || txt.includes('ไม่ถูกรางวัล');
-      if (!hasStatus || !txt.includes('◆')) return;
+      // หากล่องโพยสีขาวที่ครอบป้ายสถานะนี้อยู่
+      const headerRow = badge.parentElement;
+      const card = headerRow ? headerRow.parentElement : null;
+      if (!card || card.dataset.collapsibleReady === '1') return;
 
-      // ข้ามกล่องใหญ่ที่ครอบหลายโพย (ต้องเป็นการ์ดโพยเดี่ยวที่มีสถานะแค่ 1 บรรทัด)
-      const statusMatches = txt.match(/รอตรวจรางวัล|ไม่ถูกรางวัล|ถูกรางวัล/g) || [];
-      if (statusMatches.length !== 1) return;
+      // หาบรรทัดรายการตัวเลขทั้งหมดที่อยู่ถัดจากแถวหัวข้อ (headerRow)
+      const itemNodes = [];
+      let cur = headerRow.nextElementSibling;
+      while (cur) {
+        itemNodes.push(cur);
+        cur = cur.nextElementSibling;
+      }
 
-      const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
-      const itemLines = lines.filter(l => l.includes('◆') || (l.includes('=') && l.includes('₩')));
-      if (itemLines.length <= 2) return; // ถ้าโพยสั้น 1-2 ตัว ไม่ต้องหด
-
-      const headerRow = card.firstElementChild;
-      if (!headerRow) return;
+      // ถ้ามีรายการตัวเลขมากกว่า 2 บรรทัด ให้พับเก็บทันที
+      if (itemNodes.length <= 2) return;
 
       card.dataset.collapsibleReady = '1';
 
@@ -2099,18 +2100,15 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
       const toggleBar = document.createElement('div');
       toggleBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;cursor:pointer;user-select:none;';
       toggleBar.innerHTML = `
-        <span style="font-size:12px;color:#334155;font-weight:bold;">🧾 ทั้งหมด ${itemLines.length} รายการ</span>
+        <span style="font-size:12px;color:#334155;font-weight:bold;">🧾 ทั้งหมด ${itemNodes.length} รายการ</span>
         <span class="bill-toggle-btn" style="background:#2563eb;color:#fff;font-size:11px;padding:4px 10px;border-radius:6px;font-weight:bold;">▼ ดูรายการ</span>
       `;
 
-      // ห่อหุ้มรายการตัวเลขทั้งหมดไว้ในกล่องที่พับเก็บได้
+      // ย้ายรายการตัวเลขทั้งหมดเข้าไปซ่อนในกล่องพับเก็บ
       const bodyBox = document.createElement('div');
       bodyBox.style.display = 'none';
       bodyBox.style.marginTop = '6px';
-
-      while (headerRow.nextSibling) {
-        bodyBox.appendChild(headerRow.nextSibling);
-      }
+      itemNodes.forEach(node => bodyBox.appendChild(node));
 
       card.appendChild(toggleBar);
       card.appendChild(bodyBox);
@@ -2127,7 +2125,7 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
     });
   }
 
-  setInterval(collapseHistoryCards, 500);
+  setInterval(collapseHistoryCards, 400);
 })();
 </script>
 </body>

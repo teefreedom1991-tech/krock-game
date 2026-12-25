@@ -539,17 +539,6 @@ input[type="number"]::-webkit-outer-spin-button {
 <div id="adm-last-lotto" style="margin-top:10px;padding:10px;background:#0f172a;border:1px dashed #facc15;border-radius:10px;text-align:center;font-size:14px;color:#fde047;">🏆 ผลรางวัลล่าสุด: รอออกผลรางวัล</div>
 <script>if(localStorage.getItem('adm_last_lotto'))document.getElementById('adm-last-lotto').innerHTML=localStorage.getItem('adm_last_lotto');</script>
 
-</div>
-    <div style="border-top:2px solid #3b66b5;margin-top:20px;padding-top:15px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h4 style="margin:0;color:#3b66b5;">📋 รายการซื้อตัวเลขทั้งหมด</h4><button class="btn red" style="padding:5px 10px;font-size:12px;" onclick="clearAllBills()">ล้างโพยทั้งหมด</button></div><div id="admin-bills"></div></div>
-  
-    <h4 style="margin:0;color:#334155;">📊 ประวัติการเล่นล่าสุด</h4>
-    <div>
-      <button type="button" class="btn blue" style="padding:4px 8px;font-size:12px;" onclick="loadGameLogs()">รีเฟรช</button>
-      <button type="button" class="btn red" style="padding:4px 8px;font-size:12px;" onclick="clearGameLogs()">ล้างประวัติ</button>
-    </div>
-  </div>
-  <div id="admin-game-logs" style="display:none; max-height:220px;overflow-y:auto;font-size:13px;background:#1e293b;border:1px solid #e2e8f0;border-radius:6px;padding:8px;"></div>
-</div>
 
 </div>
 <script>

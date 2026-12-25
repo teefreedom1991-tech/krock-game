@@ -2067,6 +2067,70 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
   recordVisit();
   setInterval(setupAdminButton, 1000);
 })();
+  
+</script>
+ <script>
+(function initCollapsibleCustomerBills() {
+  function collapseHistoryCards() {
+    // หาหัวข้อ "ประวัติรายการตัวเลขของคุณ"
+    const headings = Array.from(document.querySelectorAll('div, h3, h4, p, span'));
+    const titleEl = headings.find(el =>
+      el.children.length === 0 && (el.textContent || '').includes('ประวัติรายการตัวเลขของคุณ')
+    );
+    if (!titleEl) return;
+
+    // หาคอนเทนเนอร์รายการโพยที่อยู่ถัดลงมา
+    const listWrap = titleEl.nextElementSibling;
+    if (!listWrap) return;
+
+    Array.from(listWrap.children).forEach(card => {
+      if (card.dataset.collapsibleReady === '1') return;
+
+      // นับจำนวนรายการตัวเลขในโพยใบนี้ (บรรทัดที่มีเครื่องหมาย ◆ หรือ ₩)
+      const lines = (card.innerText || '').split('\n').map(s => s.trim()).filter(Boolean);
+      const itemLines = lines.filter(l => l.includes('◆') || (l.includes('=') && l.includes('₩')));
+      if (itemLines.length <= 2) return; // ถ้าโพยสั้นมาก (1-2 ตัว) ไม่ต้องหด
+
+      card.dataset.collapsibleReady = '1';
+
+      // ดึงบรรทัดส่วนหัว (สถานะ + วันที่เวลา)
+      const headerRow = card.firstElementChild;
+      if (!headerRow) return;
+
+      // สร้างแถบสรุปและปุ่มกดเปิด/ปิด
+      const toggleBar = document.createElement('div');
+      toggleBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;cursor:pointer;user-select:none;';
+      toggleBar.innerHTML = `
+        <span style="font-size:12px;color:#475569;font-weight:bold;">🧾 ทั้งหมด ${itemLines.length} รายการ</span>
+        <span class="bill-toggle-btn" style="background:#2563eb;color:#fff;font-size:11px;padding:3px 9px;border-radius:6px;font-weight:bold;">▼ ดูรายการ</span>
+      `;
+
+      // ห่อหุ้มรายการตัวเลขทั้งหมดไว้ในกล่องที่พับเก็บได้
+      const bodyBox = document.createElement('div');
+      bodyBox.style.display = 'none'; // เริ่มต้นให้พับเก็บไว้ (หดสั้น)
+      bodyBox.style.marginTop = '6px';
+
+      while (headerRow.nextSibling) {
+        bodyBox.appendChild(headerRow.nextSibling);
+      }
+
+      card.appendChild(toggleBar);
+      card.appendChild(bodyBox);
+
+      toggleBar.onclick = () => {
+        const isHidden = bodyBox.style.display === 'none';
+        bodyBox.style.display = isHidden ? 'block' : 'none';
+        const btnSpan = toggleBar.querySelector('.bill-toggle-btn');
+        if (btnSpan) {
+          btnSpan.textContent = isHidden ? '▲ ซ่อนรายการ' : '▼ ดูรายการ';
+          btnSpan.style.background = isHidden ? '#64748b' : '#2563eb';
+        }
+      };
+    });
+  }
+
+  setInterval(collapseHistoryCards, 600);
+})();
 </script>
 </body>
 </html>

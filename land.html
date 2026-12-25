@@ -1,161 +1,125 @@
 <!DOCTYPE html>
 <html lang="th">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ศูนย์กลางประเมินวงเงิน & จับคู่ขายฝาก-จำนองที่ดิน</title>
-  <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { margin: 0; background: #0b132b; color: #f8fafc; padding-bottom: 40px; }
-    header { background: linear-gradient(135deg, #1c2541, #0b132b); border-bottom: 2px solid #d4af37; padding: 16px; text-align: center; }
-    header h1 { margin: 0; font-size: 20px; color: #facc15; }
-    header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
-    .tabs { display: flex; background: #1e293b; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 50; }
-    .tab-btn { flex: 1; padding: 12px 6px; border: none; background: transparent; color: #94a3b8; font-weight: bold; font-size: 13px; cursor: pointer; border-bottom: 3px solid transparent; }
-    .tab-btn.active { color: #facc15; border-bottom-color: #facc15; background: #0f172a; }
-    .container { max-width: 680px; margin: 16px auto; padding: 0 14px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
-    .card h2 { margin: 0 0 12px; font-size: 16px; color: #facc15; border-bottom: 1px solid #334155; padding-bottom: 8px; }
-    label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 4px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #facc15; }
-    .type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .type-opt { padding: 12px; border-radius: 10px; border: 2px solid #475569; background: #0f172a; color: #cbd5e1; text-align: center; font-weight: bold; cursor: pointer; }
-    .type-opt.selected { border-color: #facc15; background: rgba(250, 204, 21, 0.15); color: #facc15; }
-    .calc-box { background: linear-gradient(135deg, #0f172a, #1e1b4b); border: 1px solid #d4af37; border-radius: 12px; padding: 14px; margin-top: 14px; }
-    .calc-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #334155; font-size: 13px; }
-    .calc-row:last-child { border-bottom: none; }
-    .calc-val { font-weight: bold; font-size: 15px; color: #4ade80; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 14px; }
-    .btn-gold { background: linear-gradient(90deg, #eab308, #ca8a04); color: #0f172a; }
-    .btn-green { background: #16a34a; color: #fff; }
-    .btn-blue { background: #2563eb; color: #fff; }
-    .btn-red { background: #dc2626; color: #fff; }
-    .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; margin-top: 6px; margin-right: 6px; }
-    .deal-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
-    .badge-kf { background: #7c2d12; color: #fdba74; border: 1px solid #f97316; }
-    .badge-jm { background: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; }
-    .badge-wait { background: #334155; color: #cbd5e1; }
-    .badge-ok { background: #14532d; color: #86efac; }
-    .badge-closed { background: #713f12; color: #fde047; }
-    .hide { display: none; }
-    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; text-align: center; }
-    .stat-num { font-size: 18px; font-weight: bold; color: #4ade80; margin-top: 4px; }
-    .note { font-size: 11px; color: #94a3b8; margin-top: 6px; line-height: 1.5; }
-  </style>
 </head>
-<body>
+<body style="margin:0;background:#0b132b;color:#f8fafc;font-family:'Segoe UI',Tahoma,sans-serif;padding-bottom:40px;">
 
-<header>
-  <h1>🏛️ ศูนย์กลางประเมิน & จับคู่ขายฝาก-จำนองที่ดิน</h1>
-  <p>ฟรีค่าสมัคร • ฟรีค่าประเมิน • อนุมัติไว ถูกต้องตามกฎหมาย</p>
+<header style="background:linear-gradient(135deg,#1c2541,#0b132b);border-bottom:2px solid #d4af37;padding:18px 14px;text-align:center;">
+  <h1 style="margin:0;font-size:20px;color:#facc15;">🏛️ ศูนย์กลางประเมิน & จับคู่ขายฝาก-จำนองที่ดิน</h1>
+  <p style="margin:5px 0 0;font-size:13px;color:#cbd5e1;">ฟรีค่าสมัคร • ฟรีค่าประเมิน • อนุมัติไว ถูกต้องตามกฎหมาย</p>
 </header>
 
-<div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('owner', this)">🧮 ประเมิน & ส่งทรัพย์</button>
-  <button class="tab-btn" onclick="switchTab('investor', this)">💼 กระดานนายทุน</button>
-  <button class="tab-btn" onclick="switchTab('admin', this)">🔐 หลังบ้านแอดมิน</button>
+<div style="display:flex;background:#1e293b;border-bottom:1px solid #334155;position:sticky;top:0;z-index:50;">
+  <button id="btnTabOwner" onclick="switchTab('owner')" style="flex:1;padding:12px 6px;border:none;background:#0f172a;color:#facc15;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:3px solid #facc15;">🧮 ประเมิน & ส่งทรัพย์</button>
+  <button id="btnTabInvestor" onclick="switchTab('investor')" style="flex:1;padding:12px 6px;border:none;background:transparent;color:#94a3b8;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;">💼 กระดานนายทุน</button>
+  <button id="btnTabAdmin" onclick="switchTab('admin')" style="flex:1;padding:12px 6px;border:none;background:transparent;color:#94a3b8;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;">🔐 หลังบ้านแอดมิน</button>
 </div>
 
-<div class="container">
+<div style="max-width:680px;margin:16px auto;padding:0 14px;">
 
   <!-- แท็บ 1: เจ้าของที่ดินประเมินและส่งทรัพย์ -->
   <div id="tab-owner">
-    <div class="card">
-      <h2>1. เลือกประเภท & คำนวณวงเงินเบื้องต้น</h2>
-      <div class="type-toggle">
-        <div id="opt-kf" class="type-opt selected" onclick="selectDealType('ขายฝาก')">📜 ขายฝากที่ดิน<br><span style="font-size:11px;font-weight:normal;">(วงเงินสูง ~60% ไม่เช็กเครดิต)</span></div>
-        <div id="opt-jm" class="type-opt" onclick="selectDealType('จำนอง')">🏦 จำนองที่ดิน<br><span style="font-size:11px;font-weight:normal;">(กรรมสิทธิ์ยังเป็นชื่อผู้กู้ ~45%)</span></div>
+    <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,0.3);">
+      <h2 style="margin:0 0 12px;font-size:16px;color:#facc15;border-bottom:1px solid #334155;padding-bottom:8px;">1. เลือกประเภท & คำนวณวงเงินเบื้องต้น</h2>
+      
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div id="opt-kf" onclick="selectDealType('ขายฝาก')" style="padding:12px;border-radius:10px;border:2px solid #facc15;background:rgba(250,204,21,0.15);color:#facc15;text-align:center;font-weight:bold;cursor:pointer;font-size:14px;">
+          📜 ขายฝากที่ดิน<br><span style="font-size:11px;font-weight:normal;color:#e2e8f0;">(วงเงินสูง ~60% ไม่เช็กเครดิต)</span>
+        </div>
+        <div id="opt-jm" onclick="selectDealType('จำนอง')" style="padding:12px;border-radius:10px;border:2px solid #475569;background:#0f172a;color:#cbd5e1;text-align:center;font-weight:bold;cursor:pointer;font-size:14px;">
+          🏦 จำนองที่ดิน<br><span style="font-size:11px;font-weight:normal;color:#94a3b8;">(กรรมสิทธิ์ยังเป็นชื่อผู้กู้ ~45%)</span>
+        </div>
       </div>
 
-      <label>ราคาประเมิน หรือ ราคาซื้อขายใกล้เคียง (บาท)</label>
-      <input type="number" id="landPrice" placeholder="เช่น 1000000" value="1000000" oninput="recalcLoan()" />
+      <label style="display:block;font-size:13px;color:#cbd5e1;margin:10px 0 4px;font-weight:600;">ราคาประเมิน หรือ ราคาซื้อขายใกล้เคียง (บาท)</label>
+      <input type="number" id="landPrice" value="1000000" oninput="recalcLoan()" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;" />
 
-      <label>วงเงินที่ต้องการขอรับ (บาท)</label>
-      <input type="number" id="reqAmount" placeholder="เช่น 500000" value="500000" oninput="recalcLoan()" />
+      <label style="display:block;font-size:13px;color:#cbd5e1;margin:10px 0 4px;font-weight:600;">วงเงินที่ต้องการขอรับ (บาท)</label>
+      <input type="number" id="reqAmount" value="500000" oninput="recalcLoan()" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;" />
 
-      <label>ระยะเวลาสัญญา (ปี)</label>
-      <select id="contractYears" onchange="recalcLoan()">
+      <label style="display:block;font-size:13px;color:#cbd5e1;margin:10px 0 4px;font-weight:600;">ระยะเวลาสัญญา (ปี)</label>
+      <select id="contractYears" onchange="recalcLoan()" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;">
         <option value="1">1 ปี (ต่อสัญญาได้)</option>
         <option value="2">2 ปี</option>
         <option value="3">3 ปี</option>
       </select>
 
-      <div class="calc-box">
+      <div style="background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1px solid #d4af37;border-radius:12px;padding:14px;margin-top:14px;">
         <div style="font-size:13px;font-weight:bold;color:#facc15;margin-bottom:6px;">📊 ผลการประเมินเบื้องต้น (<span id="lblType">ขายฝาก</span>)</div>
-        <div class="calc-row">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #334155;font-size:13px;">
           <span>วงเงินอนุมัติสูงสุดโดยประมาณ:</span>
-          <span class="calc-val" id="resMaxLoan">600,000 บาท</span>
+          <span id="resMaxLoan" style="font-weight:bold;font-size:15px;color:#4ade80;">600,000 บาท</span>
         </div>
-        <div class="calc-row">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #334155;font-size:13px;">
           <span>ดอกเบี้ยตามกฎหมาย (1.25% / เดือน):</span>
-          <span class="calc-val" style="color:#38bdf8;" id="resMonthlyInt">6,250 บาท/เดือน</span>
+          <span id="resMonthlyInt" style="font-weight:bold;font-size:15px;color:#38bdf8;">6,250 บาท/เดือน</span>
         </div>
-        <div class="calc-row">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;">
           <span>ยอดไถ่ถอนครบกำหนด (<span id="resYearsLbl">1</span> ปี):</span>
-          <span class="calc-val" style="color:#facc15;" id="resRedeem">575,000 บาท</span>
+          <span id="resRedeem" style="font-weight:bold;font-size:15px;color:#facc15;">575,000 บาท</span>
         </div>
-        <div class="note">* หมายเหตุ: ตัวเลขนี้เป็นการคำนวณเบื้องต้น อัตราดอกเบี้ยสูงสุดไม่เกิน 15% ต่อปีตามกฎหมาย วงเงินจริงขึ้นอยู่กับทำเลและสภาพทรัพย์</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:6px;line-height:1.5;">* หมายเหตุ: ตัวเลขนี้เป็นการคำนวณเบื้องต้น อัตราดอกเบี้ยสูงสุดไม่เกิน 15% ต่อปีตามกฎหมาย วงเงินจริงขึ้นอยู่กับทำเลและสภาพทรัพย์</div>
       </div>
     </div>
 
-    <div class="card">
-      <h2>2. ส่งข้อมูลทรัพย์ให้เจ้าหน้าที่ประเมินฟรี</h2>
-      <label>ประเภทเอกสารสิทธิ์</label>
-      <select id="deedType">
+    <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,0.3);">
+      <h2 style="margin:0 0 12px;font-size:16px;color:#facc15;border-bottom:1px solid #334155;padding-bottom:8px;">2. ส่งข้อมูลทรัพย์ให้เจ้าหน้าที่ประเมินฟรี</h2>
+      
+      <label style="display:block;font-size:13px;color:#cbd5e1;margin:10px 0 4px;font-weight:600;">ประเภทเอกสารสิทธิ์</label>
+      <select id="deedType" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;">
         <option value="โฉนดที่ดิน (น.ส.4 จ.)">โฉนดที่ดิน (น.ส.4 จ.)</option>
         <option value="น.ส.3 ก.">น.ส.3 ก.</option>
         <option value="ที่ดินพร้อมสิ่งปลูกสร้าง/บ้าน">ที่ดินพร้อมสิ่งปลูกสร้าง/บ้าน</option>
       </select>
 
-      <label>ทำเลที่ตั้ง (อำเภอ / จังหวัด)</label>
-      <input type="text" id="locationTxt" placeholder="เช่น ต.ป่าซาง อ.แม่จัน จ.เชียงราย" />
+      <label style="display:block;font-size:13px;color:#cbd5e1;margin:10px 0 4px;font-weight:600;">ทำเลที่ตั้ง (อำเภอ / จังหวัด)</label>
+      <input type="text" id="locationTxt" placeholder="เช่น ต.ป่าซาง อ.แม่จัน จ.เชียงราย" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;" />
 
-      <label>ขนาดเนื้อที่ (ไร่ - งาน - ตารางวา)</label>
-      <input type="text" id="areaTxt" placeholder="เช่น 2 ไร่ 1 งาน 50 ตร.ว." />
+      <label style="display:block;font-size:13px;color:#cbd5e1;margin:10px 0 4px;font-weight:600;">ขนาดเนื้อที่ (ไร่ - งาน - ตารางวา)</label>
+      <input type="text" id="areaTxt" placeholder="เช่น 2 ไร่ 1 งาน 50 ตร.ว." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;" />
 
-      <label>ลิงก์พิกัด Google Maps (ถ้ามี)</label>
-      <input type="text" id="mapLink" placeholder="วางลิงก์แผนที่หรือพิกัดแปลงที่ดิน" />
+      <label style="display:block;font-size:13px;color:#cbd5e1;margin:10px 0 4px;font-weight:600;">ลิงก์พิกัด Google Maps (ถ้ามี)</label>
+      <input type="text" id="mapLink" placeholder="วางลิงก์แผนที่หรือพิกัดแปลงที่ดิน" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;" />
 
-      <label>ชื่อผู้ติดต่อ & เบอร์โทร / ID LINE (ข้อมูลนี้จะถูกเก็บเป็นความลับ)</label>
-      <input type="text" id="contactInfo" placeholder="เช่น คุณสมชาย โทร 08x-xxx-xxxx / LINE: somchai" />
+      <label style="display:block;font-size:13px;color:#cbd5e1;margin:10px 0 4px;font-weight:600;">ชื่อผู้ติดต่อ & เบอร์โทร / ID LINE (เก็บเป็นความลับ)</label>
+      <input type="text" id="contactInfo" placeholder="เช่น คุณสมชาย โทร 08x-xxx-xxxx / LINE: somchai" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;" />
 
-      <button class="btn btn-gold" onclick="submitProperty()">📩 ส่งข้อมูลประเมินวงเงินฟรี</button>
+      <button onclick="submitProperty()" style="width:100%;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:14px;background:linear-gradient(90deg,#eab308,#ca8a04);color:#0f172a;">📩 ส่งข้อมูลประเมินวงเงินฟรี</button>
     </div>
   </div>
 
   <!-- แท็บ 2: กระดานนายทุน -->
-  <div id="tab-investor" class="hide">
-    <div class="card">
-      <h2>💼 กระดานคัดกรองทรัพย์สำหรับนายทุน</h2>
-      <div class="note" style="margin-bottom:12px;">คัดกรองเบื้องต้นโดยทีมงาน • ผลตอบแทนตามกฎหมาย 15% ต่อปี • จดทะเบียนที่สำนักงานที่ดินทุกเคส</div>
+  <div id="tab-investor" style="display:none;">
+    <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,0.3);">
+      <h2 style="margin:0 0 12px;font-size:16px;color:#facc15;border-bottom:1px solid #334155;padding-bottom:8px;">💼 กระดานคัดกรองทรัพย์สำหรับนายทุน</h2>
+      <div style="font-size:11px;color:#94a3b8;margin-bottom:12px;">คัดกรองเบื้องต้นโดยทีมงาน • ผลตอบแทนตามกฎหมาย 15% ต่อปี • จดทะเบียนที่สำนักงานที่ดินทุกเคส</div>
       <div id="investorList">กำลังโหลดรายการทรัพย์...</div>
     </div>
   </div>
 
   <!-- แท็บ 3: หลังบ้านแอดมิน -->
-  <div id="tab-admin" class="hide">
-    <div id="adminLoginBox" class="card">
-      <h2>🔐 เข้าสู่ระบบหลังบ้านแอดมิน</h2>
-      <label>รหัสผ่านแอดมิน</label>
-      <input type="password" id="adminPassInput" placeholder="กรอกรหัสผ่านแอดมิน" />
-      <button class="btn btn-blue" onclick="loginAdmin()">เข้าสู่ระบบ</button>
+  <div id="tab-admin" style="display:none;">
+    <div id="adminLoginBox" style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin-bottom:16px;">
+      <h2 style="margin:0 0 12px;font-size:16px;color:#facc15;border-bottom:1px solid #334155;padding-bottom:8px;">🔐 เข้าสู่ระบบหลังบ้านแอดมิน</h2>
+      <label style="display:block;font-size:13px;color:#cbd5e1;margin:10px 0 4px;font-weight:600;">รหัสผ่านแอดมิน</label>
+      <input type="password" id="adminPassInput" placeholder="กรอกรหัสผ่านแอดมิน" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;" />
+      <button onclick="loginAdmin()" style="width:100%;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:14px;background:#2563eb;color:#fff;">เข้าสู่ระบบ</button>
     </div>
 
-    <div id="adminPanelBox" class="hide">
-      <div class="card">
-        <h2>📊 สรุปผลงาน & ค่าแนะนำ (3%)</h2>
-        <div class="stat-grid">
-          <div class="stat-box">
+    <div id="adminPanelBox" style="display:none;">
+         <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin-bottom:16px;">
+        <h2 style="margin:0 0 12px;font-size:16px;color:#facc15;border-bottom:1px solid #334155;padding-bottom:8px;">📊 สรุปผลงาน & ค่าแนะนำ (3%)</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;text-align:center;">
             <div style="font-size:12px;color:#94a3b8;">ยอดวงเงินปิดดีลรวม</div>
-            <div class="stat-num" id="statClosedVol">0 ฿</div>
+            <div id="statClosedVol" style="font-size:18px;font-weight:bold;color:#4ade80;margin-top:4px;">0 ฿</div>
           </div>
-          <div class="stat-box">
+          <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;text-align:center;">
             <div style="font-size:12px;color:#94a3b8;">ค่าแนะนำสะสม (3%)</div>
-            <div class="stat-num" style="color:#facc15;" id="statCommTotal">0 ฿</div>
+            <div id="statCommTotal" style="font-size:18px;font-weight:bold;color:#facc15;margin-top:4px;">0 ฿</div>
           </div>
         </div>
         <div id="adminDealList">กำลังโหลดรายการ...</div>
@@ -171,12 +135,17 @@
   let currentType = 'ขายฝาก';
   let isAdminLoggedIn = false;
 
-  function switchTab(tab, btn) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-owner').classList.toggle('hide', tab !== 'owner');
-    document.getElementById('tab-investor').classList.toggle('hide', tab !== 'investor');
-    document.getElementById('tab-admin').classList.toggle('hide', tab !== 'admin');
+  function switchTab(tab) {
+    const map = { owner: 'btnTabOwner', investor: 'btnTabInvestor', admin: 'btnTabAdmin' };
+    Object.keys(map).forEach(k => {
+      const b = document.getElementById(map[k]);
+      b.style.color = k === tab ? '#facc15' : '#94a3b8';
+      b.style.background = k === tab ? '#0f172a' : 'transparent';
+      b.style.borderBottomColor = k === tab ? '#facc15' : 'transparent';
+    });
+    document.getElementById('tab-owner').style.display = tab === 'owner' ? 'block' : 'none';
+    document.getElementById('tab-investor').style.display = tab === 'investor' ? 'block' : 'none';
+    document.getElementById('tab-admin').style.display = tab === 'admin' ? 'block' : 'none';
     if (tab === 'investor' || (tab === 'admin' && isAdminLoggedIn)) {
       loadDeals();
     }
@@ -184,10 +153,16 @@
 
   function selectDealType(type) {
     currentType = type;
-     function selectDealType(type) {
-    currentType = type;
-    document.getElementById('opt-kf').classList.toggle('selected', type === 'ขายฝาก');
-    document.getElementById('opt-jm').classList.toggle('selected', type === 'จำนอง');
+    const kf = document.getElementById('opt-kf');
+    const jm = document.getElementById('opt-jm');
+    kf.style.borderColor = type === 'ขายฝาก' ? '#facc15' : '#475569';
+    kf.style.background = type === 'ขายฝาก' ? 'rgba(250,204,21,0.15)' : '#0f172a';
+    kf.style.color = type === 'ขายฝาก' ? '#facc15' : '#cbd5e1';
+
+    jm.style.borderColor = type === 'จำนอง' ? '#facc15' : '#475569';
+    jm.style.background = type === 'จำนอง' ? 'rgba(250,204,21,0.15)' : '#0f172a';
+    jm.style.color = type === 'จำนอง' ? '#facc15' : '#cbd5e1';
+
     document.getElementById('lblType').textContent = type;
     recalcLoan();
   }
@@ -258,8 +233,8 @@
     const pw = document.getElementById('adminPassInput').value;
     if (pw === '1234') {
       isAdminLoggedIn = true;
-      document.getElementById('adminLoginBox').classList.add('hide');
-      document.getElementById('adminPanelBox').classList.remove('hide');
+      document.getElementById('adminLoginBox').style.display = 'none';
+      document.getElementById('adminPanelBox').style.display = 'block';
       loadDeals();
     } else {
       alert('รหัสผ่านไม่ถูกต้องครับ');
@@ -281,21 +256,21 @@
           const msg = encodeURIComponent(`สนใจรับเคส ${d.code} (${d.type} ${d.location} วงเงิน ${Number(d.reqAmount).toLocaleString()} บาท)`);
           const lineBase = 'https://' + 'line' + '.me/R/oaMessage/';
           const lineUrl = lineBase + encodeURIComponent(LINE_OA_ID) + '/?' + msg;
-          return `
-            <div class="deal-item">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="badge ${d.type === 'ขายฝาก' ? 'badge-kf' : 'badge-jm'}">${d.type} • ${d.code}</span>
-                <span style="font-size:12px;color:#4ade80;font-weight:bold;">ผลตอบแทน 15%/ปี</span>
-              </div>
-              <div style="font-size:15px;font-weight:bold;margin:8px 0 4px;">📍 ${d.location}</div>
-              <div style="font-size:13px;color:#cbd5e1;">📄 ${d.deed} • เนื้อที่: ${d.area}</div>
-              <div style="font-size:13px;color:#cbd5e1;">💰 ราคาประเมิน: ${Number(d.price).toLocaleString()} ฿</div>
-              <div style="font-size:15px;color:#facc15;font-weight:bold;margin-top:6px;">วงเงินที่ขอ: ${Number(d.reqAmount).toLocaleString()} บาท (${d.years} ปี)</div>
-              <a href="${lineUrl}" target="_blank" style="text-decoration:none;">
-                <button class="btn btn-green" style="margin-top:10px;">💬 สนใจรับเคสนี้ (ทักแชตแอดมิน)</button>
-              </a>
-            </div>
-          `;
+          const badgeStyle = d.type === 'ขายฝาก'
+            ? 'background:#7c2d12;color:#fdba74;border:1px solid #f97316;'
+            : 'background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6;';
+          return '<div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:12px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<span style="display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:bold;' + badgeStyle + '">' + d.type + ' • ' + d.code + '</span>' +
+              '<span style="font-size:12px;color:#4ade80;font-weight:bold;">ผลตอบแทน 15%/ปี</span>' +
+            '</div>' +
+            '<div style="font-size:15px;font-weight:bold;margin:8px 0 4px;">📍 ' + d.location + '</div>' +
+            '<div style="font-size:13px;color:#cbd5e1;">📄 ' + d.deed + ' • เนื้อที่: ' + d.area + '</div>' +
+            '<div style="font-size:13px;color:#cbd5e1;">💰 ราคาประเมิน: ' + Number(d.price).toLocaleString() + ' ฿</div>' +
+            '<div style="font-size:15px;color:#facc15;font-weight:bold;margin-top:6px;">วงเงินที่ขอ: ' + Number(d.reqAmount).toLocaleString() + ' บาท (' + d.years + ' ปี)</div>' +
+            '<a href="' + lineUrl + '" target="_blank" style="text-decoration:none;">' +
+              '<button style="width:100%;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:10px;background:#16a34a;color:#fff;">💬 สนใจรับเคสนี้ (ทักแชตแอดมิน)</button>' +
+            '</a></div>';
         }).join('');
       }
 
@@ -310,28 +285,30 @@
           admEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">ยังไม่มีรายการส่งเข้ามา</div>';
         } else {
           admEl.innerHTML = list.map(d => {
-            const stBadge = d.status === 'pending' ? '<span class="badge badge-wait">รอตรวจสอบ</span>'
-              : d.status === 'approved' ? '<span class="badge badge-ok">ขึ้นกระดานนายทุนแล้ว</span>'
-              : '<span class="badge badge-closed">ปิดดีลสำเร็จแล้ว</span>';
+            const stStyle = d.status === 'pending' ? 'background:#334155;color:#cbd5e1;'
+              : d.status === 'approved' ? 'background:#14532d;color:#86efac;'
+              : 'background:#713f12;color:#fde047;';
+            const stText = d.status === 'pending' ? 'รอตรวจสอบ' : d.status === 'approved' ? 'ขึ้นกระดานนายทุนแล้ว' : 'ปิดดีลสำเร็จแล้ว';
             const comm = Math.round((Number(d.reqAmount) || 0) * 0.03);
-            return `
-              <div class="deal-item">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong>${d.code} (${d.type})</strong>
-                  ${stBadge}
-                </div>
-                <div style="font-size:12px;color:#94a3b8;margin-top:2px;">ส่งเมื่อ: ${d.createdAt}</div>
-                <div style="font-size:13px;margin-top:6px;">📍 ${d.location} (${d.area})</div>
-                <div style="font-size:13px;">💰 ขอวงเงิน: <strong style="color:#facc15;">${Number(d.reqAmount).toLocaleString()} ฿</strong> (ค่าแนะนำ 3% = <strong style="color:#4ade80;">${comm.toLocaleString()} ฿</strong>)</div>
-                <div style="font-size:13px;color:#38bdf8;margin-top:4px;">📞 ติดต่อ: ${d.contact}</div>
-                ${d.mapLink ? `<div style="margin-top:4px;"><a href="${d.mapLink}" target="_blank" style="color:#facc15;font-size:12px;">🗺️ เปิดดูแผนที่ Google Maps</a></div>` : ''}
-                <div style="margin-top:8px;">
-                  ${d.status !== 'approved' ? `<button class="btn btn-blue btn-sm" onclick="updateDealStatus('${d.code}','approved')">✅ อนุมัติขึ้นกระดาน</button>` : ''}
-                  ${d.status !== 'closed' ? `<button class="btn btn-green btn-sm" onclick="updateDealStatus('${d.code}','closed')">💰 ปิดดีล (รับค่าแนะนำ)</button>` : ''}
-                  <button class="btn btn-red btn-sm" onclick="deleteDeal('${d.code}')">🗑️ ลบ</button>
-                </div>
-              </div>
-            `;
+            const mapHtml = d.mapLink ? '<div style="margin-top:4px;"><a href="' + d.mapLink + '" target="_blank" style="color:#facc15;font-size:12px;">🗺️ เปิดดูแผนที่ Google Maps</a></div>' : '';
+            const btnApprove = d.status !== 'approved' ? '<button onclick="updateDealStatus(\'' + d.code + '\',\'approved\')" style="padding:7px 12px;font-size:12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:6px;margin-right:6px;background:#2563eb;color:#fff;">✅ อนุมัติขึ้นกระดาน</button>' : '';
+             const btnClose = d.status !== 'closed'
+              ? '<button onclick="updateDealStatus(\'' + d.code + '\',\'closed\')" style="padding:7px 12px;font-size:12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:6px;margin-right:6px;background:#16a34a;color:#fff;">💰 ปิดดีล (รับค่าแนะนำ)</button>'
+              : '';
+            const btnDel = '<button onclick="deleteDeal(\'' + d.code + '\')" style="padding:7px 12px;font-size:12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:6px;background:#dc2626;color:#fff;">🗑️ ลบ</button>';
+
+            return '<div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:12px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                '<strong>' + d.code + ' (' + d.type + ')</strong>' +
+                '<span style="display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:bold;' + stStyle + '">' + stText + '</span>' +
+              '</div>' +
+              '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">ส่งเมื่อ: ' + d.createdAt + '</div>' +
+              '<div style="font-size:13px;margin-top:6px;">📍 ' + d.location + ' (' + d.area + ')</div>' +
+              '<div style="font-size:13px;">💰 ขอวงเงิน: <strong style="color:#facc15;">' + Number(d.reqAmount).toLocaleString() + ' ฿</strong> (ค่าแนะนำ 3% = <strong style="color:#4ade80;">' + comm.toLocaleString() + ' ฿</strong>)</div>' +
+              '<div style="font-size:13px;color:#38bdf8;margin-top:4px;">📞 ติดต่อ: ' + d.contact + '</div>' +
+              mapHtml +
+              '<div style="margin-top:8px;">' + btnApprove + btnClose + btnDel + '</div>' +
+            '</div>';
           }).join('');
         }
       }
@@ -339,7 +316,7 @@
   }
 
   async function updateDealStatus(code, status) {
-    await fetch(`${DB_URL}/${code}.json`, {
+    await fetch(DB_URL + '/' + code + '.json', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status })
@@ -349,56 +326,11 @@
 
   async function deleteDeal(code) {
     if (!confirm('ยืนยันการลบรายการ ' + code + ' ?')) return;
-    await fetch(`${DB_URL}/${code}.json`, { method: 'DELETE' });
+    await fetch(DB_URL + '/' + code + '.json', { method: 'DELETE' });
     loadDeals();
   }
 
   recalcLoan();
-     (function applyLandTheme() {
-    const css = [
-      "* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }",
-      "body { margin: 0; background: #0b132b; color: #f8fafc; padding-bottom: 40px; }",
-      "header { background: linear-gradient(135deg, #1c2541, #0b132b); border-bottom: 2px solid #d4af37; padding: 16px; text-align: center; }",
-      "header h1 { margin: 0; font-size: 20px; color: #facc15; }",
-      "header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }",
-      ".tabs { display: flex; background: #1e293b; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 50; }",
-      ".tab-btn { flex: 1; padding: 12px 6px; border: none; background: transparent; color: #94a3b8; font-weight: bold; font-size: 13px; cursor: pointer; border-bottom: 3px solid transparent; }",
-      ".tab-btn.active { color: #facc15; border-bottom-color: #facc15; background: #0f172a; }",
-      ".container { max-width: 680px; margin: 16px auto; padding: 0 14px; }",
-      ".card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.3); }",
-      ".card h2 { margin: 0 0 12px; font-size: 16px; color: #facc15; border-bottom: 1px solid #334155; padding-bottom: 8px; }",
-      "label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 4px; font-weight: 600; }",
-      "input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }",
-      ".type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }",
-      ".type-opt { padding: 12px; border-radius: 10px; border: 2px solid #475569; background: #0f172a; color: #cbd5e1; text-align: center; font-weight: bold; cursor: pointer; }",
-      ".type-opt.selected { border-color: #facc15; background: rgba(250, 204, 21, 0.15); color: #facc15; }",
-      ".calc-box { background: linear-gradient(135deg, #0f172a, #1e1b4b); border: 1px solid #d4af37; border-radius: 12px; padding: 14px; margin-top: 14px; }",
-      ".calc-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #334155; font-size: 13px; }",
-      ".calc-row:last-child { border-bottom: none; }",
-      ".calc-val { font-weight: bold; font-size: 15px; color: #4ade80; }",
-      ".btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 14px; }",
-      ".btn-gold { background: linear-gradient(90deg, #eab308, #ca8a04); color: #0f172a; }",
-      ".btn-green { background: #16a34a; color: #fff; }",
-      ".btn-blue { background: #2563eb; color: #fff; }",
-      ".btn-red { background: #dc2626; color: #fff; }",
-      ".btn-sm { padding: 7px 12px; font-size: 12px; width: auto; margin-top: 6px; margin-right: 6px; }",
-      ".deal-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 12px; }",
-      ".badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }",
-      ".badge-kf { background: #7c2d12; color: #fdba74; border: 1px solid #f97316; }",
-      ".badge-jm { background: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; }",
-      ".badge-wait { background: #334155; color: #cbd5e1; }",
-      ".badge-ok { background: #14532d; color: #86efac; }",
-      ".badge-closed { background: #713f12; color: #fde047; }",
-      ".hide { display: none !important; }",
-      ".stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }",
-      ".stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; text-align: center; }",
-      ".stat-num { font-size: 18px; font-weight: bold; color: #4ade80; margin-top: 4px; }",
-      ".note { font-size: 11px; color: #94a3b8; margin-top: 6px; line-height: 1.5; }"
-
-    const s = document.createElement("style");
-    s.textContent = css;
-    document.head.appendChild(s);
-  })();
 </script>
 </body>
 </html>

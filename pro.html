@@ -1207,6 +1207,42 @@ table small { color: #000000 !important; }
     }
   `;
   document.head.appendChild(adminTextFix);
+   // จัดหน้าจอบนมือถือให้เรียงชิดซ้ายเต็มจอพอดี ไม่ล้นออกขวา
+  const mobileAlignStyle = document.createElement('style');
+  mobileAlignStyle.textContent = `
+    html, body {
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    #clientApp, #adminPanel {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      padding: 10px !important;
+      margin: 0 auto !important;
+    }
+    #clientApp input, #clientApp select, #clientApp button {
+      max-width: 100% !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    @media (max-width: 600px) {
+      #secKf div[style*="grid"], #secLn div[style*="grid"], #secTax div[style*="grid"] {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        text-align: left !important;
+      }
+      #clientApp label {
+        text-align: left !important;
+        display: block !important;
+        width: 100% !important;
+      }
+    }
+  `;
+  document.head.appendChild(mobileAlignStyle);
 </script>
 </body>
 </html>

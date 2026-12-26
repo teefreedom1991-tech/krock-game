@@ -26,7 +26,7 @@ body {
 }
 #subBanner {
   background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #0f172a !important;
   border-left: 5px solid #d97706 !important;
   box-shadow: 0 4px 12px rgba(0,0,0,0.06) !important;
 }
@@ -94,7 +94,7 @@ label { color: #475569 !important; font-weight: bold; }
 input, select {
   background: #f8fafc !important;
   color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #0f172a !important;
 }
 input:focus, select:focus {
   background: #ffffff !important;
@@ -114,7 +114,7 @@ table small { color: #64748b !important; }
 #taxResultBox {
   background: #f8fafc !important;
   color: #1e293b !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #0f172a !important;
 }
 </style>
 </head>
@@ -203,7 +203,7 @@ table small { color: #64748b !important; }
       <h3 style="color:#10b981; margin:0;">💎 ต่ออายุแพ็กเกจ Kaifak Pro</h3>
       <button onclick="document.getElementById('renewModal').style.display='none'" style="background:transparent; color:#adb5bd; border:none; font-size:1.2rem; cursor:pointer;">✖</button>
     </div>
-    <p style="font-size:0.88rem; color:#cbd5e1; margin:8px 0;">เลือกแพ็กเกจที่ต้องการ แล้วโอนชำระเข้าบัญชีด้านล่าง จากนั้นแจ้งสลิปพร้อมชื่อ User ทาง LINE เพื่อรับวันใช้งานทันที:</p>
+    <p style="font-size:0.88rem; color:#0f172a; margin:8px 0;">เลือกแพ็กเกจที่ต้องการ แล้วโอนชำระเข้าบัญชีด้านล่าง จากนั้นแจ้งสลิปพร้อมชื่อ User ทาง LINE เพื่อรับวันใช้งานทันที:</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin:12px 0;">
       <div style="background:#0b132b; padding:12px; border-radius:8px; border:1px solid #3a506b;">
         <b style="color:#d4af37;">แพ็กเกจรายเดือน (30 วัน)</b>
@@ -596,7 +596,7 @@ table small { color: #64748b !important; }
 
         let stBadge = '';
         if (info.active === false) stBadge = '<span style="background:#7f1d1d;color:#fca5a5;padding:3px 8px;border-radius:6px;font-size:0.75rem;">⛔ ถูกระงับ</span>';
-        else if (diff <= 0) stBadge = '<span style="background:#78350f;color:#fcd34d;padding:3px 8px;border-radius:6px;font-size:0.75rem;">⚠️ หมดอายุแล้ว</span>';
+        else if (diff <= 0) stBadge = '<span style="background:#78350f;color:#0f172a;padding:3px 8px;border-radius:6px;font-size:0.75rem;">⚠️ หมดอายุแล้ว</span>';
         else stBadge = '<span style="background:#064e3b;color:#6ee7b7;padding:3px 8px;border-radius:6px;font-size:0.75rem;">✅ ใช้งานได้ (' + diff + ' วัน)</span>';
 
         const tr = document.createElement('tr');
@@ -674,7 +674,7 @@ table small { color: #64748b !important; }
       '<p><b>สิ่งที่ส่งมาด้วย:</b> สำเนาสัญญาขายฝาก ฉบับลงวันที่ ' + c.s + ' จำนวน 1 ฉบับ</p>' +
       '<p style="text-indent:40px;">ตามที่ท่านได้จดทะเบียนทำสัญญาขายฝากอสังหาริมทรัพย์ รายละเอียดทรัพย์/เลขที่โฉนด: <input id="n_deed" type="text" placeholder="ระบุเลขที่โฉนด / ตำบล / อำเภอ / จังหวัด" style="' + inpStyle + 'width:320px;font-weight:bold;"> ไว้กับข้าพเจ้า เมื่อวันที่ <b>' + c.s + '</b> กำหนดระยะเวลาไถ่ถอน <b>' + c.m + ' เดือน</b> ซึ่งจะครบกำหนดไถ่ถอนในวันที่ <b>' + c.end + '</b> นั้น</p>' +
       '<p style="text-indent:40px;">เพื่อให้เป็นไปตามมาตรา 14 แห่งพระราชบัญญัติคุ้มครองประชาชนในการทำสัญญาขายฝากที่ดินเพื่อเกษตรกรรมหรือที่อยู่อาศัย พ.ศ. 2562 ข้าพเจ้าจึงขอแจ้งเตือนล่วงหน้าไม่น้อยกว่า 3 เดือนมายังท่าน เพื่อโปรดทราบวันครบกำหนดไถ่ถอน จำนวนสินไถ่ และวิธีการชำระสินไถ่ ดังนี้:</p>' +
-      '<div style="background:#f8fafc;border:1px solid #cbd5e1;padding:12px;margin:10px 0;">' +
+      '<div style="background:#f8fafc;border:1px solid #0f172a;padding:12px;margin:10px 0;">' +
         '<b>1. รายละเอียดการคำนวณสินไถ่:</b><br>' +
         '• เงินต้นรับขายฝาก: <b>' + c.p.toLocaleString() + ' บาท</b><br>' +
         '• ผลประโยชน์ตอบแทนค้างชำระสุทธิ (ไม่เกินร้อยละ 15 ต่อปี): <b>' + remInt.toLocaleString() + ' บาท</b><br>' +
@@ -849,7 +849,7 @@ table small { color: #64748b !important; }
 
       const td5 = document.createElement('td'); td5.style.padding = '10px';
       if (c.st === 'done') {
-        td5.innerHTML = '<span style="padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:bold;background:#334155;color:#cbd5e1;">✅ ไถ่ถอนแล้ว</span>';
+        td5.innerHTML = '<span style="padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:bold;background:#334155;color:#0f172a;">✅ ไถ่ถอนแล้ว</span>';
       } else {
         sP += c.p; sE += remInt;
         const badge = document.createElement('div');
@@ -863,7 +863,7 @@ table small { color: #64748b !important; }
             badge.style.background = '#1e3a8a'; badge.style.color = '#93c5fd';
             badge.textContent = '📨 ส่ง จม.แจ้งแล้ว (เหลือ ' + diff + ' วัน)';
           } else {
-            badge.style.background = '#78350f'; badge.style.color = '#fcd34d';
+            badge.style.background = '#78350f'; badge.style.color = '#0f172a';
             badge.textContent = '⚠️ เหลือ ' + diff + ' วัน (ต้องส่ง จม.แจ้งเตือน!)';
             if (c.cType !== 'จำนอง') al++;
           }
@@ -875,7 +875,7 @@ table small { color: #64748b !important; }
 
         if (c.cType !== 'จำนอง') {
           const wrapChk = document.createElement('label');
-          wrapChk.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;margin-top:2px;';
+          wrapChk.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:0.78rem;color:#0f172a;cursor:pointer;margin-top:2px;';
           const chk = document.createElement('input');
           chk.type = 'checkbox'; chk.checked = !!c.notified;
           chk.style.cssText = 'width:15px;height:15px;cursor:pointer;accent-color:#10b981;';
@@ -1020,7 +1020,7 @@ table small { color: #64748b !important; }
 
       const td6 = document.createElement('td'); td6.style.padding = '10px';
       if (x.st === 'closed') {
-        td6.innerHTML = '<span style="padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:bold;background:#334155;color:#cbd5e1;">✅ ปิดบัญชีแล้ว</span>';
+        td6.innerHTML = '<span style="padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:bold;background:#334155;color:#0f172a;">✅ ปิดบัญชีแล้ว</span>';
       } else {
         totP += x.p; totM += mInt;
         if (isPaidThisMonth) {
@@ -1099,10 +1099,10 @@ table small { color: #64748b !important; }
     }
   })();
   // บังคับเปลี่ยนเป็นธีมสว่างพรีเมียมทันที
-   document.body.style.background = "linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%)";
+   document.body.style.background = "linear-gradient(135deg, #0f172a 0%, #0f172a 100%)";
   document.body.style.color = "#1e293b";
   document.getElementById('subBanner').style.background = "#ffffff";
-  document.getElementById('subBanner').style.border = "1px solid #cbd5e1";
+  document.getElementById('subBanner').style.border = "1px solid #0f172a";
 
   const cardColors = [
     "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
@@ -1123,7 +1123,7 @@ table small { color: #64748b !important; }
     boxes.forEach(b => {
         b.style.background = "linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%)";
       b.style.color = "#1e293b";
-      b.style.border = "1px solid #94a3b8";
+      b.style.border = "1px solid #0f172a";
       b.style.boxShadow = "0 10px 25px rgba(15, 23, 42, 0.15)";
     });
   });
@@ -1145,7 +1145,7 @@ table small { color: #64748b !important; }
   document.querySelectorAll('#secTax > div, #renewModal').forEach(el => {
     el.style.background = "#ffffff";
     el.style.color = "#0f172a";
-    el.style.border = "1px solid #94a3b8";
+    el.style.border = "1px solid #0f172a";
     el.style.boxShadow = "0 10px 25px rgba(15, 23, 42, 0.15)";
   });
    const taxBox = document.getElementById('taxResultBox');
@@ -1154,7 +1154,7 @@ table small { color: #64748b !important; }
     el.style.color = "#0f172a"; el.style.fontWeight = "bold";
   });
   document.querySelectorAll('table thead tr').forEach(tr => {
-    tr.style.background = "#cbd5e1"; tr.style.color = "#0f172a";
+    tr.style.background = "#0f172a"; tr.style.color = "#0f172a";
   });
     document.querySelectorAll('#prevKf, #prevKf *, #prevLn, #prevLn *, table thead th').forEach(el => {
     el.style.color = "#0f172a";

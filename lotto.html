@@ -774,50 +774,90 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
   async function updateAdminSummary(us, bills) {
     let box = document.getElementById('admin-summary-box');
     if (!box) return;
-    let stat = await db('settings/admin_stat') || { dep: 0, wit: 0, resetTs: 0 };
-    let totalBal = 0;
-    Object.values(us).forEach(u => totalBal += Number(u.bal || 0));
+    let stat = await db('settings/admin_stat') || { dep: 0, wit: 0, users: {} };
+    let uStats = stat.users || {};
+    let totalDep = 0, totalWit = 0, totalBal = 0, totalHouseNet = 0;
 
-    let betSum = 0, winSum = 0;
-    Object.values(bills).forEach(b => {
-      if ((b.ts || 0) >= (stat.resetTs || 0)) {
-        betSum += Number(b.total || 0);
-        winSum += Number(b.winAmt || 0);
-      }
-    });
-    let houseNet = betSum - winSum;
-    let netColor = houseNet >= 0 ? '#16a34a' : '#dc2626';
-    let netSign = houseNet > 0 ? '+' : '';
+    let rowsHtml = Object.keys(us).map(k => {
+      let u = us[k];
+      let balNow = Number(u.bal || 0);
+      let uInfo = uStats[k] || { dep: 0, wit: 0, baseBal: 0 };
+      let uDep = Number(uInfo.dep || 0);
+      let uWit = Number(uInfo.wit || 0);
+      let uBase = Number(uInfo.baseBal || 0);
+
+      // สูตรคำนวณเจ้ามือได้/เสีย: (เติมสะสม - ถอนสะสม) - (เครดิตคงเหลือปัจจุบัน - เครดิตยกยอดตอนรีเซ็ต)
+      let uHouseNet = (uDep - uWit) - (balNow - uBase);
+
+      totalDep += uDep;
+      totalWit += uWit;
+      totalBal += balNow;
+      totalHouseNet += uHouseNet;
+
+      let netColor = uHouseNet > 0 ? '#34d399' : (uHouseNet < 0 ? '#f87171' : '#94a3b8');
+      let netSign = uHouseNet >= 0 ? '+' : '';
+
+      return `
+        <tr style="border-bottom:1px solid #334155;">
+          <td style="padding:7px 4px;color:#fbbf24;font-weight:bold;text-align:left;">${k}</td>
+          <td style="padding:7px 4px;color:#38bdf8;font-weight:bold;">${uDep.toLocaleString()}</td>
+          <td style="padding:7px 4px;color:#f87171;font-weight:bold;">${uWit.toLocaleString()}</td>
+          <td style="padding:7px 4px;color:#f8fafc;font-weight:bold;">${balNow.toLocaleString()}</td>
+          <td style="padding:7px 4px;color:${netColor};font-weight:bold;">${netSign}${uHouseNet.toLocaleString()}</td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="5" style="padding:10px;color:#94a3b8;">ไม่มีข้อมูลผู้ใช้</td></tr>';
+
+    let totNetColor = totalHouseNet >= 0 ? '#34d399' : '#f87171';
+    let totNetSign = totalHouseNet >= 0 ? '+' : '';
+
+    box.style.background = '#1e293b';
+    box.style.border = '1px solid #475569';
+    box.style.borderRadius = '12px';
+    box.style.padding = '14px';
+    box.style.color = '#f8fafc';
 
     box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <b style="color:#1e3a8a;font-size:13px;">📊 สรุปยอดบัญชีรวมทุก User</b>
-        <button onclick="resetAdminStat()" style="background:#f59e0b;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">🔄 รีเซ็ตยอดเติม/ได้เสีย</button>
+      <div style="text-align:center;margin-bottom:10px;">
+        <b style="color:#fbbf24;font-size:14px;">📊 บัญชีเติม-ถอน &amp; กำไรเจ้ามือรายบุคคล</b>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:12px;">
-        <div style="background:#fff;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;">
-          <div style="color:#64748b;font-size:11px;">ยอดเติมสะสม (+)</div>
-          <b style="color:#16a34a;">+₩${Number(stat.dep || 0).toLocaleString()}</b>
-        </div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;">
-          <div style="color:#64748b;font-size:11px;">ยอดหัก/ถอนสะสม (-)</div>
-          <b style="color:#dc2626;">-₩${Number(stat.wit || 0).toLocaleString()}</b>
-        </div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;">
-          <div style="color:#64748b;font-size:11px;">ได้/เสียสุทธิ (เจ้ามือ)</div>
-          <b style="color:${netColor};">${netSign}₩${houseNet.toLocaleString()}</b>
-        </div>
-        <div style="background:#fff;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;">
-          <div style="color:#64748b;font-size:11px;">เครดิตคงเหลือรวมในระบบ</div>
-          <b style="color:#0f172a;">₩${totalBal.toLocaleString()}</b>
-        </div>
+      <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px;">
+        <button onclick="loadAdmin()" style="background:transparent;color:#fbbf24;border:1px solid #fbbf24;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:bold;cursor:pointer;">🔄 อัปเดตยอด</button>
+        <button onclick="resetAdminStat()" style="background:transparent;color:#38bdf8;border:1px solid #38bdf8;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:bold;cursor:pointer;">🔄 รีเซ็ตยอดจำทั้งหมด (ไม่ลบเครดิต)</button>
+      </div>
+      <div style="background:#0f172a;padding:8px 10px;border-radius:8px;font-size:11.5px;line-height:1.6;margin-bottom:10px;border:1px solid #334155;">
+        <span>เติมรวม: <b style="color:#38bdf8;">₩${totalDep.toLocaleString()}</b></span> | 
+        <span>ถอนรวม: <b style="color:#f87171;">₩${totalWit.toLocaleString()}</b></span> | 
+        <span>ค้างในระบบ: <b style="color:#f8fafc;">₩${totalBal.toLocaleString()}</b></span> | 
+        <span>ผลเจ้ามือสุทธิ: <b style="color:${totNetColor};">${totNetSign}₩${totalHouseNet.toLocaleString()}</b></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:center;">
+          <thead>
+            <tr style="color:#94a3b8;border-bottom:1px solid #475569;font-size:11px;">
+              <th style="padding:6px 4px;text-align:left;">ยูสเซอร์</th>
+              <th style="padding:6px 4px;">เติมสะสม</th>
+              <th style="padding:6px 4px;">ถอนสะสม</th>
+              <th style="padding:6px 4px;">เครดิตคงเหลือ</th>
+              <th style="padding:6px 4px;">เจ้ามือได้/เสีย</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
       </div>
     `;
   }
 
   async function resetAdminStat() {
-    if (!confirm('ยืนยันรีเซ็ตยอดเติมสะสม, ยอดหัก และยอดได้/เสีย กลับเป็น 0?\n(เครดิตคงเหลือของลูกค้าทุกคนจะยังอยู่ครบตามปกติ)')) return;
-    await db('settings/admin_stat', 'PUT', { dep: 0, wit: 0, resetTs: Date.now() });
+    if (!confirm('ยืนยันรีเซ็ตยอดเติมสะสม, ถอนสะสม และกำไรเจ้ามือ กลับเป็น 0?\n(เครดิตคงเหลือของลูกค้าทุกคนจะยังอยู่ครบตามปกติ)')) return;
+    let us = await db('users') || {};
+    let newUsersStat = {};
+    Object.keys(us).forEach(k => {
+      newUsersStat[k] = { dep: 0, wit: 0, baseBal: Number(us[k].bal || 0) };
+    });
+    await db('settings/admin_stat', 'PUT', { dep: 0, wit: 0, users: newUsersStat });
     loadAdmin();
   }
 
@@ -826,9 +866,11 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
     if (v > 0) {
       let nb = Math.max(0, (u.bal || 0) + (v * s));
       await db('users/' + k + '/bal', 'PUT', nb);
-      let stat = await db('settings/admin_stat') || { dep: 0, wit: 0, resetTs: 0 };
-      if (s > 0) stat.dep = (stat.dep || 0) + v;
-      else stat.wit = (stat.wit || 0) + v;
+      let stat = await db('settings/admin_stat') || { dep: 0, wit: 0, users: {} };
+      if (!stat.users) stat.users = {};
+      if (!stat.users[k]) stat.users[k] = { dep: 0, wit: 0, baseBal: 0 };
+      if (s > 0) { stat.dep = (stat.dep || 0) + v; stat.users[k].dep = (stat.users[k].dep || 0) + v; }
+      else { stat.wit = (stat.wit || 0) + v; stat.users[k].wit = (stat.users[k].wit || 0) + v; }
       await db('settings/admin_stat', 'PUT', stat);
       loadAdmin();
     }
@@ -839,17 +881,15 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
     if (v !== null && !isNaN(v)) {
       let nv = Math.max(0, parseInt(v)), diff = nv - (u.bal || 0);
       await db('users/' + k + '/bal', 'PUT', nv);
-      let stat = await db('settings/admin_stat') || { dep: 0, wit: 0, resetTs: 0 };
-      if (diff > 0) stat.dep = (stat.dep || 0) + diff;
-      else if (diff < 0) stat.wit = (stat.wit || 0) + Math.abs(diff);
+      let stat = await db('settings/admin_stat') || { dep: 0, wit: 0, users: {} };
+      if (!stat.users) stat.users = {};
+      if (!stat.users[k]) stat.users[k] = { dep: 0, wit: 0, baseBal: 0 };
+      if (diff > 0) { stat.dep = (stat.dep || 0) + diff; stat.users[k].dep = (stat.users[k].dep || 0) + diff; }
+      else if (diff < 0) { stat.wit = (stat.wit || 0) + Math.abs(diff); stat.users[k].wit = (stat.users[k].wit || 0) + Math.abs(diff); }
       await db('settings/admin_stat', 'PUT', stat);
       loadAdmin();
     }
   }
-
-  async function setP(k) { let u = await db('users/' + k), p = prompt('รหัสใหม่:', u.pass); if (p && p.trim()) { await db('users/' + k + '/pass', 'PUT', p.trim()); loadAdmin(); } }
-  async function tog(k) { let u = await db('users/' + k); u.on = u.on === false ? true : false; await db('users/' + k, 'PUT', u); loadAdmin(); }
-  async function del(k) { if (confirm('ลบ ' + k + '?')) { await db('users/' + k, 'DELETE'); loadAdmin(); } }
 </script>
 </body>
 </html>

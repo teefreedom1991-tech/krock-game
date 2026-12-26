@@ -3,15 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบบริหารพอร์ตนายทุน (ขายฝาก &amp; ปล่อยกู้)</title>
+<title>ระบบบริหารพอร์ตนายทุน (ออนไลน์ซิงก์ทุกเครื่อง)</title>
 </head>
 <body style="background:#0b132b; color:#f8f9fa; font-family:sans-serif; margin:0; padding:16px;">
-<div style="max-width:1150px; margin:auto;">
+
+<!-- หน้าจอล็อกรหัสผ่าน -->
+<div id="lockScreen" style="max-width:360px; margin:80px auto; background:#1c2541; padding:24px; border-radius:14px; text-align:center; border:1px solid #d4af37;">
+  <h2 style="color:#d4af37; margin-top:0;">🔐 เข้าสู่ระบบพอร์ตนายทุน</h2>
+  <p style="color:#adb5bd; font-size:0.85rem;">กรุณาใส่รหัสผ่านเพื่อซิงก์ข้อมูลออนไลน์</p>
+  <input type="password" id="pinInput" placeholder="ใส่รหัสผ่าน (เริ่มต้น: 1234)" style="width:100%; padding:12px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; font-size:1.1rem; text-align:center; box-sizing:border-box; margin-bottom:12px;">
+  <button onclick="unlockApp()" style="width:100%; background:#d4af37; color:#000; font-weight:bold; border:none; padding:12px; border-radius:8px; cursor:pointer; font-size:1rem;">🔓 เข้าใช้งานระบบ</button>
+</div>
+
+<!-- เนื้อหาหลัก (ซ่อนไว้จนกว่าจะใส่รหัสผ่านถูก) -->
+<div id="mainApp" style="max-width:1150px; margin:auto; display:none;">
 
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
     <div>
-      <h1 style="color:#d4af37; margin:0; font-size:1.5rem;">💼 ระบบบริหารพอร์ตนายทุนส่วนตัว</h1>
-     
+      <h1 style="color:#d4af37; margin:0; font-size:1.5rem;">💼 ระบบบริหารพอร์ตนายทุนส่วนตัว <span id="syncStatus" style="font-size:0.75rem; background:#064e3b; color:#6ee7b7; padding:3px 8px; border-radius:6px; vertical-align:middle;">🟢 ออนไลน์ซิงก์แล้ว</span></h1>
+      <p style="color:#adb5bd; margin:4px 0 0 0; font-size:0.85rem;">ข้อมูลเชื่อมต่ออัตโนมัติระหว่างคอมพิวเตอร์และมือถือ</p>
     </div>
     <div style="display:flex; gap:8px;">
       <button id="tabBtnKf" onclick="switchTab('kf')" style="background:#d4af37; color:#000; font-weight:bold; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; font-size:0.95rem;">🏛️ พอร์ตขายฝาก</button>
@@ -99,8 +109,7 @@
       </div>
     </div>
   </div>
-
-  <!-- ================= ส่วนที่ 2: พอร์ตปล่อยเงินกู้ ================= -->
+    <!-- ================= ส่วนที่ 2: พอร์ตปล่อยเงินกู้ ================= -->
   <div id="secLn" style="display:none;">
     <div style="display:flex; flex-direction:row; justify-content:space-between; gap:10px; margin:15px 0;">
       <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #3b82f6;">
@@ -122,7 +131,7 @@
     </div>
 
     <div style="background:#1c2541; padding:18px; border-radius:12px; margin-bottom:18px;">
-      <h2 style="margin-top:0; font-size:1.1rem; color:#38bdf8; border-bottom:1px solid #3a506b; padding-bottom:10px;">➕ บันทึกปล่อยเงินกู้ใหม่ </h2>
+      <h2 style="margin-top:0; font-size:1.1rem; color:#38bdf8; border-bottom:1px solid #3a506b; padding-bottom:10px;">➕ บันทึกปล่อยเงินกู้ใหม่ (จ่ายดอกเบี้ยไปเรื่อยๆ)</h2>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
         <div>
           <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ชื่อผู้กู้ / เบอร์โทร</label>
@@ -137,7 +146,7 @@
           <input type="number" id="lnRate" value="5" step="0.5" oninput="prevLn()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-         <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">หักดอกเบี้ยล่วงหน้า/ค่าเอกสาร (บาท)</label>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">หักดอกเบี้ยล่วงหน้า/ค่าเอกสาร (บาท)</label>
           <input type="number" id="lnUp" value="0" oninput="prevLn()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
@@ -177,8 +186,88 @@
   </div>
 
 </div>
-
 <script>
+  const APP_PIN = "1234"; // <-- เปลี่ยนรหัสผ่านเข้าหน้าเว็บตรงนี้ได้เลยครับ
+  const FB_URL = "https://firebaseio.com";
+
+  let list = JSON.parse(localStorage.getItem('kf_list')) || [];
+  let real = parseFloat(localStorage.getItem('kf_real')) || 0;
+  let lnList = JSON.parse(localStorage.getItem('ln_list')) || [];
+  let lnReal = parseFloat(localStorage.getItem('ln_real')) || 0;
+
+  function unlockApp() {
+    const val = document.getElementById('pinInput').value;
+    if (val === APP_PIN) {
+      sessionStorage.setItem('kf_unlocked', '1');
+      document.getElementById('lockScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      syncFromCloud();
+    } else {
+      alert('❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่');
+    }
+  }
+
+  document.getElementById('pinInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') unlockApp();
+  });
+
+  if (sessionStorage.getItem('kf_unlocked') === '1') {
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    syncFromCloud();
+  }
+
+  async function saveToCloud() {
+    localStorage.setItem('kf_list', JSON.stringify(list));
+    localStorage.setItem('kf_real', real);
+    localStorage.setItem('ln_list', JSON.stringify(lnList));
+    localStorage.setItem('ln_real', lnReal);
+
+    const st = document.getElementById('syncStatus');
+    st.textContent = '🟡 กำลังบันทึกออนไลน์...';
+    st.style.background = '#78350f'; st.style.color = '#fcd34d';
+
+    try {
+      await fetch(FB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ list: list, real: real, lnList: lnList, lnReal: lnReal, updatedAt: Date.now() })
+      });
+      st.textContent = '🟢 ออนไลน์ซิงก์แล้ว';
+      st.style.background = '#064e3b'; st.style.color = '#6ee7b7';
+    } catch (e) {
+      st.textContent = '🔴 บันทึกในเครื่อง (ออฟไลน์)';
+      st.style.background = '#7f1d1d'; st.style.color = '#fca5a5';
+    }
+  }
+
+  async function syncFromCloud() {
+    const st = document.getElementById('syncStatus');
+    st.textContent = '🟡 กำลังดึงข้อมูลล่าสุด...';
+    try {
+      const res = await fetch(FB_URL);
+      const data = await res.json();
+      if (data && (data.list || data.lnList)) {
+        list = data.list || [];
+        real = +data.real || 0;
+        lnList = data.lnList || [];
+        lnReal = +data.lnReal || 0;
+        localStorage.setItem('kf_list', JSON.stringify(list));
+        localStorage.setItem('kf_real', real);
+        localStorage.setItem('ln_list', JSON.stringify(lnList));
+        localStorage.setItem('ln_real', lnReal);
+      } else if (list.length > 0 || lnList.length > 0) {
+        await saveToCloud();
+      }
+      st.textContent = '🟢 ออนไลน์ซิงก์แล้ว';
+      st.style.background = '#064e3b'; st.style.color = '#6ee7b7';
+    } catch (e) {
+      st.textContent = '🔴 ใช้ข้อมูลในเครื่อง';
+      st.style.background = '#7f1d1d'; st.style.color = '#fca5a5';
+    }
+    render(); renderLn();
+  }
+
   function switchTab(t) {
     const isKf = (t === 'kf');
     document.getElementById('secKf').style.display = isKf ? 'block' : 'none';
@@ -188,10 +277,7 @@
     document.getElementById('tabBtnLn').style.background = !isKf ? '#38bdf8' : '#1c2541';
     document.getElementById('tabBtnLn').style.color = !isKf ? '#000' : '#fff';
   }
-
-  let list = JSON.parse(localStorage.getItem('kf_list')) || [];
-  let real = parseFloat(localStorage.getItem('kf_real')) || 0;
-  document.getElementById('cStart').valueAsDate = new Date();
+   document.getElementById('cStart').valueAsDate = new Date();
 
   function addM(dStr, m) {
     let d = new Date(dStr);
@@ -225,12 +311,12 @@
     if (u > 0) real += u;
     list.push({ id: Date.now(), name, p, r, s, m, end: addM(s, m), prof: calcP(p, r, m), u, st: 'active', notified: false });
     document.getElementById('cName').value = '';
-    render();
+    saveToCloud(); render();
   }
 
   function toggleNoti(id) {
     const c = list.find(x => x.id === id);
-    if (c) { c.notified = !c.notified; render(); }
+    if (c) { c.notified = !c.notified; saveToCloud(); render(); }
   }
 
   function payInt(id) {
@@ -239,7 +325,7 @@
     const rem = c.prof - c.u;
     const amt = prompt('รับชำระดอกเบี้ยของ "' + c.name + '"\n(ปกติเดือนละ ' + perMonth.toLocaleString() + ' ฿ | ค้างรับ ' + rem.toLocaleString() + ' ฿)\nระบุจำนวนเงินที่รับ:', perMonth);
     if (!amt || isNaN(amt) || +amt <= 0) return;
-    c.u += (+amt); real += (+amt); render();
+    c.u += (+amt); real += (+amt); saveToCloud(); render();
   }
 
   function extC(id) {
@@ -249,7 +335,7 @@
     const rem = Math.max(0, c.prof - c.u);
     if (confirm('ยืนยันขยายสัญญา ' + add + ' เดือน? (ปัดดอกเบี้ยค้าง ' + rem.toLocaleString() + ' ฿ เข้ากำไรรับจริง)')) {
       real += rem; c.s = c.end; c.m = +add; c.end = addM(c.s, c.m); c.prof = calcP(c.p, c.r, c.m); c.u = 0; c.notified = false;
-      render();
+      saveToCloud(); render();
     }
   }
 
@@ -257,17 +343,14 @@
     const c = list.find(x => x.id === id);
     const rem = Math.max(0, c.prof - c.u);
     if (confirm('ยืนยันไถ่ถอนปิดสัญญา "' + c.name + '"?')) {
-      real += rem; c.st = 'done'; render();
+      real += rem; c.st = 'done'; saveToCloud(); render();
     }
   }
 
   function delC(id) {
-    if (confirm('ต้องการลบรายการขายฝากนี้ใช่หรือไม่?')) { list = list.filter(x => x.id !== id); render(); }
+    if (confirm('ต้องการลบรายการขายฝากนี้ใช่หรือไม่?')) { list = list.filter(x => x.id !== id); saveToCloud(); render(); }
   }
-
-  function render() {
-    localStorage.setItem('kf_list', JSON.stringify(list));
-    localStorage.setItem('kf_real', real);
+   function render() {
     let sP = 0, sE = 0, al = 0;
     const now = new Date(), tb = document.getElementById('tBody');
     tb.innerHTML = '';
@@ -332,7 +415,7 @@
         chk.type = 'checkbox'; chk.checked = !!c.notified;
         chk.style.cssText = 'width:15px;height:15px;cursor:pointer;accent-color:#10b981;';
         chk.onchange = function() { toggleNoti(c.id); };
-         wrapChk.append(chk, document.createTextNode('ติ๊ก: ส่ง จม.แจ้งเตือนแล้ว'));
+        wrapChk.append(chk, document.createTextNode('ติ๊ก: ส่ง จม.แจ้งเตือนแล้ว'));
         td5.appendChild(wrapChk);
       }
 
@@ -376,10 +459,7 @@
     document.getElementById('tReal').innerText = real.toLocaleString() + ' ฿';
     document.getElementById('tAlert').innerText = al + ' รายการ';
   }
-
-  let lnList = JSON.parse(localStorage.getItem('ln_list')) || [];
-  let lnReal = parseFloat(localStorage.getItem('ln_real')) || 0;
-  document.getElementById('lnStart').valueAsDate = new Date();
+ document.getElementById('lnStart').valueAsDate = new Date();
   document.getElementById('lnDueDay').value = new Date().getDate();
 
   function getCurYM() {
@@ -409,7 +489,7 @@
     const paidYM = (u > 0) ? getCurYM() : '';
     lnList.push({ id: Date.now(), name, p, r, s, due, paidTotal: u, lastPaidYM: paidYM, st: 'active' });
     document.getElementById('lnName').value = '';
-    renderLn();
+    saveToCloud(); renderLn();
   }
 
   function payLnMonth(id) {
@@ -420,7 +500,7 @@
     x.paidTotal += (+amt);
     lnReal += (+amt);
     x.lastPaidYM = getCurYM();
-    renderLn();
+    saveToCloud(); renderLn();
   }
 
   function cutPrin(id) {
@@ -430,31 +510,29 @@
     const cVal = +cut;
     if (cVal >= x.p) {
       if (confirm('ยอดตัดเงินต้นเท่ากับหรือมากกว่ายอดหนี้ ต้องการปิดบัญชีรายนี้เลยหรือไม่?')) {
-        x.p = 0; x.st = 'closed'; renderLn();
+        x.p = 0; x.st = 'closed'; saveToCloud(); renderLn();
       }
       return;
     }
     x.p -= cVal;
     alert('ตัดเงินต้นเรียบร้อย! คงเหลือเงินต้น ' + x.p.toLocaleString() + ' ฿ (ดอกเบี้ยใหม่เดือนละ ' + Math.round(x.p * (x.r / 100)).toLocaleString() + ' ฿)');
-    renderLn();
+    saveToCloud(); renderLn();
   }
 
   function closeLn(id) {
     const x = lnList.find(item => item.id === id);
     if (confirm('ยืนยันปิดยอดบัญชีของ "' + x.name + '" (คืนเงินต้นครบ ' + x.p.toLocaleString() + ' ฿ แล้ว)?')) {
-      x.st = 'closed'; renderLn();
+      x.st = 'closed'; saveToCloud(); renderLn();
     }
   }
 
   function delLn(id) {
     if (confirm('ต้องการลบประวัติลูกหนี้รายนี้ออกจากระบบ?')) {
-      lnList = lnList.filter(item => item.id !== id); renderLn();
+      lnList = lnList.filter(item => item.id !== id); saveToCloud(); renderLn();
     }
   }
 
   function renderLn() {
-    localStorage.setItem('ln_list', JSON.stringify(lnList));
-    localStorage.setItem('ln_real', lnReal);
     let totP = 0, totM = 0, unpaidAmt = 0, unpaidCnt = 0;
     const curYM = getCurYM();
     const tb = document.getElementById('lnBody');
@@ -539,7 +617,7 @@
     });
 
     document.getElementById('lPrin').innerText = totP.toLocaleString() + ' ฿';
-       document.getElementById('lMonthExp').innerText = totM.toLocaleString() + ' ฿';
+    document.getElementById('lMonthExp').innerText = totM.toLocaleString() + ' ฿';
     document.getElementById('lReal').innerText = lnReal.toLocaleString() + ' ฿';
     document.getElementById('lUnpaid').innerText = unpaidAmt.toLocaleString() + ' ฿ (' + unpaidCnt + ' คน)';
   }

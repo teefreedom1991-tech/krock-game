@@ -688,14 +688,14 @@
           badge.style.background = '#7f1d1d'; badge.style.color = '#fca5a5';
           badge.textContent = 'เลยกำหนด ' + Math.abs(diff) + ' วัน';
           if (!c.notified) al++;
-        } else if (diff <= 90) {
+           } else if (diff <= 90) {
           if (c.notified) {
             badge.style.background = '#1e3a8a'; badge.style.color = '#93c5fd';
             badge.textContent = '📨 ส่ง จม.แจ้งแล้ว (เหลือ ' + diff + ' วัน)';
           } else {
             badge.style.background = '#78350f'; badge.style.color = '#fcd34d';
             badge.textContent = '⚠️ เหลือ ' + diff + ' วัน (ต้องส่ง จม.แจ้งเตือน!)';
-               if (c.cType !== 'จำนอง') al++;
+            if (c.cType !== 'จำนอง') al++;
           }
         } else {
           badge.style.background = '#064e3b'; badge.style.color = '#6ee7b7';
@@ -703,7 +703,7 @@
         }
         td5.appendChild(badge);
 
-          if (c.cType !== 'จำนอง') {
+        if (c.cType !== 'จำนอง') {
           const wrapChk = document.createElement('label');
           wrapChk.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;margin-top:2px;';
           const chk = document.createElement('input');
@@ -712,7 +712,8 @@
           chk.onchange = function() { toggleNoti(c.id); };
           wrapChk.append(chk, document.createTextNode('ติ๊ก: ส่ง จม.แจ้งเตือนแล้ว'));
           td5.appendChild(wrapChk);
-       
+        }
+      }
 
       const td6 = document.createElement('td'); td6.style.padding = '10px';
       td6.innerHTML = '<b>' + (c.p + remInt).toLocaleString() + ' ฿</b><br><small style="color:#adb5bd">(ต้น + ดอกค้าง ' + remInt.toLocaleString() + ')</small>';

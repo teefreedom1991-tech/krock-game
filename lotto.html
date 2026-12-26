@@ -108,7 +108,7 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
 <body>
 <header class="navbar">
 <div class="brand">
-<span>K-ROCK ONLINE</span>
+<span>KOREA ONLINE</span>
 <span class="brand-badge">KR</span>
 </div>
 <div style="display:flex; align-items:center; gap:8px;">
@@ -286,13 +286,13 @@ button[onclick*=exitRoom], button[onclick*=closeLotto], #v-lotto button.gray, #v
 </div>
  <div style="background:#f8fafc;border:2px solid #94a3b8;border-radius:8px;padding:12px;margin-top:15px;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <h4 style="margin:0;color:#334155;">📊 ประวัติการเล่นล่าสุด</h4>
+     <h4 onclick="let l=document.getElementById('admin-game-logs');l.style.display=(l.style.display==='none'?'block':'none');" style="margin:0;color:#334155;cursor:pointer;">📋 ประวัติการเล่นล่าสุด ▼</h4>
     <div>
       <button type="button" class="btn blue" style="padding:4px 8px;font-size:12px;" onclick="loadGameLogs()">รีเฟรช</button>
       <button type="button" class="btn red" style="padding:4px 8px;font-size:12px;" onclick="clearGameLogs()">ล้างประวัติ</button>
     </div>
   </div>
-  <div id="admin-game-logs" style="max-height:220px;overflow-y:auto;font-size:13px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:8px;">กำลังโหลดประวัติ...</div>
+   <div id="admin-game-logs" style="display:none;max-height:220px;overflow-y:auto;font-size:12px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px;"></div>
 </div>
  <div style="background:#eef3fc;border:2px solid #3b66b5;border-radius:8px;padding:12px;margin-top:15px;">
     <h4 style="margin:0 0 8px 0;color:#3b66b5;">🏆 ออกผลรางวัล & จ่ายเงินอัตโนมัติ</h4>

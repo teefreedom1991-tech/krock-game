@@ -606,7 +606,49 @@ function ltAdd(rev){if(ltIn.length!==ltMode)return alert('กรุณากด�
 function renderLt(){let u=(state.users||{})[me.name];if(u)document.getElementById('lt-bal').innerText=(u.bal||0).toLocaleString();let el=document.getElementById('lt-items');el.innerHTML='';ltTotal=0;ltList.forEach((item,idx)=>{ltTotal+=item.price;let h=item.half?` <span class="badge" style="background:#dc3545;">จ่ายครึ่ง</span>`:``;el.innerHTML+=`<div class="row"><div><b>${item.num}</b> <span class="badge" style="background:#6f42c1;">${item.type} ${item.sub}</span>${h}</div><div><b>₩${item.price.toLocaleString()}</b> <button class="btn red" style="padding:2px 6px;font-size:11px;margin-left:5px;" onclick="ltList.splice(${idx},1);renderLt();">ลบ</button></div></div>`;});document.getElementById('lt-cnt').innerText=ltList.length;document.getElementById('lt-tot').innerText=ltTotal.toLocaleString();}
 async function buyLotto(){await syncLottoStatus();if(!isLottoOpen)return alert('⛔ ขออภัย แอดมินปิดรับการซื้อเลขในขณะนี้');if(ltList.length===0)return alert('ยังไม่มีรายการที่เลือก');let u=state.users[me.name];if(!u||(u.bal||0)<ltTotal)return alert('เครดิตไม่เพียงพอ!');if(!confirm('ยืนยันซื้อรายการทั้งหมด ยอดรวม ₩'+ltTotal.toLocaleString()+' ใช่หรือไม่?'))return;let btn=document.getElementById('lt-ok');btn.disabled=true;btn.innerText='กำลังบันทึก...';let fb=await db('lotto_bets')||{},um={};Object.values(fb).forEach(b=>{if(b.status!=='paid')(b.items||new Array()).forEach(i=>{let k=`${i.type}_${i.sub}_${i.num}`;um[k]=(um[k]||0)+i.price;});});let L=50000,fi=new Array();ltList.forEach(item=>{let k=`${item.type}_${item.sub}_${item.num}`,used=um[k]||0,rem=Math.max(0,L-used);if(rem>=item.price)fi.push({type:item.type,sub:item.sub,num:item.num,price:item.price,half:false});else if(rem>0){fi.push({type:item.type,sub:item.sub,num:item.num,price:rem,half:false});fi.push({type:item.type,sub:item.sub,num:item.num,price:item.price-rem,half:true});}else fi.push({type:item.type,sub:item.sub,num:item.num,price:item.price,half:true});um[k]=used+item.price;});let newBal=(u.bal||0)-ltTotal;await db("users/"+me.name+"/bal",'PUT',newBal);u.bal=newBal;state.users[me.name].bal=newBal;await db("lotto_bets/L"+Date.now(),'PUT',{user:me.name,time:new Date().toLocaleString('th-TH'),total:ltTotal,items:fi});if(typeof renderUi==='function')renderUi();fx('win');alert('ทำรายการสำเร็จ! หักเครดิต ₩'+ltTotal.toLocaleString()+' เรียบร้อยแล้ว');ltList=new Array();renderLt();btn.disabled=false;btn.innerText='✅ ยืนยันซื้อ (หักเครดิตทันที)';}
 
-function renderMyBills(){let el=document.getElementById('lt-my-bills');if(!el||!me)return;let bills=state.lotto_bets||{},keys=Object.keys(bills).filter(k=>bills[k].user===me.name).reverse();el.innerHTML='';if(keys.length===0){el.innerHTML='<div style="color:#888;font-size:12px;">ยังไม่มีประวัติการซื้อ</div>';return;}keys.forEach(k=>{let b=bills[k],itemsTxt=(b.items||new Array()).map(i=>{let rate=(i.type==='3 ตัว'?(i.sub==='บน (ตรง)'?500:100):80)*(i.half?0.5:1),wp=i.winPrice||(i.price*rate),t=`${i.num} (${i.sub}: ₩${i.price.toLocaleString()}${i.half?' - จ่ายครึ่ง':''})`;return i.won?`<span style="color:#15803d;background:#dcfce7;padding:2px 6px;border-radius:4px;font-weight:bold;">✅ ${t} ได้ +₩${wp.toLocaleString()}</span>`:t;}).join(', ');let st=b.status==='paid'?(b.winAmt>0?`<span style="color:#16a34a;font-weight:bold;">🎉 ถูกรางวัลรวม +₩${b.winAmt.toLocaleString()}</span>`:`<span style="color:#6c757d;">ไม่ถูกรางวัล</span>`):`<span style="color:#d97706;font-weight:bold;">⏳ รอออกผล</span>`;el.innerHTML+=`<div class="bill-card"><div style="display:flex;justify-content:space-between;color:#555;font-size:11px;margin-bottom:4px;"><span>บิล: ${k}</span><span>${b.time}</span></div><div style="font-weight:bold;color:#1e293b;margin-bottom:6px;line-height:1.6;">${itemsTxt}</div><div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e2e8f0;padding-top:4px;"><div>${st}</div><div style="color:#dc3545;font-weight:bold;">ยอดซื้อ: ₩${b.total.toLocaleString()}</div></div></div>`;});}
+  function renderMyBills() {
+    let el = document.getElementById('lt-my-bills');
+    if (!el || !me) return;
+    let bills = state.lotto_bets || {},
+      keys = Object.keys(bills).filter(k => bills[k].user === me.name).reverse();
+    el.innerHTML = '';
+    if (keys.length === 0) {
+      el.innerHTML = '<div style="color:#888;font-size:12px;text-align:center;padding:10px;">ยังไม่มีประวัติการซื้อ</div>';
+      return;
+    }
+
+    keys.forEach((k, idx) => {
+      let b = bills[k];
+      let itemsTxt = (b.items || new Array()).map(i => {
+        let rate = (i.type === '3 ตัว' ? (i.sub === 'บน (ตรง)' ? 500 : 100) : 80) * (i.half ? 0.5 : 1),
+          wp = i.winPrice || (i.price * rate),
+          line = '<b>' + i.num + '</b> [' + i.type + ' ' + i.sub + '] = ₩' + i.price.toLocaleString() + (i.half ? ' <span class="badge" style="background:#dc3545;">จ่ายครึ่ง</span>' : '');
+        if (i.won) return '<div style="color:#15803d;background:#dcfce7;padding:4px 8px;border-radius:4px;margin-bottom:3px;font-weight:bold;">✅ ' + line + ' (ได้ +₩' + wp.toLocaleString() + ')</div>';
+        if (b.status === 'paid') return '<div style="color:#dc2626;padding:2px 4px;border-bottom:1px dashed #f1f5f9;">❌ ' + line + '</div>';
+        return '<div style="padding:3px 4px;border-bottom:1px dashed #f1f5f9;">• ' + line + '</div>';
+      }).join('');
+
+      let st = b.status === 'paid'
+        ? (b.winAmt > 0 ? '<span style="color:#16a34a;font-weight:bold;font-size:12px;">🎉 ถูกรางวัล +₩' + b.winAmt.toLocaleString() + '</span>' : '<span style="color:#6c757d;font-size:12px;">ไม่ถูกรางวัล</span>')
+        : '<span style="color:#d97706;font-weight:bold;font-size:12px;">⏳ รอออกผล</span>';
+
+      el.innerHTML += '<div style="border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;overflow:hidden;background:#fff;">' +
+        '<div onclick="let d=document.getElementById(\'myb-' + idx + '\');d.style.display=(d.style.display===\'none\'?\'block\':\'none\');" style="padding:10px 12px;background:#f1f5f9;cursor:pointer;">' +
+          '<div style="display:flex;justify-content:space-between;color:#64748b;font-size:11px;margin-bottom:4px;">' +
+            '<span>บิล: <b>' + k + '</b> (' + (b.items || []).length + ' รายการ)</span>' +
+            '<span>' + b.time + '</span>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<div>' + st + '</div>' +
+            '<div><b style="color:#dc3545;font-size:13px;">ยอดซื้อ: ₩' + b.total.toLocaleString() + '</b> <span style="font-size:11px;color:#475569;margin-left:4px;">▼</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div id="myb-' + idx + '" style="display:none;padding:8px 12px;font-size:13px;color:#1e293b;line-height:1.6;">' +
+          itemsTxt +
+        '</div>' +
+      '</div>';
+    });
+  }
 
   async function loadAdmin() {
     let us = await db('users') || {},

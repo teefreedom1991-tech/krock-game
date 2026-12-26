@@ -771,15 +771,85 @@ async function clearAllBills(){fx('click');if(!confirm('ต้องการล
 
 async function addU(){let n=document.getElementById('a-u').value.trim(),p=document.getElementById('a-p').value.trim(),b=parseInt(document.getElementById('a-b').value)||0;if(!n||!p||n==='admin')return alert('กรอกข้อมูลให้ครบ');await db("users/"+n,'PUT',{pass:p,bal:b,on:true});document.getElementById('a-u').value='';document.getElementById('a-p').value='';loadAdmin();}
 
-async function bal(k,s){let u=await db("users/"+k),a=parseInt(prompt('จำนวน:','50000'));if(a>0){u.bal=Math.max(0,(u.bal||0)+a*s);await db("users/"+k,'PUT',u);loadAdmin();}}
+  async function updateAdminSummary(us, bills) {
+    let box = document.getElementById('admin-summary-box');
+    if (!box) return;
+    let stat = await db('settings/admin_stat') || { dep: 0, wit: 0, resetTs: 0 };
+    let totalBal = 0;
+    Object.values(us).forEach(u => totalBal += Number(u.bal || 0));
 
-async function setB(k){let u=await db("users/"+k),v=prompt('ยอดใหม่:',u.bal);if(v!==null&&!isNaN(v)&&v!==''){u.bal=Math.max(0,parseInt(v));await db("users/"+k,'PUT',u);loadAdmin();}}
+    let betSum = 0, winSum = 0;
+    Object.values(bills).forEach(b => {
+      if ((b.ts || 0) >= (stat.resetTs || 0)) {
+        betSum += Number(b.total || 0);
+        winSum += Number(b.winAmt || 0);
+      }
+    });
+    let houseNet = betSum - winSum;
+    let netColor = houseNet >= 0 ? '#16a34a' : '#dc2626';
+    let netSign = houseNet > 0 ? '+' : '';
 
-async function setP(k){let u=await db("users/"+k),p=prompt('รหัสใหม่:',u.pass);if(p){u.pass=p.trim();await db("users/"+k,'PUT',u);loadAdmin();}}
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <b style="color:#1e3a8a;font-size:13px;">📊 สรุปยอดบัญชีรวมทุก User</b>
+        <button onclick="resetAdminStat()" style="background:#f59e0b;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">🔄 รีเซ็ตยอดเติม/ได้เสีย</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:12px;">
+        <div style="background:#fff;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;">
+          <div style="color:#64748b;font-size:11px;">ยอดเติมสะสม (+)</div>
+          <b style="color:#16a34a;">+₩${Number(stat.dep || 0).toLocaleString()}</b>
+        </div>
+        <div style="background:#fff;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;">
+          <div style="color:#64748b;font-size:11px;">ยอดหัก/ถอนสะสม (-)</div>
+          <b style="color:#dc2626;">-₩${Number(stat.wit || 0).toLocaleString()}</b>
+        </div>
+        <div style="background:#fff;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;">
+          <div style="color:#64748b;font-size:11px;">ได้/เสียสุทธิ (เจ้ามือ)</div>
+          <b style="color:${netColor};">${netSign}₩${houseNet.toLocaleString()}</b>
+        </div>
+        <div style="background:#fff;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;">
+          <div style="color:#64748b;font-size:11px;">เครดิตคงเหลือรวมในระบบ</div>
+          <b style="color:#0f172a;">₩${totalBal.toLocaleString()}</b>
+        </div>
+      </div>
+    `;
+  }
 
-async function tog(k){let u=await db("users/"+k);u.on=!u.on;await db("users/"+k,'PUT',u);loadAdmin();}
+  async function resetAdminStat() {
+    if (!confirm('ยืนยันรีเซ็ตยอดเติมสะสม, ยอดหัก และยอดได้/เสีย กลับเป็น 0?\n(เครดิตคงเหลือของลูกค้าทุกคนจะยังอยู่ครบตามปกติ)')) return;
+    await db('settings/admin_stat', 'PUT', { dep: 0, wit: 0, resetTs: Date.now() });
+    loadAdmin();
+  }
 
-async function del(k){if(confirm('ลบ '+k+'?')){await db("users/"+k,'DELETE');loadAdmin();}}
+  async function bal(k, s) {
+    let u = await db('users/' + k), v = parseInt(prompt(s > 0 ? 'เติมเงิน (₩):' : 'หักเงิน (₩):', '50000'));
+    if (v > 0) {
+      let nb = Math.max(0, (u.bal || 0) + (v * s));
+      await db('users/' + k + '/bal', 'PUT', nb);
+      let stat = await db('settings/admin_stat') || { dep: 0, wit: 0, resetTs: 0 };
+      if (s > 0) stat.dep = (stat.dep || 0) + v;
+      else stat.wit = (stat.wit || 0) + v;
+      await db('settings/admin_stat', 'PUT', stat);
+      loadAdmin();
+    }
+  }
+
+  async function setB(k) {
+    let u = await db('users/' + k), v = prompt('ยอดใหม่ (₩):', u.bal || 0);
+    if (v !== null && !isNaN(v)) {
+      let nv = Math.max(0, parseInt(v)), diff = nv - (u.bal || 0);
+      await db('users/' + k + '/bal', 'PUT', nv);
+      let stat = await db('settings/admin_stat') || { dep: 0, wit: 0, resetTs: 0 };
+      if (diff > 0) stat.dep = (stat.dep || 0) + diff;
+      else if (diff < 0) stat.wit = (stat.wit || 0) + Math.abs(diff);
+      await db('settings/admin_stat', 'PUT', stat);
+      loadAdmin();
+    }
+  }
+
+  async function setP(k) { let u = await db('users/' + k), p = prompt('รหัสใหม่:', u.pass); if (p && p.trim()) { await db('users/' + k + '/pass', 'PUT', p.trim()); loadAdmin(); } }
+  async function tog(k) { let u = await db('users/' + k); u.on = u.on === false ? true : false; await db('users/' + k, 'PUT', u); loadAdmin(); }
+  async function del(k) { if (confirm('ลบ ' + k + '?')) { await db('users/' + k, 'DELETE'); loadAdmin(); } }
 </script>
 </body>
 </html>

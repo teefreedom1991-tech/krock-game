@@ -538,12 +538,13 @@
   }
 
   function renderLn() {
-    let totP = 0, totM = 0, unpaidAmt = 0, unpaidCnt = 0;
+       let totP = 0, totM = 0, totPaid = 0, unpaidAmt = 0, unpaidCnt = 0;
     const curYM = getCurYM();
     const tb = document.getElementById('lnBody');
     tb.innerHTML = '';
 
     lnList.forEach(x => {
+      totPaid += (x.paidTotal || 0);
       const mInt = Math.round(x.p * (x.r / 100));
       const isPaidThisMonth = (x.lastPaidYM === curYM);
 
@@ -623,7 +624,7 @@
 
     document.getElementById('lPrin').innerText = totP.toLocaleString() + ' ฿';
     document.getElementById('lMonthExp').innerText = totM.toLocaleString() + ' ฿';
-    document.getElementById('lReal').innerText = lnReal.toLocaleString() + ' ฿';
+    document.getElementById('lReal').innerText = totPaid.toLocaleString() + ' ฿';
     document.getElementById('lUnpaid').innerText = unpaidAmt.toLocaleString() + ' ฿ (' + unpaidCnt + ' คน)';
   }
 

@@ -110,7 +110,7 @@ table tbody tr {
   border-bottom: 1px solid #e2e8f0 !important;
   color: #1e293b !important;
 }
-table small { color: #64748b !important; }
+table small { color: #000000 !important; }
 #taxResultBox {
   background: #f8fafc !important;
   color: #1e293b !important;
@@ -125,26 +125,26 @@ table small { color: #64748b !important; }
   <div style="text-align:center; margin-bottom:18px;">
     <div style="font-size:2.5rem;">🏛️</div>
     <h1 style="color:#d4af37; margin:5px 0; font-size:1.5rem;">KAIFAK PRO</h1>
-    <p style="color:#adb5bd; font-size:0.85rem; margin:0;">ระบบบริหารพอร์ตขายฝาก ปล่อยสินเชื่อ & คำนวณภาษีกรมที่ดิน</p>
+    <p style="color:#000000; font-size:0.85rem; margin:0;">ระบบบริหารพอร์ตขายฝาก ปล่อยสินเชื่อ & คำนวณภาษีกรมที่ดิน</p>
   </div>
 
   <div style="display:flex; gap:6px; margin-bottom:16px; background:#0b132b; padding:4px; border-radius:10px;">
     <button id="btnModeLogin" onclick="setAuthMode('login')" style="flex:1; padding:8px; border:none; border-radius:8px; background:#d4af37; color:#000; font-weight:bold; cursor:pointer;">เข้าสู่ระบบ</button>
-   <button id="btnModeReg" onclick="setAuthMode('reg')" style="flex:1; padding:8px; border:none; border-radius:8px; background:transparent; color:#adb5bd; font-weight:bold; cursor:pointer;">สมัครทดลองฟรี 30 วัน</button>
+   <button id="btnModeReg" onclick="setAuthMode('reg')" style="flex:1; padding:8px; border:none; border-radius:8px; background:transparent; color:#000000; font-weight:bold; cursor:pointer;">สมัครทดลองฟรี 30 วัน</button>
   </div>
 
   <div id="regBadge" style="display:none; background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#6ee7b7; padding:8px; border-radius:8px; font-size:0.8rem; text-align:center; margin-bottom:12px;">
     🎁 สมัครใหม่วันนี้ รับสิทธิ์ทดลองใช้งานฟรีทุกฟีเจอร์ 30 วัน!
   </div>
 
-  <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ชื่อผู้ใช้งาน (ภาษาอังกฤษหรือตัวเลข)</label>
+  <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ชื่อผู้ใช้งาน (ภาษาอังกฤษหรือตัวเลข)</label>
   <input type="text" id="authUser" placeholder="เช่น somchai99" style="width:100%; padding:11px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box; margin-bottom:12px;">
 
-  <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">รหัสผ่าน</label>
+  <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">รหัสผ่าน</label>
   <input type="password" id="authPass" placeholder="ตั้งรหัสผ่านของคุณ" style="width:100%; padding:11px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box; margin-bottom:12px;">
 
   <div id="regPhoneBox" style="display:none;">
-    <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">เบอร์โทร / ไอดี LINE (สำหรับติดต่อต่ออายุ)</label>
+    <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">เบอร์โทร / ไอดี LINE (สำหรับติดต่อต่ออายุ)</label>
     <input type="text" id="authPhone" placeholder="เช่น 081-234-5678" style="width:100%; padding:11px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box; margin-bottom:14px;">
   </div>
 
@@ -156,7 +156,7 @@ table small { color: #64748b !important; }
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#1c2541; padding:16px; border-radius:12px; border-left:4px solid #ef4444; margin-bottom:16px;">
     <div>
       <h2 style="color:#ef4444; margin:0; font-size:1.3rem;">👑 ระบบแอดมินจัดการสมาชิก (Kaifak Pro Admin)</h2>
-      <p style="color:#adb5bd; margin:4px 0 0 0; font-size:0.85rem;">อนุมัติวันใช้งาน ต่ออายุสมาชิก และตรวจสอบจำนวนลูกค้าในระบบ</p>
+      <p style="color:#000000; margin:4px 0 0 0; font-size:0.85rem;">อนุมัติวันใช้งาน ต่ออายุสมาชิก และตรวจสอบจำนวนลูกค้าในระบบ</p>
     </div>
     <div style="display:flex; gap:8px;">
       <button onclick="loadAdminUsers()" style="background:#3b82f6; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">🔄 รีเฟรชรายชื่อ</button>
@@ -201,19 +201,19 @@ table small { color: #64748b !important; }
   <div id="renewModal" style="display:none; background:#1c2541; border:2px solid #10b981; padding:18px; border-radius:12px; margin-bottom:16px;">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <h3 style="color:#10b981; margin:0;">💎 ต่ออายุแพ็กเกจ Kaifak Pro</h3>
-      <button onclick="document.getElementById('renewModal').style.display='none'" style="background:transparent; color:#adb5bd; border:none; font-size:1.2rem; cursor:pointer;">✖</button>
+      <button onclick="document.getElementById('renewModal').style.display='none'" style="background:transparent; color:#000000; border:none; font-size:1.2rem; cursor:pointer;">✖</button>
     </div>
     <p style="font-size:0.88rem; color:#0f172a; margin:8px 0;">เลือกแพ็กเกจที่ต้องการ แล้วโอนชำระเข้าบัญชีด้านล่าง จากนั้นแจ้งสลิปพร้อมชื่อ User ทาง LINE เพื่อรับวันใช้งานทันที:</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin:12px 0;">
       <div style="background:#0b132b; padding:12px; border-radius:8px; border:1px solid #3a506b;">
         <b style="color:#d4af37;">แพ็กเกจรายเดือน (30 วัน)</b>
         <div style="font-size:1.3rem; font-weight:bold; color:#fff; margin:4px 0;">399 บาท</div>
-        <small style="color:#adb5bd;">ใช้งานได้ครบทุกฟังก์ชันไม่จำกัดสัญญา</small>
+        <small style="color:#000000;">ใช้งานได้ครบทุกฟังก์ชันไม่จำกัดสัญญา</small>
       </div>
       <div style="background:#0b132b; padding:12px; border-radius:8px; border:1px solid #10b981;">
         <b style="color:#10b981;">แพ็กเกจรายปี (365 วัน) - คุ้มสุด!</b>
         <div style="font-size:1.3rem; font-weight:bold; color:#fff; margin:4px 0;">2,990 บาท</div>
-        <small style="color:#adb5bd;">เฉลี่ยเพียงเดือนละ 249 บาท (ประหยัด 1,798 บ.)</small>
+        <small style="color:#000000;">เฉลี่ยเพียงเดือนละ 249 บาท (ประหยัด 1,798 บ.)</small>
       </div>
     </div>
     <div style="background:#0b132b; padding:12px; border-radius:8px; font-size:0.88rem; color:#f8f9fa; border:1px dashed #d4af37;">
@@ -233,19 +233,19 @@ table small { color: #64748b !important; }
   <div id="secKf">
     <div style="display:flex; flex-direction:row; justify-content:space-between; gap:10px; margin:15px 0;">
       <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #d4af37;">
-        <div style="font-size:0.78rem; color:#adb5bd;">เงินต้นขายฝากหมุนเวียน</div>
+        <div style="font-size:0.78rem; color:#000000;">เงินต้นขายฝากหมุนเวียน</div>
         <div id="tPrin" style="font-size:1.2rem; font-weight:bold; margin-top:6px;">0 ฿</div>
       </div>
       <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #d4af37;">
-        <div style="font-size:0.78rem; color:#adb5bd;">ดอกเบี้ยคงเหลือรอรับ</div>
+        <div style="font-size:0.78rem; color:#000000;">ดอกเบี้ยคงเหลือรอรับ</div>
         <div id="tExp" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#d4af37;">0 ฿</div>
       </div>
       <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #10b981;">
-        <div style="font-size:0.78rem; color:#adb5bd;">กำไร/ดอกเบี้ยรับจริงแล้ว</div>
+        <div style="font-size:0.78rem; color:#000000;">กำไร/ดอกเบี้ยรับจริงแล้ว</div>
         <div id="tReal" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#10b981;">0 ฿</div>
       </div>
       <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #f59e0b;">
-        <div style="font-size:0.78rem; color:#adb5bd;">ยังไม่แจ้งเตือน (&lt; 90 วัน)</div>
+        <div style="font-size:0.78rem; color:#000000;">ยังไม่แจ้งเตือน (&lt; 90 วัน)</div>
         <div id="tAlert" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#f59e0b;">0 รายการ</div>
       </div>
     </div>
@@ -254,30 +254,30 @@ table small { color: #64748b !important; }
       <h2 style="margin-top:0; font-size:1.1rem; color:#d4af37; border-bottom:1px solid #3a506b; padding-bottom:10px;">➕ บันทึกรับขายฝากใหม่ / คำนวณล่วงหน้า</h2>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
           <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ประเภทสัญญา</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ประเภทสัญญา</label>
           <select id="cType" onchange="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
             <option value="ขายฝาก" selected>🏛️ ขายฝาก (โอนกรรมสิทธิ์)</option>
             <option value="จำนอง">📜 จำนอง (จดจำนองโฉนด)</option>
           </select>
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ชื่อผู้ขายฝาก / เลขโฉนด</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ชื่อผู้ขายฝาก / เลขโฉนด</label>
           <input type="text" id="cName" placeholder="เช่น คุณสมชาย (โฉนด 1234)" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">เงินต้นรับขายฝาก (บาท)</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">เงินต้นรับขายฝาก (บาท)</label>
           <input type="number" id="cPrin" value="1000000" oninput="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ดอกเบี้ยต่อปี (สูงสุด 15%)</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ดอกเบี้ยต่อปี (สูงสุด 15%)</label>
           <input type="number" id="cRate" value="15" max="15" step="0.5" oninput="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">วันที่จดทะเบียนรับฝาก</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">วันที่จดทะเบียนรับฝาก</label>
           <input type="date" id="cStart" onchange="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ระยะเวลา (เดือน)</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ระยะเวลา (เดือน)</label>
           <select id="cMonth" onchange="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
             <option value="6">6 เดือน</option>
             <option value="12" selected>12 เดือน (1 ปี)</option>
@@ -286,7 +286,7 @@ table small { color: #64748b !important; }
           </select>
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">หักดอกเบี้ยล่วงหน้า (บาท)</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">หักดอกเบี้ยล่วงหน้า (บาท)</label>
           <input type="number" id="cUp" value="0" oninput="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
       </div>
@@ -320,19 +320,19 @@ table small { color: #64748b !important; }
   <div id="secLn" style="display:none;">
     <div style="display:flex; flex-direction:row; justify-content:space-between; gap:10px; margin:15px 0;">
       <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #3b82f6;">
-        <div style="font-size:0.78rem; color:#adb5bd;">เงินต้นปล่อยกู้ทั้งหมด</div>
+        <div style="font-size:0.78rem; color:#000000;">เงินต้นปล่อยกู้ทั้งหมด</div>
         <div id="lPrin" style="font-size:1.2rem; font-weight:bold; margin-top:6px;">0 ฿</div>
       </div>
       <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #d4af37;">
-        <div style="font-size:0.78rem; color:#adb5bd;">ดอกเบี้ยคาดรับ / เดือน</div>
+        <div style="font-size:0.78rem; color:#000000;">ดอกเบี้ยคาดรับ / เดือน</div>
         <div id="lMonthExp" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#d4af37;">0 ฿</div>
       </div>
       <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #10b981;">
-        <div style="font-size:0.78rem; color:#adb5bd;">เก็บดอกเบี้ยแล้ว (สะสม)</div>
+        <div style="font-size:0.78rem; color:#000000;">เก็บดอกเบี้ยแล้ว (สะสม)</div>
         <div id="lReal" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#10b981;">0 ฿</div>
       </div>
       <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #ef4444;">
-        <div style="font-size:0.78rem; color:#adb5bd;">ค้างเก็บดอกเดือนนี้</div>
+        <div style="font-size:0.78rem; color:#000000;">ค้างเก็บดอกเดือนนี้</div>
         <div id="lUnpaid" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#ef4444;">0 ฿ (0 คน)</div>
       </div>
     </div>
@@ -341,27 +341,27 @@ table small { color: #64748b !important; }
       <h2 style="margin-top:0; font-size:1.1rem; color:#38bdf8; border-bottom:1px solid #3a506b; padding-bottom:10px;">➕ บันทึกปล่อยเงินกู้ใหม่ (จ่ายดอกเบี้ยไปเรื่อยๆ)</h2>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ชื่อผู้กู้ / เบอร์โทร</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ชื่อผู้กู้ / เบอร์โทร</label>
           <input type="text" id="lnName" placeholder="เช่น คุณนิด (081-xxx)" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ยอดเงินต้นที่ปล่อยกู้ (บาท)</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ยอดเงินต้นที่ปล่อยกู้ (บาท)</label>
           <input type="number" id="lnPrin" value="50000" oninput="prevLn()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ดอกเบี้ยร้อยละ (% ต่อเดือน)</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ดอกเบี้ยร้อยละ (% ต่อเดือน)</label>
           <input type="number" id="lnRate" value="5" step="0.5" oninput="prevLn()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">หักดอกเบี้ยล่วงหน้า/ค่าเอกสาร (บาท)</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">หักดอกเบี้ยล่วงหน้า/ค่าเอกสาร (บาท)</label>
           <input type="number" id="lnUp" value="0" oninput="prevLn()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">วันที่ปล่อยกู้</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">วันที่ปล่อยกู้</label>
           <input type="date" id="lnStart" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">นัดจ่ายดอกทุกวันที่ (ของเดือน)</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">นัดจ่ายดอกทุกวันที่ (ของเดือน)</label>
           <input type="number" id="lnDueDay" min="1" max="31" value="1" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
       </div>
@@ -398,22 +398,22 @@ table small { color: #64748b !important; }
       <h2 style="margin-top:0; font-size:1.1rem; color:#10b981; border-bottom:1px solid #3a506b; padding-bottom:10px;">🧮 เครื่องคำนวณค่าธรรมเนียม &amp; ภาษี ณ กรมที่ดิน (ขายฝาก / จำนอง)</h2>
       <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:15px;">
         <div style="flex:1 1 220px;">
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ประเภทนิติกรรม</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ประเภทนิติกรรม</label>
           <select id="txType" onchange="calcTax()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
             <option value="kaifak" selected>🏛️ จดทะเบียนขายฝาก</option>
             <option value="jamnong">📜 จดทะเบียนจำนอง</option>
           </select>
         </div>
         <div style="flex:1 1 220px;">
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ราคาประเมิน (บาท)</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ราคาประเมิน (บาท)</label>
           <input type="number" id="txAppr" value="1500000" oninput="calcTax()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div style="flex:1 1 220px;">
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">วงเงินขายฝาก / จำนอง (บาท)</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">วงเงินขายฝาก / จำนอง (บาท)</label>
           <input type="number" id="txSale" value="1000000" oninput="calcTax()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div id="txHoldBox" style="flex:1 1 220px;">
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ระยะเวลาถือครองเดิม</label>
+          <label style="display:block; font-size:0.8rem; color:#000000; margin-bottom:4px;">ระยะเวลาถือครองเดิม</label>
           <select id="txHold" onchange="calcTax()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
             <option value="under5" selected>ไม่เกิน 5 ปี (ภาษีธุรกิจ 3.3%)</option>
             <option value="over5">เกิน 5 ปี / ทะเบียนบ้าน &gt; 1 ปี (0.5%)</option>
@@ -456,9 +456,9 @@ table small { color: #64748b !important; }
     authMode = m;
     const isReg = (m === 'reg');
     document.getElementById('btnModeLogin').style.background = !isReg ? '#d4af37' : 'transparent';
-    document.getElementById('btnModeLogin').style.color = !isReg ? '#000' : '#adb5bd';
+    document.getElementById('btnModeLogin').style.color = !isReg ? '#000' : '#000000';
     document.getElementById('btnModeReg').style.background = isReg ? '#10b981' : 'transparent';
-    document.getElementById('btnModeReg').style.color = isReg ? '#fff' : '#adb5bd';
+    document.getElementById('btnModeReg').style.color = isReg ? '#fff' : '#000000';
     document.getElementById('regBadge').style.display = isReg ? 'block' : 'none';
     document.getElementById('regPhoneBox').style.display = isReg ? 'block' : 'none';
     document.getElementById('authSubmitBtn').textContent = isReg ? '🚀 สมัครสมาชิก & เริ่มทดลองฟรี 30 วัน' : '🔓 เข้าสู่ระบบ';
@@ -581,7 +581,7 @@ table small { color: #64748b !important; }
       const users = await res.json() || {};
       const keys = Object.keys(users);
       if (keys.length === 0) {
-        tb.innerHTML = '<tr><td colspan="6" style="padding:12px;text-align:center;color:#adb5bd;">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>';
+        tb.innerHTML = '<tr><td colspan="6" style="padding:12px;text-align:center;color:#000000;">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>';
         return;
       }
       tb.innerHTML = '';
@@ -601,7 +601,7 @@ table small { color: #64748b !important; }
 
         const tr = document.createElement('tr');
         tr.style.borderBottom = '1px solid #3a506b';
-        tr.innerHTML = '<td style="padding:10px;"><b>' + u + '</b><br><small style="color:#adb5bd;">รหัส: ' + info.pass + '</small></td>' +
+        tr.innerHTML = '<td style="padding:10px;"><b>' + u + '</b><br><small style="color:#000000;">รหัส: ' + info.pass + '</small></td>' +
           '<td style="padding:10px;">' + (info.phone || '-') + '</td>' +
           '<td style="padding:10px;">' + expStr + '</td>' +
           '<td style="padding:10px;">' + stBadge + '</td>' +
@@ -836,7 +836,7 @@ table small { color: #64748b !important; }
         ? '<span style="background:#7e22ce;color:#fff;padding:2px 6px;border-radius:4px;font-size:0.72rem;margin-right:4px;">📜 จำนอง</span>'
         : '<span style="background:#b45309;color:#fff;padding:2px 6px;border-radius:4px;font-size:0.72rem;margin-right:4px;">🏛️ ขายฝาก</span>';
       const td1 = document.createElement('td'); td1.style.padding = '10px';
-      td1.innerHTML = typeTag + '<b>' + c.name + '</b><br><small style="color:#adb5bd">สัญญา ' + c.m + ' เดือน</small>';
+      td1.innerHTML = typeTag + '<b>' + c.name + '</b><br><small style="color:#000000">สัญญา ' + c.m + ' เดือน</small>';
 
       const td2 = document.createElement('td'); td2.style.padding = '10px';
       td2.textContent = c.p.toLocaleString() + ' ฿';
@@ -886,7 +886,7 @@ table small { color: #64748b !important; }
       }
 
       const td6 = document.createElement('td'); td6.style.padding = '10px';
-      td6.innerHTML = '<b>' + (c.p + remInt).toLocaleString() + ' ฿</b><br><small style="color:#adb5bd">(ต้น + ดอกค้าง ' + remInt.toLocaleString() + ')</small>';
+      td6.innerHTML = '<b>' + (c.p + remInt).toLocaleString() + ' ฿</b><br><small style="color:#000000">(ต้น + ดอกค้าง ' + remInt.toLocaleString() + ')</small>';
 
       const td7 = document.createElement('td'); td7.style.padding = '10px';
     if (c.st === 'active') {
@@ -1066,7 +1066,7 @@ table small { color: #64748b !important; }
       document.getElementById('taxResultBox').innerHTML =
         '<div>• <b>ค่าธรรมเนียมจดทะเบียนจำนอง (1% ของวงเงินจำนอง):</b> <span style="color:#38bdf8;">' + mortFee.toLocaleString() + ' บาท</span></div>' +
         '<div>• <b>ค่าอากรแสตมป์ (0.05% สูงสุดไม่เกิน 10,000 บาท):</b> <span style="color:#f59e0b;">' + stampDuty.toLocaleString() + ' บาท</span></div>' +
-        '<div style="color:#adb5bd;font-size:0.85rem;">* การจดจำนองไม่เสียภาษีธุรกิจเฉพาะ 3.3% และไม่เสียภาษีเงินได้หัก ณ ที่จ่าย</div>' +
+        '<div style="color:#000000;font-size:0.85rem;">* การจดจำนองไม่เสียภาษีธุรกิจเฉพาะ 3.3% และไม่เสียภาษีเงินได้หัก ณ ที่จ่าย</div>' +
         '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #3a506b;font-size:1.1rem;color:#10b981;"><b>💰 รวมค่าใช้จ่ายจดจำนอง ณ กรมที่ดิน: ' + totalMort.toLocaleString() + ' บาท</b></div>';
       return;
     }
@@ -1082,7 +1082,7 @@ table small { color: #64748b !important; }
     document.getElementById('taxResultBox').innerHTML =
       '<div>• <b>ค่าธรรมเนียมจดทะเบียนขายฝาก (2% ของราคาประเมิน):</b> <span style="color:#38bdf8;">' + transferFee.toLocaleString() + ' บาท</span></div>' +
       '<div>• <b>' + sbtLabel + ' (คิดจากฐานที่สูงกว่า):</b> <span style="color:#f59e0b;">' + sbtOrStamp.toLocaleString() + ' บาท</span></div>' +
-      '<div>• <b>ประมาณการภาษีเงินได้หัก ณ ที่จ่าย (ขึ้นอยู่กับปีถือครองจริง):</b> <span style="color:#adb5bd;">~' + estIncomeTax.toLocaleString() + ' บาท</span></div>' +
+      '<div>• <b>ประมาณการภาษีเงินได้หัก ณ ที่จ่าย (ขึ้นอยู่กับปีถือครองจริง):</b> <span style="color:#000000;">~' + estIncomeTax.toLocaleString() + ' บาท</span></div>' +
       '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #3a506b;font-size:1.1rem;color:#10b981;"><b>💰 รวมค่าใช้จ่ายขายฝาก ณ กรมที่ดินโดยประมาณ: ' + totalEst.toLocaleString() + ' บาท</b></div>';
   }
   // โหลดสถานะล็อกอินอัตโนมัติ

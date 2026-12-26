@@ -876,7 +876,7 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
     }
   }
 
-  async function setB(k) {
+ async function setB(k) {
     let u = await db('users/' + k), v = prompt('ยอดใหม่ (₩):', u.bal || 0);
     if (v !== null && !isNaN(v)) {
       let nv = Math.max(0, parseInt(v)), diff = nv - (u.bal || 0);
@@ -884,8 +884,7 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
       let stat = await db('settings/admin_stat') || { dep: 0, wit: 0, users: {} };
       if (!stat.users) stat.users = {};
       if (!stat.users[k]) stat.users[k] = { dep: 0, wit: 0, baseBal: 0 };
-      if (diff > 0) { stat.dep = (stat.dep || 0) + diff; stat.users[k].dep = (stat.users[k].dep || 0) + diff; }
-      else if (diff < 0) { stat.wit = (stat.wit || 0) + Math.abs(diff); stat.users[k].wit = (stat.users[k].wit || 0) + Math.abs(diff); }
+      stat.users[k].baseBal = (stat.users[k].baseBal || 0) + diff;
       await db('settings/admin_stat', 'PUT', stat);
       loadAdmin();
     }

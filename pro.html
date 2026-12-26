@@ -6,71 +6,115 @@
 <title>Kaifak Pro - ระบบบริหารพอร์ตนายทุนขายฝาก & สินเชื่อ</title>
 <style>
 @media print {
-  @page { size: A4 portrait; margin: 8mm 12mm; }
+  @page { size: A4 portrait; margin: 18mm 16mm; }
   html, body { height: auto !important; background: #fff !important; margin: 0 !important; padding: 0 !important; }
   #authScreen, #adminPanel, #subBanner, #renewModal, #secKf, #secLn, #secTax, .no-print, #noticeModal button { display: none !important; }
   #clientApp { display: block !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
   #noticeModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; width: 100% !important; height: auto !important; }
-  #noticeModal > div { margin: 0 auto !important; padding: 0 !important; max-width: 100% !important; box-shadow: none !important; border: none !important; break-inside: avoid; }
+  #noticeModal > div { margin: 0 auto !important; padding: 0 !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
   #noticeModal > div > div:first-child { display: none !important; }
-  #noticeContent { font-size: 12px !important; line-height: 1.38 !important; }
-  #noticeContent p { margin: 4px 0 !important; }
-  #noticeContent > div { margin-top: 6px !important; margin-bottom: 6px !important; padding: 6px 8px !important; }
-  #noticeContent input { background: transparent !important; border-bottom: 1px dotted #000 !important; font-size: 12px !important; padding: 0 3px !important; }
+  #noticeContent { font-size: 13px !important; line-height: 1.45 !important; }
+  #noticeContent p { margin: 5px 0 !important; }
+  #noticeContent input { background: transparent !important; border-bottom: 1px dotted #000 !important; font-size: 13px !important; padding: 0 3px !important; }
 }
- body {
-  background: linear-gradient(135deg, #060b19 0%, #0f1c3f 50%, #091128 100%) !important;
+
+/* ธีมสว่างพรีเมียม (Clean Light FinTech) */
+body {
+  background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 100%) !important;
+  color: #1e293b !important;
   min-height: 100vh;
 }
 #subBanner {
-  background: linear-gradient(90deg, #162244 0%, #1e2f5c 100%) !important;
-  border: 1px solid rgba(212, 175, 55, 0.6) !important;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.4) !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-left: 5px solid #d97706 !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06) !important;
 }
-/* แต่งการ์ดสรุปยอด 4 ช่อง แยกสีพรีเมียมมีมิติ (ใช้ได้ทั้งแท็บขายฝากและแท็บเงินกู้) */
+#dispUser { color: #b45309 !important; }
+
+/* ปุ่มแท็บเมนู */
+#tabBtnKf, #tabBtnLn, #tabBtnTax {
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* การ์ดสรุปยอด 4 ช่อง สดใสมีมิติ */
+#secKf > div:first-child > div,
+#secLn > div:first-child > div {
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12) !important;
+}
+#secKf > div:first-child > div div:first-child,
+#secLn > div:first-child > div div:first-child {
+  color: rgba(255,255,255,0.9) !important;
+}
 #secKf > div:first-child > div:nth-child(1),
 #secLn > div:first-child > div:nth-child(1) {
-  background: linear-gradient(135deg, #172554 0%, #1e40af 100%) !important;
-  border: 1px solid #3b82f6 !important;
-  border-left: 5px solid #60a5fa !important;
-  box-shadow: 0 6px 15px rgba(30, 64, 175, 0.35) !important;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
 }
 #secKf > div:first-child > div:nth-child(2),
 #secLn > div:first-child > div:nth-child(2) {
-  background: linear-gradient(135deg, #451a03 0%, #78350f 100%) !important;
-  border: 1px solid #d97706 !important;
-  border-left: 5px solid #fbbf24 !important;
-  box-shadow: 0 6px 15px rgba(217, 119, 6, 0.3) !important;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+}
+#secKf > div:first-child > div:nth-child(2) div:last-child,
+#secLn > div:first-child > div:nth-child(2) div:last-child {
+  color: #ffffff !important;
 }
 #secKf > div:first-child > div:nth-child(3),
 #secLn > div:first-child > div:nth-child(3) {
-  background: linear-gradient(135deg, #064e3b 0%, #047857 100%) !important;
-  border: 1px solid #10b981 !important;
-  border-left: 5px solid #34d399 !important;
-  box-shadow: 0 6px 15px rgba(16, 185, 129, 0.35) !important;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+}
+#secKf > div:first-child > div:nth-child(3) div:last-child,
+#secLn > div:first-child > div:nth-child(3) div:last-child {
+  color: #ffffff !important;
 }
 #secKf > div:first-child > div:nth-child(4),
 #secLn > div:first-child > div:nth-child(4) {
-  background: linear-gradient(135deg, #4c0519 0%, #881337 100%) !important;
-  border: 1px solid #f43f5e !important;
-  border-left: 5px solid #fb7185 !important;
-  box-shadow: 0 6px 15px rgba(244, 63, 94, 0.3) !important;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
 }
-/* แต่งกล่องฟอร์มและกล่องตารางให้ดูหรูมีเงา */
+#secKf > div:first-child > div:nth-child(4) div:last-child,
+#secLn > div:first-child > div:nth-child(4) div:last-child {
+  color: #ffffff !important;
+}
+
+/* กล่องฟอร์มและกล่องตารางสีขาวสะอาด */
 #secKf > div:nth-child(2), #secKf > div:nth-child(3),
 #secLn > div:nth-child(2), #secLn > div:nth-child(3),
-#secTax > div {
-  background: rgba(24, 34, 64, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+#secTax > div, #renewModal {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
 }
+#secKf h2, #secLn h2, #secTax h2 {
+  color: #0f172a !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+label { color: #475569 !important; font-weight: bold; }
 input, select {
-  transition: all 0.2s ease;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
 }
 input:focus, select:focus {
-  border-color: #fbbf24 !important;
+  background: #ffffff !important;
+  border-color: #2563eb !important;
   outline: none;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+table thead tr {
+  background: #f1f5f9 !important;
+  color: #1e293b !important;
+}
+table tbody tr {
+  border-bottom: 1px solid #e2e8f0 !important;
+  color: #1e293b !important;
+}
+table small { color: #64748b !important; }
+#taxResultBox {
+  background: #f8fafc !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
 }
 </style>
 </head>

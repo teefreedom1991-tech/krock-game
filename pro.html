@@ -1166,7 +1166,13 @@ table small { color: #000000 !important; }
     tr.style.background = "#cbd5e1"; tr.style.color = "#000000";
   });
 
-
+  setTimeout(function() {
+    document.querySelectorAll('#authScreen, #authScreen p, #authScreen label, #authScreen small, #authScreen div, #authScreen span, #btnModeReg').forEach(function(el) {
+      el.style.setProperty('color', '#ffffff', 'important');
+    });
+    var h1 = document.querySelector('#authScreen h1');
+    if (h1) h1.style.setProperty('color', '#fbbf24', 'important');
+  }, 100);
 </script>
 </body>
 </html>

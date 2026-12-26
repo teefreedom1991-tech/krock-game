@@ -1,0 +1,15 @@
+{
+  "name": "KOREA LOTTO",
+  "short_name": "KOREA LOTTO",
+  "start_url": "/game2.html",
+  "display": "standalone",
+  "background_color": "#0b132b",
+  "theme_color": "#0b132b",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

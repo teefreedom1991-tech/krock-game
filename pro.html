@@ -1153,21 +1153,25 @@ table small { color: #64748b !important; }
                  document.querySelectorAll('#prevKf, #prevLn').forEach(el => {
     el.style.color = "#0f172a"; el.style.fontWeight = "bold";
   });
-  document.querySelectorAll('table thead tr').forEach(tr => {
-    tr.style.background = "#0f172a"; tr.style.color = "#0f172a";
+   document.querySelectorAll('table thead tr').forEach(tr => {
+    tr.style.background = "#cbd5e1"; tr.style.color = "#000000";
   });
-    document.querySelectorAll('#prevKf, #prevKf *, #prevLn, #prevLn *, table thead th').forEach(el => {
-    el.style.color = "#0f172a";
-  });    
-    function forceAllDarkText() {
-    document.querySelectorAll('#prevKf, #prevKf *, #prevLn, #prevLn *, table tbody td, table tbody td small, table tbody label').forEach(el => {
-      if (el.tagName === 'BUTTON' || el.tagName === 'SELECT' || el.tagName === 'INPUT') return;
-      if (el.style && el.style.background) return;
-      el.style.color = "#0f172a";
-    });
-  }
-  forceAllDarkText();
-  setInterval(forceAllDarkText, 500);
+
+  // บังคับตัวหนังสือในตารางและแถบคำนวณเป็นสีดำสนิททั้งหมด (หัวตารางสีเทาอ่อนอ่านง่าย)
+  const cleanBlackStyle = document.createElement('style');
+  cleanBlackStyle.innerHTML = `
+    #prevKf, #prevKf *, #prevLn, #prevLn *,
+    table thead th, table tbody td, table tbody td small, table tbody td label, table tbody td span, table tbody td b {
+      color: #000000 !important;
+      opacity: 1 !important;
+    }
+    table tbody td div[style*="background"],
+    table tbody td span[style*="background"],
+    table tbody td button {
+      color: #ffffff !important;
+    }
+  `;
+  document.head.appendChild(cleanBlackStyle);
 </script>
 </body>
 </html>

@@ -5,391 +5,167 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ระบบบริหารพอร์ตนายทุนขายฝาก</title>
 <style>
-  :root {
-    --bg: #0b132b;
-    --card: #1c2541;
-    --accent: #d4af37;
-    --accent-hover: #f3ce5a;
-    --text: #f8f9fa;
-    --muted: #adb5bd;
-    --danger: #ef4444;
-    --warning: #f59e0b;
-    --success: #10b981;
-  }
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-  body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+  body { background: #0b132b; color: #f8f9fa; font-family: sans-serif; margin: 0; padding: 16px; }
   .container { max-width: 1100px; margin: auto; }
-  h1 { color: var(--accent); margin-bottom: 5px; font-size: 1.5rem; }
-  p.subtitle { color: var(--muted); margin-top: 0; font-size: 0.9rem; }
-
-  .stats-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 12px; margin: 18px 0;
-  }
-  .stat-card {
-    background: var(--card); padding: 16px; border-radius: 12px;
-    border-left: 4px solid var(--accent);
-  }
-  .stat-card h3 { margin: 0; font-size: 0.85rem; color: var(--muted); }
-  .stat-card .val { font-size: 1.4rem; font-weight: bold; margin-top: 8px; color: #fff; }
-  .stat-card .val.gold { color: var(--accent); }
-
-  .panel {
-    background: var(--card); padding: 18px; border-radius: 12px; margin-bottom: 18px;
-  }
-  .panel h2 { margin-top: 0; font-size: 1.1rem; color: var(--accent); border-bottom: 1px solid #3a506b; padding-bottom: 10px; }
-  .form-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
-  }
-  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-  input, select {
-    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3a506b;
-    background: #0b132b; color: #fff; font-size: 0.95rem;
-  }
-  button {
-    background: var(--accent); color: #000; font-weight: bold; border: none;
-    padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem;
-    transition: 0.2s;
-  }
-  button:hover { background: var(--accent-hover); }
-  .btn-sm { padding: 6px 10px; font-size: 0.78rem; margin: 2px; border-radius: 6px; }
-  .btn-renew { background: #3b82f6; color: #fff; }
-  .btn-redeem { background: var(--success); color: #fff; }
-  .btn-del { background: var(--danger); color: #fff; }
-
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; min-width: 750px; }
-  th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #3a506b; vertical-align: middle; }
-  th { color: var(--accent); background: rgba(0,0,0,0.25); }
-  .badge {
-    padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; display: inline-block;
-  }
-  .bg-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-  .bg-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-  .bg-danger { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-  .bg-done { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+  h1 { color: #d4af37; margin-bottom: 5px; font-size: 1.5rem; }
+  .sub { color: #adb5bd; margin-top: 0; font-size: 0.9rem; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 18px 0; }
+  .card { background: #1c2541; padding: 16px; border-radius: 12px; border-left: 4px solid #d4af37; }
+  .card h3 { margin: 0; font-size: 0.85rem; color: #adb5bd; }
+  .card .val { font-size: 1.4rem; font-weight: bold; margin-top: 8px; }
+  .panel { background: #1c2541; padding: 18px; border-radius: 12px; margin-bottom: 18px; }
+  .panel h2 { margin-top: 0; font-size: 1.1rem; color: #d4af37; border-bottom: 1px solid #3a506b; padding-bottom: 10px; }
+  .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  label { display: block; font-size: 0.8rem; color: #adb5bd; margin-bottom: 4px; }
+  input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3a506b; background: #0b132b; color: #fff; box-sizing: border-box; }
+  button { background: #d4af37; color: #000; font-weight: bold; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+  .btn-sm { padding: 5px 9px; font-size: 0.78rem; margin: 2px; border-radius: 6px; color: #fff; }
+  .wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; min-width: 720px; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #3a506b; }
+  th { color: #d4af37; background: rgba(0,0,0,0.25); }
+  .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; }
 </style>
 </head>
 <body>
-
-
 <div class="container">
   <h1>🏛️ ระบบบริหารพอร์ตนายทุนขายฝาก</h1>
-  <p class="subtitle">คำนวณผลตอบแทน แจ้งเตือนส่งจดหมายล่วงหน้า 90 วันตามกฎหมาย และบันทึกการขยายสัญญา</p>
+  <p class="sub">คำนวณผลตอบแทน แจ้งเตือนส่งจดหมายล่วงหน้า 90 วันตามกฎหมาย และบันทึกการขยายสัญญา</p>
 
-  <div class="stats-grid">
-    <div class="stat-card">
-      <h3>เงินต้นลงทุนหมุนเวียน (สัญญาที่เดินอยู่)</h3>
-      <div class="val" id="totalPrincipal">0 ฿</div>
-    </div>
-    <div class="stat-card">
-      <h3>กำไร/ดอกเบี้ยคาดการณ์ทั้งหมด</h3>
-      <div class="val gold" id="totalExpectedProfit">0 ฿</div>
-    </div>
-    <div class="stat-card">
-      <h3>กำไรที่รับจริงแล้ว (ปิดไถ่ถอน/ต่อสัญญา)</h3>
-      <div class="val" style="color: var(--success);" id="totalRealizedProfit">0 ฿</div>
-    </div>
-    <div class="stat-card">
-      <h3>สัญญาที่ต้องรีบแจ้งเตือน (น้อยกว่า 90 วัน)</h3>
-      <div class="val" style="color: var(--warning);" id="alertCount">0 รายการ</div>
-    </div>
+  <div class="grid4">
+    <div class="card"><h3>เงินต้นลงทุนหมุนเวียน</h3><div class="val" id="tPrin">0 ฿</div></div>
+    <div class="card"><h3>กำไร/ดอกเบี้ยคาดการณ์</h3><div class="val" style="color:#d4af37" id="tExp">0 ฿</div></div>
+    <div class="card"><h3>กำไรที่รับจริงแล้ว</h3><div class="val" style="color:#10b981" id="tReal">0 ฿</div></div>
+    <div class="card"><h3>ต้องรีบแจ้งเตือน (&lt; 90 วัน)</h3><div class="val" style="color:#f59e0b" id="tAlert">0 รายการ</div></div>
   </div>
 
   <div class="panel">
     <h2>➕ บันทึกรับขายฝากใหม่ / คำนวณล่วงหน้า</h2>
-    <div class="form-grid">
-      <div>
-        <label>ชื่อผู้ขายฝาก / ทรัพย์ (โฉนด)</label>
-        <input type="text" id="clientName" placeholder="เช่น คุณสมชาย (โฉนด แม่จัน)">
-      </div>
-      <div>
-        <label>เงินต้นรับขายฝาก (บาท)</label>
-        <input type="number" id="principal" value="500000" oninput="previewCalc()">
-      </div>
-      <div>
-        <label>ดอกเบี้ยต่อปี (% สูงสุด 15%)</label>
-        <input type="number" id="rate" value="15" max="15" step="0.5" oninput="previewCalc()">
-      </div>
-      <div>
-        <label>วันที่จดทะเบียนรับฝาก</label>
-        <input type="date" id="startDate" onchange="previewCalc()">
-      </div>
-      <div>
-        <label>ระยะเวลาสัญญา (เดือน)</label>
-        <select id="months" onchange="previewCalc()">
+    <div class="fgrid">
+      <div><label>ชื่อผู้ขายฝาก / โฉนด</label><input type="text" id="cName" placeholder="เช่น คุณสมชาย (แม่จัน)"></div>
+      <div><label>เงินต้นรับขายฝาก (บาท)</label><input type="number" id="cPrin" value="500000" oninput="prev()"></div>
+      <div><label>ดอกเบี้ยต่อปี (สูงสุด 15%)</label><input type="number" id="cRate" value="15" max="15" step="0.5" oninput="prev()"></div>
+      <div><label>วันที่จดทะเบียนรับฝาก</label><input type="date" id="cStart" onchange="prev()"></div>
+      <div><label>ระยะเวลา (เดือน)</label>
+        <select id="cMonth" onchange="prev()">
           <option value="6">6 เดือน</option>
           <option value="12" selected>12 เดือน (1 ปี)</option>
           <option value="24">24 เดือน (2 ปี)</option>
           <option value="36">36 เดือน (3 ปี)</option>
         </select>
       </div>
-      <div>
-        <label>หักดอกเบี้ยล่วงหน้า (บาท)</label>
-        <input type="number" id="upfrontInterest" value="0" oninput="previewCalc()">
-      </div>
+      <div><label>หักดอกเบี้ยล่วงหน้า (บาท)</label><input type="number" id="cUp" value="0" oninput="prev()"></div>
     </div>
-
-    <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-      <div id="previewText" style="font-size: 0.9rem; color: var(--accent);"></div>
-      <button onclick="addContract()">💾 บันทึกสัญญานี้ลงพอร์ต</button>
+    <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div id="pText" style="font-size:0.9rem; color:#d4af37;"></div>
+      <button onclick="addC()">💾 บันทึกสัญญานี้ลงพอร์ต</button>
     </div>
   </div>
 
   <div class="panel">
     <h2>📋 รายการสัญญาขายฝากในพอร์ต</h2>
-    <div class="table-wrap">
+    <div class="wrap">
       <table>
         <thead>
           <tr>
-            <th>ผู้ขายฝาก / ทรัพย์</th>
-            <th>เงินต้น</th>
-            <th>ดอกเบี้ย/ปี</th>
-            <th>วันทำสัญญา ➔ วันครบกำหนด</th>
-            <th>สถานะ / แจ้งเตือน 3 เดือน</th>
-            <th>ยอดไถ่ถอนสุทธิ</th>
-            <th>จัดการสัญญา</th>
+            <th>ผู้ขายฝาก / ทรัพย์</th><th>เงินต้น</th><th>ดอกเบี้ย</th>
+            <th>วันทำสัญญา ➔ ครบกำหนด</th><th>สถานะ / แจ้งเตือน 90 วัน</th><th>ยอดไถ่ถอนสุทธิ</th><th>จัดการ</th>
           </tr>
         </thead>
-        <tbody id="contractTable"></tbody>
+        <tbody id="tBody"></tbody>
       </table>
     </div>
   </div>
 </div>
 
 <script>
-  let contracts = JSON.parse(localStorage.getItem('kaifak_contracts')) || [];
-  let realizedProfit = parseFloat(localStorage.getItem('kaifak_realized')) || 0;
+  let list = JSON.parse(localStorage.getItem('kf_list')) || [];
+  let real = parseFloat(localStorage.getItem('kf_real')) || 0;
+  document.getElementById('cStart').valueAsDate = new Date();
 
-  document.getElementById('startDate').valueAsDate = new Date();
-
-  function addMonths(dateStr, months) {
-    let d = new Date(dateStr);
-    d.setMonth(d.getMonth() + parseInt(months));
+  function addM(dStr, m) {
+    let d = new Date(dStr);
+    d.setMonth(d.getMonth() + parseInt(m));
     return d.toISOString().split('T')[0];
   }
+  function calcP(p, r, m) { return Math.round(p * (r / 100) * (m / 12)); }
 
-  function calcProfit(principal, rate, months) {
-    return Math.round(principal * (rate / 100) * (months / 12));
+  function prev() {
+    const p = +document.getElementById('cPrin').value || 0;
+    const r = +document.getElementById('cRate').value || 0;
+    const m = +document.getElementById('cMonth').value || 12;
+    const s = document.getElementById('cStart').value;
+    const u = +document.getElementById('cUp').value || 0;
+    if (!s) return;
+    const end = addM(s, m), prof = calcP(p, r, m);
+    document.getElementById('pText').innerHTML = 'ครบกำหนด: <b>' + end + '</b> | ดอกเบี้ย: <b>' + prof.toLocaleString() + ' ฿</b> | ยอดไถ่ถอน: <b>' + (p + prof - u).toLocaleString() + ' ฿</b>';
   }
 
-  function previewCalc() {
-    const p = parseFloat(document.getElementById('principal').value) || 0;
-    const r = parseFloat(document.getElementById('rate').value) || 0;
-    const m = parseInt(document.getElementById('months').value) || 12;
-    const start = document.getElementById('startDate').value;
-    const upfront = parseFloat(document.getElementById('upfrontInterest').value) || 0;
-
-    if (!start) return;
-    const end = addMonths(start, m);
-    const profit = calcProfit(p, r, m);
-    const redeemAmount = p + profit - upfront;
-
-    document.getElementById('previewText').innerHTML = 
-      'ครบกำหนด: <b>' + end + '</b> | ดอกเบี้ยรวม: <b>' + profit.toLocaleString() + ' ฿</b> | ยอดไถ่ถอนวันครบสัญญา: <b>' + redeemAmount.toLocaleString() + ' ฿</b>';
+  function addC() {
+    const name = document.getElementById('cName').value.trim();
+    const p = +document.getElementById('cPrin').value || 0;
+    const r = +document.getElementById('cRate').value || 0;
+    const s = document.getElementById('cStart').value;
+    const m = +document.getElementById('cMonth').value || 12;
+    const u = +document.getElementById('cUp').value || 0;
+    if (!name || p <= 0 || !s) return alert('กรุณากรอกข้อมูลให้ครบ');
+    if (r > 15) return alert('ดอกเบี้ยตามกฎหมายต้องไม่เกิน 15% ต่อปี');
+    if (u > 0) real += u;
+    list.push({ id: Date.now(), name, p, r, s, m, end: addM(s, m), prof: calcP(p, r, m), u, st: 'active' });
+    document.getElementById('cName').value = '';
+    render();
   }
 
-  function addContract() {
-    const name = document.getElementById('clientName').value.trim();
-    const p = parseFloat(document.getElementById('principal').value) || 0;
-    const r = parseFloat(document.getElementById('rate').value) || 0;
-    const start = document.getElementById('startDate').value;
-    const m = parseInt(document.getElementById('months').value) || 12;
-    const upfront = parseFloat(document.getElementById('upfrontInterest').value) || 0;
-
-    if (!name || p <= 0 || !start) {
-      alert('กรุณากรอกชื่อผู้ขายฝาก เงินต้น และวันที่ทำสัญญาให้ครบถ้วน');
-      return;
-    }
-    if (r > 15) {
-      alert('คำเตือน: กฎหมายกำหนดดอกเบี้ยขายฝากต้องไม่เกิน 15% ต่อปี');
-      return;
-    }
-
-    const end = addMonths(start, m);
-    const profit = calcProfit(p, r, m);
-
-    if (upfront > 0) {
-      realizedProfit += upfront;
-    }
-
-    contracts.push({
-      id: Date.now(),
-      name: name,
-      principal: p,
-      rate: r,
-      startDate: start,
-      months: m,
-      endDate: end,
-      profit: profit,
-      upfront: upfront,
-      status: 'active'
-    });
-
-    document.getElementById('clientName').value = '';
-    saveAndRender();
-  }
-
-  function extendContract(id) {
-    const idx = contracts.findIndex(function(c) { return c.id === id; });
-    if (idx === -1) return;
-    const c = contracts[idx];
-
-    const addM = prompt('ขยายสัญญาของ "' + c.name + '" ออกไปกี่เดือน? (เช่น 6 หรือ 12)', '12');
-    if (!addM || isNaN(addM) || parseInt(addM) <= 0) return;
-
-    const remainingInterest = c.profit - c.upfront;
-    if (confirm('ยืนยันการขยายสัญญา ' + addM + ' เดือน?\nระบบจะบันทึกดอกเบี้ยรอบเดิมที่ค้างรับ (' + remainingInterest.toLocaleString() + ' ฿) เข้าเป็นกำไรที่รับจริงแล้ว')) {
-      realizedProfit += remainingInterest;
-      c.startDate = c.endDate;
-      c.months = parseInt(addM);
-      c.endDate = addMonths(c.startDate, c.months);
-      c.profit = calcProfit(c.principal, c.rate, c.months);
-      c.upfront = 0;
-      saveAndRender();
+  function extC(id) {
+    const c = list.find(x => x.id === id);
+    const add = prompt('ขยายสัญญา "' + c.name + '" ออกไปกี่เดือน?', '12');
+    if (!add || isNaN(add) || +add <= 0) return;
+    const rem = c.prof - c.u;
+    if (confirm('ยืนยันขยายสัญญา ' + add + ' เดือน? (บันทึกดอกเบี้ยรอบเดิม ' + rem.toLocaleString() + ' ฿ เข้ากำไรรับจริง)')) {
+      real += rem; c.s = c.end; c.m = +add; c.end = addM(c.s, c.m); c.prof = calcP(c.p, c.r, c.m); c.u = 0;
+      render();
     }
   }
 
-  function redeemContract(id) {
-    const idx = contracts.findIndex(function(c) { return c.id === id; });
-    if (idx === -1) return;
-    const c = contracts[idx];
-    const remainingInterest = c.profit - c.upfront;
-
-    if (confirm('ยืนยันการไถ่ถอนปิดสัญญาของ "' + c.name + '"?\nเงินต้นคืน: ' + c.principal.toLocaleString() + ' ฿ + ดอกเบี้ยรับเพิ่ม: ' + remainingInterest.toLocaleString() + ' ฿')) {
-      realizedProfit += remainingInterest;
-      c.status = 'redeemed';
-      saveAndRender();
+  function redC(id) {
+    const c = list.find(x => x.id === id);
+    const rem = c.prof - c.u;
+    if (confirm('ยืนยันไถ่ถอน "' + c.name + '"? (รับต้น ' + c.p.toLocaleString() + ' + ดอก ' + rem.toLocaleString() + ' ฿)')) {
+      real += rem; c.st = 'done'; render();
     }
   }
 
-  function deleteContract(id) {
-    if (confirm('ต้องการลบรายการนี้ออกจากระบบใช่หรือไม่?')) {
-      contracts = contracts.filter(function(c) { return c.id !== id; });
-      saveAndRender();
-    }
+  function delC(id) {
+    if (confirm('ลบรายการนี้?')) { list = list.filter(x => x.id !== id); render(); }
   }
-  function saveAndRender() {
-    localStorage.setItem('kaifak_contracts', JSON.stringify(contracts));
-    localStorage.setItem('kaifak_realized', realizedProfit.toString());
 
-    let sumPrincipal = 0;
-    let sumExpectedProfit = 0;
-    let alerts = 0;
-    const today = new Date();
-
-    const tbody = document.getElementById('contractTable');
-    tbody.innerHTML = '';
-
-    contracts.forEach(function(c) {
-      const end = new Date(c.endDate);
-      const diffDays = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
-      const netRedeem = c.principal + c.profit - c.upfront;
-
-      const tr = document.createElement('tr');
-
-      // คอลัมน์ 1: ชื่อและระยะเวลา
-      const tdName = document.createElement('td');
-      const bName = document.createElement('b');
-      bName.textContent = c.name;
-      const br1 = document.createElement('br');
-      const smMonth = document.createElement('small');
-      smMonth.style.color = 'var(--muted)';
-      smMonth.textContent = 'สัญญา ' + c.months + ' เดือน';
-      tdName.append(bName, br1, smMonth);
-
-      // คอลัมน์ 2: เงินต้น
-      const tdPrin = document.createElement('td');
-      tdPrin.textContent = c.principal.toLocaleString() + ' ฿';
-
-      // คอลัมน์ 3: ดอกเบี้ย
-      const tdRate = document.createElement('td');
-      tdRate.textContent = c.rate + '%';
-      const br2 = document.createElement('br');
-      const smProf = document.createElement('small');
-      smProf.style.color = 'var(--muted)';
-      smProf.textContent = 'ดอกรวม ' + c.profit.toLocaleString() + ' ฿';
-      tdRate.append(br2, smProf);
-
-      // คอลัมน์ 4: วันที่
-      const tdDate = document.createElement('td');
-      tdDate.textContent = c.startDate + ' ➔ ';
-      const bEnd = document.createElement('b');
-      bEnd.textContent = c.endDate;
-      tdDate.appendChild(bEnd);
-
-      // คอลัมน์ 5: สถานะแจ้งเตือน
-      const tdStatus = document.createElement('td');
-      const badge = document.createElement('span');
-      badge.className = 'badge ';
-
-      if (c.status === 'redeemed') {
-        badge.className += 'bg-done';
-        badge.textContent = '✅ ไถ่ถอนแล้ว';
-      } else {
-        sumPrincipal += c.principal;
-        sumExpectedProfit += (c.profit - c.upfront);
-
-        if (diffDays < 0) {
-          badge.className += 'bg-danger';
-          badge.textContent = 'เลยกำหนด ' + Math.abs(diffDays) + ' วัน';
-          alerts++;
-        } else if (diffDays <= 90) {
-          badge.className += 'bg-warn';
-          badge.textContent = '⚠️ เหลือ ' + diffDays + ' วัน (ต้องส่ง จม.แจ้งเตือน!)';
-          alerts++;
-        } else {
-          badge.className += 'bg-ok';
-          badge.textContent = 'ปกติ (เหลือ ' + diffDays + ' วัน)';
-        }
+  function render() {
+    localStorage.setItem('kf_list', JSON.stringify(list));
+    localStorage.setItem('kf_real', real);
+    let sP = 0, sE = 0, al = 0;
+    const now = new Date(), tb = document.getElementById('tBody');
+    tb.innerHTML = '';
+    list.forEach(c => {
+      const diff = Math.ceil((new Date(c.end) - now) / 86400000);
+      let bg = '';
+      if (c.st === 'done') bg = '<span class="badge" style="background:#334155;color:#cbd5e1">✅ ไถ่ถอนแล้ว</span>';
+      else {
+        sP += c.p; sE += (c.prof - c.u);
+        if (diff < 0) { bg = '<span class="badge" style="background:#7f1d1d;color:#fca5a5">เลยกำหนด ' + Math.abs(diff) + ' วัน</span>'; al++; }
+        else if (diff <= 90) { bg = '<span class="badge" style="background:#78350f;color:#fcd34d">⚠️ เหลือ ' + diff + ' วัน (ส่ง จม.แจ้งเตือน!)</span>'; al++; }
+        else bg = '<span class="badge" style="background:#064e3b;color:#6ee7b7">ปกติ (เหลือ ' + diff + ' วัน)</span>';
       }
-      tdStatus.appendChild(badge);
-
-      // คอลัมน์ 6: ยอดไถ่ถอนสุทธิ
-      const tdNet = document.createElement('td');
-      const bNet = document.createElement('b');
-      bNet.textContent = netRedeem.toLocaleString() + ' ฿';
-      tdNet.appendChild(bNet);
-
-      // คอลัมน์ 7: ปุ่มจัดการ
-      const tdAct = document.createElement('td');
-      if (c.status === 'active') {
-        const btnRenew = document.createElement('button');
-        btnRenew.className = 'btn-sm btn-renew';
-        btnRenew.textContent = '🔄 ขยายสัญญา';
-        btnRenew.onclick = function() { extendContract(c.id); };
-
-        const btnRedeem = document.createElement('button');
-        btnRedeem.className = 'btn-sm btn-redeem';
-        btnRedeem.textContent = '💰 ไถ่ถอน';
-        btnRedeem.onclick = function() { redeemContract(c.id); };
-
-        const btnDel = document.createElement('button');
-        btnDel.className = 'btn-sm btn-del';
-        btnDel.textContent = 'ลบ';
-        btnDel.onclick = function() { deleteContract(c.id); };
-
-        tdAct.append(btnRenew, btnRedeem, btnDel);
-      } else {
-        const btnDel = document.createElement('button');
-        btnDel.className = 'btn-sm btn-del';
-        btnDel.textContent = 'ลบประวัติ';
-        btnDel.onclick = function() { deleteContract(c.id); };
-        tdAct.appendChild(btnDel);
-      }
-
-      tr.append(tdName, tdPrin, tdRate, tdDate, tdStatus, tdNet, tdAct);
-      tbody.appendChild(tr);
+      const btn = c.st === 'active'
+        ? '<button class="btn-sm" style="background:#3b82f6" onclick="extC(' + c.id + ')">🔄 ขยาย</button><button class="btn-sm" style="background:#10b981" onclick="redC(' + c.id + ')">💰 ไถ่ถอน</button><button class="btn-sm" style="background:#ef4444" onclick="delC(' + c.id + ')">ลบ</button>'
+        : '<button class="btn-sm" style="background:#ef4444" onclick="delC(' + c.id + ')">ลบ</button>';
+      tb.innerHTML += '<tr><td><b>' + c.name + '</b><br><small style="color:#adb5bd">' + c.m + ' เดือน</small></td><td>' + c.p.toLocaleString() + ' ฿</td><td>' + c.r + '%<br><small style="color:#adb5bd">รวม ' + c.prof.toLocaleString() + '</small></td><td>' + c.s + ' ➔ <b>' + c.end + '</b></td><td>' + bg + '</td><td><b>' + (c.p + c.prof - c.u).toLocaleString() + ' ฿</b></td><td>' + btn + '</td></tr>';
     });
-
-    document.getElementById('totalPrincipal').innerText = sumPrincipal.toLocaleString() + ' ฿';
-    document.getElementById('totalExpectedProfit').innerText = sumExpectedProfit.toLocaleString() + ' ฿';
-    document.getElementById('totalRealizedProfit').innerText = realizedProfit.toLocaleString() + ' ฿';
-    document.getElementById('alertCount').innerText = alerts + ' รายการ';
+    document.getElementById('tPrin').innerText = sP.toLocaleString() + ' ฿';
+    document.getElementById('tExp').innerText = sE.toLocaleString() + ' ฿';
+    document.getElementById('tReal').innerText = real.toLocaleString() + ' ฿';
+    document.getElementById('tAlert').innerText = al + ' รายการ';
   }
-
-  previewCalc();
-  saveAndRender();
+  prev(); render();
 </script>
 </body>
 </html>

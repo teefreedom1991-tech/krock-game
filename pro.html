@@ -18,6 +18,60 @@
   #noticeContent > div { margin-top: 6px !important; margin-bottom: 6px !important; padding: 6px 8px !important; }
   #noticeContent input { background: transparent !important; border-bottom: 1px dotted #000 !important; font-size: 12px !important; padding: 0 3px !important; }
 }
+ body {
+  background: linear-gradient(135deg, #060b19 0%, #0f1c3f 50%, #091128 100%) !important;
+  min-height: 100vh;
+}
+#subBanner {
+  background: linear-gradient(90deg, #162244 0%, #1e2f5c 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.6) !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4) !important;
+}
+/* แต่งการ์ดสรุปยอด 4 ช่อง แยกสีพรีเมียมมีมิติ (ใช้ได้ทั้งแท็บขายฝากและแท็บเงินกู้) */
+#secKf > div:first-child > div:nth-child(1),
+#secLn > div:first-child > div:nth-child(1) {
+  background: linear-gradient(135deg, #172554 0%, #1e40af 100%) !important;
+  border: 1px solid #3b82f6 !important;
+  border-left: 5px solid #60a5fa !important;
+  box-shadow: 0 6px 15px rgba(30, 64, 175, 0.35) !important;
+}
+#secKf > div:first-child > div:nth-child(2),
+#secLn > div:first-child > div:nth-child(2) {
+  background: linear-gradient(135deg, #451a03 0%, #78350f 100%) !important;
+  border: 1px solid #d97706 !important;
+  border-left: 5px solid #fbbf24 !important;
+  box-shadow: 0 6px 15px rgba(217, 119, 6, 0.3) !important;
+}
+#secKf > div:first-child > div:nth-child(3),
+#secLn > div:first-child > div:nth-child(3) {
+  background: linear-gradient(135deg, #064e3b 0%, #047857 100%) !important;
+  border: 1px solid #10b981 !important;
+  border-left: 5px solid #34d399 !important;
+  box-shadow: 0 6px 15px rgba(16, 185, 129, 0.35) !important;
+}
+#secKf > div:first-child > div:nth-child(4),
+#secLn > div:first-child > div:nth-child(4) {
+  background: linear-gradient(135deg, #4c0519 0%, #881337 100%) !important;
+  border: 1px solid #f43f5e !important;
+  border-left: 5px solid #fb7185 !important;
+  box-shadow: 0 6px 15px rgba(244, 63, 94, 0.3) !important;
+}
+/* แต่งกล่องฟอร์มและกล่องตารางให้ดูหรูมีเงา */
+#secKf > div:nth-child(2), #secKf > div:nth-child(3),
+#secLn > div:nth-child(2), #secLn > div:nth-child(3),
+#secTax > div {
+  background: rgba(24, 34, 64, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+}
+input, select {
+  transition: all 0.2s ease;
+}
+input:focus, select:focus {
+  border-color: #fbbf24 !important;
+  outline: none;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+}
 </style>
 </head>
 <body style="background:#0b132b; color:#f8f9fa; font-family:sans-serif; margin:0; padding:16px;">

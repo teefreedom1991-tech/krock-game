@@ -17,11 +17,11 @@
 
   <div style="display:flex; gap:6px; margin-bottom:16px; background:#0b132b; padding:4px; border-radius:10px;">
     <button id="btnModeLogin" onclick="setAuthMode('login')" style="flex:1; padding:8px; border:none; border-radius:8px; background:#d4af37; color:#000; font-weight:bold; cursor:pointer;">เข้าสู่ระบบ</button>
-    <button id="btnModeReg" onclick="setAuthMode('reg')" style="flex:1; padding:8px; border:none; border-radius:8px; background:transparent; color:#adb5bd; font-weight:bold; cursor:pointer;">สมัครทดลองฟรี 7 วัน</button>
+   <button id="btnModeReg" onclick="setAuthMode('reg')" style="flex:1; padding:8px; border:none; border-radius:8px; background:transparent; color:#adb5bd; font-weight:bold; cursor:pointer;">สมัครทดลองฟรี 30 วัน</button>
   </div>
 
   <div id="regBadge" style="display:none; background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#6ee7b7; padding:8px; border-radius:8px; font-size:0.8rem; text-align:center; margin-bottom:12px;">
-    🎁 สมัครใหม่วันนี้ รับสิทธิ์ทดลองใช้งานฟรีทุกฟีเจอร์ 7 วัน!
+    🎁 สมัครใหม่วันนี้ รับสิทธิ์ทดลองใช้งานฟรีทุกฟีเจอร์ 30 วัน!
   </div>
 
   <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ชื่อผู้ใช้งาน (ภาษาอังกฤษหรือตัวเลข)</label>
@@ -348,7 +348,7 @@
     document.getElementById('btnModeReg').style.color = isReg ? '#fff' : '#adb5bd';
     document.getElementById('regBadge').style.display = isReg ? 'block' : 'none';
     document.getElementById('regPhoneBox').style.display = isReg ? 'block' : 'none';
-    document.getElementById('authSubmitBtn').textContent = isReg ? '🚀 สมัครสมาชิก & เริ่มทดลองฟรี 7 วัน' : '🔓 เข้าสู่ระบบ';
+    document.getElementById('authSubmitBtn').textContent = isReg ? '🚀 สมัครสมาชิก & เริ่มทดลองฟรี 30 วัน' : '🔓 เข้าสู่ระบบ';
     document.getElementById('authSubmitBtn').style.background = isReg ? '#10b981' : '#d4af37';
     document.getElementById('authSubmitBtn').style.color = isReg ? '#fff' : '#000';
   }
@@ -375,7 +375,7 @@
       if (authMode === 'reg') {
         if (data) return alert('❌ ชื่อผู้ใช้งานนี้มีคนใช้แล้ว กรุณาตั้งชื่ออื่นครับ');
         const phone = document.getElementById('authPhone').value.trim() || '-';
-        const expTs = Date.now() + (7 * 86400000); // ฟรี 7 วัน
+        const expTs = Date.now() + (30 * 86400000); // ฟรี 30 วัน
         const newUser = {
           pass: p,
           phone: phone,
@@ -389,7 +389,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newUser)
         });
-        alert('🎉 สมัครสมาชิกสำเร็จ! คุณได้รับสิทธิ์ทดลองใช้งานฟรี 7 วัน');
+        alert('🎉 สมัครสมาชิกสำเร็จ! คุณได้รับสิทธิ์ทดลองใช้งานฟรี 30 วัน');
         enterClientApp(u, newUser);
       } else {
         if (!data || data.pass !== p) return alert('❌ ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง');

@@ -1119,19 +1119,34 @@ table small { color: #64748b !important; }
         c.querySelectorAll('div').forEach(d => d.style.color = "#ffffff");
       }
     });
-    const boxes = document.querySelectorAll('#' + secId + ' > div:nth-child(2), #' + secId + ' > div:nth-child(3)');
+      const boxes = document.querySelectorAll('#' + secId + ' > div:nth-child(2), #' + secId + ' > div:nth-child(3)');
     boxes.forEach(b => {
       b.style.background = "#ffffff";
       b.style.color = "#1e293b";
-      b.style.border = "1px solid #cbd5e1";
+      b.style.border = "1px solid #94a3b8";
+      b.style.boxShadow = "0 10px 25px rgba(15, 23, 42, 0.15)";
     });
   });
-   document.querySelectorAll('input, select').forEach(el => {
-    el.style.background = "#f8fafc"; el.style.color = "#0f172a"; el.style.border = "1px solid #94a3b8";
+
+  // แต่งแถบหัวข้อ H2 เป็นสีกรมท่าหรูหรา + ช่องกรอกสีฟ้าอ่อนนวล
+  document.querySelectorAll('h2').forEach(h => {
+    h.style.background = "linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%)";
+    h.style.color = "#fbbf24";
+    h.style.padding = "10px 14px";
+    h.style.borderRadius = "8px";
+    h.style.marginBottom = "16px";
   });
-  document.querySelectorAll('label, h2').forEach(el => el.style.color = "#0f172a");
+  document.querySelectorAll('input, select').forEach(el => {
+    el.style.background = "#f0f7ff";
+    el.style.color = "#0f172a";
+    el.style.border = "1px solid #93c5fd";
+  });
+  document.querySelectorAll('label').forEach(el => el.style.color = "#1e293b");
   document.querySelectorAll('#secTax > div, #renewModal').forEach(el => {
-    el.style.background = "#ffffff"; el.style.color = "#0f172a"; el.style.border = "1px solid #cbd5e1";
+    el.style.background = "#ffffff";
+    el.style.color = "#0f172a";
+    el.style.border = "1px solid #94a3b8";
+    el.style.boxShadow = "0 10px 25px rgba(15, 23, 42, 0.15)";
   });
 </script>
 </body>

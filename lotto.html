@@ -374,25 +374,52 @@ async function toggleLottoStatus() {
 
 syncLottoStatus();
 setInterval(syncLottoStatus, 3000);
- async function loadGameLogs() {
-  const box = document.getElementById('admin-game-logs');
-  if (!box) return;
-  const logs = await db('game_logs');
-  if (!logs) {
-    box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:10px;">ยังไม่มีประวัติการเล่น</div>';
-    return;
-  }
-  const items = Object.values(logs).reverse().slice(0, 50);
-  box.innerHTML = items.map(x => `
-    <div style="border-bottom:1px solid #f1f5f9;padding:6px 0;">
-      <div style="display:flex;justify-content:space-between;">
-        <b>[${x.game}] ${x.p1} vs ${x.p2}</b>
-        <span style="color:#16a34a;font-weight:bold;">ชนะ: ${x.winner} (₩${Number(x.amt||0).toLocaleString()})</span>
-      </div>
-      <div style="font-size:11px;color:#64748b;">🕒 ${x.time}</div>
-    </div>
-  `).join('');
-}
+async function loadGameLogs() {
+    const box = document.getElementById('admin-game-logs');
+    if (!box) return;
+    const logs = await db('game_logs');
+    if (!logs) {
+      box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:10px;">ยังไม่มีประวัติการเล่น</div>';
+      return;
+    }
+
+    const items = Object.values(logs).reverse();
+    const groups = {};
+    items.forEach(x => {
+      const creator = x.p1 || 'ไม่ระบุชื่อ';
+      if (!groups[creator]) groups[creator] = [];
+      groups[creator].push(x);
+    });
+
+    box.innerHTML = Object.keys(groups).map((creator, idx) => {
+      const gList = groups[creator];
+      const rowsHtml = gList.map(x => `
+        <div style="border-bottom:1px solid #f1f5f9;padding:6px 4px;">
+          <div style="display:flex;justify-content:space-between;">
+            <b>[${x.game}] ${x.p1} vs ${x.p2}</b>
+            <span style="color:#16a34a;font-weight:bold;">ชนะ: ${x.winner} (₩${Number(x.amt || 0).toLocaleString()})</span>
+          </div>
+          <div style="font-size:11px;color:#64748b;">🕒 ${x.time}</div>
+        </div>
+      `).join('');
+
+      return `
+        <div style="border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;overflow:hidden;background:#f8fafc;">
+          <div onclick="let d=document.getElementById('glog-${idx}');d.style.display=(d.style.display==='none'?'block':'none');"
+               style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#e2e8f0;cursor:pointer;">
+            <div>
+              <b style="color:#1e3a8a;font-size:13px;">👤 ห้องของ: ${creator}</b>
+              <span style="background:#3b82f6;color:#fff;padding:1px 7px;border-radius:10px;font-size:11px;margin-left:5px;">${gList.length} รอบ</span>
+            </div>
+            <span style="font-size:11px;color:#475569;">▼</span>
+          </div>
+          <div id="glog-${idx}" style="display:none;padding:6px 10px;background:#fff;">
+            ${rowsHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
 
 async function clearGameLogs() {
   if (!confirm('ยืนยันการล้างประวัติการเล่นทั้งหมด?')) return;

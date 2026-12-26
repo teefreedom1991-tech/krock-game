@@ -93,7 +93,7 @@ body {
   color: #0f172a !important;
   border-bottom: 1px solid #e2e8f0 !important;
 }
-label { color: #475569 !important; font-weight: bold; }
+#clientApp label { color: #475569 !important; font-weight: bold; }
 input, select {
   background: #f8fafc !important;
   color: #0f172a !important;
@@ -128,12 +128,12 @@ table small { color: #000000 !important; }
   <div style="text-align:center; margin-bottom:18px;">
     <div style="font-size:2.5rem;">🏛️</div>
     <h1 style="color:#d4af37; margin:5px 0; font-size:1.5rem;">KAIFAK PRO</h1>
-    <p style="color:#000000; font-size:0.85rem; margin:0;">ระบบบริหารพอร์ตขายฝาก ปล่อยสินเชื่อ & คำนวณภาษีกรมที่ดิน</p>
+    <p style="color:#ffffff; font-size:0.85rem; margin:0;">ระบบบริหารพอร์ตขายฝาก ปล่อยสินเชื่อ & คำนวณภาษีกรมที่ดิน</p>
   </div>
 
   <div style="display:flex; gap:6px; margin-bottom:16px; background:#0b132b; padding:4px; border-radius:10px;">
-    <button id="btnModeLogin" onclick="setAuthMode('login')" style="flex:1; padding:8px; border:none; border-radius:8px; background:#d4af37; color:#000; font-weight:bold; cursor:pointer;">เข้าสู่ระบบ</button>
-   <button id="btnModeReg" onclick="setAuthMode('reg')" style="flex:1; padding:8px; border:none; border-radius:8px; background:transparent; color:#000000; font-weight:bold; cursor:pointer;">สมัครทดลองฟรี 30 วัน</button>
+    <button id="btnModeLogin" onclick="setAuthMode('login')" style="flex:1; padding:8px; border:none; border-radius:8px; background:#d4af37; color:#fff; font-weight:bold; cursor:pointer;">เข้าสู่ระบบ</button>
+   <button id="btnModeReg" onclick="setAuthMode('reg')" style="flex:1; padding:8px; border:none; border-radius:8px; background:transparent; color:#ffffff; font-weight:bold; cursor:pointer;">สมัครทดลองฟรี 30 วัน</button>
   </div>
 
   <div id="regBadge" style="display:none; background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#6ee7b7; padding:8px; border-radius:8px; font-size:0.8rem; text-align:center; margin-bottom:12px;">
@@ -1161,22 +1161,6 @@ table small { color: #000000 !important; }
   });
 
 
-  // แก้ตัวหนังสือหน้าเข้าสู่ระบบทั้งหมดให้เป็นสีขาวสว่างชัดเจน
-  const authFixStyle = document.createElement('style');
-  authFixStyle.innerHTML = `
-    #authScreen p, #authScreen label, #authScreen small, #authScreen div, #authScreen span, #authScreen button {
-      color: #ffffff !important;
-    }
-    #authScreen h1 {
-      color: #fbbf24 !important;
-    }
-    #authScreen button[style*="212, 175, 55"],
-    #authScreen button[style*="#d4af37"] {
-      color: #0b132b !important;
-      font-weight: bold !important;
-    }
-  `;
-  document.head.appendChild(authFixStyle);
 </script>
 </body>
 </html>

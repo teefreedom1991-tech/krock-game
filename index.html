@@ -17,7 +17,7 @@
     ctx.font = '110px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('🐉', 90, 98);
+     ctx.fillText(String.fromCodePoint(0x1F409), 90, 98);
     var pngUrl = c.toDataURL('image/png');
     ['icon', 'apple-touch-icon'].forEach(function(r){
       var l = document.createElement('link');

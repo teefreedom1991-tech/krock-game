@@ -1158,7 +1158,16 @@ table small { color: #64748b !important; }
   });
     document.querySelectorAll('#prevKf, #prevKf *, #prevLn, #prevLn *, table thead th').forEach(el => {
     el.style.color = "#0f172a";
-  });              
+  });    
+  const darkTextStyle = document.createElement('style');
+  darkTextStyle.innerHTML = `
+    #prevKf, #prevKf *, #prevLn, #prevLn *,
+    table tbody td, table tbody td small, table tbody label {
+      color: #0f172a !important;
+      font-weight: 500;
+    }
+  `;
+  document.head.appendChild(darkTextStyle);
 </script>
 </body>
 </html>

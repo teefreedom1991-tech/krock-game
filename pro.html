@@ -569,12 +569,12 @@
     const inpStyle = 'border:none;border-bottom:1px dashed #334155;font-family:serif;font-size:15px;color:#000;background:#fefce8;padding:1px 4px;';
 
     document.getElementById('noticeContent').innerHTML =
-      '<div class="no-print" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 12px;border-radius:6px;font-family:sans-serif;font-size:12px;margin-bottom:12px;">💡 <b>คำแนะนำ:</b> พิมพ์แก้ไขข้อมูลในช่องสีเหลืองอ่อนให้ครบก่อนกดสั่งพิมพ์ (ตอนพิมพ์ลงกระดาษจะออกมาเป็นหน้า A4 แผ่นเดียวสวยงาม)</div>' +
-      '<div style="text-align:right;">เขียนที่ <input type="text" placeholder="ระบุบ้านเลขที่ / สำนักงานผู้ซื้อฝาก" style="' + inpStyle + 'width:240px;"><br>วันที่ ' + todayStr + '</div>' +
+      '<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 12px;border-radius:6px;font-family:sans-serif;font-size:12px;margin-bottom:12px;">💡 <b>คำแนะนำ:</b> พิมพ์แก้ไขข้อมูลในช่องสีเหลืองอ่อนให้ครบก่อนกดปุ่ม <b>สั่งพิมพ์จดหมาย</b> ด้านล่าง (จะพิมพ์ออกมา 1 แผ่น A4 เป๊ะ)</div>' +
+      '<div style="text-align:right;">เขียนที่ <input id="n_place" type="text" placeholder="ระบุบ้านเลขที่ / สำนักงานผู้ซื้อฝาก" style="' + inpStyle + 'width:240px;"><br>วันที่ ' + todayStr + '</div>' +
       '<p><b>เรื่อง:</b> แจ้งเตือนกำหนดวันครบกำหนดไถ่ถอนการขายฝาก (ล่วงหน้าไม่น้อยกว่า 3 เดือนตามกฎหมาย)</p>' +
-      '<p><b>เรียน:</b> <input type="text" value="' + c.name + '" placeholder="ระบุชื่อ-นามสกุล ผู้ขายฝาก" style="' + inpStyle + 'width:260px;font-weight:bold;"> (ผู้ขายฝาก)</p>' +
+      '<p><b>เรียน:</b> <input id="n_seller" type="text" value="' + c.name + '" placeholder="ระบุชื่อ-นามสกุล ผู้ขายฝาก" style="' + inpStyle + 'width:260px;font-weight:bold;"> (ผู้ขายฝาก)</p>' +
       '<p><b>สิ่งที่ส่งมาด้วย:</b> สำเนาสัญญาขายฝาก ฉบับลงวันที่ ' + c.s + ' จำนวน 1 ฉบับ</p>' +
-      '<p style="text-indent:40px;">ตามที่ท่านได้จดทะเบียนทำสัญญาขายฝากอสังหาริมทรัพย์ รายละเอียดทรัพย์/เลขที่โฉนด: <input type="text" placeholder="ระบุเลขที่โฉนด / ตำบล / อำเภอ / จังหวัด" style="' + inpStyle + 'width:320px;font-weight:bold;"> ไว้กับข้าพเจ้า เมื่อวันที่ <b>' + c.s + '</b> กำหนดระยะเวลาไถ่ถอน <b>' + c.m + ' เดือน</b> ซึ่งจะครบกำหนดไถ่ถอนในวันที่ <b>' + c.end + '</b> นั้น</p>' +
+      '<p style="text-indent:40px;">ตามที่ท่านได้จดทะเบียนทำสัญญาขายฝากอสังหาริมทรัพย์ รายละเอียดทรัพย์/เลขที่โฉนด: <input id="n_deed" type="text" placeholder="ระบุเลขที่โฉนด / ตำบล / อำเภอ / จังหวัด" style="' + inpStyle + 'width:320px;font-weight:bold;"> ไว้กับข้าพเจ้า เมื่อวันที่ <b>' + c.s + '</b> กำหนดระยะเวลาไถ่ถอน <b>' + c.m + ' เดือน</b> ซึ่งจะครบกำหนดไถ่ถอนในวันที่ <b>' + c.end + '</b> นั้น</p>' +
       '<p style="text-indent:40px;">เพื่อให้เป็นไปตามมาตรา 14 แห่งพระราชบัญญัติคุ้มครองประชาชนในการทำสัญญาขายฝากที่ดินเพื่อเกษตรกรรมหรือที่อยู่อาศัย พ.ศ. 2562 ข้าพเจ้าจึงขอแจ้งเตือนล่วงหน้าไม่น้อยกว่า 3 เดือนมายังท่าน เพื่อโปรดทราบวันครบกำหนดไถ่ถอน จำนวนสินไถ่ และวิธีการชำระสินไถ่ ดังนี้:</p>' +
       '<div style="background:#f8fafc;border:1px solid #cbd5e1;padding:12px;margin:10px 0;">' +
         '<b>1. รายละเอียดการคำนวณสินไถ่:</b><br>' +
@@ -582,19 +582,62 @@
         '• ผลประโยชน์ตอบแทนค้างชำระสุทธิ (ไม่เกินร้อยละ 15 ต่อปี): <b>' + remInt.toLocaleString() + ' บาท</b><br>' +
         '• <b>รวมยอดสินไถ่สุทธิ ณ วันครบกำหนด: ' + totalRedeem.toLocaleString() + ' บาท</b><br><br>' +
         '<b>2. สถานที่และวิธีการชำระสินไถ่:</b><br>' +
-        '• ชำระเป็นเงินสดหรือแคชเชียร์เช็คสั่งจ่ายในนามผู้ซื้อฝาก ณ <input type="text" placeholder="ระบุสำนักงานที่ดินสาขา / สถานที่นัดไถ่ถอน" style="' + inpStyle + 'width:260px;"> โทร. <input type="text" placeholder="เบอร์โทรผู้ซื้อฝาก" style="' + inpStyle + 'width:150px;">' +
+        '• ชำระเป็นเงินสดหรือแคชเชียร์เช็คสั่งจ่ายในนามผู้ซื้อฝาก ณ <input id="n_office" type="text" placeholder="ระบุสำนักงานที่ดินสาขา / สถานที่นัดไถ่ถอน" style="' + inpStyle + 'width:260px;"> โทร. <input id="n_tel" type="text" placeholder="เบอร์โทรผู้ซื้อฝาก" style="' + inpStyle + 'width:150px;">' +
       '</div>' +
       '<p style="text-indent:40px;">จึงเรียนมาเพื่อโปรดทราบ หากท่านประสงค์จะใช้สิทธิไถ่ถอนทรัพย์สินคืน โปรดติดต่อข้าพเจ้าเพื่อดำเนินการจดทะเบียนไถ่ถอน ณ สำนักงานที่ดินภายในกำหนดเวลาดังกล่าว หากพ้นกำหนดแล้วกรรมสิทธิ์ในทรัพย์สินจะตกเป็นของผู้ซื้อฝากโดยเด็ดขาดตามกฎหมาย</p>' +
-           '<div style="margin-top:25px;display:flex;justify-content:flex-end;">' +
+      '<div style="margin-top:25px;display:flex;justify-content:flex-end;">' +
         '<div style="text-align:center;min-width:260px;line-height:1.8;">' +
           'ขอแสดงความนับถือ<br><br>' +
           'ลงชื่อ ......................................................<br>' +
-          '(<input type="text" placeholder="พิมพ์ชื่อ-นามสกุล ผู้ซื้อฝาก" style="' + inpStyle + 'width:210px;text-align:center;">)<br>' +
+          '(<input id="n_buyer" type="text" placeholder="พิมพ์ชื่อ-นามสกุล ผู้ซื้อฝาก" style="' + inpStyle + 'width:210px;text-align:center;">)<br>' +
+          'ผู้ซื้อฝาก' +
+        '</div>' +
+      '</div>';
+
+    const printBtn = document.querySelector('#noticeModal button[onclick*="print"]');
+    if (printBtn) {
+      printBtn.setAttribute('onclick', 'execCleanPrint("' + c.s + '","' + c.m + '","' + c.end + '",' + c.p + ',' + remInt + ',' + totalRedeem + ',"' + todayStr + '")');
+    }
+    document.getElementById('noticeModal').style.display = 'block';
+  }
+
+  function execCleanPrint(s, m, end, p, remInt, totalRedeem, todayStr) {
+    const place = document.getElementById('n_place').value || '......................................................';
+    const seller = document.getElementById('n_seller').value || '......................................................';
+    const deed = document.getElementById('n_deed').value || '........................................................................';
+    const office = document.getElementById('n_office').value || 'สำนักงานที่ดินที่จดทะเบียนขายฝาก';
+    const tel = document.getElementById('n_tel').value || '........................................';
+    const buyer = document.getElementById('n_buyer').value || '......................................................';
+
+    const w = window.open('', '_blank', 'width=800,height=900');
+    w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>หนังสือแจ้งเตือนขายฝาก</title>' +
+      '<style>@page{size:A4 portrait;margin:15mm 18mm;}body{font-family:serif;font-size:15px;line-height:1.65;color:#000;margin:0;padding:0;}p{margin:8px 0;}</style>' +
+      '</head><body>' +
+      '<div style="text-align:right;">เขียนที่ ' + place + '<br>วันที่ ' + todayStr + '</div>' +
+      '<p><b>เรื่อง:</b> แจ้งเตือนกำหนดวันครบกำหนดไถ่ถอนการขายฝาก (ล่วงหน้าไม่น้อยกว่า 3 เดือนตามกฎหมาย)</p>' +
+      '<p><b>เรียน:</b> ' + seller + ' (ผู้ขายฝาก)</p>' +
+      '<p><b>สิ่งที่ส่งมาด้วย:</b> สำเนาสัญญาขายฝาก ฉบับลงวันที่ ' + s + ' จำนวน 1 ฉบับ</p>' +
+      '<p style="text-indent:40px;">ตามที่ท่านได้จดทะเบียนทำสัญญาขายฝากอสังหาริมทรัพย์ รายละเอียดทรัพย์/เลขที่โฉนด: <b>' + deed + '</b> ไว้กับข้าพเจ้า เมื่อวันที่ <b>' + s + '</b> กำหนดระยะเวลาไถ่ถอน <b>' + m + ' เดือน</b> ซึ่งจะครบกำหนดไถ่ถอนในวันที่ <b>' + end + '</b> นั้น</p>' +
+      '<p style="text-indent:40px;">เพื่อให้เป็นไปตามมาตรา 14 แห่งพระราชบัญญัติคุ้มครองประชาชนในการทำสัญญาขายฝากที่ดินเพื่อเกษตรกรรมหรือที่อยู่อาศัย พ.ศ. 2562 ข้าพเจ้าจึงขอแจ้งเตือนล่วงหน้าไม่น้อยกว่า 3 เดือนมายังท่าน เพื่อโปรดทราบวันครบกำหนดไถ่ถอน จำนวนสินไถ่ และวิธีการชำระสินไถ่ ดังนี้:</p>' +
+      '<div style="border:1px solid #000;padding:12px;margin:12px 0;">' +
+        '<b>1. รายละเอียดการคำนวณสินไถ่:</b><br>' +
+        '• เงินต้นรับขายฝาก: <b>' + p.toLocaleString() + ' บาท</b><br>' +
+        '• ผลประโยชน์ตอบแทนค้างชำระสุทธิ (ไม่เกินร้อยละ 15 ต่อปี): <b>' + remInt.toLocaleString() + ' บาท</b><br>' +
+        '• <b>รวมยอดสินไถ่สุทธิ ณ วันครบกำหนด: ' + totalRedeem.toLocaleString() + ' บาท</b><br><br>' +
+        '<b>2. สถานที่และวิธีการชำระสินไถ่:</b><br>' +
+        '• ชำระเป็นเงินสดหรือแคชเชียร์เช็คสั่งจ่ายในนามผู้ซื้อฝาก ณ ' + office + ' โทร. ' + tel +
+      '</div>' +
+      '<p style="text-indent:40px;">จึงเรียนมาเพื่อโปรดทราบ หากท่านประสงค์จะใช้สิทธิไถ่ถอนทรัพย์สินคืน โปรดติดต่อข้าพเจ้าเพื่อดำเนินการจดทะเบียนไถ่ถอน ณ สำนักงานที่ดินภายในกำหนดเวลาดังกล่าว หากพ้นกำหนดแล้วกรรมสิทธิ์ในทรัพย์สินจะตกเป็นของผู้ซื้อฝากโดยเด็ดขาดตามกฎหมาย</p>' +
+      '<div style="margin-top:30px;display:flex;justify-content:flex-end;">' +
+        '<div style="text-align:center;min-width:260px;line-height:1.8;">' +
+          'ขอแสดงความนับถือ<br><br>' +
+          'ลงชื่อ ......................................................<br>' +
+          '(' + buyer + ')<br>' +
           'ผู้ซื้อฝาก' +
         '</div>' +
       '</div>' +
-      '<div class="no-print" style="margin-top:15px;padding-top:8px;border-top:1px dashed #94a3b8;font-size:12px;color:#475569;">* หมายเหตุสำหรับผู้ซื้อฝาก: กรุณาส่งหนังสือฉบับนี้พร้อมสำเนาสัญญาขายฝาก ทางไปรษณีย์ลงทะเบียนตอบรับ และเก็บใบตอบรับไว้เป็นหลักฐาน</div>';
-    document.getElementById('noticeModal').style.display = 'block';
+      '<script>window.onload=function(){window.print();};<\/script></body></html>');
+    w.document.close();
   }
    // ================= ระบบพอร์ตขายฝาก =================
   document.getElementById('cStart').valueAsDate = new Date();

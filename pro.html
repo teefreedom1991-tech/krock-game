@@ -1177,6 +1177,19 @@ table small { color: #000000 !important; }
     }
   `;
   document.head.appendChild(cleanBlackStyle);
+   // แก้ตัวหนังสือหน้าเข้าสู่ระบบให้เป็นสีขาวสว่างชัดเจน
+  const authFixStyle = document.createElement('style');
+  authFixStyle.innerHTML = `
+    #authScreen p, #authScreen label, #authScreen small, #authScreen div {
+      color: #f8fafc !important;
+    }
+    #authScreen button[style*="background: rgb(212, 175, 55)"],
+    #authScreen button[style*="#d4af37"] {
+      color: #0b132b !important;
+      font-weight: bold !important;
+    }
+  `;
+  document.head.appendChild(authFixStyle);
 </script>
 </body>
 </html>

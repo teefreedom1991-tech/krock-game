@@ -4,12 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kaifak Pro - ระบบบริหารพอร์ตนายทุนขายฝาก & สินเชื่อ</title>
- <style>
+<style>
 @media print {
-  body * { visibility: hidden; }
-  #noticeModal, #noticeModal * { visibility: visible; }
-  #noticeModal { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; padding: 0 !important; }
-  .no-print { display: none !important; }
+  @page { size: A4 portrait; margin: 12mm; }
+  body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  #authScreen, #adminPanel, #subBanner, #renewModal, #secKf, #secLn, #secTax, .no-print, #noticeModal button { display: none !important; }
+  #clientApp { display: block !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  #noticeModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; width: 100% !important; height: auto !important; overflow: visible !important; }
+  #noticeModal > div { margin: 0 !important; padding: 0 !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
+  #noticeContent { font-size: 13.5px !important; line-height: 1.55 !important; }
+  #noticeContent p { margin: 6px 0 !important; }
+  #noticeContent input { background: transparent !important; border-bottom: 1px dotted #000 !important; font-size: 13.5px !important; }
 }
 </style>
 </head>
@@ -578,7 +583,14 @@
         '• ชำระเป็นเงินสดหรือแคชเชียร์เช็คสั่งจ่ายในนามผู้ซื้อฝาก ณ <input type="text" placeholder="ระบุสำนักงานที่ดินสาขา / สถานที่นัดไถ่ถอน" style="' + inpStyle + 'width:260px;"> โทร. <input type="text" placeholder="เบอร์โทรผู้ซื้อฝาก" style="' + inpStyle + 'width:150px;">' +
       '</div>' +
       '<p style="text-indent:40px;">จึงเรียนมาเพื่อโปรดทราบ หากท่านประสงค์จะใช้สิทธิไถ่ถอนทรัพย์สินคืน โปรดติดต่อข้าพเจ้าเพื่อดำเนินการจดทะเบียนไถ่ถอน ณ สำนักงานที่ดินภายในกำหนดเวลาดังกล่าว หากพ้นกำหนดแล้วกรรมสิทธิ์ในทรัพย์สินจะตกเป็นของผู้ซื้อฝากโดยเด็ดขาดตามกฎหมาย</p>' +
-      '<div style="margin-top:25px;text-align:right;">ขอแสดงความนับถือ<br><br>ลงชื่อ ......................................................<br>(<input type="text" placeholder="พิมพ์ชื่อ-นามสกุล ผู้ซื้อฝาก" style="' + inpStyle + 'width:220px;text-align:center;">)<br>ผู้ซื้อฝาก</div>' +
+           '<div style="margin-top:25px;display:flex;justify-content:flex-end;">' +
+        '<div style="text-align:center;min-width:260px;line-height:1.8;">' +
+          'ขอแสดงความนับถือ<br><br>' +
+          'ลงชื่อ ......................................................<br>' +
+          '(<input type="text" placeholder="พิมพ์ชื่อ-นามสกุล ผู้ซื้อฝาก" style="' + inpStyle + 'width:210px;text-align:center;">)<br>' +
+          'ผู้ซื้อฝาก' +
+        '</div>' +
+      '</div>' +
       '<div class="no-print" style="margin-top:15px;padding-top:8px;border-top:1px dashed #94a3b8;font-size:12px;color:#475569;">* หมายเหตุสำหรับผู้ซื้อฝาก: กรุณาส่งหนังสือฉบับนี้พร้อมสำเนาสัญญาขายฝาก ทางไปรษณีย์ลงทะเบียนตอบรับ และเก็บใบตอบรับไว้เป็นหลักฐาน</div>';
     document.getElementById('noticeModal').style.display = 'block';
   }

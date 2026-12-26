@@ -1176,14 +1176,16 @@ table small { color: #000000 !important; }
       color: #ffffff !important;
     }
   `;
-  document.head.appendChild(cleanBlackStyle);
-   // แก้ตัวหนังสือหน้าเข้าสู่ระบบให้เป็นสีขาวสว่างชัดเจน
+  // แก้ตัวหนังสือหน้าเข้าสู่ระบบทั้งหมดให้เป็นสีขาวสว่างชัดเจน
   const authFixStyle = document.createElement('style');
   authFixStyle.innerHTML = `
-    #authScreen p, #authScreen label, #authScreen small, #authScreen div {
-      color: #f8fafc !important;
+    #authScreen p, #authScreen label, #authScreen small, #authScreen div, #authScreen span, #authScreen button {
+      color: #ffffff !important;
     }
-    #authScreen button[style*="background: rgb(212, 175, 55)"],
+    #authScreen h1 {
+      color: #fbbf24 !important;
+    }
+    #authScreen button[style*="212, 175, 55"],
     #authScreen button[style*="#d4af37"] {
       color: #0b132b !important;
       font-weight: bold !important;

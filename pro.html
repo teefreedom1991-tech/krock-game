@@ -695,7 +695,7 @@
           } else {
             badge.style.background = '#78350f'; badge.style.color = '#fcd34d';
             badge.textContent = '⚠️ เหลือ ' + diff + ' วัน (ต้องส่ง จม.แจ้งเตือน!)';
-            al++;
+               if (c.cType !== 'จำนอง') al++;
           }
         } else {
           badge.style.background = '#064e3b'; badge.style.color = '#6ee7b7';
@@ -703,24 +703,26 @@
         }
         td5.appendChild(badge);
 
-        const wrapChk = document.createElement('label');
-        wrapChk.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;margin-top:2px;';
-        const chk = document.createElement('input');
-        chk.type = 'checkbox'; chk.checked = !!c.notified;
-        chk.style.cssText = 'width:15px;height:15px;cursor:pointer;accent-color:#10b981;';
-        chk.onchange = function() { toggleNoti(c.id); };
-        wrapChk.append(chk, document.createTextNode('ติ๊ก: ส่ง จม.แจ้งเตือนแล้ว'));
-        td5.appendChild(wrapChk);
-      }
+          if (c.cType !== 'จำนอง') {
+          const wrapChk = document.createElement('label');
+          wrapChk.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;margin-top:2px;';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox'; chk.checked = !!c.notified;
+          chk.style.cssText = 'width:15px;height:15px;cursor:pointer;accent-color:#10b981;';
+          chk.onchange = function() { toggleNoti(c.id); };
+          wrapChk.append(chk, document.createTextNode('ติ๊ก: ส่ง จม.แจ้งเตือนแล้ว'));
+          td5.appendChild(wrapChk);
+        }
 
       const td6 = document.createElement('td'); td6.style.padding = '10px';
       td6.innerHTML = '<b>' + (c.p + remInt).toLocaleString() + ' ฿</b><br><small style="color:#adb5bd">(ต้น + ดอกค้าง ' + remInt.toLocaleString() + ')</small>';
 
       const td7 = document.createElement('td'); td7.style.padding = '10px';
-      if (c.st === 'active') {
+    if (c.st === 'active') {
+        const btnNotice = (c.cType === 'จำนอง') ? '' : '<button style="padding:5px 7px;font-size:0.75rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#8b5cf6;cursor:pointer;" onclick="printNotice(' + c.id + ')">📄 จม.90วัน</button>';
         td7.innerHTML =
           '<button style="padding:5px 7px;font-size:0.75rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#f59e0b;cursor:pointer;" onclick="payInt(' + c.id + ')">💵 รับดอก</button>' +
-          '<button style="padding:5px 7px;font-size:0.75rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#8b5cf6;cursor:pointer;" onclick="printNotice(' + c.id + ')">📄 จม.90วัน</button>' +
+          btnNotice +
           '<button style="padding:5px 7px;font-size:0.75rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#3b82f6;cursor:pointer;" onclick="extC(' + c.id + ')">🔄 ขยาย</button>' +
           '<button style="padding:5px 7px;font-size:0.75rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#10b981;cursor:pointer;" onclick="redC(' + c.id + ')">💰 ไถ่ถอน</button>' +
           '<button style="padding:5px 7px;font-size:0.75rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#ef4444;cursor:pointer;" onclick="delC(' + c.id + ')">ลบ</button>';

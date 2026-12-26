@@ -7,15 +7,16 @@
 <style>
 @media print {
   @page { size: A4 portrait; margin: 8mm 12mm; }
-  html, body { height: 100% !important; overflow: hidden !important; background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  html, body { height: auto !important; background: #fff !important; margin: 0 !important; padding: 0 !important; }
   #authScreen, #adminPanel, #subBanner, #renewModal, #secKf, #secLn, #secTax, .no-print, #noticeModal button { display: none !important; }
   #clientApp { display: block !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
-  #noticeModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; width: 100% !important; height: auto !important; overflow: visible !important; }
-  #noticeModal > div { margin: 0 auto !important; padding: 0 !important; max-width: 100% !important; box-shadow: none !important; border: none !important; transform: scale(0.84); transform-origin: top center; }
+  #noticeModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; width: 100% !important; height: auto !important; }
+  #noticeModal > div { margin: 0 auto !important; padding: 0 !important; max-width: 100% !important; box-shadow: none !important; border: none !important; break-inside: avoid; }
   #noticeModal > div > div:first-child { display: none !important; }
-  #noticeContent { font-size: 13px !important; line-height: 1.45 !important; }
+  #noticeContent { font-size: 12px !important; line-height: 1.38 !important; }
   #noticeContent p { margin: 4px 0 !important; }
-  #noticeContent input { background: transparent !important; border-bottom: 1px dotted #000 !important; font-size: 13px !important; padding: 0 3px !important; }
+  #noticeContent > div { margin-top: 6px !important; margin-bottom: 6px !important; padding: 6px 8px !important; }
+  #noticeContent input { background: transparent !important; border-bottom: 1px dotted #000 !important; font-size: 12px !important; padding: 0 3px !important; }
 }
 </style>
 </head>

@@ -1174,6 +1174,20 @@ table small { color: #000000 !important; }
     }
   `;
   document.head.appendChild(fixLoginText);
+ // บังคับเปลี่ยนสีข้อความหน้าล็อกอินและปุ่มสลับโหมดให้เห็นชัดเจน
+  const subTitle = document.querySelector('#authScreen p');
+  if (subTitle) subTitle.style.setProperty('color', '#ffffff', 'important');
+
+  setInterval(function() {
+    const bLog = document.getElementById('btnModeLogin');
+    const bReg = document.getElementById('btnModeReg');
+    if (bLog && bLog.style.background.includes('transparent')) {
+      bLog.style.setProperty('color', '#fbbf24', 'important');
+    }
+    if (bReg && bReg.style.background.includes('transparent')) {
+      bReg.style.setProperty('color', '#fbbf24', 'important');
+    }
+  }, 200);
 </script>
 </body>
 </html>

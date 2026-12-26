@@ -4,29 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ศูนย์รวมเกมส์</title>
-  <script>
-  (function(){
-    var c = document.createElement('canvas');
-    c.width = 180; c.height = 180;
-    var ctx = c.getContext('2d');
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, 180, 180);
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(5, 5, 170, 170);
-    ctx.font = '110px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-     ctx.fillText(String.fromCodePoint(0x1F409), 90, 98);
-    var pngUrl = c.toDataURL('image/png');
-    ['icon', 'apple-touch-icon'].forEach(function(r){
-      var l = document.createElement('link');
-      l.rel = r;
-      l.href = pngUrl;
-      document.head.appendChild(l);
-    });
-  })();
-</script>
+ <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAYklEQVR4nO3WMQ0AIAwEQcb/0xwM4gI22C852256Zg4AAADgX9cDAAAAAABwZ8B7gO8BAAAAAADgzoD3AN8DAAAAAADAnQHvAb4HAAAAAACAOwPeA3wPAAAAAAAAdwYAAACAP7sB1fQDAf+u+t0AAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAYklEQVR4nO3WMQ0AIAwEQcb/0xwM4gI22C852256Zg4AAADgX9cDAAAAAABwZ8B7gO8BAAAAAADgzoD3AN8DAAAAAADAnQHvAb4HAAAAAACAOwPeA3wPAAAAAAAAdwYAAACAP7sB1fQDAf+u+t0AAAAASUVORK5CYII=">
   <script defer src="/_vercel/insights/script.js"></script>
   <style>
     @import url('https://googleapis.com');

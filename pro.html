@@ -1188,6 +1188,25 @@ table small { color: #000000 !important; }
       bReg.style.setProperty('color', '#fbbf24', 'important');
     }
   }, 200);
+   // เปลี่ยนกล่องพื้นหลังสีน้ำเงินเข้มในหน้าแอดมินเป็นสีฟ้าอ่อนนวล + ตัวหนังสือสีดำคมชัด
+  document.querySelectorAll('#adminPanel div').forEach(d => {
+    const bg = d.style.background || '';
+    if (bg.includes('1c2541') || bg.includes('28, 37, 65') || bg.includes('0b132b') || bg.includes('11, 19, 43')) {
+      d.style.background = 'linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%)';
+      d.style.color = '#000000';
+      d.style.border = '1px solid #94a3b8';
+    }
+  });
+  const adminTextFix = document.createElement('style');
+  adminTextFix.textContent = `
+    #adminPanel p, #adminPanel td, #adminPanel b, #adminPanel small, #adminPanel span {
+      color: #000000 !important;
+    }
+    #adminPanel span[style*="background"], #adminPanel button {
+      color: #ffffff !important;
+    }
+  `;
+  document.head.appendChild(adminTextFix);
 </script>
 </body>
 </html>

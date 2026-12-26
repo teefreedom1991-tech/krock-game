@@ -1121,7 +1121,7 @@ table small { color: #64748b !important; }
     });
       const boxes = document.querySelectorAll('#' + secId + ' > div:nth-child(2), #' + secId + ' > div:nth-child(3)');
     boxes.forEach(b => {
-      b.style.background = "#ffffff";
+        b.style.background = "linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%)";
       b.style.color = "#1e293b";
       b.style.border = "1px solid #94a3b8";
       b.style.boxShadow = "0 10px 25px rgba(15, 23, 42, 0.15)";
@@ -1148,6 +1148,8 @@ table small { color: #64748b !important; }
     el.style.border = "1px solid #94a3b8";
     el.style.boxShadow = "0 10px 25px rgba(15, 23, 42, 0.15)";
   });
+   const taxBox = document.getElementById('taxResultBox');
+  if (taxBox) { taxBox.style.color = "#f8fafc"; }
 </script>
 </body>
 </html>

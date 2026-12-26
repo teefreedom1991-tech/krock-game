@@ -3,93 +3,192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบบริหารพอร์ตนายทุนขายฝาก</title>
+<title>ระบบบริหารพอร์ตนายทุน (ขายฝาก &amp; ปล่อยกู้)</title>
 </head>
 <body style="background:#0b132b; color:#f8f9fa; font-family:sans-serif; margin:0; padding:16px;">
 <div style="max-width:1150px; margin:auto;">
-  <h1 style="color:#d4af37; margin-bottom:5px; font-size:1.5rem;">🏛️ ระบบบริหารพอร์ตนายทุนขายฝาก</h1>
-  <p style="color:#adb5bd; margin-top:0; font-size:0.9rem;">รองรับทั้งการหักดอกเบี้ยล่วงหน้า รับดอกเบี้ยรายเดือน และระบบติ๊กยืนยันการส่งจดหมายแจ้งเตือน 90 วัน</p>
 
- <div style="display:flex; flex-direction:row; justify-content:space-between; gap:10px; margin:18px 0;">
-    <div style="background:#1c2541; padding:14px; border-radius:12px; border-left:4px solid #d4af37;">
-      <div style="font-size:0.8rem; color:#adb5bd;">เงินต้นลงทุนหมุนเวียน</div>
-      <div id="tPrin" style="font-size:1.25rem; font-weight:bold; margin-top:6px;">0 ฿</div>
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+    <div>
+      <h1 style="color:#d4af37; margin:0; font-size:1.5rem;">💼 ระบบบริหารพอร์ตนายทุนส่วนตัว</h1>
+      <p style="color:#adb5bd; margin:4px 0 0 0; font-size:0.85rem;">แยกพอร์ตขายฝากอสังหาฯ และพอร์ตปล่อยสินเชื่อรายเดือนอย่างชัดเจน</p>
     </div>
-    <div style="background:#1c2541; padding:14px; border-radius:12px; border-left:4px solid #d4af37;">
-      <div style="font-size:0.8rem; color:#adb5bd;">ดอกเบี้ยคงเหลือรอรับ</div>
-      <div id="tExp" style="font-size:1.25rem; font-weight:bold; margin-top:6px; color:#d4af37;">0 ฿</div>
-    </div>
-    <div style="background:#1c2541; padding:14px; border-radius:12px; border-left:4px solid #10b981;">
-      <div style="font-size:0.8rem; color:#adb5bd;">กำไร/ดอกเบี้ยรับจริงแล้ว</div>
-      <div id="tReal" style="font-size:1.25rem; font-weight:bold; margin-top:6px; color:#10b981;">0 ฿</div>
-    </div>
-    <div style="background:#1c2541; padding:14px; border-radius:12px; border-left:4px solid #f59e0b;">
-      <div style="font-size:0.8rem; color:#adb5bd;">ยังไม่แจ้งเตือน (&lt; 90 วัน)</div>
-      <div id="tAlert" style="font-size:1.25rem; font-weight:bold; margin-top:6px; color:#f59e0b;">0 รายการ</div>
+    <div style="display:flex; gap:8px;">
+      <button id="tabBtnKf" onclick="switchTab('kf')" style="background:#d4af37; color:#000; font-weight:bold; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; font-size:0.95rem;">🏛️ พอร์ตขายฝาก</button>
+      <button id="tabBtnLn" onclick="switchTab('ln')" style="background:#1c2541; color:#fff; font-weight:bold; border:1px solid #3a506b; padding:10px 18px; border-radius:8px; cursor:pointer; font-size:0.95rem;">💵 พอร์ตปล่อยเงินกู้</button>
     </div>
   </div>
 
-  <div style="background:#1c2541; padding:18px; border-radius:12px; margin-bottom:18px;">
-    <h2 style="margin-top:0; font-size:1.1rem; color:#d4af37; border-bottom:1px solid #3a506b; padding-bottom:10px;">➕ บันทึกรับขายฝากใหม่ / คำนวณล่วงหน้า</h2>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
-      <div>
-        <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ชื่อผู้ขายฝาก / โฉนด</label>
-        <input type="text" id="cName" placeholder="เช่น ที่ดินแม่จัน" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+  <!-- ================= ส่วนที่ 1: พอร์ตขายฝาก ================= -->
+  <div id="secKf">
+    <div style="display:flex; flex-direction:row; justify-content:space-between; gap:10px; margin:15px 0;">
+      <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #d4af37;">
+        <div style="font-size:0.78rem; color:#adb5bd;">เงินต้นขายฝากหมุนเวียน</div>
+        <div id="tPrin" style="font-size:1.2rem; font-weight:bold; margin-top:6px;">0 ฿</div>
       </div>
-      <div>
-        <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">เงินต้นรับขายฝาก (บาท)</label>
-        <input type="number" id="cPrin" value="1000000" oninput="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+      <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #d4af37;">
+        <div style="font-size:0.78rem; color:#adb5bd;">ดอกเบี้ยคงเหลือรอรับ</div>
+        <div id="tExp" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#d4af37;">0 ฿</div>
       </div>
-      <div>
-        <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ดอกเบี้ยต่อปี (สูงสุด 15%)</label>
-        <input type="number" id="cRate" value="15" max="15" step="0.5" oninput="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+      <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #10b981;">
+        <div style="font-size:0.78rem; color:#adb5bd;">กำไร/ดอกเบี้ยรับจริงแล้ว</div>
+        <div id="tReal" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#10b981;">0 ฿</div>
       </div>
-      <div>
-        <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">วันที่จดทะเบียนรับฝาก</label>
-        <input type="date" id="cStart" onchange="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
-      </div>
-      <div>
-        <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ระยะเวลา (เดือน)</label>
-        <select id="cMonth" onchange="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
-          <option value="6">6 เดือน</option>
-          <option value="12" selected>12 เดือน (1 ปี)</option>
-          <option value="24">24 เดือน (2 ปี)</option>
-          <option value="36">36 เดือน (3 ปี)</option>
-        </select>
-      </div>
-      <div>
-        <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">หักดอกเบี้ยล่วงหน้าวันทำสัญญา (บาท)</label>
-        <input type="number" id="cUp" value="0" oninput="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+      <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #f59e0b;">
+        <div style="font-size:0.78rem; color:#adb5bd;">ยังไม่แจ้งเตือน (&lt; 90 วัน)</div>
+        <div id="tAlert" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#f59e0b;">0 รายการ</div>
       </div>
     </div>
-    <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <div id="pText" style="font-size:0.95rem; color:#d4af37;"></div>
-      <button onclick="addC()" style="background:#d4af37; color:#000; font-weight:bold; border:none; padding:10px 18px; border-radius:8px; cursor:pointer;">💾 บันทึกสัญญานี้ลงพอร์ต</button>
+
+    <div style="background:#1c2541; padding:18px; border-radius:12px; margin-bottom:18px;">
+      <h2 style="margin-top:0; font-size:1.1rem; color:#d4af37; border-bottom:1px solid #3a506b; padding-bottom:10px;">➕ บันทึกรับขายฝากใหม่ / คำนวณล่วงหน้า</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ชื่อผู้ขายฝาก / โฉนด</label>
+          <input type="text" id="cName" placeholder="เช่น ที่ดินแม่จัน" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">เงินต้นรับขายฝาก (บาท)</label>
+          <input type="number" id="cPrin" value="1000000" oninput="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ดอกเบี้ยต่อปี (สูงสุด 15%)</label>
+          <input type="number" id="cRate" value="15" max="15" step="0.5" oninput="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">วันที่จดทะเบียนรับฝาก</label>
+          <input type="date" id="cStart" onchange="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ระยะเวลา (เดือน)</label>
+          <select id="cMonth" onchange="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+            <option value="6">6 เดือน</option>
+            <option value="12" selected>12 เดือน (1 ปี)</option>
+            <option value="24">24 เดือน (2 ปี)</option>
+            <option value="36">36 เดือน (3 ปี)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">หักดอกเบี้ยล่วงหน้า (บาท)</label>
+          <input type="number" id="cUp" value="0" oninput="prev()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+      </div>
+      <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div id="pText" style="font-size:0.9rem; color:#d4af37;"></div>
+        <button onclick="addC()" style="background:#d4af37; color:#000; font-weight:bold; border:none; padding:10px 18px; border-radius:8px; cursor:pointer;">💾 บันทึกสัญญานี้ลงพอร์ต</button>
+      </div>
+    </div>
+
+    <div style="background:#1c2541; padding:18px; border-radius:12px;">
+      <h2 style="margin-top:0; font-size:1.1rem; color:#d4af37; border-bottom:1px solid #3a506b; padding-bottom:10px;">📋 รายการสัญญาขายฝากในพอร์ต</h2>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:0.88rem; min-width:860px;">
+          <thead>
+            <tr style="color:#d4af37; background:rgba(0,0,0,0.3); text-align:left;">
+              <th style="padding:10px;">ผู้ขายฝาก / ทรัพย์</th>
+              <th style="padding:10px;">เงินต้น</th>
+              <th style="padding:10px;">ดอกเบี้ย (ต่อเดือน / ทั้งสัญญา)</th>
+              <th style="padding:10px;">วันทำสัญญา ➔ ครบกำหนด</th>
+              <th style="padding:10px;">สถานะ / แจ้งเตือน 90 วัน</th>
+              <th style="padding:10px;">ยอดไถ่ถอนสุทธิ</th>
+              <th style="padding:10px;">จัดการสัญญา</th>
+            </tr>
+          </thead>
+          <tbody id="tBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <div style="background:#1c2541; padding:18px; border-radius:12px;">
-    <h2 style="margin-top:0; font-size:1.1rem; color:#d4af37; border-bottom:1px solid #3a506b; padding-bottom:10px;">📋 รายการสัญญาขายฝากในพอร์ต</h2>
-    <div style="overflow-x:auto;">
-      <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:0.88rem; min-width:860px;">
-        <thead>
-          <tr style="color:#d4af37; background:rgba(0,0,0,0.3); text-align:left;">
-            <th style="padding:10px;">ผู้ขายฝาก / ทรัพย์</th>
-            <th style="padding:10px;">เงินต้น</th>
-            <th style="padding:10px;">ดอกเบี้ย (ต่อเดือน / ทั้งสัญญา)</th>
-            <th style="padding:10px;">วันทำสัญญา ➔ ครบกำหนด</th>
-            <th style="padding:10px;">สถานะ / แจ้งเตือน 90 วัน</th>
-            <th style="padding:10px;">ยอดไถ่ถอนสุทธิ</th>
-            <th style="padding:10px;">จัดการสัญญา</th>
-          </tr>
-        </thead>
-        <tbody id="tBody"></tbody>
-      </table>
+  <!-- ================= ส่วนที่ 2: พอร์ตปล่อยเงินกู้ ================= -->
+  <div id="secLn" style="display:none;">
+    <div style="display:flex; flex-direction:row; justify-content:space-between; gap:10px; margin:15px 0;">
+      <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #3b82f6;">
+        <div style="font-size:0.78rem; color:#adb5bd;">เงินต้นปล่อยกู้ทั้งหมด</div>
+        <div id="lPrin" style="font-size:1.2rem; font-weight:bold; margin-top:6px;">0 ฿</div>
+      </div>
+      <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #d4af37;">
+        <div style="font-size:0.78rem; color:#adb5bd;">ดอกเบี้ยคาดรับ / เดือน</div>
+        <div id="lMonthExp" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#d4af37;">0 ฿</div>
+      </div>
+      <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #10b981;">
+        <div style="font-size:0.78rem; color:#adb5bd;">เก็บดอกเบี้ยแล้ว (สะสม)</div>
+        <div id="lReal" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#10b981;">0 ฿</div>
+      </div>
+      <div style="flex:1; background:#1c2541; padding:12px; border-radius:12px; border-left:4px solid #ef4444;">
+        <div style="font-size:0.78rem; color:#adb5bd;">ค้างเก็บดอกเดือนนี้</div>
+        <div id="lUnpaid" style="font-size:1.2rem; font-weight:bold; margin-top:6px; color:#ef4444;">0 ฿ (0 คน)</div>
+      </div>
+    </div>
+
+    <div style="background:#1c2541; padding:18px; border-radius:12px; margin-bottom:18px;">
+      <h2 style="margin-top:0; font-size:1.1rem; color:#38bdf8; border-bottom:1px solid #3a506b; padding-bottom:10px;">➕ บันทึกปล่อยเงินกู้ใหม่ (จ่ายดอกเบี้ยไปเรื่อยๆ)</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ชื่อผู้กู้ / เบอร์โทร</label>
+          <input type="text" id="lnName" placeholder="เช่น คุณนิด (081-xxx)" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ยอดเงินต้นที่ปล่อยกู้ (บาท)</label>
+          <input type="number" id="lnPrin" value="50000" oninput="prevLn()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ดอกเบี้ยร้อยละ (% ต่อเดือน)</label>
+          <input type="number" id="lnRate" value="5" step="0.5" oninput="prevLn()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+        <div>
+         <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">หักดอกเบี้ยล่วงหน้า/ค่าเอกสาร (บาท)</label>
+          <input type="number" id="lnUp" value="0" oninput="prevLn()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">วันที่ปล่อยกู้</label>
+          <input type="date" id="lnStart" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">นัดจ่ายดอกทุกวันที่ (ของเดือน)</label>
+          <input type="number" id="lnDueDay" min="1" max="31" value="1" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
+        </div>
+      </div>
+      <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div id="lnPrevText" style="font-size:0.9rem; color:#38bdf8;"></div>
+        <button onclick="addLn()" style="background:#38bdf8; color:#000; font-weight:bold; border:none; padding:10px 18px; border-radius:8px; cursor:pointer;">💾 บันทึกปล่อยกู้</button>
+      </div>
+    </div>
+
+    <div style="background:#1c2541; padding:18px; border-radius:12px;">
+      <h2 style="margin-top:0; font-size:1.1rem; color:#38bdf8; border-bottom:1px solid #3a506b; padding-bottom:10px;">📋 รายชื่อลูกหนี้เงินกู้ (จ่ายดอกรายเดือน)</h2>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:0.88rem; min-width:860px;">
+          <thead>
+            <tr style="color:#38bdf8; background:rgba(0,0,0,0.3); text-align:left;">
+              <th style="padding:10px;">ชื่อผู้กู้</th>
+              <th style="padding:10px;">เงินต้นคงเหลือ</th>
+              <th style="padding:10px;">ดอกเบี้ย / เดือน</th>
+              <th style="padding:10px;">วันเริ่มกู้ / นัดจ่าย</th>
+              <th style="padding:10px;">เก็บแล้วสะสม</th>
+              <th style="padding:10px;">สถานะรอบเดือนนี้</th>
+              <th style="padding:10px;">จัดการบัญชี</th>
+            </tr>
+          </thead>
+          <tbody id="lnBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
+
 </div>
 
 <script>
+  function switchTab(t) {
+    const isKf = (t === 'kf');
+    document.getElementById('secKf').style.display = isKf ? 'block' : 'none';
+    document.getElementById('secLn').style.display = isKf ? 'none' : 'block';
+    document.getElementById('tabBtnKf').style.background = isKf ? '#d4af37' : '#1c2541';
+    document.getElementById('tabBtnKf').style.color = isKf ? '#000' : '#fff';
+    document.getElementById('tabBtnLn').style.background = !isKf ? '#38bdf8' : '#1c2541';
+    document.getElementById('tabBtnLn').style.color = !isKf ? '#000' : '#fff';
+  }
+
   let list = JSON.parse(localStorage.getItem('kf_list')) || [];
   let real = parseFloat(localStorage.getItem('kf_real')) || 0;
   document.getElementById('cStart').valueAsDate = new Date();
@@ -138,13 +237,9 @@
     const c = list.find(x => x.id === id);
     const perMonth = Math.round(c.prof / c.m);
     const rem = c.prof - c.u;
-    const amt = prompt('รับชำระดอกเบี้ยของ "' + c.name + '"\n(ดอกเบี้ยปกติเดือนละ ' + perMonth.toLocaleString() + ' ฿ | ค้างรับทั้งหมด ' + rem.toLocaleString() + ' ฿)\n\nระบุจำนวนเงินที่รับชำระ (บาท):', perMonth);
+    const amt = prompt('รับชำระดอกเบี้ยของ "' + c.name + '"\n(ปกติเดือนละ ' + perMonth.toLocaleString() + ' ฿ | ค้างรับ ' + rem.toLocaleString() + ' ฿)\nระบุจำนวนเงินที่รับ:', perMonth);
     if (!amt || isNaN(amt) || +amt <= 0) return;
-    const payAmt = +amt;
-    c.u += payAmt;
-    real += payAmt;
-    alert('บันทึกการรับดอกเบี้ย ' + payAmt.toLocaleString() + ' ฿ เรียบร้อยแล้ว!');
-    render();
+    c.u += (+amt); real += (+amt); render();
   }
 
   function extC(id) {
@@ -152,7 +247,7 @@
     const add = prompt('ขยายสัญญา "' + c.name + '" ออกไปกี่เดือน?', '12');
     if (!add || isNaN(add) || +add <= 0) return;
     const rem = Math.max(0, c.prof - c.u);
-    if (confirm('ยืนยันขยายสัญญา ' + add + ' เดือน?\n(ระบบจะปัดดอกเบี้ยรอบเดิมที่ค้างรับ ' + rem.toLocaleString() + ' ฿ เข้ากำไรรับจริง และเริ่มรอบสัญญาใหม่)')) {
+    if (confirm('ยืนยันขยายสัญญา ' + add + ' เดือน? (ปัดดอกเบี้ยค้าง ' + rem.toLocaleString() + ' ฿ เข้ากำไรรับจริง)')) {
       real += rem; c.s = c.end; c.m = +add; c.end = addM(c.s, c.m); c.prof = calcP(c.p, c.r, c.m); c.u = 0; c.notified = false;
       render();
     }
@@ -161,13 +256,13 @@
   function redC(id) {
     const c = list.find(x => x.id === id);
     const rem = Math.max(0, c.prof - c.u);
-    if (confirm('ยืนยันไถ่ถอนปิดสัญญา "' + c.name + '"?\nเงินต้นคืน: ' + c.p.toLocaleString() + ' ฿ + ดอกเบี้ยคงค้างที่รับเพิ่ม: ' + rem.toLocaleString() + ' ฿')) {
+    if (confirm('ยืนยันไถ่ถอนปิดสัญญา "' + c.name + '"?')) {
       real += rem; c.st = 'done'; render();
     }
   }
 
   function delC(id) {
-    if (confirm('ต้องการลบรายการนี้ออกจากระบบใช่หรือไม่?')) { list = list.filter(x => x.id !== id); render(); }
+    if (confirm('ต้องการลบรายการขายฝากนี้ใช่หรือไม่?')) { list = list.filter(x => x.id !== id); render(); }
   }
 
   function render() {
@@ -180,7 +275,7 @@
     list.forEach(c => {
       const diff = Math.ceil((new Date(c.end) - now) / 86400000);
       const perMonth = Math.round(c.prof / c.m);
-           const remInt = Math.max(0, c.prof - c.u);
+      const remInt = Math.max(0, c.prof - c.u);
 
       const tr = document.createElement('tr');
       tr.style.borderBottom = '1px solid #3a506b';
@@ -209,12 +304,9 @@
         spDone.textContent = '✅ ไถ่ถอนแล้ว';
         td5.appendChild(spDone);
       } else {
-        sP += c.p;
-        sE += remInt;
-
+        sP += c.p; sE += remInt;
         const badge = document.createElement('div');
         badge.style.cssText = 'padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:bold;display:inline-block;margin-bottom:5px;';
-
         if (diff < 0) {
           badge.style.background = '#7f1d1d'; badge.style.color = '#fca5a5';
           badge.textContent = 'เลยกำหนด ' + Math.abs(diff) + ' วัน';
@@ -237,11 +329,10 @@
         const wrapChk = document.createElement('label');
         wrapChk.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;margin-top:2px;';
         const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.checked = !!c.notified;
+        chk.type = 'checkbox'; chk.checked = !!c.notified;
         chk.style.cssText = 'width:15px;height:15px;cursor:pointer;accent-color:#10b981;';
         chk.onchange = function() { toggleNoti(c.id); };
-        wrapChk.append(chk, document.createTextNode('ติ๊ก: ส่ง จม.แจ้งเตือนแล้ว'));
+         wrapChk.append(chk, document.createTextNode('ติ๊ก: ส่ง จม.แจ้งเตือนแล้ว'));
         td5.appendChild(wrapChk);
       }
 
@@ -252,30 +343,25 @@
 
       const td7 = document.createElement('td'); td7.style.padding = '10px';
       if (c.st === 'active') {
-        const bPay = document.createElement('button');
-        bPay.textContent = '💵 รับดอก';
+        const bPay = document.createElement('button'); bPay.textContent = '💵 รับดอก';
         bPay.style.cssText = 'padding:5px 8px;font-size:0.78rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#f59e0b;cursor:pointer;';
         bPay.onclick = function() { payInt(c.id); };
 
-        const bExt = document.createElement('button');
-        bExt.textContent = '🔄 ขยาย';
+        const bExt = document.createElement('button'); bExt.textContent = '🔄 ขยาย';
         bExt.style.cssText = 'padding:5px 8px;font-size:0.78rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#3b82f6;cursor:pointer;';
         bExt.onclick = function() { extC(c.id); };
 
-        const bRed = document.createElement('button');
-        bRed.textContent = '💰 ไถ่ถอน';
+        const bRed = document.createElement('button'); bRed.textContent = '💰 ไถ่ถอน';
         bRed.style.cssText = 'padding:5px 8px;font-size:0.78rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#10b981;cursor:pointer;';
         bRed.onclick = function() { redC(c.id); };
 
-        const bDel = document.createElement('button');
-        bDel.textContent = 'ลบ';
+        const bDel = document.createElement('button'); bDel.textContent = 'ลบ';
         bDel.style.cssText = 'padding:5px 8px;font-size:0.78rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#ef4444;cursor:pointer;';
         bDel.onclick = function() { delC(c.id); };
 
         td7.append(bPay, bExt, bRed, bDel);
       } else {
-        const bDel = document.createElement('button');
-        bDel.textContent = 'ลบ';
+        const bDel = document.createElement('button'); bDel.textContent = 'ลบ';
         bDel.style.cssText = 'padding:5px 8px;font-size:0.78rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#ef4444;cursor:pointer;';
         bDel.onclick = function() { delC(c.id); };
         td7.append(bDel);
@@ -290,7 +376,175 @@
     document.getElementById('tReal').innerText = real.toLocaleString() + ' ฿';
     document.getElementById('tAlert').innerText = al + ' รายการ';
   }
-  prev(); render();
+
+  let lnList = JSON.parse(localStorage.getItem('ln_list')) || [];
+  let lnReal = parseFloat(localStorage.getItem('ln_real')) || 0;
+  document.getElementById('lnStart').valueAsDate = new Date();
+  document.getElementById('lnDueDay').value = new Date().getDate();
+
+  function getCurYM() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  function prevLn() {
+    const p = +document.getElementById('lnPrin').value || 0;
+    const r = +document.getElementById('lnRate').value || 0;
+    const u = +document.getElementById('lnUp').value || 0;
+    const mInt = Math.round(p * (r / 100));
+    const netOut = Math.max(0, p - u);
+    document.getElementById('lnPrevText').innerHTML =
+      'ดอกเบี้ยเดือนละ: <b>' + mInt.toLocaleString() + ' ฿</b> | หักล่วงหน้า: <b>' + u.toLocaleString() + ' ฿</b> | จ่ายเงินสดให้ผู้กู้จริง: <b>' + netOut.toLocaleString() + ' ฿</b>';
+  }
+
+  function addLn() {
+    const name = document.getElementById('lnName').value.trim();
+    const p = +document.getElementById('lnPrin').value || 0;
+    const r = +document.getElementById('lnRate').value || 0;
+    const u = +document.getElementById('lnUp').value || 0;
+    const s = document.getElementById('lnStart').value;
+    const due = +document.getElementById('lnDueDay').value || 1;
+    if (!name || p <= 0 || !s) return alert('กรุณากรอกข้อมูลผู้กู้และยอดเงินให้ครบ');
+    if (u > 0) lnReal += u;
+    const paidYM = (u > 0) ? getCurYM() : '';
+    lnList.push({ id: Date.now(), name, p, r, s, due, paidTotal: u, lastPaidYM: paidYM, st: 'active' });
+    document.getElementById('lnName').value = '';
+    renderLn();
+  }
+
+  function payLnMonth(id) {
+    const x = lnList.find(item => item.id === id);
+    const mInt = Math.round(x.p * (x.r / 100));
+    const amt = prompt('เก็บดอกเบี้ยประจำเดือนของ "' + x.name + '"\n(ยอดดอกเบี้ยปกติ ' + mInt.toLocaleString() + ' ฿/เดือน)\nระบุยอดเงินที่รับจริง:', mInt);
+    if (!amt || isNaN(amt) || +amt <= 0) return;
+    x.paidTotal += (+amt);
+    lnReal += (+amt);
+    x.lastPaidYM = getCurYM();
+    renderLn();
+  }
+
+  function cutPrin(id) {
+    const x = lnList.find(item => item.id === id);
+    const cut = prompt('ลูกหนี้ "' + x.name + '" นำเงินต้นมาตัดลดกี่บาท?\n(เงินต้นคงเหลือปัจจุบัน ' + x.p.toLocaleString() + ' ฿)');
+    if (!cut || isNaN(cut) || +cut <= 0) return;
+    const cVal = +cut;
+    if (cVal >= x.p) {
+      if (confirm('ยอดตัดเงินต้นเท่ากับหรือมากกว่ายอดหนี้ ต้องการปิดบัญชีรายนี้เลยหรือไม่?')) {
+        x.p = 0; x.st = 'closed'; renderLn();
+      }
+      return;
+    }
+    x.p -= cVal;
+    alert('ตัดเงินต้นเรียบร้อย! คงเหลือเงินต้น ' + x.p.toLocaleString() + ' ฿ (ดอกเบี้ยใหม่เดือนละ ' + Math.round(x.p * (x.r / 100)).toLocaleString() + ' ฿)');
+    renderLn();
+  }
+
+  function closeLn(id) {
+    const x = lnList.find(item => item.id === id);
+    if (confirm('ยืนยันปิดยอดบัญชีของ "' + x.name + '" (คืนเงินต้นครบ ' + x.p.toLocaleString() + ' ฿ แล้ว)?')) {
+      x.st = 'closed'; renderLn();
+    }
+  }
+
+  function delLn(id) {
+    if (confirm('ต้องการลบประวัติลูกหนี้รายนี้ออกจากระบบ?')) {
+      lnList = lnList.filter(item => item.id !== id); renderLn();
+    }
+  }
+
+  function renderLn() {
+    localStorage.setItem('ln_list', JSON.stringify(lnList));
+    localStorage.setItem('ln_real', lnReal);
+    let totP = 0, totM = 0, unpaidAmt = 0, unpaidCnt = 0;
+    const curYM = getCurYM();
+    const tb = document.getElementById('lnBody');
+    tb.innerHTML = '';
+
+    lnList.forEach(x => {
+      const mInt = Math.round(x.p * (x.r / 100));
+      const isPaidThisMonth = (x.lastPaidYM === curYM);
+
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #3a506b';
+
+      const td1 = document.createElement('td'); td1.style.padding = '10px';
+      const b1 = document.createElement('b'); b1.textContent = x.name;
+      td1.appendChild(b1);
+
+      const td2 = document.createElement('td'); td2.style.padding = '10px';
+      td2.textContent = x.p.toLocaleString() + ' ฿';
+
+      const td3 = document.createElement('td'); td3.style.padding = '10px';
+      const b3 = document.createElement('b'); b3.textContent = mInt.toLocaleString() + ' ฿/ด.';
+      td3.append(b3, document.createTextNode(' (' + x.r + '%)'));
+
+      const td4 = document.createElement('td'); td4.style.padding = '10px';
+      const sm4 = document.createElement('small'); sm4.style.color = '#d4af37'; sm4.textContent = 'จ่ายทุกวันที่ ' + x.due;
+      td4.append(document.createTextNode('เริ่ม: ' + x.s), document.createElement('br'), sm4);
+
+      const td5 = document.createElement('td'); td5.style.padding = '10px';
+      td5.style.color = '#10b981'; td5.style.fontWeight = 'bold';
+      td5.textContent = x.paidTotal.toLocaleString() + ' ฿';
+
+      const td6 = document.createElement('td'); td6.style.padding = '10px';
+      const sp = document.createElement('span');
+      sp.style.cssText = 'padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:bold;';
+
+      if (x.st === 'closed') {
+        sp.style.background = '#334155'; sp.style.color = '#cbd5e1';
+        sp.textContent = '✅ ปิดบัญชีแล้ว';
+      } else {
+        totP += x.p;
+        totM += mInt;
+        if (isPaidThisMonth) {
+          sp.style.background = '#064e3b'; sp.style.color = '#6ee7b7';
+          sp.textContent = '✅ เก็บดอกเดือนนี้แล้ว';
+        } else {
+          sp.style.background = '#7f1d1d'; sp.style.color = '#fca5a5';
+          sp.textContent = '⏳ รอเก็บดอกเดือนนี้';
+          unpaidAmt += mInt;
+          unpaidCnt++;
+        }
+      }
+      td6.appendChild(sp);
+
+      const td7 = document.createElement('td'); td7.style.padding = '10px';
+      if (x.st === 'active') {
+        const bPay = document.createElement('button'); bPay.textContent = '💵 เก็บดอก';
+        bPay.style.cssText = 'padding:5px 8px;font-size:0.78rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#f59e0b;cursor:pointer;';
+        bPay.onclick = function() { payLnMonth(x.id); };
+
+        const bCut = document.createElement('button'); bCut.textContent = '📉 ตัดต้น';
+        bCut.style.cssText = 'padding:5px 8px;font-size:0.78rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#3b82f6;cursor:pointer;';
+        bCut.onclick = function() { cutPrin(x.id); };
+
+        const bClose = document.createElement('button'); bClose.textContent = '✅ ปิดยอด';
+        bClose.style.cssText = 'padding:5px 8px;font-size:0.78rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#10b981;cursor:pointer;';
+        bClose.onclick = function() { closeLn(x.id); };
+
+        const bDel = document.createElement('button'); bDel.textContent = 'ลบ';
+        bDel.style.cssText = 'padding:5px 8px;font-size:0.78rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#ef4444;cursor:pointer;';
+        bDel.onclick = function() { delLn(x.id); };
+
+        td7.append(bPay, bCut, bClose, bDel);
+      } else {
+        const bDel = document.createElement('button'); bDel.textContent = 'ลบ';
+        bDel.style.cssText = 'padding:5px 8px;font-size:0.78rem;margin:2px;border-radius:6px;border:none;color:#fff;background:#ef4444;cursor:pointer;';
+        bDel.onclick = function() { delLn(x.id); };
+        td7.append(bDel);
+      }
+
+      tr.append(td1, td2, td3, td4, td5, td6, td7);
+      tb.appendChild(tr);
+    });
+
+    document.getElementById('lPrin').innerText = totP.toLocaleString() + ' ฿';
+       document.getElementById('lMonthExp').innerText = totM.toLocaleString() + ' ฿';
+    document.getElementById('lReal').innerText = lnReal.toLocaleString() + ' ฿';
+    document.getElementById('lUnpaid').innerText = unpaidAmt.toLocaleString() + ' ฿ (' + unpaidCnt + ' คน)';
+  }
+
+  prev(); render(); prevLn(); renderLn();
 </script>
 </body>
 </html>

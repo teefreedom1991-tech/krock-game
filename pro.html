@@ -283,27 +283,27 @@
   <div id="secTax" style="display:none;">
     <div style="background:#1c2541; padding:18px; border-radius:12px;">
       <h2 style="margin-top:0; font-size:1.1rem; color:#10b981; border-bottom:1px solid #3a506b; padding-bottom:10px;">🧮 เครื่องคำนวณค่าธรรมเนียม &amp; ภาษี ณ กรมที่ดิน (ขายฝาก / จำนอง)</h2>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:15px;">
+       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:15px; align-items:end;">
         <div>
           <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ประเภทนิติกรรม</label>
           <select id="txType" onchange="calcTax()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
-            <option value="kaifak" selected>🏛️ จดทะเบียนขายฝาก (โอนกรรมสิทธิ์)</option>
-            <option value="jamnong">📜 จดทะเบียนจำนอง (ไม่โอนกรรมสิทธิ์)</option>
+            <option value="kaifak" selected>🏛️ จดทะเบียนขายฝาก</option>
+            <option value="jamnong">📜 จดทะเบียนจำนอง</option>
           </select>
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ราคาประเมินทุนทรัพย์ (บาท)</label>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ราคาประเมิน (บาท)</label>
           <input type="number" id="txAppr" value="1500000" oninput="calcTax()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">วงเงินจดทะเบียนขายฝาก / จำนอง (บาท)</label>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">วงเงินขายฝาก / จำนอง (บาท)</label>
           <input type="number" id="txSale" value="1000000" oninput="calcTax()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
         </div>
         <div id="txHoldBox">
-          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ระยะเวลาถือครอง (เฉพาะขายฝาก)</label>
+          <label style="display:block; font-size:0.8rem; color:#adb5bd; margin-bottom:4px;">ระยะเวลาถือครองเดิม</label>
           <select id="txHold" onchange="calcTax()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #3a506b; background:#0b132b; color:#fff; box-sizing:border-box;">
-            <option value="under5" selected>ไม่เกิน 5 ปี (ภาษีธุรกิจเฉพาะ 3.3%)</option>
-            <option value="over5">เกิน 5 ปี / ทะเบียนบ้านเกิน 1 ปี (อากร 0.5%)</option>
+            <option value="under5" selected>ไม่เกิน 5 ปี (ภาษีธุรกิจ 3.3%)</option>
+            <option value="over5">เกิน 5 ปี / ทะเบียนบ้าน &gt; 1 ปี (0.5%)</option>
           </select>
         </div>
       </div>

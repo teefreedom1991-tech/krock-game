@@ -4,12 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>พอร์ตนายทุน </title>
- <script>
+<script>
   (function(){
-    var svg = '<svg xmlns="' + ['http:/','www.w3.org','2000','svg'].join('/') + '" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0b132b"/><text y=".88em" x="12" font-size="75">💰</text></svg>';
-    var url = 'data:image/svg+xml,' + encodeURIComponent(svg);
-    ['icon','apple-touch-icon'].forEach(function(r){
-      var l = document.createElement('link'); l.rel = r; l.href = url; document.head.appendChild(l);
+    var c = document.createElement('canvas');
+    c.width = 180; c.height = 180;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#0b132b';
+    ctx.fillRect(0, 0, 180, 180);
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, 170, 170);
+    ctx.font = '110px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('💰', 90, 98);
+    var pngUrl = c.toDataURL('image/png');
+    ['icon', 'apple-touch-icon'].forEach(function(r){
+      var l = document.createElement('link');
+      l.rel = r;
+      l.href = pngUrl;
+      document.head.appendChild(l);
     });
   })();
 </script>

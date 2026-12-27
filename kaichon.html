@@ -1,244 +1,391 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบคำนวณราคาต่อรอง & ออกตัว</title>
-<style>
-  body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; }
-  .container { max-width: 500px; margin: 0 auto; }
-  .header { text-align: center; background: #1e293b; padding: 15px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 15px; }
-  .header h2 { margin: 0; color: #fbbf24; font-size: 1.3rem; }
-  .summary-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
-  .card { padding: 15px; border-radius: 12px; text-align: center; font-weight: bold; }
-  .card-red { background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%); border: 2px solid #f87171; }
-  .card-blue { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); border: 2px solid #60a5fa; }
-  .card .title { font-size: 0.95rem; margin-bottom: 5px; opacity: 0.9; }
-  .card .amount { font-size: 1.5rem; }
-  .win { color: #86efac; }
-  .lose { color: #fecaca; }
-  .panel { background: #1e293b; padding: 15px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 15px; }
-  label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px; margin-top: 10px; }
-  .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn-choice { padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; opacity: 0.5; color: #fff; }
-  .btn-choice.active { opacity: 1; box-shadow: 0 0 0 3px #fbbf24; }
-  .bg-red { background: #dc2626; }
-  .bg-blue { background: #2563eb; }
-  .bg-fav { background: #d97706; }
-  .bg-dog { background: #059669; }
-  .odds-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .btn-odd { padding: 10px 4px; background: #334155; color: #fff; border: 1px solid #475569; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
-  .btn-odd.active { background: #fbbf24; color: #0f172a; border-color: #fbbf24; }
-  input[type="number"] { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1.1rem; box-sizing: border-box; }
-  .quick-amt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
-  .quick-amt button { padding: 8px; background: #334155; color: #e2e8f0; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-  .btn-add { width: 100%; padding: 14px; background: #10b981; color: #fff; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; margin-top: 15px; cursor: pointer; }
-  .history-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 8px; border-left: 5px solid #ccc; font-size: 0.9rem; }
-  .btn-del { background: #ef4444; color: #fff; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
-  .btn-clear { width: 100%; padding: 10px; background: #475569; color: #fff; border: none; border-radius: 8px; margin-top: 5px; cursor: pointer; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจดราคาต่อรอง & แยกบิลรายคู่</title>
 </head>
-<body>
+<body style="margin:0;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',Tahoma,sans-serif;padding-bottom:40px;">
 
-<div class="container">
-  <div class="header">
-    <h2>📊 เครื่องคำนวณราคาต่อรอง & ออกตัว</h2>
+<header style="background:linear-gradient(135deg,#1e293b,#0f172a);border-bottom:2px solid #eab308;padding:14px;text-align:center;">
+  <h1 style="margin:0;font-size:19px;color:#facc15;">🐓 ระบบจดราคาต่อรอง & แยกบิลรายคู่</h1>
+  <p style="margin:4px 0 0;font-size:12px;color:#94a3b8;">แยกบิลแต่ละคู่ • ระบุชื่อคนเล่น • สรุปยอดได้-เสียรายบุคคลอัตโนมัติ</p>
+</header>
+
+<div style="max-width:620px;margin:14px auto;padding:0 12px;">
+
+  <!-- แถบเลือกคู่ / เพิ่มบิลคู่ใหม่ -->
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:13px;font-weight:bold;color:#facc15;">📌 เลือกคู่ / บิลที่กำลังจด</span>
+      <button onclick="addNewMatch()" style="padding:6px 10px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;">➕ เพิ่มคู่ใหม่</button>
+    </div>
+    <div id="matchTabs" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;"></div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <input type="text" id="matchTitleInput" placeholder="ตั้งชื่อคู่ เช่น คู่เอก พม่า vs ก๋อย" onchange="renameCurrentMatch()" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;" />
+      <button onclick="deleteCurrentMatch()" style="padding:8px 10px;border-radius:8px;border:1px solid #ef4444;background:#7f1d1d;color:#fca5a5;font-size:12px;font-weight:bold;cursor:pointer;">ลบคู่นี้</button>
+    </div>
   </div>
 
-  <!-- สรุปผลได้เสียเรียลไทม์ -->
-  <div class="summary-box">
-    <div class="card card-red">
-      <div class="title">🔴 ถ้าฝ่ายแดงชนะ</div>
-      <div class="amount" id="resRed">0 ฿</div>
+  <!-- กล่องสรุปผลแพ้ชนะของคู่นี้ -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+    <div style="background:linear-gradient(135deg,#450a0a,#7f1d1d);border:2px solid #ef4444;border-radius:12px;padding:12px;text-align:center;">
+      <div style="font-size:13px;font-weight:bold;color:#fca5a5;">🔴 ถ้าฝ่ายแดงชนะ</div>
+      <div id="resRedWin" style="font-size:21px;font-weight:bold;color:#ffffff;margin-top:4px;">+0 ฿</div>
     </div>
-    <div class="card card-blue">
-      <div class="title">🔵 ถ้าฝ่ายน้ำเงินชนะ</div>
-      <div class="amount" id="resBlue">0 ฿</div>
+    <div style="background:linear-gradient(135deg,#172554,#1e3a8a);border:2px solid #3b82f6;border-radius:12px;padding:12px;text-align:center;">
+      <div style="font-size:13px;font-weight:bold;color:#93c5fd;">🔵 ถ้าฝ่ายน้ำเงินชนะ</div>
+      <div id="resBlueWin" style="font-size:21px;font-weight:bold;color:#ffffff;margin-top:4px;">+0 ฿</div>
     </div>
   </div>
 
-  <!-- แผงกดเลือกราคา -->
-  <div class="panel">
-    <label>1. เลือกฝั่งที่เล่น</label>
-    <div class="btn-group">
-      <button class="btn-choice bg-red active" id="sideRed" onclick="setSide('red')">🔴 ฝ่ายแดง</button>
-      <button class="btn-choice bg-blue" id="sideBlue" onclick="setSide('blue')">🔵 ฝ่ายน้ำเงิน</button>
+  <!-- กล่องบันทึกการเล่น -->
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:14px;">
+    
+    <div style="font-size:13px;font-weight:bold;color:#facc15;margin-bottom:6px;">1. ชื่อคนเล่น / คู่ต่อรอง</div>
+    <input type="text" id="playerNameInput" placeholder="พิมพ์ชื่อ เช่น เฮียตี๋, เสี่ยเอก (ไม่ใส่ก็ได้)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;margin-bottom:6px;" />
+    <div id="quickNamesBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+
+    <div style="font-size:13px;font-weight:bold;color:#facc15;margin-bottom:6px;">2. เลือกฝั่งที่เล่น</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <button id="btnSideRed" onclick="setSide('red')" style="padding:11px;border-radius:10px;border:2px solid #ef4444;background:#7f1d1d;color:#fff;font-weight:bold;font-size:14px;cursor:pointer;">🔴 ฝ่ายแดง</button>
+      <button id="btnSideBlue" onclick="setSide('blue')" style="padding:11px;border-radius:10px;border:2px solid #475569;background:#0f172a;color:#cbd5e1;font-weight:bold;font-size:14px;cursor:pointer;">🔵 ฝ่ายน้ำเงิน</button>
     </div>
 
-    <label>2. สถานะราคา (ต่อ / รอง)</label>
-    <div class="btn-group">
-      <button class="btn-choice bg-fav active" id="roleFav" onclick="setRole('fav')">เล่นฝั่งต่อ (จ่ายเต็ม/ได้น้อย)</button>
-      <button class="btn-choice bg-dog" id="roleDog" onclick="setRole('dog')">เล่นฝั่งรอง (จ่ายน้อย/ได้เต็ม)</button>
+    <div style="font-size:13px;font-weight:bold;color:#facc15;margin-bottom:6px;">3. สถานะราคา (ต่อ / รอง)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <button id="btnRoleFav" onclick="setRole('fav')" style="padding:9px;border-radius:10px;border:2px solid #eab308;background:rgba(234,179,8,0.2);color:#facc15;font-weight:bold;font-size:13px;cursor:pointer;">เล่นฝั่งต่อ (จ่ายเต็ม/ได้น้อย)</button>
+      <button id="btnRoleDog" onclick="setRole('dog')" style="padding:9px;border-radius:10px;border:2px solid #475569;background:#0f172a;color:#cbd5e1;font-weight:bold;font-size:13px;cursor:pointer;">เล่นฝั่งรอง (จ่ายน้อย/ได้เต็ม)</button>
     </div>
 
-    <label>3. จิ้มเลือกราคาต่อรอง (ต่อ : รอง)</label>
-    <div class="odds-grid" id="oddsContainer"></div>
+    <div style="font-size:13px;font-weight:bold;color:#facc15;margin-bottom:6px;">4. จิ้มเลือกราคาต่อรอง (ต่อ : รอง)</div>
+    <div id="oddsGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;"></div>
 
-    <label>4. ยอดเงินหลัก (บาท) — <span id="explainText" style="color:#fbbf24;"></span></label>
-    <input type="number" id="betAmount" value="1000" oninput="updateExplain()">
-    <div class="quick-amt">
-      <button onclick="addAmt(500)">+500</button>
-      <button onclick="addAmt(1000)">+1,000</button>
-      <button onclick="addAmt(5000)">+5,000</button>
-      <button onclick="document.getElementById('betAmount').value=''">ล้าง</button>
+    <div style="font-size:13px;font-weight:bold;color:#facc15;margin-bottom:6px;">5. ยอดเงินหลัก (บาท) — <span id="previewText" style="color:#4ade80;">ต่อแดง 5/4 : ชนะได้ +800 / แพ้เสีย -1,000</span></div>
+    <input type="number" id="betAmount" value="1000" oninput="updatePreview()" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px;font-weight:bold;margin-bottom:8px;" />
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;">
+      <button onclick="addBet(500)" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#334155;color:#fff;font-weight:bold;cursor:pointer;">+500</button>
+      <button onclick="addBet(1000)" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#334155;color:#fff;font-weight:bold;cursor:pointer;">+1,000</button>
+      <button onclick="addBet(5000)" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#334155;color:#fff;font-weight:bold;cursor:pointer;">+5,000</button>
+      <button onclick="clearBet()" style="padding:8px;border-radius:8px;border:1px solid #ef4444;background:#7f1d1d;color:#fca5a5;font-weight:bold;cursor:pointer;">ล้าง</button>
     </div>
 
-    <button class="btn-add" onclick="addBet()">➕ บันทึกรายการนี้</button>
+    <button onclick="saveRecord()" style="width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(90deg,#16a34a,#15803d);color:#fff;font-size:15px;font-weight:bold;cursor:pointer;">➕ บันทึกรายการเข้าบิลคู่นี้</button>
   </div>
 
-  <!-- รายการที่บันทึกไว้ -->
-  <div class="panel">
-    <label style="margin-top:0;">📋 ประวัติรายการที่กดไว้ (ลบรายตัวได้)</label>
-    <div id="betList"></div>
-    <button class="btn-clear" onclick="clearAll()">🗑️ ล้างกระดานเริ่มคู่ใหม่</button>
+  <!-- สรุปยอดแยกตามรายชื่อคนเล่นของคู่นี้ -->
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:14px;">
+    <div style="font-size:14px;font-weight:bold;color:#38bdf8;border-bottom:1px solid #334155;padding-bottom:8px;margin-bottom:10px;">👥 สรุปยอดได้-เสียแยกตามชื่อคนเล่น (คู่นี้)</div>
+    <div id="personSummaryList" style="font-size:13px;color:#94a3b8;text-align:center;padding:8px;">ยังไม่มีข้อมูลรายบุคคล</div>
   </div>
+
+  <!-- กล่องประวัติรายการของคู่นี้ -->
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;margin-bottom:10px;">
+      <span style="font-size:14px;font-weight:bold;color:#facc15;">📋 รายการทั้งหมดในบิลคู่นี้</span>
+      <button onclick="clearCurrentMatchRecords()" style="padding:5px 10px;border-radius:8px;border:none;background:#dc2626;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;">🗑️ ล้างรายการคู่นี้</button>
+    </div>
+    <div id="historyList" style="font-size:13px;color:#94a3b8;text-align:center;padding:10px;">ยังไม่มีรายการบันทึก</div>
+  </div>
+
 </div>
 
 <script>
-  const oddsList = [
-    { label: "เสมอ", fav: 1, dog: 1 },
-    { label: "5/4", fav: 5, dog: 4 },
-    { label: "3/2", fav: 3, dog: 2 },
-    { label: "7/4", fav: 7, dog: 4 },
-    { label: "2/1", fav: 2, dog: 1 },
-    { label: "5/2", fav: 5, dog: 2 },
-    { label: "3/1", fav: 3, dog: 1 },
-    { label: "4/1", fav: 4, dog: 1 },
-    { label: "5/1", fav: 5, dog: 1 },
-    { label: "6/1", fav: 6, dog: 1 },
-    { label: "8/1", fav: 8, dog: 1 },
-    { label: "10/1", fav: 10, dog: 1 },
-    { label: "15/1", fav: 15, dog: 1 },
-    { label: "20/1", fav: 20, dog: 1 },
-    { label: "30/1", fav: 30, dog: 1 },
-    { label: "50/1", fav: 50, dog: 1 }
+  const ODDS_LIST = [
+    { label: 'เสมอ', winFav: 1, loseFav: 1, winDog: 1, loseDog: 1 },
+    { label: '5/4', winFav: 0.8, loseFav: 1, winDog: 1, loseDog: 0.8 },
+    { label: '3/2', winFav: 0.6667, loseFav: 1, winDog: 1, loseDog: 0.6667 },
+    { label: '7/4', winFav: 0.5714, loseFav: 1, winDog: 1, loseDog: 0.5714 },
+    { label: '2/1', winFav: 0.5, loseFav: 1, winDog: 1, loseDog: 0.5 },
+    { label: '5/2', winFav: 0.4, loseFav: 1, winDog: 1, loseDog: 0.4 },
+    { label: '3/1', winFav: 0.3333, loseFav: 1, winDog: 1, loseDog: 0.3333 },
+    { label: '4/1', winFav: 0.25, loseFav: 1, winDog: 1, loseDog: 0.25 },
+    { label: '5/1', winFav: 0.2, loseFav: 1, winDog: 1, loseDog: 0.2 },
+    { label: '6/1', winFav: 0.1667, loseFav: 1, winDog: 1, loseDog: 0.1667 },
+    { label: '8/1', winFav: 0.125, loseFav: 1, winDog: 1, loseDog: 0.125 },
+    { label: '10/1', winFav: 0.1, loseFav: 1, winDog: 1, loseDog: 0.1 },
+    { label: '15/1', winFav: 0.0667, loseFav: 1, winDog: 1, loseDog: 0.0667 },
+    { label: '20/1', winFav: 0.05, loseFav: 1, winDog: 1, loseDog: 0.05 },
+    { label: '30/1', winFav: 0.0333, loseFav: 1, winDog: 1, loseDog: 0.0333 },
+    { label: '50/1', winFav: 0.02, loseFav: 1, winDog: 1, loseDog: 0.02 }
   ];
 
-  let selSide = 'red';
-  let selRole = 'fav';
-  let selOddIdx = 1; // เริ่มที่ 5/4
-  let bets = [];
+  let curSide = 'red';
+  let curRole = 'fav';
+  let curOddsIdx = 1;
 
-  function initOdds() {
-    const box = document.getElementById('oddsContainer');
-    box.innerHTML = oddsList.map((o, i) => 
-      `<button class="btn-odd ${i === selOddIdx ? 'active' : ''}" onclick="setOdd(${i})">${o.label}</button>`
-    ).join('');
-    updateExplain();
+  let matches = JSON.parse(localStorage.getItem('kaichon_matches_v2') || 'null');
+  if (!matches || matches.length === 0) {
+    matches = [{ id: 1, name: 'คู่ที่ 1', records: [] }];
+  }
+  let curMatchId = matches[0].id;
+
+  function saveStorage() {
+    localStorage.setItem('kaichon_matches_v2', JSON.stringify(matches));
+  }
+
+  function getActiveMatch() {
+    let m = matches.find(x => x.id === curMatchId);
+    if (!m) {
+      m = matches[0];
+      curMatchId = m.id;
+    }
+    return m;
+  }
+
+  function renderMatchTabs() {
+    const tabsEl = document.getElementById('matchTabs');
+    tabsEl.innerHTML = matches.map(m => {
+      const active = m.id === curMatchId;
+      const st = active
+        ? 'background:#eab308;color:#0f172a;border:1px solid #facc15;font-weight:bold;'
+        : 'background:#0f172a;color:#cbd5e1;border:1px solid #475569;';
+       return '<' + 'button onclick="selectMatch(' + m.id + ')" style="padding:7px 12px;border-radius:8px;font-size:12px;white-space:nowrap;cursor:pointer;' + st + '">' + m.name + ' (' + m.records.length + ')<' + '/button>';
+    }).join('');
+
+    const cur = getActiveMatch();
+    document.getElementById('matchTitleInput').value = cur.name;
+  }
+
+  function selectMatch(id) {
+    curMatchId = id;
+    renderMatchTabs();
+    renderAllRecords();
+  }
+
+  function addNewMatch() {
+    const nextNum = matches.length + 1;
+    const newId = Date.now();
+    matches.push({ id: newId, name: 'คู่ที่ ' + nextNum, records: [] });
+    curMatchId = newId;
+    saveStorage();
+    renderMatchTabs();
+    renderAllRecords();
+  }
+
+  function renameCurrentMatch() {
+    const val = document.getElementById('matchTitleInput').value.trim();
+    if (!val) return;
+    const cur = getActiveMatch();
+    cur.name = val;
+    saveStorage();
+    renderMatchTabs();
+  }
+
+  function deleteCurrentMatch() {
+    if (matches.length <= 1) {
+      alert('ต้องเหลือไว้อย่างน้อย 1 คู่ครับ (สามารถกดล้างรายการแทนได้)');
+      return;
+    }
+    const cur = getActiveMatch();
+    if (!confirm('ยืนยันการลบบิล "' + cur.name + '" ทั้งหมด?')) return;
+    matches = matches.filter(m => m.id !== curMatchId);
+    curMatchId = matches[0].id;
+    saveStorage();
+    renderMatchTabs();
+    renderAllRecords();
+  }
+
+  function renderOddsButtons() {
+    const grid = document.getElementById('oddsGrid');
+    grid.innerHTML = ODDS_LIST.map((o, idx) => {
+      const active = idx === curOddsIdx;
+      const st = active
+        ? 'border:2px solid #facc15;background:#eab308;color:#0f172a;font-weight:bold;'
+        : 'border:1px solid #475569;background:#0f172a;color:#e2e8f0;';
+      return '<' + 'button onclick="selectOdds(' + idx + ')" style="padding:8px 4px;border-radius:8px;font-size:13px;cursor:pointer;' + st + '">' + o.label + '<' + '/button>';
+    }).join('');
   }
 
   function setSide(s) {
-    selSide = s;
-    document.getElementById('sideRed').classList.toggle('active', s === 'red');
-    document.getElementById('sideBlue').classList.toggle('active', s === 'blue');
-    updateExplain();
+    curSide = s;
+    const r = document.getElementById('btnSideRed');
+    const b = document.getElementById('btnSideBlue');
+    r.style.borderColor = s === 'red' ? '#ef4444' : '#475569';
+    r.style.background = s === 'red' ? '#7f1d1d' : '#0f172a';
+    r.style.color = s === 'red' ? '#fff' : '#cbd5e1';
+
+    b.style.borderColor = s === 'blue' ? '#3b82f6' : '#475569';
+    b.style.background = s === 'blue' ? '#1e3a8a' : '#0f172a';
+    b.style.color = s === 'blue' ? '#fff' : '#cbd5e1';
+    updatePreview();
   }
 
-  function setRole(r) {
-    selRole = r;
-    document.getElementById('roleFav').classList.toggle('active', r === 'fav');
-    document.getElementById('roleDog').classList.toggle('active', r === 'dog');
-    updateExplain();
+  function setRole(role) {
+    curRole = role;
+    const f = document.getElementById('btnRoleFav');
+    const d = document.getElementById('btnRoleDog');
+    f.style.borderColor = role === 'fav' ? '#eab308' : '#475569';
+    f.style.background = role === 'fav' ? 'rgba(234,179,8,0.2)' : '#0f172a';
+    f.style.color = role === 'fav' ? '#facc15' : '#cbd5e1';
+
+    d.style.borderColor = role === 'dog' ? '#eab308' : '#475569';
+    d.style.background = role === 'dog' ? 'rgba(234,179,8,0.2)' : '#0f172a';
+    d.style.color = role === 'dog' ? '#facc15' : '#cbd5e1';
+    updatePreview();
   }
 
-  function setOdd(i) {
-    selOddIdx = i;
-    document.querySelectorAll('.btn-odd').forEach((b, idx) => b.classList.toggle('active', idx === i));
-    updateExplain();
+  function selectOdds(idx) {
+    curOddsIdx = idx;
+    renderOddsButtons();
+    updatePreview();
   }
 
-  function addAmt(v) {
+  function addBet(v) {
     const el = document.getElementById('betAmount');
     el.value = (Number(el.value) || 0) + v;
-    updateExplain();
+    updatePreview();
   }
 
-  function updateExplain() {
+  function clearBet() {
+    document.getElementById('betAmount').value = 0;
+    updatePreview();
+  }
+
+  function pickQuickName(name) {
+    document.getElementById('playerNameInput').value = name;
+  }
+
+  function calcOutcome() {
     const amt = Number(document.getElementById('betAmount').value) || 0;
-    const o = oddsList[selOddIdx];
-    const sideName = selSide === 'red' ? 'แดง' : 'น้ำเงิน';
-    let txt = '';
-    if (selRole === 'fav') {
-      const winAmt = Math.round(amt * (o.dog / o.fav));
-      txt = `ต่อ${sideName} ${o.label} : ชนะได้ +${winAmt.toLocaleString()} / แพ้เสีย -${amt.toLocaleString()}`;
-    } else {
-      const winAmt = Math.round(amt * (o.fav / o.dog));
-      txt = `รอง${sideName} ${o.label} : ชนะได้ +${winAmt.toLocaleString()} / แพ้เสีย -${amt.toLocaleString()}`;
-    }
-    document.getElementById('explainText').innerText = txt;
+    const o = ODDS_LIST[curOddsIdx];
+    const win = Math.round(amt * (curRole === 'fav' ? o.winFav : o.winDog));
+    const lose = Math.round(amt * (curRole === 'fav' ? o.loseFav : o.loseDog));
+    return { amt, win, lose, label: o.label };
   }
 
-  function addBet() {
-    const amt = Number(document.getElementById('betAmount').value);
-    if (!amt || amt <= 0) return alert('กรุณากรอกยอดเงิน');
-    const o = oddsList[selOddIdx];
-    let redNet = 0, blueNet = 0;
+  function updatePreview() {
+    const { win, lose, label } = calcOutcome();
+    const roleTxt = curRole === 'fav' ? 'ต่อ' : 'รอง';
+    const sideTxt = curSide === 'red' ? 'แดง' : 'น้ำเงิน';
+    document.getElementById('previewText').textContent = roleTxt + sideTxt + ' ' + label + ' : ชนะได้ +' + win.toLocaleString() + ' / แพ้เสีย -' + lose.toLocaleString();
+  }
 
-    if (selRole === 'fav') {
-      const winAmt = Math.round(amt * (o.dog / o.fav));
-      if (selSide === 'red') { redNet = winAmt; blueNet = -amt; }
-      else { blueNet = winAmt; redNet = -amt; }
-    } else {
-      const winAmt = Math.round(amt * (o.fav / o.dog));
-      if (selSide === 'red') { redNet = winAmt; blueNet = -amt; }
-      else { blueNet = winAmt; redNet = -amt; }
-    }
-
-    bets.push({
-      side: selSide,
-      role: selRole,
-      oddLabel: o.label,
-      amt: amt,
-      redNet: redNet,
-      blueNet: blueNet
+  function saveRecord() {
+    const { amt, win, lose, label } = calcOutcome();
+    if (amt <= 0) return;
+    const player = document.getElementById('playerNameInput').value.trim() || 'ทั่วไป (ไม่ระบุชื่อ)';
+    const cur = getActiveMatch();
+    cur.records.unshift({
+      id: Date.now(),
+      player,
+      side: curSide,
+      role: curRole,
+      odds: label,
+      amt,
+      win,
+      lose
     });
-    render();
+    saveStorage();
+    renderMatchTabs();
+    renderAllRecords();
   }
 
-  function delBet(idx) {
-    bets.splice(idx, 1);
-    render();
+  function deleteRecord(recId) {
+    const cur = getActiveMatch();
+    cur.records = cur.records.filter(r => r.id !== recId);
+    saveStorage();
+    renderMatchTabs();
+    renderAllRecords();
   }
 
-  function clearAll() {
-    if (confirm('ต้องการล้างรายการทั้งหมดเพื่อเริ่มคู่ใหม่ใช่หรือไม่?')) {
-      bets = [];
-      render();
-    }
+  function clearCurrentMatchRecords() {
+    const cur = getActiveMatch();
+    if (!confirm('ล้างรายการทั้งหมดใน "' + cur.name + '" ?')) return;
+    cur.records = [];
+    saveStorage();
+    renderMatchTabs();
+    renderAllRecords();
   }
 
-  function render() {
-    let totalRed = 0, totalBlue = 0;
-    const listEl = document.getElementById('betList');
-    listEl.innerHTML = '';
+  function renderAllRecords() {
+    const cur = getActiveMatch();
+    const records = cur.records;
 
-    bets.forEach((b, idx) => {
-      totalRed += b.redNet;
-      totalBlue += b.blueNet;
-      const sideTxt = b.side === 'red' ? '🔴 แดง' : '🔵 น้ำเงิน';
-      const roleTxt = b.role === 'fav' ? 'ต่อ' : 'รอง';
-      const borderCol = b.side === 'red' ? '#dc2626' : '#2563eb';
-      listEl.innerHTML += `
-        <div class="history-item" style="border-left-color:${borderCol};">
-          <div>
-            <b>${sideTxt} (${roleTxt} ${b.oddLabel})</b> — ยอด ${b.amt.toLocaleString()} ฿<br>
-            <small style="color:#94a3b8;">แดงชนะ: ${b.redNet >= 0 ? '+' : ''}${b.redNet.toLocaleString()} | น้ำเงินชนะ: ${b.blueNet >= 0 ? '+' : ''}${b.blueNet.toLocaleString()}</small>
-          </div>
-          <button class="btn-del" onclick="delBet(${idx})">ลบ</button>
-        </div>
-      `;
+    let redNet = 0;
+    let blueNet = 0;
+    const byPerson = {};
+    const uniqueNames = new Set();
+
+    matches.forEach(m => m.records.forEach(r => {
+      if (r.player && r.player !== 'ทั่วไป (ไม่ระบุชื่อ)') uniqueNames.add(r.player);
+    }));
+
+    records.forEach(r => {
+      if (!byPerson[r.player]) byPerson[r.player] = { redWin: 0, blueWin: 0 };
+      if (r.side === 'red') {
+        redNet += r.win;
+        blueNet -= r.lose;
+        byPerson[r.player].redWin += r.win;
+        byPerson[r.player].blueWin -= r.lose;
+      } else {
+        blueNet += r.win;
+        redNet -= r.lose;
+        byPerson[r.player].blueWin += r.win;
+        byPerson[r.player].redWin -= r.lose;
+      }
     });
 
-    const elRed = document.getElementById('resRed');
-    const elBlue = document.getElementById('resBlue');
-    elRed.innerText = (totalRed >= 0 ? '+' : '') + totalRed.toLocaleString() + ' ฿';
-    elRed.className = 'amount ' + (totalRed >= 0 ? 'win' : 'lose');
-      elBlue.innerText = (totalBlue >= 0 ? '+' : '') + totalBlue.toLocaleString() + ' ฿';
-    elBlue.className = 'amount ' + (totalBlue >= 0 ? 'win' : 'lose');
+    const qBox = document.getElementById('quickNamesBox');
+    qBox.innerHTML = Array.from(uniqueNames).slice(0, 8).map(n => {
+      const safeName = n.replace(/'/g, "\\'");
+      return '<' + 'button onclick="pickQuickName(\'' + safeName + '\')" style="padding:4px 9px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#38bdf8;font-size:11px;cursor:pointer;">👤 ' + n + '<' + '/button>';
+    }).join('');
+
+    const rEl = document.getElementById('resRedWin');
+    const bEl = document.getElementById('resBlueWin');
+    rEl.textContent = (redNet >= 0 ? '+' : '') + redNet.toLocaleString() + ' ฿';
+    rEl.style.color = redNet >= 0 ? '#4ade80' : '#fca5a5';
+    bEl.textContent = (blueNet >= 0 ? '+' : '') + blueNet.toLocaleString() + ' ฿';
+    bEl.style.color = blueNet >= 0 ? '#4ade80' : '#fca5a5';
+
+    const pListEl = document.getElementById('personSummaryList');
+    const names = Object.keys(byPerson);
+    if (names.length === 0) {
+      pListEl.innerHTML = 'ยังไม่มีข้อมูลรายบุคคล';
+    } else {
+      pListEl.innerHTML = names.map(name => {
+        const p = byPerson[name];
+        const rwColor = p.redWin >= 0 ? '#4ade80' : '#f87171';
+        const bwColor = p.blueWin >= 0 ? '#4ade80' : '#f87171';
+        return '<' + 'div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;margin-bottom:6px;text-align:left;">' +
+          '<' + 'span style="font-weight:bold;color:#f8fafc;">👤 ' + name + '<' + '/span>' +
+          '<' + 'div style="font-size:12px;text-align:right;">' +
+            '<' + 'div style="color:' + rwColor + ';">แดงชนะ: <' + 'strong>' + (p.redWin >= 0 ? '+' : '') + p.redWin.toLocaleString() + ' ฿<' + '/strong><' + '/div>' +
+            '<' + 'div style="color:' + bwColor + ';">น้ำเงินชนะ: <' + 'strong>' + (p.blueWin >= 0 ? '+' : '') + p.blueWin.toLocaleString() + ' ฿<' + '/strong><' + '/div>' +
+          '<' + '/div>' +
+        '<' + '/div>';
+      }).join('');
+    }
+
+    const listEl = document.getElementById('historyList');
+    if (records.length === 0) {
+      listEl.innerHTML = 'ยังไม่มีรายการบันทึก';
+      return;
+    }
+
+    listEl.innerHTML = records.map(r => {
+      const isRed = r.side === 'red';
+      const badge = isRed ? '🔴 แดง' : '🔵 น้ำเงิน';
+      const roleTxt = r.role === 'fav' ? 'ต่อ' : 'รอง';
+      const bg = isRed ? 'rgba(127,29,29,0.35)' : 'rgba(30,58,138,0.35)';
+      const bd = isRed ? '#ef4444' : '#3b82f6';
+      return '<' + 'div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;background:' + bg + ';border:1px solid ' + bd + ';margin-bottom:6px;text-align:left;">' +
+        '<' + 'div>' +
+          '<' + 'div style="font-size:12px;color:#38bdf8;font-weight:bold;margin-bottom:2px;">👤 ' + r.player + '<' + '/div>' +
+          '<' + 'div style="font-weight:bold;color:#fff;">' + badge + ' (' + roleTxt + ' ' + r.odds + ') • ทุน ' + r.amt.toLocaleString() + ' ฿<' + '/div>' +
+          '<' + 'div style="font-size:11px;color:#cbd5e1;">ชนะ +' + r.win.toLocaleString() + ' | แพ้ -' + r.lose.toLocaleString() + '<' + '/div>' +
+        '<' + '/div>' +
+        '<' + 'button onclick="deleteRecord(' + r.id + ')" style="padding:5px 8px;border-radius:6px;border:none;background:#dc2626;color:#fff;font-size:11px;cursor:pointer;">ลบ<' + '/button>' +
+      '<' + '/div>';
+    }).join('');
   }
 
-  initOdds();
-  render();
+  renderMatchTabs();
+  renderOddsButtons();
+  updatePreview();
+  renderAllRecords();
 </script>
 </body>
 </html>

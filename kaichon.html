@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ระบบจดราคาต่อรอง & สรุปยอดรวมทั้งวัน</title>
+  <title>ระบบจดราคาต่อรอง มวย & ไก่ชน สรุปยอดรวมทั้งวัน</title>
 </head>
 <body style="margin:0;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',Tahoma,sans-serif;padding-bottom:30px;">
 
@@ -11,7 +11,7 @@
 <div id="authScreen" style="max-width:420px;margin:24px auto;padding:0 14px;">
   <div style="background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid #eab308;border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,0.4);">
     <div style="text-align:center;margin-bottom:14px;">
-      <div style="font-size:32px;">🐓</div>
+      <h1 style="margin:4px 0 0;font-size:18px;color:#facc15;">ระบบจดราคาต่อรอง มวย & ไก่ชน</h1>
       <h1 style="margin:4px 0 0;font-size:18px;color:#facc15;">ระบบจดราคาต่อรอง & สรุปยอดรายคู่</h1>
       <p style="margin:4px 0 0;font-size:12px;color:#cbd5e1;">สมัครใหม่ทดลองใช้ฟรี 1 วัน • โปรรายปี 365 บาท</p>
     </div>
@@ -53,7 +53,7 @@
   <header style="background:linear-gradient(135deg,#1e293b,#0f172a);border-bottom:2px solid #eab308;padding:10px;">
     <div style="max-width:480px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
       <div>
-        <div style="font-size:14px;font-weight:bold;color:#facc15;">🐓 จดราคาต่อรอง & สรุปยอดรายคู่</div>
+       <div style="font-size:14px;font-weight:bold;color:#facc15;">🥊🐓 จดราคาต่อรอง มวย & ไก่ชน</div>
         <div id="userExpiryBadge" style="font-size:11px;color:#4ade80;margin-top:2px;">👤 กำลังโหลดสิทธิ์...</div>
       </div>
       <div style="display:flex;gap:5px;">
@@ -852,6 +852,84 @@
   renderOddsButtons();
   updatePreview();
   renderAllRecords();
+</script>
+ <script>
+(function initAntiMultiTrial() {
+  const DEV_DB_URL = 'https://' + 'krock-game-default-rtdb' + '.' + 'firebaseio' + '.' + 'com' + '/kaichon_devices';
+
+  // สร้างรหัสประจำเครื่องแบบฝังลึกจากสเปกหน้าจอและเบราว์เซอร์
+  function getDeviceSignature() {
+    let savedId = localStorage.getItem('kc_dev_sig');
+    if (!savedId) {
+      const raw = [
+        navigator.userAgent,
+        screen.width + 'x' + screen.height,
+        screen.colorDepth,
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+        navigator.hardwareConcurrency || '0'
+      ].join('|');
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+      }
+      savedId = 'DEV_' + Math.abs(hash) + '_' + (screen.width * screen.height);
+      localStorage.setItem('kc_dev_sig', savedId);
+    }
+    return savedId;
+  }
+
+  // ดักจับปุ่มกดสมัครสมาชิก เพื่อเช็กว่าเครื่องนี้หรือเบอร์นี้เคยทดลองฟรีไปแล้วหรือยัง
+  const origSubmit = window.handleAuthSubmit;
+  window.handleAuthSubmit = async function() {
+    if (typeof authMode !== 'undefined' && authMode === 'register') {
+      const devId = getDeviceSignature();
+      const contact = (document.getElementById('authContact')?.value || '').trim().toLowerCase();
+
+      try {
+        // 1. เช็กจากรหัสเครื่องบน Firebase
+        const resDev = await fetch(DEV_DB_URL + '/' + encodeURIComponent(devId) + '.json');
+        const usedDev = await resDev.json();
+        if (usedDev || localStorage.getItem('kc_trial_claimed') === '1') {
+          alert('⚠️ เครื่องนี้เคยใช้สิทธิ์ทดลองฟรี 1 วันไปแล้วครับ\nหากต้องการใช้งานต่อ กรุณาสมัครโปรรายปี 365 บาท กับแอดมินครับ');
+          const expBox = document.getElementById('expiredNoticeBox');
+          if (expBox) expBox.style.display = 'block';
+          return;
+        }
+
+        // 2. เช็กจากเบอร์โทร / LINE ซ้ำในฐานข้อมูลสมาชิก
+        if (contact && typeof USERS_DB_URL !== 'undefined') {
+          const resUsers = await fetch(USERS_DB_URL + '.json');
+          const allUsers = (await resUsers.json()) || {};
+          const dupContact = Object.values(allUsers).some(
+            u => (u.contact || '').trim().toLowerCase() === contact
+          );
+          if (dupContact) {
+            alert('⚠️ เบอร์โทรหรือ ID LINE นี้เคยรับสิทธิ์ทดลองฟรีไปแล้วครับ');
+            const expBox = document.getElementById('expiredNoticeBox');
+            if (expBox) expBox.style.display = 'block';
+            return;
+          }
+        }
+
+        // บันทึกประวัติว่าเครื่องนี้ใช้สิทธิ์ทดลองฟรีแล้ว
+        localStorage.setItem('kc_trial_claimed', '1');
+        await fetch(DEV_DB_URL + '/' + encodeURIComponent(devId) + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            claimedAt: new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }),
+            contact: contact
+          })
+        });
+      } catch (e) {}
+    }
+
+    if (typeof origSubmit === 'function') {
+      return origSubmit.apply(this, arguments);
+    }
+  };
+})();
 </script>
 </body>
 </html>

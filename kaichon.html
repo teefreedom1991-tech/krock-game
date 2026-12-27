@@ -931,5 +931,47 @@
   };
 })();
 </script>
+ <script>
+(function initAlwaysContactAndAutoExpire() {
+  // 1. เพิ่มปุ่มติดต่อแอดมินไว้ด้านล่างกล่องล็อกอินตลอดเวลา
+  const authCard = document.querySelector('#authScreen > div');
+  if (authCard && !document.getElementById('alwaysContactAdminWrap')) {
+    const wrap = document.createElement('div');
+    wrap.id = 'alwaysContactAdminWrap';
+    wrap.style.cssText = 'margin-top:14px;padding-top:12px;border-top:1px dashed #334155;text-align:center;';
+
+    const hint = document.createElement('div');
+    hint.style.cssText = 'font-size:11px;color:#94a3b8;margin-bottom:6px;';
+    hint.textContent = 'ต้องการต่ออายุโปรรายปี (365 บาท) หรือสอบถามการใช้งาน';
+
+    const link = document.createElement('a');
+    link.href = 'https://lin.ee/xY4ntAi';
+    link.target = '_blank';
+    link.style.textDecoration = 'none';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '💬 ติดต่อแอดมิน (LINE OA)';
+    btn.style.cssText = 'width:100%;padding:9px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:13px;font-weight:bold;cursor:pointer;';
+
+    link.appendChild(btn);
+    wrap.appendChild(hint);
+    wrap.appendChild(link);
+    authCard.appendChild(wrap);
+  }
+
+  // 2. เช็กเวลาหมดอายุอัตโนมัติทุก 30 วินาที (ถ้าหมดอายุขณะเปิดหน้าจอค้างไว้ ให้ดีดออกทันที)
+  setInterval(() => {
+    if (typeof loggedUser !== 'undefined' && loggedUser && !loggedUser.isAdmin) {
+      if (Date.now() > Number(loggedUser.expiresAt || 0)) {
+        if (typeof logoutUser === 'function') logoutUser();
+        const expBox = document.getElementById('expiredNoticeBox');
+        if (expBox) expBox.style.display = 'block';
+        alert('⏳ สิทธิ์การใช้งานของคุณหมดอายุแล้ว กรุณาติดต่อแอดมินเพื่อต่ออายุโปรรายปี 365 บาทครับ');
+      }
+    }
+  }, 30000);
+})();
+</script>
 </body>
 </html>

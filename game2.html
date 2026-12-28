@@ -2121,5 +2121,36 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
   setInterval(collapseMyBills, 300);
 })();
 </script>
+ <script>
+(function fixLottoGroupTotals() {
+  setInterval(() => {
+    document.querySelectorAll('button, span, div').forEach(el => {
+      if (el.children.length === 0 && /^รวม\s*₩/.test((el.textContent || '').trim())) {
+        const headerRow = el.closest('div[style*="justify-content:space-between"], div[style*="justify-content: space-between"]') || el.parentElement?.parentElement;
+        if (!headerRow) return;
+        const cardContainer = headerRow.parentElement;
+        if (!cardContainer) return;
+
+        let sum = 0;
+        const textBlocks = cardContainer.querySelectorAll('div, span');
+        textBlocks.forEach(node => {
+          if (node === el || headerRow.contains(node)) return;
+          if (node.children.length === 0) {
+            const txt = (node.textContent || '').trim();
+            const m = txt.match(/(?:ยอดรวม|รวมเงิน|ยอดแทง|เดิมพัน|เป็นเงิน)\s*[:：]?\s*₩?\s*([0-9,]+)\s*₩?/);
+            if (m) {
+              sum += Number(m[1].replace(/,/g, '')) || 0;
+            }
+          }
+        });
+
+        if (sum > 0) {
+          el.textContent = 'รวม ₩' + sum.toLocaleString();
+        }
+      }
+    });
+  }, 1500);
+})();
+</script>
 </body>
 </html>

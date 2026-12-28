@@ -1341,7 +1341,8 @@ window.groupAdminLottoBills = function() {
     }
 
     let billAmt = 0;
-      const mAmt = (card.textContent || '').match(/(?:รวมเงิน|ยอดรวม|เป็นเงิน|รวม)\s*[:：]?\s*₩?\s*([0-9,]+)/);
+       const txtAll = (card.textContent || '');
+        const mAmt = txtAll.match(/₩\s*([0-9,]+)/) || txtAll.match(/([0-9,]{3,})\s*₩/);
         if (mAmt) billAmt = Number(mAmt[1].replace(/,/g, '')) || 0;
 
     if (!groups[userName]) groups[userName] = { cards: [], totalAmt: 0 };

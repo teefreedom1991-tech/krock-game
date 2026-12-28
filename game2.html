@@ -1341,10 +1341,14 @@ window.groupAdminLottoBills = function() {
     }
 
     let billAmt = 0;
-       const txtAll = (card.textContent || '');
-        const mAmt = txtAll.match(/₩\s*([0-9,]+)/) || txtAll.match(/([0-9,]{3,})\s*₩/);
-        if (mAmt) billAmt = Number(mAmt[1].replace(/,/g, '')) || 0;
-
+      const txtAll = (card.textContent || '');
+        const mTot = txtAll.match(/(?:รวมเงิน|ยอดรวม|ทั้งหมด)\s*[:：]?\s*[฿₩]?\s*([0-9,]+)/);
+        if (mTot) {
+          billAmt = Number(mTot[1].replace(/,/g, '')) || 0;
+        } else {
+          const items = txtAll.match(/=\s*[฿₩]?\s*([0-9,]+)/g) || [];
+          billAmt = items.reduce((s, str) => s + (Number(str.replace(/[^0-9]/g, '')) || 0), 0);
+        }
     if (!groups[userName]) groups[userName] = { cards: [], totalAmt: 0 };
     groups[userName].cards.push(card);
     groups[userName].totalAmt += billAmt;

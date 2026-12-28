@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🔮 ศูนย์รวมสายมู • เซียมซี ไพ่ทาโรต์ ทำนายฝัน สีเสื้อมงคล</title>
+</head>
+<body style="margin:0;background:radial-gradient(circle at top,#2e1065,#0f172a 70%);color:#f8fafc;font-family:'Segoe UI',Tahoma,sans-serif;padding-bottom:36px;">
+
+<header style="background:linear-gradient(135deg,#3b0764,#1e1b4b);border-bottom:2px solid #facc15;padding:12px 10px;text-align:center;">
+  <h1 style="margin:0;font-size:18px;color:#facc15;">🔮 ศูนย์รวมสายมูเตลู & เลขมงคล</h1>
+  <p style="margin:3px 0 0;font-size:11px;color:#e9d5ff;">เซียมซีเสี่ยงทาย • เปิดไพ่ทาโรต์ • ทำนายฝัน • สีเสื้อมงคลประจำวัน</p>
+</header>
+
+<div style="max-width:480px;margin:12px auto;padding:0 10px;">
+
+  <!-- แถบเลือกโหมดสายมู 3 หมวด -->
+  <div style="display:flex;gap:5px;margin-bottom:12px;">
+    <button id="tabMu1" onclick="switchMuTab(1)" style="flex:1;padding:9px 4px;border-radius:9px;border:1px solid #facc15;background:#eab308;color:#0f172a;font-size:12px;font-weight:bold;cursor:pointer;">🎋 เซียมซี & ไพ่</button>
+    <button id="tabMu2" onclick="switchMuTab(2)" style="flex:1;padding:9px 4px;border-radius:9px;border:1px solid #6b21a8;background:#1e1b4b;color:#e9d5ff;font-size:12px;font-weight:bold;cursor:pointer;">💭 ทำนายฝัน</button>
+    <button id="tabMu3" onclick="switchMuTab(3)" style="flex:1;padding:9px 4px;border-radius:9px;border:1px solid #6b21a8;background:#1e1b4b;color:#e9d5ff;font-size:12px;font-weight:bold;cursor:pointer;">👕 สีเสื้อมงคล</button>
+  </div>
+
+  <!-- หมวด 1: เซียมซีเสี่ยงทาย & เปิดไพ่ทาโรต์ -->
+  <div id="secMu1">
+    <div style="background:rgba(30,27,75,0.85);border:1px solid #7e22ce;border-radius:14px;padding:14px;text-align:center;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:bold;color:#facc15;margin-bottom:4px;">🎋 เขย่าเซียมซีเสี่ยงทาย & ขอเลขมงคล</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-bottom:10px;">ตั้งจิตอธิษฐาน แล้วกดปุ่มเขย่ากระบอกเซียมซีด้านล่าง</div>
+
+      <div id="siamSiIcon" style="font-size:52px;margin:8px 0;transition:transform 0.2s;">🏮</div>
+      <button onclick="shakeSiamSi()" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(90deg,#d97706,#eab308);color:#0f172a;font-size:15px;font-weight:bold;cursor:pointer;">✨ เขย่าเซียมซีเสี่ยงทาย</button>
+
+      <div id="siamSiResult" style="display:none;margin-top:12px;background:#0f172a;border:1px solid #facc15;border-radius:10px;padding:12px;text-align:left;">
+        <div id="ssTitle" style="font-size:15px;font-weight:bold;color:#facc15;text-align:center;margin-bottom:6px;"></div>
+        <div id="ssDesc" style="font-size:13px;color:#f8fafc;line-height:1.6;margin-bottom:8px;"></div>
+        <div style="background:#1e1b4b;border:1px dashed #eab308;border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:11px;color:#e9d5ff;">🔢 เลขมงคลประจำใบเซียมซีนี้</div>
+          <div id="ssLuckyNum" style="font-size:20px;font-weight:bold;color:#4ade80;letter-spacing:2px;margin-top:2px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- เปิดไพ่ทาโรต์ 1 ใบ -->
+    <div style="background:rgba(30,27,75,0.85);border:1px solid #7e22ce;border-radius:14px;padding:14px;text-align:center;">
+      <div style="font-size:14px;font-weight:bold;color:#38bdf8;margin-bottom:4px;">🃏 เปิดไพ่ทาโรต์เช็กดวงประจำวัน</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-bottom:10px;">เลือกหยิบไพ่ 1 ใบที่คุณรู้สึกถูกชะตามากที่สุด</div>
+
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;">
+        <button onclick="pickTarot(0)" style="flex:1;height:86px;border-radius:10px;border:2px solid #eab308;background:linear-gradient(135deg,#4c1d95,#1e1b4b);color:#facc15;font-size:24px;cursor:pointer;">🌟<div style="font-size:10px;margin-top:4px;">ใบที่ 1</div></button>
+        <button onclick="pickTarot(1)" style="flex:1;height:86px;border-radius:10px;border:2px solid #eab308;background:linear-gradient(135deg,#4c1d95,#1e1b4b);color:#facc15;font-size:24px;cursor:pointer;">🌙<div style="font-size:10px;margin-top:4px;">ใบที่ 2</div></button>
+        <button onclick="pickTarot(2)" style="flex:1;height:86px;border-radius:10px;border:2px solid #eab308;background:linear-gradient(135deg,#4c1d95,#1e1b4b);color:#facc15;font-size:24px;cursor:pointer;">☀️<div style="font-size:10px;margin-top:4px;">ใบที่ 3</div></button>
+      </div>
+
+      <div id="tarotResult" style="display:none;background:#0f172a;border:1px solid #38bdf8;border-radius:10px;padding:12px;text-align:left;">
+        <div id="trName" style="font-size:14px;font-weight:bold;color:#38bdf8;margin-bottom:4px;"></div>
+        <div id="trMeaning" style="font-size:13px;color:#f8fafc;line-height:1.5;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- หมวด 2: ทำนายฝัน & แปลความฝันเป็นเลขมงคล -->
+  <div id="secMu2" style="display:none;">
+    <div style="background:rgba(30,27,75,0.85);border:1px solid #7e22ce;border-radius:14px;padding:14px;">
+      <div style="font-size:14px;font-weight:bold;color:#facc15;margin-bottom:6px;">💭 ทำนายฝัน & แปลเป็นเลขมงคล</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input type="text" id="dreamInput" placeholder="พิมพ์สิ่งที่ฝัน เช่น งู, เงิน, พญานาค, พระ, รถ" oninput="searchDream()" style="flex:1;padding:9px 10px;border-radius:8px;border:1px solid #6b21a8;background:#0f172a;color:#fff;font-size:13px;" />
+        <button onclick="searchDream()" style="padding:9px 12px;border:none;border-radius:8px;background:#eab308;color:#0f172a;font-weight:bold;font-size:13px;cursor:pointer;">ค้นหา</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;">
+        <button onclick="quickDream('งู')" style="padding:4px 8px;border-radius:6px;border:1px solid #6b21a8;background:#0f172a;color:#e9d5ff;font-size:11px;cursor:pointer;">🐍 ฝันเห็นงู</button>
+        <button onclick="quickDream('เงิน')" style="padding:4px 8px;border-radius:6px;border:1px solid #6b21a8;background:#0f172a;color:#e9d5ff;font-size:11px;cursor:pointer;">💰 ได้เงิน/ทอง</button>
+        <button onclick="quickDream('พญานาค')" style="padding:4px 8px;border-radius:6px;border:1px solid #6b21a8;background:#0f172a;color:#e9d5ff;font-size:11px;cursor:pointer;">🐉 พญานาค</button>
+        <button onclick="quickDream('น้ำ')" style="padding:4px 8px;border-radius:6px;border:1px solid #6b21a8;background:#0f172a;color:#e9d5ff;font-size:11px;cursor:pointer;">🌊 น้ำท่วม/ปลา</button>
+        <button onclick="quickDream('พระ')" style="padding:4px 8px;border-radius:6px;border:1px solid #6b21a8;background:#0f172a;color:#e9d5ff;font-size:11px;cursor:pointer;">🙏 พระ/สิ่งศักดิ์สิทธิ์</button>
+      </div>
+
+      <div id="dreamListBox"></div>
+    </div>
+  </div>
+
+  <!-- หมวด 3: สีเสื้อมงคลประจำวัน -->
+  <div id="secMu3" style="display:none;">
+    <div style="background:rgba(30,27,75,0.85);border:1px solid #7e22ce;border-radius:14px;padding:14px;">
+      <div id="todayColorHeader" style="font-size:15px;font-weight:bold;color:#facc15;text-align:center;margin-bottom:10px;">👕 สีเสื้อมงคลประจำวันนี้</div>
+      <div id="colorCardsBox"></div>
+    </div>
+  </div>
+
+  <!-- ปุ่มเชื่อมกลับเข้าหน้าเกม 2 -->
+  <div style="margin-top:14px;background:linear-gradient(90deg,#7f1d1d,#991b1b);border:1px solid #facc15;border-radius:12px;padding:12px;text-align:center;">
+    <div style="font-size:12px;color:#fef08a;margin-bottom:6px;">ได้เลขมงคลหรือเช็กดวงเรียบร้อยแล้ว ลองเสี่ยงโชคต่อได้เลย!</div>
+    <a href="game2.html" style="text-decoration:none;">
+      <button type="button" style="width:100%;padding:11px;border:none;border-radius:8px;background:#eab308;color:#0f172a;font-size:14px;font-weight:bold;cursor:pointer;">🎰 นำเลขมงคลไปลุ้นโชคใน Game 2 👉</button>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const SIAMSI_DATA = [
+    { no: 1, title: 'ใบที่ 1 • มังกรทะยานฟ้า (ดีเยี่ยม)', desc: 'ดวงการเงินและโชคลาภกำลังเปิดกว้าง สิ่งที่รอคอยหรือลงทุนไว้จะออกดอกออกผล มีผู้ใหญ่คอยช่วยเหลือเกื้อหนุน', nums: '19 • 79 • 189' },
+    { no: 5, title: 'ใบที่ 5 • ทรัพย์ไหลมาเทมา (ดีมาก)', desc: 'จะมีโชคลาภลอยเข้ามาแบบไม่คาดฝัน การงานราบรื่น ศัตรูคู่แข่งแพ้ภัยตัวเอง เหมาะแก่การเริ่มต้นสิ่งใหม่', nums: '25 • 56 • 528' },
+    { no: 8, title: 'ใบที่ 8 • ดาวรุ่งพุ่งแรง (ดีมาก)', desc: 'ดวงเปิดรับทรัพย์ก้อนโต คิดเงินได้เงิน คิดทองได้ทอง ช่วงนี้คำพูดจะนำโชคและโอกาสดี ๆ มาให้', nums: '08 • 88 • 389' },
+    { no: 12, title: 'ใบที่ 12 • น้ำขึ้นให้รีบตัก (ปานกลางค่อนดี)', desc: 'มีเกณฑ์ได้รับข่าวดีจากทางไกลหรือจากคนใกล้ชิด ระวังเรื่องการใช้จ่ายตามใจตัวเอง แต่จะมีโชคจากตัวเลขใกล้ตัว', nums: '12 • 24 • 412' },
+    { no: 16, title: 'ใบที่ 16 • ฟ้าหลังฝนสดใส (ดี)', desc: 'อุปสรรคที่เคยติดขัดกำลังจะคลี่คลาย การเงินเริ่มหมุนคล่องตัวขึ้น จะมีคนนำโชคลาภมาบอกต่อ', nums: '16 • 69 • 716' },
+    { no: 21, title: 'ใบที่ 21 • เทพประทานพร (ดีเยี่ยม)', desc: 'สิ่งศักดิ์สิทธิ์คุ้มครอง ทำบุญเสริมดวงเล็กน้อยจะยิ่งหนุนให้มีโชคใหญ่เข้ามาในเร็ววัน', nums: '21 • 59 • 921' },
+    { no: 27, title: 'ใบที่ 27 • เพชรแท้เปล่งประกาย (ดีมาก)', desc: 'ความขยันอดทนจะส่งผลให้ได้รับรางวัลตอบแทนก้อนใหญ่ ดวงเสี่ยงโชคโดดเด่นเป็นพิเศษในรอบสัปดาห์นี้', nums: '27 • 72 • 627' }
+  ];
+
+  const TAROT_CARDS = [
+    { name: '🌟 The Sun (ไพ่พระอาทิตย์)', meaning: 'ไพ่แห่งความสำเร็จสูงสุด! ดวงเปิดสว่างไสว มีเกณฑ์ได้รับเงินก้อนโตหรือข่าวดีที่รอคอย โชคลาภเด่นชัดมาก เลขนำโชค: 19, 91, 109' },
+    { name: '🎡 Wheel of Fortune (ไพ่กงล้อแห่งโชคชะตา)', meaning: 'ดวงกำลังพลิกผันไปในทางที่ดีขึ้นอย่างรวดเร็ว โชคชะตากำลังหมุนเข้าข้างคุณ มีเกณฑ์ได้ลาภลอยแบบฟลุ๊ก ๆ เลขนำโชค: 10, 80, 810' },
+    { name: '👑 The Empress (ไพ่จักรพรรดินี)', meaning: 'ไพ่แห่งความอุดมสมบูรณ์และความมั่งคั่ง การเงินคล่องตัว กินอิ่มนอนหลับ มีเสน่ห์เมตตามหานิยม ผู้ใหญ่เอ็นดูให้โชค เลขนำโชค: 36, 63, 365' },
+        { name: '✨ The Star (ไพ่ดวงดาว)', meaning: 'ความหวังที่ตั้งใจไว้กำลังจะเป็นจริง จิตใจสงบมีสมาธิ ทำให้ตัดสินใจได้แม่นยำ เหมาะกับการเสี่ยงทายเลขใกล้ตัว เลขนำโชค: 17, 71, 717' }
+  ];
+
+  const DREAMS_DB = [
+    { key: 'งู พญานาค', title: 'ฝันเห็นงู หรือ พญานาค', desc: 'ทำนายว่าจะมีโชคลาภก้อนใหญ่เข้ามา หรือจะได้พบเนื้อคู่/กัลยาณมิตรที่นำพาความเจริญรุ่งเรืองมาให้', nums: '56 • 59 • 559 • 569' },
+    { key: 'เงิน ทอง แหวน สร้อย', title: 'ฝันว่าได้เงิน ได้ทอง หรือเครื่องประดับ', desc: 'ทำนายว่าจะหมดเคราะห์หมดโศก การเงินที่ติดขัดจะคลี่คลาย มีเกณฑ์ได้โชคลาภจากการเสี่ยงทายหรือหน้าที่การงาน', nums: '24 • 66 • 264 • 866' },
+    { key: 'น้ำ น้ำท่วม ปลา', title: 'ฝันเห็นน้ำท่วม หรือ จับปลา', desc: 'ทำนายว่าจะได้รับทรัพย์รับโชคอย่างต่อเนื่องเหมือนสายน้ำไหล ยิ่งจับปลาได้ตัวใหญ่ยิ่งมีเกณฑ์ได้ลาภก้อนโต', nums: '28 • 89 • 289 • 788' },
+    { key: 'พระ สิ่งศักดิ์สิทธิ์ วัด', title: 'ฝันเห็นพระพุทธรูป หรือ สิ่งศักดิ์สิทธิ์', desc: 'ทำนายว่าเป็นสิริมงคลอย่างยิ่ง สิ่งศักดิ์สิทธิ์กำลังคุ้มครองและประทานพรให้ประสบความสำเร็จและมีโชคลาภ', nums: '09 • 59 • 959 • 899' },
+    { key: 'รถ บ้าน เดินทาง', title: 'ฝันเห็นรถยนต์ใหม่ หรือ บ้านหลังใหญ่', desc: 'ทำนายว่าจะมีการเปลี่ยนแปลงครั้งสำคัญไปในทางที่ดีขึ้น มีเกณฑ์ได้ขยับขยายฐานะหรือได้โชคจากเลขทะเบียนรถ/เลขที่บ้าน', nums: '40 • 44 • 440 • 479' },
+    { key: 'คนตาย โลงศพ ผี', title: 'ฝันเห็นคนเสียชีวิต หรือ โลงศพ', desc: 'โบราณว่าฝันร้ายจะกลายเป็นดี จะหมดทุกข์หมดโศก และมีเกณฑ์ได้รับโชคลาภก้อนโตแบบไม่คาดคิด', nums: '04 • 40 • 404 • 804' }
+  ];
+
+  const DAILY_COLORS = [
+    { day: 'วันอาทิตย์', work: 'แดง, ชมพู', money: 'เขียว, ดำ, ม่วง', bad: 'ฟ้า, น้ำเงิน' },
+    { day: 'วันจันทร์', work: 'เหลือง, ขาว, เขียว', money: 'ม่วง, ส้ม, ทอง', bad: 'แดง' },
+    { day: 'วันอังคาร', work: 'ชมพู, ม่วง, ดำ', money: 'ส้ม, ทอง, แดง', bad: 'เหลือง, ขาว' },
+    { day: 'วันพุธ', work: 'เขียว, เหลือง, ขาว', money: 'ฟ้า, น้ำเงิน, เทา', bad: 'ชมพู' },
+    { day: 'วันพฤหัสบดี', work: 'ส้ม, ทอง, แดง', money: 'เหลือง, ขาว, เขียว', bad: 'ดำ, ม่วง' },
+    { day: 'วันศุกร์', work: 'ฟ้า, น้ำเงิน, ชมพู', money: 'เขียว, เหลือง, ขาว', bad: 'เทา, ดำ' },
+    { day: 'วันเสาร์', work: 'ดำ, ม่วง, เทา', money: 'แดง, ฟ้า, น้ำเงิน', bad: 'เขียว' }
+  ];
+
+  function switchMuTab(idx) {
+    const tabs = new Array(1, 2, 3);
+    tabs.forEach(n => {
+      const btn = document.getElementById('tabMu' + n);
+      const sec = document.getElementById('secMu' + n);
+      btn.style.background = n === idx ? '#eab308' : '#1e1b4b';
+      btn.style.color = n === idx ? '#0f172a' : '#e9d5ff';
+      btn.style.borderColor = n === idx ? '#facc15' : '#6b21a8';
+      sec.style.display = n === idx ? 'block' : 'none';
+    });
+  }
+
+  function shakeSiamSi() {
+    const icon = document.getElementById('siamSiIcon');
+    icon.style.transform = 'rotate(-18deg)';
+    setTimeout(() => { icon.style.transform = 'rotate(18deg)'; }, 120);
+    setTimeout(() => { icon.style.transform = 'rotate(-12deg)'; }, 240);
+    setTimeout(() => {
+      icon.style.transform = 'rotate(0deg)';
+      const pick = SIAMSI_DATA.at(Math.floor(Math.random() * SIAMSI_DATA.length));
+      document.getElementById('ssTitle').textContent = pick.title;
+      document.getElementById('ssDesc').textContent = pick.desc;
+      document.getElementById('ssLuckyNum').textContent = pick.nums;
+      document.getElementById('siamSiResult').style.display = 'block';
+    }, 380);
+  }
+
+  function pickTarot(idx) {
+    const card = TAROT_CARDS.at((idx + new Date().getDate()) % TAROT_CARDS.length);
+    document.getElementById('trName').textContent = card.name;
+    document.getElementById('trMeaning').textContent = card.meaning;
+    document.getElementById('tarotResult').style.display = 'block';
+  }
+
+  function quickDream(kw) {
+    document.getElementById('dreamInput').value = kw;
+    searchDream();
+  }
+
+  function searchDream() {
+    const q = (document.getElementById('dreamInput').value || '').trim();
+    const box = document.getElementById('dreamListBox');
+    box.innerHTML = '';
+
+    const filtered = q
+      ? DREAMS_DB.filter(d => d.key.includes(q) || d.title.includes(q))
+      : DREAMS_DB;
+
+    if (filtered.length === 0) {
+      const card = document.createElement('div');
+      card.style.cssText = 'background:#0f172a;border:1px solid #6b21a8;border-radius:10px;padding:10px;';
+      const rand2 = String(Math.floor(10 + Math.random() * 89));
+      const rand3 = String(Math.floor(100 + Math.random() * 899));
+
+      const t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;color:#facc15;font-size:13px;margin-bottom:3px;';
+      t.textContent = 'คำทำนายฝันเกี่ยวกับ "' + q + '"';
+
+      const desc = document.createElement('div');
+      desc.style.cssText = 'font-size:12px;color:#e2e8f0;line-height:1.5;margin-bottom:5px;';
+      desc.textContent = 'ช่วงนี้มีเกณฑ์ได้รับข่าวสารหรือโชคลาภจากการเดินทางและคนใกล้ตัว';
+
+      const num = document.createElement('div');
+      num.style.cssText = 'font-size:13px;font-weight:bold;color:#4ade80;';
+      num.textContent = '🔢 เลขนำโชค: ' + rand2 + ' • ' + rand3;
+
+      card.appendChild(t);
+      card.appendChild(desc);
+      card.appendChild(num);
+      box.appendChild(card);
+      return;
+    }
+
+    filtered.forEach(d => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background:#0f172a;border:1px solid #6b21a8;border-radius:10px;padding:10px;margin-bottom:8px;';
+
+      const t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;color:#facc15;font-size:13px;margin-bottom:3px;';
+      t.textContent = d.title;
+
+      const desc = document.createElement('div');
+      desc.style.cssText = 'font-size:12px;color:#e2e8f0;line-height:1.5;margin-bottom:5px;';
+      desc.textContent = d.desc;
+
+      const num = document.createElement('div');
+      num.style.cssText = 'font-size:13px;font-weight:bold;color:#4ade80;';
+      num.textContent = '🔢 เลขมงคล: ' + d.nums;
+
+      card.appendChild(t);
+      card.appendChild(desc);
+      card.appendChild(num);
+      box.appendChild(card);
+    });
+  }
+
+  function renderDailyColors() {
+    const todayIdx = new Date().getDay();
+    const todayObj = DAILY_COLORS.at(todayIdx);
+    document.getElementById('todayColorHeader').textContent = '👕 สีเสื้อมงคลประจำ' + todayObj.day + ' (วันนี้)';
+
+    const box = document.getElementById('colorCardsBox');
+    box.innerHTML = '';
+
+    DAILY_COLORS.forEach((item, idx) => {
+      const isToday = idx === todayIdx;
+      const card = document.createElement('div');
+      card.style.cssText = 'border-radius:10px;padding:10px;margin-bottom:8px;' + (isToday
+        ? 'background:#1e1b4b;border:2px solid #facc15;'
+        : 'background:#0f172a;border:1px solid #334155;');
+
+      const head = document.createElement('div');
+      head.style.cssText = 'font-weight:bold;font-size:13px;margin-bottom:4px;color:' + (isToday ? '#facc15' : '#38bdf8') + ';';
+      head.textContent = (isToday ? '⭐ ' : '') + item.day + (isToday ? ' (วันนี้)' : '');
+
+      const line1 = document.createElement('div');
+      line1.style.cssText = 'font-size:12px;color:#4ade80;';
+      line1.textContent = '💰 เสริมโชคลาภ/การเงิน: ' + item.money;
+
+      const line2 = document.createElement('div');
+      line2.style.cssText = 'font-size:12px;color:#e2e8f0;';
+      line2.textContent = '💼 เสริมการงาน/ผู้ใหญ่เมตตา: ' + item.work;
+
+      const line3 = document.createElement('div');
+      line3.style.cssText = 'font-size:11px;color:#f87171;';
+      line3.textContent = '🚫 สีกาลกิณี (ควรเลี่ยง): ' + item.bad;
+
+      card.appendChild(head);
+      card.appendChild(line1);
+      card.appendChild(line2);
+      card.appendChild(line3);
+      box.appendChild(card);
+    });
+  }
+
+  searchDream();
+  renderDailyColors();
+</script>
+</body>
+</html>

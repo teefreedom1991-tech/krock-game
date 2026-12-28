@@ -2121,35 +2121,49 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
   setInterval(collapseMyBills, 300);
 })();
 </script>
- <script>
-(function fixLottoGroupTotals() {
-  setInterval(() => {
-    document.querySelectorAll('button, span, div').forEach(el => {
-      if (el.children.length === 0 && /^รวม\s*₩/.test((el.textContent || '').trim())) {
-        const headerRow = el.closest('div[style*="justify-content:space-between"], div[style*="justify-content: space-between"]') || el.parentElement?.parentElement;
-        if (!headerRow) return;
-        const cardContainer = headerRow.parentElement;
-        if (!cardContainer) return;
+<script>
+(function syncRealFirebaseTicketTotals() {
+  const DB_ROOT = 'https://' + 'krock-game-default-rtdb' + '.' + 'firebaseio' + '.' + 'com';
 
-        let sum = 0;
-        const textBlocks = cardContainer.querySelectorAll('div, span');
-        textBlocks.forEach(node => {
-          if (node === el || headerRow.contains(node)) return;
-          if (node.children.length === 0) {
-            const txt = (node.textContent || '').trim();
-            const m = txt.match(/(?:ยอดรวม|รวมเงิน|ยอดแทง|เดิมพัน|เป็นเงิน)\s*[:：]?\s*₩?\s*([0-9,]+)\s*₩?/);
-            if (m) {
-              sum += Number(m[1].replace(/,/g, '')) || 0;
-            }
+  async function updateGroupBadges() {
+    const badges = Array.from(document.querySelectorAll('button, span, div')).filter(
+      el => el.children.length === 0 && /^รวม\s*₩/.test((el.textContent || '').trim())
+    );
+    if (badges.length === 0) return;
+
+    try {
+      const res = await fetch(DB_ROOT + '/lotto_tickets.json');
+      const data = (await res.json()) || {};
+      const byUser = new Map();
+
+      Object.values(data).forEach(t => {
+        if (!t || typeof t !== 'object') return;
+        const uname = String(t.username || t.user || t.name || t.player || '').trim();
+        if (!uname) return;
+
+        // เช็กเฉพาะโพยที่ยังไม่ตรวจผล (หรือถ้าไม่มีสถานะให้นับทั้งหมด)
+        const st = String(t.status || '').toLowerCase();
+        if (st === 'won' || st === 'lost' || st === 'settled' || t.checked === true) return;
+
+        const amt = Number(t.totalAmount || t.total || t.amount || t.betAmount || t.price || t.cost || 0);
+        byUser.set(uname, (byUser.get(uname) || 0) + amt);
+      });
+
+      badges.forEach(badge => {
+        const row = badge.closest('div[style*="justify-content:space-between"], div[style*="justify-content: space-between"]') || badge.parentElement?.parentElement;
+        if (!row) return;
+        const rowTxt = row.textContent || '';
+        byUser.forEach((sum, uname) => {
+          if (rowTxt.includes(uname) && sum > 0) {
+            badge.textContent = 'รวม ₩' + sum.toLocaleString();
           }
         });
+      });
+    } catch (e) {}
+  }
 
-        if (sum > 0) {
-          el.textContent = 'รวม ₩' + sum.toLocaleString();
-        }
-      }
-    });
-  }, 1500);
+  setInterval(updateGroupBadges, 3000);
+  setTimeout(updateGroupBadges, 1000);
 })();
 </script>
 </body>

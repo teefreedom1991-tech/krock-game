@@ -566,5 +566,38 @@
 
   initAppView();
 </script>
+ <script>
+(function initDeleteWorkspaceBtn() {
+  const settingBtn = Array.from(document.querySelectorAll('button')).find(
+    b => (b.textContent || '').includes('ตั้งเรทค่าแรง')
+  );
+  if (!settingBtn || !settingBtn.parentElement || document.getElementById('btnDelWorkspace')) return;
+
+  const delBtn = document.createElement('button');
+  delBtn.id = 'btnDelWorkspace';
+  delBtn.type = 'button';
+  delBtn.textContent = '🗑️ ลบชื่อนี้';
+  delBtn.style.cssText = 'padding:4px 8px;border-radius:6px;border:1px solid #ef4444;background:#7f1d1d;color:#fca5a5;font-size:11px;font-weight:bold;cursor:pointer;';
+
+  delBtn.onclick = () => {
+    if (typeof workspaces === 'undefined' || !workspaces || workspaces.length === 0) return;
+    const cur = workspaces.find(w => String(w.id) === String(activeWsId));
+    if (!cur) return;
+
+    if (!confirm('ยืนยันการลบสมุดรายชื่อ "' + cur.name + '" และข้อมูลทั้งหมดของคนนี้?')) return;
+
+    workspaces = workspaces.filter(w => String(w.id) !== String(activeWsId));
+    if (workspaces.length > 0) {
+      activeWsId = workspaces[0].id;
+    } else {
+      activeWsId = '';
+    }
+    if (typeof saveAllWorkspaces === 'function') saveAllWorkspaces();
+    if (typeof initAppView === 'function') initAppView();
+  };
+
+  settingBtn.parentElement.appendChild(delBtn);
+})();
+</script>
 </body>
 </html>

@@ -2126,6 +2126,28 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
   setInterval(collapseMyBills, 300);
 })();
 </script>
+<script>
+(function forceUpdateUserBillTotals() {
+  setInterval(() => {
+    document.querySelectorAll('[data-bill-grouped="1"]').forEach(wrapper => {
+      const badge = wrapper.querySelector('.grp-total');
+      if (!badge) return;
+      const bodyBox = wrapper.children[1];
+      if (!bodyBox) return;
 
+      const txt = bodyBox.textContent || '';
+      const matches = txt.match(/=\s*[฿₩]?\s*([0-9,]+)/g) || [];
+      let sum = 0;
+      matches.forEach(m => {
+        sum += Number(m.replace(/[^0-9]/g, '')) || 0;
+      });
+
+      if (sum > 0) {
+        badge.textContent = 'รวม ₩' + sum.toLocaleString();
+      }
+    });
+  }, 1000);
+})();
+</script>
 </body>
 </html>

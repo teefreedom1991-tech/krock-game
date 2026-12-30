@@ -136,7 +136,7 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
       totalEl.className = 'stat-val ' + (grandTotal >= 0 ? 'text-green' : 'text-red');
       document.getElementById('totalUsers').textContent = `${g36UsersCount} คน`;
       const rows = [
-        { name: '🐉 มังกร 36 ตัว (งวด #' + g36Round + ')', active: g36Slips.length > 0 || roundPool > 0, mode: 'ยอดแทง ' + fmt(g36BetTotal + roundPool) + ' / จ่าย ' + fmt(g36PayTotal) + (roundPool > 0 ? ' (รอออก ' + fmt(roundPool) + ')' : ''), profit: g36Profit },
+            { name: '🐉 มังกร 36 ตัว (งวด #' + g36Round + ')', active: g36Slips.length > 0 || roundPool > 0, mode: 'ยอดแทง ' + fmt(roundPool) + ' / จ่าย ' + fmt(g36PayTotal), profit: g36Profit },
         { name: '🎫 ระบบหวย (2 ตัว - 3 ตัว)', active: lottoArr.length > 0, mode: 'ยอดแทง ' + fmt(lottoBetTotal) + ' / จ่าย ' + fmt(lottoWinTotal) + ' (' + lottoArr.length + ' โพย)', profit: lotto5Profit },
         { name: '🎲 ไฮโลพื้นบ้าน (Hilo)', active: hiloLogArr.length > 0 || hiloProfit !== 0, mode: 'ประวัติ ' + hiloLogArr.length + ' รอบ (เรทชนะ ' + (hiloBank.winRate || '-') + '%)', profit: hiloProfit },
         { name: '🦀 น้ำเต้าปูปลา (Namtao)', active: namtaoIn > 0 || namtaoProfit !== 0, mode: 'ยอดเข้า ' + fmt(namtaoIn) + ' / จ่าย ' + fmt(namtaoOut) + ' (' + namtaoModeText + ')', profit: namtaoProfit },

@@ -1383,14 +1383,35 @@ function updateCustomRound() {
   );
   if (!isConfirm) return;
 
-  const state = loadState();
-  state.slips = [];
-  state.creditLogs = [];
-  state.round = 1;
-  saveState(state);
+ const state = loadState();
+  let refundedTotal = 0;
+  if (Array.isArray(state.slips) && state.users) {
+    for (let i = 0; i < state.slips.length; i++) {
+      const s = state.slips[i];
+      if (s && s.status === 'pending') {
+        let amt = Number(s.total || 0);
+        if (amt === 0 && Array.isArray(s.items)) {
+          for (let j = 0; j < s.items.length; j++) {
+            amt += Number(s.items[j].amount || 0);
+          }
+        }
+        const uname = s.username || s.user;
+        if (amt > 0 && uname && state.users[uname]) {
+          state.users[uname].credit = Number(state.users[uname].credit || 0) + amt;
+          refundedTotal += amt;
+          const vipUrl = 'https://firebaseio.com' + encodeURIComponent(uname) + '/credit.json';
+          fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.users[uname].credit) }).catch(() => {});
+        }
+      }
+    }
+  }
+  state.slips = [];
+  state.creditLogs = [];
+  state.round = 1;
+  saveState(state);
 
-  renderAll();
-  alert('ล้างประวัติและรีเซ็ตเป็นงวดที่ #1 เรียบร้อยแล้ว');
+  renderAll();
+  alert('ล้างประวัติและเริ่มงวดที่ #1 เรียบร้อยแล้ว (คืนเครดิต: ' + refundedTotal + ' บาท)');
 }
 // ระบบนับถอยหลังสู่เวลา 18:00 น. ทุกวัน และออกรางวัลอัตโนมัติ (เริ่มรอบแรก 18:00 น. พรุ่งนี้)
 function getTodayDateKey(now) {

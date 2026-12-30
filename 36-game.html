@@ -1399,15 +1399,14 @@ function getTodayDateKey(now) {
   return y + '-' + m + '-' + d;
 }
   
-  function getNext18PMTarget(now, alreadyDrawnToday) {
-    const seoulNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
-    const target = new Date(seoulNow);
-    target.setHours(18, 0, 0, 0);
-    if (seoulNow.getTime() >= target.getTime() && alreadyDrawnToday) {
-      target.setDate(target.getDate() + 1);
-    }
-    return target;
+ function getNext18PMTarget(now, alreadyDrawnToday) {
+  const target = new Date(now);
+  target.setHours(18, 0, 0, 0);
+  if (now.getTime() >= target.getTime() && alreadyDrawnToday) {
+    target.setDate(target.getDate() + 1);
   }
+  return target;
+}
 
 let isAutoDrawingLock = false;
 let hasSyncedFirebaseOnce = false;

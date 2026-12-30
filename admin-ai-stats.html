@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI วิเคราะห์สถิติรวมทั้งเว็บ (Admin Only)</title>
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 14px 18px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .topbar h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
+    .btn { background: #1f2937; color: #fff; border: 1px solid #374151; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; text-decoration: none; }
+    .btn:hover { background: #374151; }
+    .btn-gold { background: var(--gold); color: #000; font-weight: 600; border: none; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .stat-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 1.45rem; font-weight: 700; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .panel-title { font-size: 1rem; font-weight: 600; color: var(--gold); margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; }
+    .ai-box { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 14px; line-height: 1.65; font-size: 0.92rem; }
+    .ai-item { margin-bottom: 8px; padding-left: 10px; border-left: 3px solid var(--gold); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+    .badge-on { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .badge-wait { background: rgba(245, 158, 11, 0.15); color: var(--gold); }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-gold { color: var(--gold); }
+    #deniedScreen { text-align: center; padding: 80px 20px; display: none; }
+  </style>
+</head>
+<body>
+
+<div id="deniedScreen">
+  <h2 style="color:#ef4444;">⛔ ไม่มีสิทธิ์เข้าถึงหน้านี้</h2>
+  <p style="color:#9ca3af;">ระบบวิเคราะห์สถิติ AI สงวนสิทธิ์เฉพาะผู้ดูแลระบบ (Super Admin) เท่านั้น</p>
+  <a href="game2.html" class="btn btn-gold">กลับหน้าหลัก</a>
+</div>
+
+<div id="mainDashboard" class="container" style="display:none;">
+  <div class="topbar">
+    <div>
+      <h1>🤖 AI วิเคราะห์ภาพรวมและสถิติทั้งเว็บ</h1>
+      <div style="font-size:0.78rem; color:var(--muted);" id="lastSyncText">กำลังเชื่อมต่อฐานข้อมูล...</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-gold" onclick="loadAllStats()">🔄 รีเฟรชข้อมูล AI</button>
+      <a href="game2.html" class="btn">⬅ กลับหน้าเกม</a>
+    </div>
+  </div>
+
+  <!-- สรุปยอดรวมทั้งเว็บ -->
+  <div class="grid-4">
+    <div class="stat-card">
+      <div class="stat-label">💰 กำไรสุทธิรวมทุกเกมทั้งเว็บ</div>
+      <div class="stat-val text-green" id="totalAllProfit">0 ฿</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🐉 กำไรเกม 36 ตัว (สะสม)</div>
+      <div class="stat-val text-gold" id="g36Profit">0 ฿</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🎲 กำไรไฮโล + น้ำเต้าปูปลา</div>
+      <div class="stat-val" id="diceProfit">0 ฿</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">👥 สมาชิกในระบบ (เกมหลัก / ไก่ชน)</div>
+      <div class="stat-val" id="totalUsers">0 คน</div>
+    </div>
+  </div>
+
+  <!-- บทวิเคราะห์จาก AI -->
+  <div class="panel">
+    <h2 class="panel-title">🧠 บทวิเคราะห์ความเสี่ยงและคำแนะนำจาก AI (อัปเดตสด)</h2>
+    <div class="ai-box" id="aiInsightsBox">กำลังประมวลผลข้อมูลจากฐานข้อมูล...</div>
+  </div>
+
+  <!-- ตารางแยกตามรายเกม -->
+  <div class="panel">
+    <h2 class="panel-title">📊 สรุปผลประกอบการแยกตามรายเกม</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>ชื่อเกม / ระบบ</th>
+            <th>สถานะข้อมูล</th>
+            <th>โหมด / ตั้งค่าปัจจุบัน</th>
+            <th style="text-align:right;">กำไรเจ้ามือสะสม</th>
+          </tr>
+        </thead>
+        <tbody id="gameBreakdownBody">
+          <tr><td colspan="4" style="text-align:center; color:var(--muted);">กำลังโหลดข้อมูล...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DB_BASE = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
+  const SUPER_ADMINS = ['admin', 'adminkr', 'aao'];
+
+  // ตรวจสอบสิทธิ์แอดมินทันทีที่เปิดหน้า
+  (function checkAdminAccess() {
+    const params = new URLSearchParams(window.location.search);
+    const u = (params.get('u') || localStorage.getItem('krock_active_user') || '').toLowerCase();
+    if (!SUPER_ADMINS.includes(u)) {
+      document.getElementById('deniedScreen').style.display = 'block';
+      return;
+    }
+    document.getElementById('mainDashboard').style.display = 'block';
+    loadAllStats();
+  })();
+
+  function fmt(num) {
+    return Number(num || 0).toLocaleString('th-TH') + ' ฿';
+  }
+
+  async function loadAllStats() {
+    document.getElementById('lastSyncText').textContent = 'กำลังดึงข้อมูลล่าสุด...';
+    try {
+      const res = await fetch(`${DB_BASE}/.json`);
+      const db = await res.json();
+      if (!db) return;
+
+      // 1. ข้อมูลเกม 36 ตัว
+      const g36 = db.game36_data || {};
+      const g36Profit = Number(g36.houseProfit || 0);
+      const g36Round = Number(g36.round || 1);
+      const g36UsersCount = g36.users ? Object.keys(g36.users).length : 0;
+      const g36Slips = Array.isArray(g36.slips) ? g36.slips : [];
+
+      // 2. ข้อมูลไฮโล
+      const hilo = db.hilo_bank || {};
+      const hiloProfit = Number(hilo.dealerProfit || hilo.totalProfit || hilo.profit || 0);
+
+      // 3. ข้อมูลน้ำเต้าปูปลา
+      const namtao = db.namtao_bank || {};
+      const namtaoProfit = Number(namtao.dealerProfit || namtao.totalProfit || namtao.profit || 0);
+
+      // 4. ข้อมูลหวย 5 ตัว
+      const lotto5 = db.lotto5_data || {};
+      const lotto5Profit = Number(lotto5.houseProfit || lotto5.profit || 0);
+
+      // 5. ข้อมูลไก่ชน & สล็อต
+      const kaichonUsersCount = db.kaichon_users ? Object.keys(db.kaichon_users).length : 0;
+      const slotLogs = Array.isArray(g36.slot_logs) ? g36.slot_logs : (g36.slot_logs ? Object.values(g36.slot_logs) : []);
+      let slotNet = 0;
+      slotLogs.forEach(l => {
+        slotNet += Number(l.bet || 0) - Number(l.win || 0);
+      });
+
+      const grandTotal = g36Profit + hiloProfit + namtaoProfit + lotto5Profit + slotNet;
+
+      // แสดงตัวเลขบนการ์ด
+      const totalEl = document.getElementById('totalAllProfit');
+      totalEl.textContent = fmt(grandTotal);
+      totalEl.className = 'stat-val ' + (grandTotal >= 0 ? 'text-green' : 'text-red');
+
+      document.getElementById('g36Profit').textContent = fmt(g36Profit);
+      document.getElementById('diceProfit').textContent = fmt(hiloProfit + namtaoProfit);
+      document.getElementById('totalUsers').textContent = `${g36UsersCount} / ${kaichonUsersCount} คน`;
+
+      // สร้างตารางแยกรายเกม
+      const rows = [
+        {
+          name: '🐉 มังกร 36 ตัว (งวดปัจจุบัน #' + g36Round + ')',
+          active: g36Slips.length > 0 || g36Profit !== 0,
+          mode: 'โหมด: ' + (g36.game36Mode || 'random') + ' (จ่าย 30x)',
+          profit: g36Profit
+        },
+        {
+          name: '🎲 ไฮโลพื้นบ้าน (Hilo)',
+          active: hiloProfit !== 0 || Number(hilo.bank || 0) > 0,
+          mode: 'โหมด: ' + (hilo.gameMode || 'ปกติ') + ' (เรทชนะ ' + (hilo.winRate || '-') + '%)',
+          profit: hiloProfit
+        },
+        {
+          name: '🦀 น้ำเต้าปูปลา (Namtao)',
+          active: namtaoProfit !== 0 || Number(namtao.bank || 0) > 0,
+          mode: 'โหมด: ' + (namtao.gameMode || 'ปกติ'),
+          profit: namtaoProfit
+        },
+        {
+          name: '🎱 หวย 5 ตัว / มังกร (Lotto 5)',
+          active: lotto5Profit !== 0,
+          mode: 'ระบบหวยยี่กี / 5 ตัว',
+          profit: lotto5Profit
+        },
+        {
+          name: '🎰 สล็อต (Slot Logs)',
+          active: slotLogs.length > 0,
+          mode: 'RTP ตั้งค่า: ' + (g36.slot_rtp || 90) + '% (' + slotLogs.length + ' รอบ)',
+          profit: slotNet
+        }
+      ];
+
+      document.getElementById('gameBreakdownBody').innerHTML = rows.map(r => `
+        <tr>
+          <td style="font-weight:500;">${r.name}</td>
+          <td>${r.active ? '<span class="badge badge-on">มีข้อมูลเคลื่อนไหว</span>' : '<span class="badge badge-wait">รอเปิดเล่น</span>'}</td>
+          <td style="color:var(--muted);">${r.mode}</td>
+          <td style="text-align:right; font-weight:600;" class="${r.profit >= 0 ? 'text-green' : 'text-red'}">${fmt(r.profit)}</td>
+        </tr>
+      `).join('');
+
+      // วิเคราะห์ AI เชิงลึกสำหรับงวดปัจจุบันของเกม 36 ตัว
+      const currentSlips = g36Slips.filter(s => Number(s.round) === g36Round && s.status === 'pending');
+      let roundPool = 0;
+      const itemBets = {};
+      currentSlips.forEach(s => {
+        if (Array.isArray(s.items)) {
+          s.items.forEach(it => {
+                const amt = Number(it.amount || 0);
+            roundPool += amt;
+            itemBets[it.itemId] = (itemBets[it.itemId] || 0) + amt;
+          });
+        }
+      });
+
+      const sortedRisks = Object.entries(itemBets)
+        .map(([id, amt]) => ({ id: Number(id), amt, payout: amt * 30 }))
+        .sort((a, b) => b.amt - a.amt);
+
+      let insightsHtml = '';
+      insightsHtml += `<div class="ai-item"><b>ภาพรวมการเงินทั้งเว็บ:</b> ขณะนี้กำไรสะสมรวมทุกเกมอยู่ที่ <b>${fmt(grandTotal)}</b> โดยรายได้หลักมาจากเกม <b>มังกร 36 ตัว</b> (${fmt(g36Profit)}) และ <b>ไฮโล</b> (${fmt(hiloProfit)})</div>`;
+
+      if (roundPool > 0 && sortedRisks.length > 0) {
+        const top1 = sortedRisks[0];
+        const netIfTop1 = roundPool - top1.payout;
+        insightsHtml += `<div class="ai-item"><b>วิเคราะห์ความเสี่ยงงวดที่ #${g36Round} (ยอดแทงรวม ${fmt(roundPool)}):</b> หมายเลขที่คนแทงหนักที่สุดคือ <b>#${top1.id}</b> (ยอดแทง ${fmt(top1.amt)} -> หากออกตัวนี้ต้องจ่าย <b>${fmt(top1.payout)}</b>)</div>`;
+        if (netIfTop1 < 0) {
+          insightsHtml += `<div class="ai-item" style="border-color:#ef4444;"><b>⚠️ แจ้งเตือนความเสี่ยง:</b> หากงวดนี้ผลออกหมายเลข <b>#${top1.id}</b> เจ้ามือจะขาดทุนสุทธิในงวดนี้ <b>${fmt(Math.abs(netIfTop1))}</b> (ระบบ Auto-Shield 50% จะช่วยคัดกรองตัวที่ปลอดภัยให้โดยอัตโนมัติตอน 18:00 น. เกาหลี)</div>`;
+        } else {
+          insightsHtml += `<div class="ai-item" style="border-color:#10b981;"><b>✅ สถานะปลอดภัย 100%:</b> ยอดแทงงวดนี้กระจายตัวดี ไม่ว่าผลจะออกหมายเลขใด เจ้ามือยังคงมีกำไรสุทธิในงวดนี้อย่างแน่นอน</div>`;
+        }
+      } else {
+        insightsHtml += `<div class="ai-item"><b>สถานะงวดปัจจุบัน (#${g36Round}):</b> ยังไม่มียอดส่งโพยเข้ามาในงวดนี้ ระบบพร้อมออกรางวัลอัตโนมัติเวลา 18:00 น. เวลาเกาหลี</div>`;
+      }
+
+      const inactiveCount = rows.filter(r => !r.active).length;
+      if (inactiveCount > 0) {
+        insightsHtml += `<div class="ai-item"><b>คำแนะนำเพิ่มเติม:</b> ยังมีอีก <b>${inactiveCount} เกม</b> ที่ยังไม่มีรายการเล่นเข้ามา เมื่อเปิดให้บริการและมีผู้เล่น ระบบ AI จะดึงตัวเลขมารวมคำนวณในหน้านี้ให้ทันทีโดยอัตโนมัติ</div>`;
+      }
+
+      document.getElementById('aiInsightsBox').innerHTML = insightsHtml;
+      const now = new Date();
+      document.getElementById('lastSyncText').textContent = 'อัปเดตข้อมูลล่าสุดเมื่อ: ' + now.toLocaleTimeString('th-TH');
+
+    } catch (err) {
+      document.getElementById('aiInsightsBox').innerHTML = '<span style="color:#ef4444;">เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล: ' + err.message + '</span>';
+    }
+  }
+</script>
+</body>
+</html>

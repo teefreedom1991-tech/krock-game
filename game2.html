@@ -2101,7 +2101,7 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
 
       // นับจำนวนเครื่องหมาย ◆ หรือ ₩ เพื่อดูว่ามีกี่ตัวเลขในโพยนี้
       const txt = card.innerText || '';
-      const count = (txt.match(/🔸/g) || []).length || (txt.match(/₩/g) || []).length;
+      const count = Math.max(1, card.querySelectorAll('b').length - 1);
       if (count <= 2) return; // ถ้าซื้อแค่ 1-2 ตัว ไม่ต้องหด
 
       const headerRow = card.firstElementChild;

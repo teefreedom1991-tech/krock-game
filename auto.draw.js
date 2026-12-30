@@ -4,15 +4,14 @@ const MODE_URL = `${DB_BASE}/g36_mode.json`;
 const PAYOUT_RATE = 30;
 
 async function runAutoDraw() {
-  // คำนวณเวลาไทย (GMT+7)
+  // คำนวณเวลาเกาหลีใต้ (KST / GMT+9)
   const nowUtc = new Date();
-  const bkkTime = new Date(nowUtc.getTime() + 7 * 60 * 60 * 1000);
-  const yyyy = bkkTime.getUTCFullYear();
-  const mm = String(bkkTime.getUTCMonth() + 1).padStart(2, '0');
-  const dd = String(bkkTime.getUTCDate()).padStart(2, '0');
+  const kstTime = new Date(nowUtc.getTime() + 9 * 60 * 60 * 1000);
+  const yyyy = kstTime.getUTCFullYear();
+  const mm = String(kstTime.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(kstTime.getUTCDate()).padStart(2, '0');
   const todayKey = `${yyyy}-${mm}-${dd}`;
   const drawTime = `${dd}/${mm} 18:00:00`;
-
   // 1. ดึงข้อมูลล่าสุดจาก Firebase
   const res = await fetch(DATA_URL);
   const state = await res.json();

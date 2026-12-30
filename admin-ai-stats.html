@@ -182,7 +182,7 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
         {
           name: '🎫 ระบบหวย (2 ตัว - 3 ตัว)',
           active: lottoArr.length > 0,
-          mode: 'ยอดแทง ' + fmt(lottoBetTotal) + ' / จ่าย ' + fmt(lottoWinTotal) + ' (' + lottoArr.length + ' โพย)',
+           mode: 'ยอดเข้า ' + fmt(namtaoIn) + ' / จ่าย ' + fmt(namtaoOut) + ' (' + (namtao.mode === 'profit' ? 'คุมกำไรตามสูตร' : (namtao.mode === 'random' ? 'สุ่มอิสระ' : (namtao.mode || 'ปกติ'))) + ')',
           profit: lotto5Profit
         },
         {

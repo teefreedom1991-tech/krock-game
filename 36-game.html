@@ -1434,92 +1434,19 @@ function startDailyAutoDrawClock() {
     }
 
     // 2. ระบบตรวจเช็กและออกรางวัลอัตโนมัติ (ครอบ try-catch ป้องกันการสะดุด)
-    try {
-        const state = typeof loadState === 'function' ? loadState() : {};
-        const dd = String(now.getDate()).padStart(2, '0');
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const todayKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(now) : (now.getFullYear() + '-' + mm + '-' + dd);
-
+    try {
+        const state = typeof loadState === 'function' ? loadState() : {};
         const target18 = new Date(now);
         target18.setHours(18, 0, 0, 0);
-        const isPast18Today = now.getTime() >= target18.getTime();
 
-        // หาวันที่ขาดการออกรางวัลย้อนหลังทั้งหมด (สูงสุด 14 วัน)
-        const missingDates = [];
-        let startCheckDate = new Date(now);
-        if (state.lastAutoDrawDate && /^\d{4}-\d{2}-\d{2}$/.test(state.lastAutoDrawDate)) {
-          const parts = state.lastAutoDrawDate.split('-');
-          startCheckDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-          startCheckDate.setDate(startCheckDate.getDate() + 1);
+        if (state.nextAutoDrawTime !== target18.getTime()) {
+          state.nextAutoDrawTime = target18.getTime();
+          saveState(state);
         }
 
-        const maxEndDate = new Date(now);
-        if (!isPast18Today) {
-          maxEndDate.setDate(maxEndDate.getDate() - 1);
-        }
-        maxEndDate.setHours(23, 59, 59, 999);
-
-        let loopDate = new Date(startCheckDate);
-        loopDate.setHours(18, 0, 0, 0);
-        while (loopDate.getTime() <= maxEndDate.getTime() && missingDates.length < 14) {
-          const ldd = String(loopDate.getDate()).padStart(2, '0');
-          const lmm = String(loopDate.getMonth() + 1).padStart(2, '0');
-          const lKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(loopDate) : (loopDate.getFullYear() + '-' + lmm + '-' + ldd);
-          missingDates.push({ key: lKey, label: ldd + '/' + lmm + ' 18:00:00' });
-          loopDate.setDate(loopDate.getDate() + 1);
-        }
-
-        if (hasSyncedFirebaseOnce && !isAutoDrawingLock && missingDates.length > 0) {
-          isAutoDrawingLock = true;
-          const randomDelay = 500 + Math.floor(Math.random() * 1500);
-
-          setTimeout(function() {
-            const checkUrl = (typeof FB_GAMES36_URL !== 'undefined') ? FB_GAMES36_URL : null;
-            if (!checkUrl) {
-              isAutoDrawingLock = false;
-              return;
-            }
-
-            fetch(checkUrl)
-              .then(function(res) { return res.json(); })
-              .then(function(cloudData) {
-                const lastCloudDate = (cloudData && cloudData.lastAutoDrawDate) ? cloudData.lastAutoDrawDate : '';
-                const toDraw = missingDates.filter(function(item) {
-                  return !lastCloudDate || item.key > lastCloudDate;
-                });
-
-                if (toDraw.length === 0) {
-                  localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
-                  if (typeof renderAll === 'function') renderAll();
-                } else {
-                  toDraw.forEach(function(item) {
-                    if (typeof finalizeDraw === 'function') {
-                      finalizeDraw(item.label);
-                    }
-                  });
-                  const updatedState = loadState();
-                  updatedState.lastAutoDrawDate = toDraw[toDraw.length - 1].key;
-                  updatedState.nextAutoDrawTime = target18.getTime();
-                  saveState(updatedState);
-                }
-
-                setTimeout(function() { isAutoDrawingLock = false; }, 5000);
-              })
-              .catch(function() {
-                isAutoDrawingLock = false;
-              });
-          }, randomDelay);
-          return;
-        }
-
-      if (state.nextAutoDrawTime !== target18.getTime()) {
-        state.nextAutoDrawTime = target18.getTime();
-        saveState(state);
-      }
-    } catch (e) {}
-    // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)
-    const submitBtn = document.getElementById('submitSlipBtn');
-    const isLocked30Min = diffMs > 0 && diffMs <= (30 * 60 * 1000);
+        // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)
+        const submitBtn = document.getElementById('submitSlipBtn');
+        const isLocked30Min = diffMs > 0 && diffMs <= (30 * 60 * 1000);
 
     if (submitBtn) {
       if (isLocked30Min) {

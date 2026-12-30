@@ -1171,27 +1171,14 @@ if (profitEl) {
       '</div>' +
     '</td></tr>';
   }).join('') : '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีประวัติการส่งโพย</td></tr>';
- if (slipsBody.innerHTML !== nextPlayerSlipsHtml) slipsBody.innerHTML = nextPlayerSlipsHtml;
+if (slipsBody && slipsBody.innerHTML !== nextPlayerSlipsHtml) slipsBody.innerHTML = nextPlayerSlipsHtml;
     
-    // Player Credit Logs
-    const myLogs = state.creditLogs.filter(l => l.username === currentUser);
-   document.getElementById('playerCreditLogBody').innerHTML = ...
-      const typeMap = {
-        add: '<span class="text-success">เติมเครดิต</span>',
-        sub: '<span class="text-danger">หักเครดิต</span>',
-        bet: '<span class="text-muted">ส่งโพยทายผล</span>',
-        win: '<span class="text-primary">รับเงินรางวัล</span>'
-      };
-      const amtClass = l.amount >= 0 ? 'text-success' : 'text-danger';
-      const amtSign = l.amount >= 0 ? '+' : '';
-      return `<tr>
-        <td>${l.time}</td>
-        <td>${typeMap[l.type] || l.type}</td>
-        <td class="${amtClass}">${amtSign}${l.amount.toLocaleString()} ฿</td>
-        <td>${l.balanceAfter.toLocaleString()} ฿</td>
-        <td>${l.note}</td>
-      </tr>`;
-    }).join('') : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">ยังไม่มีประวัติเครดิต</td></tr>`;
+   
+   // Player Credit Logs
+const creditLogBody = document.getElementById('playerCreditLogBody');
+if (creditLogBody) {
+  const myLogs = (state.creditLogs || []).filter(l => l.username === currentUser);
+  creditLogBody.innerHTML = myLogs.length ? myLogs.map(l => {
 
   } else {
     // ADMIN VIEW

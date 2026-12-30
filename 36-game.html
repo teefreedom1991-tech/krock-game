@@ -1107,11 +1107,8 @@ function renderAll() {
 const isAdmin = (userObj.role === 'admin' || userObj.role === 'staff' || currentUser === 'staff');
   // Navbar
  
-  const badge = document.getElementById('roundBadge');
-  if (badge) {
-    badge.textContent = `งวดที่ #${state.round} (${state.isOpen ? 'เปิดรับแทง' : 'ปิดรับแทง'})`;
-    badge.className = 'badge ' + (state.isOpen ? 'badge-open' : 'badge-closed');
-  }
+  const badge = document.getElementById('roundBadge');
+  badge.textContent = `งวดที่ #${state.round} (${state.isOpen ? 'เปิดรับแทง' : 'ปิดรับแทง'})`;
   badge.className = 'badge ' + (state.isOpen ? 'badge-open' : 'badge-closed');
 
   document.getElementById('navCreditBox').classList.toggle('hidden', isAdmin);
@@ -1384,37 +1381,15 @@ function updateCustomRound() {
     '(ข้อมูลสมาชิกและยอดเครดิตคงเหลือของลูกค้าจะยังอยู่ครบ)'
   );
   if (!isConfirm) return;
-  const state = loadState();
-  let refundedTotal = 0;
-  if (Array.isArray(state.slips)) {
-    for (let i = 0; i < state.slips.length; i++) {
-      const s = state.slips[i];
-      if (s && s.status === 'pending') {
-        let amt = Number(s.total || 0);
-        if (amt === 0 && Array.isArray(s.items)) {
-          for (let j = 0; j < s.items.length; j++) {
-            amt += Number(s.items[j].amount || 0);
-          }
-        }
-        const uname = s.username || s.user;
-        if (amt > 0 && uname) {
-          refundedTotal += amt;
-          if (!state.users) state.users = {};
-          if (!state.users[uname]) state.users[uname] = { credit: 0 };
-          const newCredit = Number(state.users[uname].credit || 0) + amt;
-          state.users[uname].credit = newCredit;
-         const vipUrl = 'https://firebaseio.com' + encodeURIComponent(uname) + '/credit.json';
-          fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newCredit) }).catch(() => {});
-        }
-      }
-    }
-  }
-  state.slips = [];
-  state.creditLogs = [];
-  saveState(state);
 
-  renderAll();
-  alert('ล้างประวัติเรียบร้อยแล้ว (คืนเครดิต: ' + refundedTotal + ' บาท)');
+  const state = loadState();
+  state.slips = [];
+  state.creditLogs = [];
+  state.round = 1;
+  saveState(state);
+
+  renderAll();
+  alert('ล้างประวัติและรีเซ็ตเป็นงวดที่ #1 เรียบร้อยแล้ว');
 }
 // ระบบนับถอยหลังสู่เวลา 18:00 น. ทุกวัน และออกรางวัลอัตโนมัติ (เริ่มรอบแรก 18:00 น. พรุ่งนี้)
 function getTodayDateKey(now) {
@@ -1424,14 +1399,15 @@ function getTodayDateKey(now) {
   return y + '-' + m + '-' + d;
 }
   
- function getNext18PMTarget(now, alreadyDrawnToday) {
-  const target = new Date(now);
-  target.setHours(18, 0, 0, 0);
-  if (now.getTime() >= target.getTime() && alreadyDrawnToday) {
-    target.setDate(target.getDate() + 1);
+  function getNext18PMTarget(now, alreadyDrawnToday) {
+    const seoulNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    const target = new Date(seoulNow);
+    target.setHours(18, 0, 0, 0);
+    if (seoulNow.getTime() >= target.getTime() && alreadyDrawnToday) {
+      target.setDate(target.getDate() + 1);
+    }
+    return target;
   }
-  return target;
-}
 
 let isAutoDrawingLock = false;
 let hasSyncedFirebaseOnce = false;
@@ -1456,8 +1432,6 @@ function startDailyAutoDrawClock() {
     if (timerEl) {
       timerEl.textContent = hrs + ':' + mins + ':' + secs;
     }
-      const adminTimerEl = document.getElementById('adminCountdownClock');
-        if (adminTimerEl) adminTimerEl.textContent = hrs + ':' + mins + ':' + secs;
 
     // 2. ระบบตรวจเช็กและออกรางวัลอัตโนมัติ (ครอบ try-catch ป้องกันการสะดุด)
     try {
@@ -1698,7 +1672,22 @@ setInterval(updateGame36ModeBtn, 2000);
   // อัปเดตเวลานับถอยหลัง (18:00 น.) และผลรางวัลย้อนหลัง 15 งวดในหน้าแอดมิน
 function updateAdminCountdownAndHistory() {
   // 1. คำนวณเวลานับถอยหลังถึงรอบ 18:00 น. ถัดไป (เวลาไทย GMT+7)
- 
+  const clockEl = document.getElementById('adminCountdownClock');
+  if (clockEl) {
+    const now = new Date();
+    const bkkNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    const targetDraw = new Date(bkkNow);
+    targetDraw.setHours(18, 0, 0, 0);
+    if (bkkNow >= targetDraw) {
+      targetDraw.setDate(targetDraw.getDate() + 1);
+    }
+    const diffSec = Math.max(0, Math.floor((targetDraw - bkkNow) / 1000));
+    const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+    const ss = String(diffSec % 60).padStart(2, '0');
+    clockEl.textContent = `${hh}:${mm}:${ss}`;
+  }
+
   // 2. วาดป้ายผลรางวัลย้อนหลัง 15 งวดล่าสุด
   const histContainer = document.getElementById('adminRecent15History');
   if (histContainer && typeof loadState === 'function') {

@@ -1067,9 +1067,11 @@ function renderAll() {
 const isAdmin = (userObj.role === 'admin' || userObj.role === 'staff' || currentUser === 'staff');
   // Navbar
  
-  const badge = document.getElementById('roundBadge');
-  badge.textContent = `งวดที่ #${state.round} (${state.isOpen ? 'เปิดรับแทง' : 'ปิดรับแทง'})`;
-  badge.className = 'badge ' + (state.isOpen ? 'badge-open' : 'badge-closed');
+  const badge = document.getElementById('roundBadge');
+  if (badge) {
+    badge.textContent = `งวดที่ #${state.round} (${state.isOpen ? 'เปิดรับแทง' : 'ปิดรับแทง'})`;
+    badge.className = 'badge ' + (state.isOpen ? 'badge-open' : 'badge-closed');
+  }
 
   document.getElementById('navCreditBox').classList.toggle('hidden', isAdmin);
   document.getElementById('navCredit').textContent = userObj.credit.toLocaleString();

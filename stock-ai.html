@@ -4,70 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Stock Pro - ผู้ช่วยวิเคราะห์หุ้นอัจฉริยะ</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background-color: #0f172a; color: #f8fafc; padding: 20px; line-height: 1.6; }
-    .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-    .card { background-color: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
-    .header-flex { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; }
-    h1 { font-size: 1.5rem; color: #38bdf8; }
-    .sub-text { font-size: 0.85rem; color: #94a3b8; }
-    .input-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    input[type="text"], input[type="password"], textarea {
-      background-color: #0f172a; border: 1px solid #475569; border-radius: 10px;
-      padding: 10px 14px; color: #fff; font-size: 0.9rem; outline: none;
-    }
-    input[type="text"]:focus, input[type="password"]:focus, textarea:focus { border-color: #38bdf8; }
-    button {
-      border: none; border-radius: 10px; padding: 10px 18px; font-weight: 600;
-      cursor: pointer; color: #fff; font-size: 0.9rem; transition: 0.2s;
-    }
-    .btn-green { background-color: #059669; }
-    .btn-green:hover { background-color: #10b981; }
-    .btn-blue { background-color: #0284c7; }
-    .btn-blue:hover { background-color: #0ea5e9; }
-    .btn-ai {
-      width: 100%; background: linear-gradient(90deg, #0284c7, #4f46e5);
-      padding: 14px; font-size: 1rem; margin-top: 12px;
-    }
-    .btn-ai:hover { opacity: 0.92; }
-    .chart-box { width: 100%; height: 420px; border-radius: 12px; overflow: hidden; border: 1px solid #334155; margin-top: 15px; background: #0f172a; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
-    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px; }
-    textarea { width: 100%; resize: vertical; }
-    #imagePreview { max-height: 180px; border-radius: 10px; margin-top: 10px; border: 1px solid #475569; display: none; }
-    #resultCard { display: none; border-color: #38bdf8; }
-    .output-box { white-space: pre-wrap; font-size: 0.95rem; color: #e2e8f0; line-height: 1.75; }
-    .output-box h3 { color: #38bdf8; margin-top: 16px; margin-bottom: 6px; font-size: 1.1rem; }
-    .output-box strong { color: #fde047; }
-    .loading { text-align: center; color: #38bdf8; padding: 20px; display: none; font-weight: 500; }
-  </style>
 </head>
 <body>
   <div class="container">
-    
     <div class="card header-flex">
       <div>
         <h1>AI Stock Pro วิเคราะห์หุ้นระดับท็อป</h1>
         <div class="sub-text">วิเคราะห์จุดตั้งรับ เป้าหมายทำกำไร และโอกาสเติบโตด้วย AI ภาษาไทย</div>
       </div>
       <div class="input-group">
-        <input type="password" id="apiKeyInput" placeholder="วาง Gemini API Key ที่นี่..." style="width: 220px;" />
+        <input type="password" id="apiKeyInput" placeholder="วาง Gemini API Key ที่นี่..." style="width: 230px;" />
         <button class="btn-green" onclick="saveApiKey()">บันทึก Key</button>
       </div>
     </div>
 
     <div class="card">
       <div class="input-group">
-        <input type="text" id="symbolInput" value="SET:STGT" placeholder="พิมพ์ชื่อหุ้น เช่น SET:STGT, SET:STA, NASDAQ:NVDA" style="flex: 1; text-transform: uppercase;" />
-        <button class="btn-blue" onclick="loadChart()">ดูกราฟหุ้น</button>
+        <input type="text" id="symbolInput" value="NASDAQ:NVDA" placeholder="พิมพ์หุ้นนอก เช่น NASDAQ:NVDA, NASDAQ:AAPL" style="flex: 1; text-transform: uppercase;" />
+        <button class="btn-blue" onclick="loadChart()">ดูกราฟหุ้นนอก</button>
       </div>
+      <div class="sub-text" style="margin-top: 8px;">*หมายเหตุ: หุ้นไทย (เช่น STGT, STA) ให้แคปรูปจากแอป Dime!/Streaming มาอัปโหลดด้านล่างได้เลยครับ</div>
       <div class="chart-box" id="tv_chart_container"></div>
     </div>
 
     <div class="card">
-      <h2 style="font-size: 1.1rem; color: #38bdf8;">ให้ AI วิเคราะห์เจาะลึก (อัปโหลดรูปหน้าจอหุ้น หรือพิมพ์ข้อมูล)</h2>
+      <h2 style="font-size: 1.15rem; color: #38bdf8; margin-bottom: 10px;">ให้ AI วิเคราะห์เจาะลึก (อัปโหลดรูปหน้าจอหุ้น หรือพิมพ์ข้อมูล)</h2>
       <div class="grid-2">
         <div>
           <label>1. อัปโหลดรูปหน้าจอหุ้น (จากแอป Dime! / Streaming)</label>
@@ -76,29 +37,60 @@
         </div>
         <div>
           <label>2. ข้อมูลเพิ่มเติม / สไตล์การลงทุนของคุณ</label>
-          <textarea id="extraNotes" rows="4" placeholder="เช่น ราคาล่าสุด 8.70 บาท เน้นถือรับปันผล หรือขอราคาตั้งรับ 2 ไม้..."></textarea>
+          <textarea id="extraNotes" rows="4" placeholder="เช่น หุ้น STGT ราคาล่าสุด 8.70 บาท เน้นถือรับปันผล หรือขอราคาตั้งรับ 2 ไม้..."></textarea>
         </div>
       </div>
       <button class="btn-ai" onclick="analyzeStock()">เริ่มวิเคราะห์หุ้นด้วย AI ทันที</button>
     </div>
 
     <div class="card" id="resultCard">
-      <div class="loading" id="loadingState">กำลังให้ AI วิเคราะห์กราฟ ข้อมูลพื้นฐาน และคำนวณโซนราคาตั้งรับ... กรุณารอสักครู่</div>
+      <div class="loading" id="loadingState">กำลังให้ AI วิเคราะห์กราฟ ข้อมูลพื้นฐาน และคำนวณโซนราคาตั้งรับ... กรุณารอ 5-10 วินาที</div>
       <div class="output-box" id="analysisOutput"></div>
     </div>
-
   </div>
 
   <script>
+    // สร้างธีมสีเข้มสวยงามอัตโนมัติ
+    const appStyle = document.createElement('style');
+    appStyle.textContent = `
+      * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+      body { background-color: #0f172a; color: #f8fafc; padding: 20px; line-height: 1.6; }
+      .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+      .card { background-color: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+      .header-flex { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; }
+      h1 { font-size: 1.5rem; color: #38bdf8; }
+      .sub-text { font-size: 0.85rem; color: #94a3b8; }
+      .input-group { display: flex; gap: 8px; flex-wrap: wrap; }
+      input[type="text"], input[type="password"], textarea {
+        background-color: #0f172a; border: 1px solid #475569; border-radius: 10px;
+        padding: 10px 14px; color: #fff; font-size: 0.9rem; outline: none;
+      }
+      input:focus, textarea:focus { border-color: #38bdf8; }
+      button { border: none; border-radius: 10px; padding: 10px 18px; font-weight: 600; cursor: pointer; color: #fff; font-size: 0.9rem; }
+      .btn-green { background-color: #059669; }
+      .btn-blue { background-color: #0284c7; }
+      .btn-ai { width: 100%; background: linear-gradient(90deg, #0284c7, #4f46e5); padding: 14px; font-size: 1rem; margin-top: 14px; }
+      .chart-box { width: 100%; height: 400px; border-radius: 12px; overflow: hidden; border: 1px solid #334155; margin-top: 12px; }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+      label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px; }
+      textarea { width: 100%; resize: vertical; }
+      #imagePreview { max-height: 180px; border-radius: 10px; margin-top: 10px; border: 1px solid #475569; display: none; }
+      #resultCard { display: none; border-color: #38bdf8; }
+      .output-box { white-space: pre-wrap; font-size: 0.95rem; color: #e2e8f0; line-height: 1.75; }
+      .output-box h3 { color: #38bdf8; margin-top: 16px; margin-bottom: 6px; font-size: 1.15rem; }
+      .output-box strong { color: #fde047; }
+      .loading { text-align: center; color: #38bdf8; padding: 20px; display: none; font-weight: 600; }
+    `;
+    document.head.appendChild(appStyle);
+
     let base64Image = null;
     let imageMimeType = null;
 
     const tvDomain = ['s3', 'tradingview', 'com'].join('.');
     const tvScript = document.createElement('script');
     tvScript.src = 'https://' + tvDomain + '/tv.js';
-    tvScript.onload = function() {
-      loadChart();
-    };
+    tvScript.onload = function() { loadChart(); };
     document.head.appendChild(tvScript);
 
     window.onload = function() {
@@ -110,11 +102,11 @@
       const key = document.getElementById('apiKeyInput').value.trim();
       if (!key) return alert('กรุณากรอก Gemini API Key ก่อนครับ');
       localStorage.setItem('gemini_api_key', key);
-      alert('บันทึก API Key เรียบร้อยแล้ว (เก็บไว้เฉพาะในเครื่องของคุณ)');
+      alert('บันทึก API Key เรียบร้อยแล้ว');
     }
 
     function loadChart() {
-      const symbol = document.getElementById('symbolInput').value.trim() || 'SET:STGT';
+      const symbol = document.getElementById('symbolInput').value.trim() || 'NASDAQ:NVDA';
       const container = document.getElementById('tv_chart_container');
       container.innerHTML = '';
       if (typeof TradingView !== 'undefined') {
@@ -154,7 +146,7 @@
     }
 
     async function analyzeStock() {
-      const apiKey = localStorage.getItem('gemini_api_key') || document.getElementById('apiKeyInput').value.trim();
+      const apiKey = (localStorage.getItem('gemini_api_key') || document.getElementById('apiKeyInput').value).trim();
       if (!apiKey) return alert('กรุณาใส่ Gemini API Key ด้านบนขวา และกด "บันทึก Key" ก่อนครับ');
 
       const symbol = document.getElementById('symbolInput').value.trim();
@@ -168,9 +160,9 @@
       analysisOutput.innerHTML = '';
 
       const promptText = `คุณคือนักวิเคราะห์การลงทุนระดับสถาบันที่อธิบายเรื่องยากให้เข้าใจง่ายเหมือนคุยกับเพื่อน
-จงวิเคราะห์หุ้น: ${symbol}
-ข้อมูลเพิ่มเติมจากผู้ใช้: ${extraNotes || 'ไม่มี'}
-${base64Image ? 'โปรดอ่านตัวเลขและกราฟจากรูปภาพที่แนบมาประกอบด้วยอย่างละเอียด' : ''}
+จงวิเคราะห์ข้อมูลหุ้นต่อไปนี้:
+ข้อมูล/คำถามจากผู้ใช้: ${extraNotes || symbol}
+${base64Image ? 'โปรดอ่านชื่อหุ้น ราคาปัจจุบัน ตัวเลข และกราฟจากรูปภาพที่แนบมาประกอบด้วยอย่างละเอียด' : ''}
 
 จงวิเคราะห์เป็นภาษาไทย แบ่งหัวข้อชัดเจนดังนี้:
 ### 1. สถานะหุ้นตอนนี้ (แนวโน้มราคา & ความน่าสนใจ)
@@ -185,12 +177,15 @@ ${base64Image ? 'โปรดอ่านตัวเลขและกราฟ
       }
 
       const apiDomain = ['generativelanguage', 'googleapis', 'com'].join('.');
-      const apiUrl = 'https://' + apiDomain + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey;
+      const apiUrl = 'https://' + apiDomain + '/v1beta/models/gemini-2.5-flash:generateContent';
 
       try {
         const response = await fetch(apiUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
           body: JSON.stringify({ contents: [{ parts }] })
         });
 

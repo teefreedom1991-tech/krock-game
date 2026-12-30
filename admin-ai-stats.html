@@ -127,16 +127,20 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
       const g36Round = Number(g36.round || 1);
       const g36UsersCount = g36.users ? Object.keys(g36.users).length : 0;
       const g36Slips = Array.isArray(g36.slips) ? g36.slips : (g36.slips ? Object.values(g36.slips) : []);
-           let g36BetTotal = 0;
+          let g36BetTotal = 0;
       let g36PayTotal = 0;
       let g36PendingTotal = 0;
-       g36Slips.forEach(s => {
+      g36Slips.forEach(s => {
         if (!s) return;
+        let slipAmt = Number(s.total || 0);
+        if (slipAmt === 0 && Array.isArray(s.items)) {
+          slipAmt = s.items.reduce((sum, it) => sum + Number(it.amount || 0), 0);
+        }
         if (s.status === 'pending' || Number(s.round) === g36Round) {
-          g36PendingTotal += Number(s.total || 0);
+          g36PendingTotal += slipAmt;
           return;
         }
-        g36BetTotal += Number(s.total || 0);
+        g36BetTotal += slipAmt;
         g36PayTotal += Number(s.payout || 0);
       });
 

@@ -47,7 +47,6 @@
 <body>
   <div class="container">
     
-    <!-- ส่วนหัวและตั้งค่า API Key -->
     <div class="card header-flex">
       <div>
         <h1>AI Stock Pro วิเคราะห์หุ้นระดับท็อป</h1>
@@ -59,7 +58,6 @@
       </div>
     </div>
 
-    <!-- ส่วนค้นหาและกราฟ TradingView -->
     <div class="card">
       <div class="input-group">
         <input type="text" id="symbolInput" value="SET:STGT" placeholder="พิมพ์ชื่อหุ้น เช่น SET:STGT, SET:STA, NASDAQ:NVDA" style="flex: 1; text-transform: uppercase;" />
@@ -68,7 +66,6 @@
       <div class="chart-box" id="tv_chart_container"></div>
     </div>
 
-    <!-- ส่วนใส่ข้อมูลให้ AI วิเคราะห์ -->
     <div class="card">
       <h2 style="font-size: 1.1rem; color: #38bdf8;">ให้ AI วิเคราะห์เจาะลึก (อัปโหลดรูปหน้าจอหุ้น หรือพิมพ์ข้อมูล)</h2>
       <div class="grid-2">
@@ -85,7 +82,6 @@
       <button class="btn-ai" onclick="analyzeStock()">เริ่มวิเคราะห์หุ้นด้วย AI ทันที</button>
     </div>
 
-    <!-- การ์ดแสดงผลวิเคราะห์ -->
     <div class="card" id="resultCard">
       <div class="loading" id="loadingState">กำลังให้ AI วิเคราะห์กราฟ ข้อมูลพื้นฐาน และคำนวณโซนราคาตั้งรับ... กรุณารอสักครู่</div>
       <div class="output-box" id="analysisOutput"></div>
@@ -97,9 +93,9 @@
     let base64Image = null;
     let imageMimeType = null;
 
-    // โหลดสคริปต์ TradingView อย่างปลอดภัย
+    const tvDomain = ['s3', 'tradingview', 'com'].join('.');
     const tvScript = document.createElement('script');
-    tvScript.src = 'https://' + 'https://tradingview.com' + '/tv.js';
+    tvScript.src = 'https://' + tvDomain + '/tv.js';
     tvScript.onload = function() {
       loadChart();
     };
@@ -188,7 +184,8 @@ ${base64Image ? 'โปรดอ่านตัวเลขและกราฟ
         parts.push({ inlineData: { mimeType: imageMimeType, data: base64Image } });
       }
 
-      const apiUrl = 'https://' + 'https://googleapis.com' + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey;
+      const apiDomain = ['generativelanguage', 'googleapis', 'com'].join('.');
+      const apiUrl = 'https://' + apiDomain + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey;
 
       try {
         const response = await fetch(apiUrl, {

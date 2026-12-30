@@ -134,49 +134,10 @@
 
 <div id="toast" class="toast"></div>
 
-<!-- AUTH SCREEN -->
-<div id="authScreen" class="auth-wrapper">
-  <div class="auth-box">
-    <div class="auth-title">🎯 มะก่องถี่ 36 ตัว</div>
-    <div class="auth-sub"> (อัตราจ่าย 1 : 30)</div>
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
-      <button class="auth-tab" id="tabRegBtn" onclick="switchAuthTab('register')">สมัครสมาชิก</button>
-    </div>
 
-    <form id="loginForm" onsubmit="handleLogin(event)">
-      <div class="form-group">
-        <label>ชื่อผู้ใช้ (Username)</label>
-        <input type="text" id="loginUser" class="form-control" placeholder="กรอกชื่อผู้ใช้" required>
-      </div>
-      <div class="form-group">
-        <label>รหัสผ่าน (Password)</label>
-        <input type="password" id="loginPass" class="form-control" placeholder="กรอกรหัสผ่าน" required>
-      </div>
-      <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
-      
-    </form>
-
-    <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
-      <div class="form-group">
-        <label>ตั้งชื่อผู้ใช้ใหม่ (Username)</label>
-        <input type="text" id="regUser" class="form-control" placeholder="ภาษาอังกฤษหรือตัวเลข" required>
-      </div>
-      <div class="form-group">
-        <label>ตั้งรหัสผ่าน (Password)</label>
-        <input type="password" id="regPass" class="form-control" placeholder="ตั้งรหัสผ่าน" required>
-      </div>
-      <div class="form-group">
-        <label>ยืนยันรหัสผ่าน</label>
-        <input type="password" id="regPass2" class="form-control" placeholder="กรอกรหัสผ่านอีกครั้ง" required>
-      </div>
-      <button type="submit" class="btn btn-success btn-block">สมัครสมาชิก (เครดิตเริ่มต้น 0 ฿)</button>
-    </form>
-  </div>
-</div>
 
 <!-- MAIN APP -->
-<div id="appScreen" class="hidden">
+<div id="appScreen" >
   <nav class="navbar">
   <div class="brand" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">🎯มังกร 36 ตัว <span id="roundBadge" class="badge badge-open">งวดที่ #1 (เปิดรับแทง)</span><button type="button" onclick="var c=(document.getElementById('navCredit')||{innerText:''}).innerText.replace(/[^\d]/g,'');var u=new URLSearchParams(location.search).get('u')||'';window.top.location.href='game2.html?v='+Date.now()+'&u='+encodeURIComponent(u)+'&c='+c;" style="background:#dc2626;color:#fff;border:none;cursor:pointer;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,0.3);white-space:nowrap;">🏠 หน้าหลัก</button>
      <div id="navCreditBox" class="credit-box">เครดิต: <span id="navCredit">0</span> ฿</div>

@@ -96,7 +96,7 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
   async function loadAllStats() {
     document.getElementById('lastSyncText').textContent = 'กำลังดึงข้อมูลล่าสุด...';
     try {
-         const [g36Res, hiloLogsRes, hiloBankRes, namtaoRes, lottoBetsRes, vipUsersRes] = await Promise.all([
+       const [g36Res, hiloLogsRes, hiloBankRes, namtaoRes, lottoBetsRes, vipUsersRes] = await Promise.all([
         fetch(`${DB_BASE}/game36_data.json`),
         fetch(`${DB_BASE}/hilo_admin_logs.json`),
         fetch(`${DB_BASE}/hilo_bank.json`),
@@ -104,7 +104,14 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
         fetch(`${DB_BASE}/lotto_bets.json`),
         fetch(`${DB_BASE}/users_vip2.json`)
       ]);
-
+      const g36 = (await g36Res.json()) || {};
+      const hiloLogs = (await hiloLogsRes.json()) || {};
+      const hiloBank = (await hiloBankRes.json()) || {};
+      const namtao = (await namtaoRes.json()) || {};
+      const lottoBets = (await lottoBetsRes.json()) || {};
+      const vipUsers = (await vipUsersRes.json()) || {};
+      const g36Round = Number(g36.round || 1);
+      const g36UsersCount = Object.keys(vipUsers).length || (g36.users ? Object.keys(g36.users).length : 0);
       const g36 = (await g36Res.json()) || {};
       const hiloLogs = (await hiloLogsRes.json()) || {};
       const hiloBank = (await hiloBankRes.json()) || {};

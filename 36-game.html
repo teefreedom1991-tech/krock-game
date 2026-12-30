@@ -1385,36 +1385,16 @@ function updateCustomRound() {
   );
   if (!isConfirm) return;
   const state = loadState();
-  let refundedTotal = 0;
-  if (Array.isArray(state.slips)) {
-    for (let i = 0; i < state.slips.length; i++) {
-      const s = state.slips[i];
-      if (s && s.status === 'pending') {
-        let amt = Number(s.total || 0);
-        if (amt === 0 && Array.isArray(s.items)) {
-          for (let j = 0; j < s.items.length; j++) {
-            amt += Number(s.items[j].amount || 0);
-          }
-        }
-        const uname = s.username || s.user;
-        if (amt > 0 && uname) {
-          refundedTotal += amt;
-          if (!state.users) state.users = {};
-          if (!state.users[uname]) state.users[uname] = { credit: 0 };
-          const newCredit = Number(state.users[uname].credit || 0) + amt;
-          state.users[uname].credit = newCredit;
-           const vipUrl = 'https://firebaseio.com' + encodeURIComponent(uname) + '/credit.json';
-          fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newCredit) }).catch(() => {});
-        }
-      }
-    }
-  }
-  state.slips = [];
+  const totalBefore = Array.isArray(state.slips) ? state.slips.length : 0;
+  state.slips = Array.isArray(state.slips) ? state.slips.filter(s => s && s.status === 'pending') : [];
+  const deletedCount = totalBefore - state.slips.length;
   state.creditLogs = [];
   saveState(state);
 
   renderAll();
-  alert('ล้างประวัติเรียบร้อยแล้ว (คืนเครดิต: ' + refundedTotal + ' บาท)');
+  alert('ล้างประวัติเรียบร้อยแล้ว (ลบโพยที่ออกผลแล้ว ' + deletedCount + ' รายการ / เก็บโพยรอผลไว้ ' + state.slips.length + ' รายการ)');
+
+
 }
 // ระบบนับถอยหลังสู่เวลา 18:00 น. ทุกวัน และออกรางวัลอัตโนมัติ (เริ่มรอบแรก 18:00 น. พรุ่งนี้)
 function getTodayDateKey(now) {

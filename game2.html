@@ -427,6 +427,7 @@ input[type="number"]::-webkit-outer-spin-button {
      <button type="button" class="btn" style="width:100%; margin-top:8px; background:linear-gradient(135deg,#9333ea,#6b21a8); color:#fff; font-weight:bold;" onclick="openExtGame('slot.html?v=' + Date.now(), 'เกมสล็อต')">🎰 สล็อต</button>
         </div>
     </div>
+   <button id="btnAdminAiStats" class="btn" style="display:none; width:100%; margin-top:6px; background:linear-gradient(135deg,#0284c7,#0369a1); color:#fff; font-weight:bold;" onclick="const u=document.getElementById('l-name')?.textContent?.trim()||'admin'; localStorage.setItem('krock_active_user',u); window.location.href='admin-ai-stats.html?u='+encodeURIComponent(u);">🤖 AI วิเคราะห์สถิติทั้งเว็บ (Admin)</button>
     <b style="display:none;">ห้องที่เปิดรอคู่แข่งอยู่ (อัปเดตสด):</b>
    <div id="r-list" style="margin-top:10px; display:none;"></div>
 </div>
@@ -2148,6 +2149,14 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
     });
   }, 1000);
 })();
+ setInterval(() => {
+  const u = (document.getElementById('l-name')?.textContent || localStorage.getItem('krock_active_user') || '').trim().toLowerCase();
+  const aiBtn = document.getElementById('btnAdminAiStats');
+  if (aiBtn) {
+    aiBtn.style.display = (u === 'admin' || u === 'adminkr' || u === 'aao') ? 'block' : 'none';
+  }
+}, 1000);
 </script>
+ 
 </body>
 </html>

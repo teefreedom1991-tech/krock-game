@@ -178,7 +178,7 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
         {
           name: '🐉 มังกร 36 ตัว (งวด #' + g36Round + ')',
           active: g36Slips.length > 0,
-          mode: 'ยอดแทง ' + fmt(g36BetTotal) + ' / จ่าย ' + fmt(g36PayTotal),
+          mode: 'ยอดแทง ' + fmt(g36BetTotal + g36PendingTotal) + ' / จ่าย ' + fmt(g36PayTotal) + (g36PendingTotal > 0 ? ' (งวดนี้รอออก ' + fmt(g36PendingTotal) + ')' : ''),
           profit: g36Profit
         },
         {

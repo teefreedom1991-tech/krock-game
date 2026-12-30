@@ -143,10 +143,9 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
       });
       const g36Profit = g36.houseProfit !== undefined ? Number(g36.houseProfit) : (g36BetTotal - g36PayTotal);
 
-      // 2. ไฮโล (จาก hilo_admin_logs)
+        // 2. ไฮโลที่เล่นกับระบบ (จาก hilo_bank.dealerProfit)
       const hiloLogArr = Object.values(hiloLogs);
-      let hiloProfit = 0;
-      hiloLogArr.forEach(x => { hiloProfit += Number(x.net || 0); });
+      const hiloProfit = Number(hiloBank.dealerProfit || hiloBank.totalProfit || hiloBank.profit || 0);
 
       // 3. น้ำเต้าปูปลา (จาก namtao_bank: totalIn - totalOut)
       const namtaoIn = Number(namtao.totalIn || 0);

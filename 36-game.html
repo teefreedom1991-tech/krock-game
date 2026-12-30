@@ -1331,14 +1331,28 @@ function updateCustomRound() {
   );
   if (!isConfirm) return;
 
-  const state = loadState();
-  state.slips = [];
-  state.creditLogs = [];
-  state.round = 1;
-  saveState(state);
+ const state = loadState();
+  let refundedTotal = 0;
+  if (Array.isArray(state.slips) && state.users) {
+    state.slips.forEach(s => {
+      if (s && s.status === 'pending') {
+        const amt = Number(s.total || (Array.isArray(s.items) ? s.items.reduce((sum, it) => sum + Number(it.amount || 0), 0) : 0));
+        if (amt > 0 && state.users[s.user]) {
+          state.users[s.user].credit = Number(state.users[s.user].credit || 0) + amt;
+          refundedTotal += amt;
+        }
+      }
+    });
+  }
+  state.slips = [];
+  state.creditLogs = [];
+  state.round = 1;
+  state.lastResult = null;
+  delete state.nextAutoDrawTime;
+  saveState(state);
 
-  renderAll();
-  alert('ล้างประวัติและรีเซ็ตเป็นงวดที่ #1 เรียบร้อยแล้ว');
+  renderAll();
+  alert('ล้างประวัติและเริ่มงวดที่ #1 เรียบร้อยแล้ว' + (refundedTotal > 0 ? '\n(คืนเครดิตโพยที่ยังไม่ออกรางวัลให้ลูกค้าแล้ว: ' + refundedTotal.toLocaleString() + ' ฿)' : ''));
 }
 // ระบบนับถอยหลังสู่เวลา 18:00 น. ทุกวัน และออกรางวัลอัตโนมัติ (เริ่มรอบแรก 18:00 น. พรุ่งนี้)
 function getTodayDateKey(now) {

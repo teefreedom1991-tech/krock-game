@@ -130,9 +130,10 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
            let g36BetTotal = 0;
       let g36PayTotal = 0;
       let g36PendingTotal = 0;
-      g36Slips.forEach(s => {
+      g36Slips.forEach(s => {
         if (!s) return;
-        if (s.status === 'pending') {
+        const isSettled = (s.status === 'paid' || s.status === 'settled' || s.status === 'done' || s.payout !== undefined);
+        if (!isSettled) {
           g36PendingTotal += Number(s.total || 0);
           return;
         }

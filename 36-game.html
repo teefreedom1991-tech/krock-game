@@ -428,6 +428,7 @@ async function openHiloProfitModal(){
       <div id="adminHouseProfitDisplay" style="font-size: 22px; font-weight: bold; color: #34d399; margin-top: 4px;">0 ฿</div>
     </div>
     <button type="button" onclick="resetHouseProfit()" style="background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;">
+      <button type="button" onclick="if(confirm('จำลองข้ามวันและออกรางวัลรอบนี้ทันทีใช่หรือไม่?')){const d=new Date();finalizeDraw('TEST '+d.getHours()+':'+d.getMinutes()+':'+d.getSeconds());}" style="background:#f59e0b;color:#000;font-weight:bold;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;margin-left:6px;">⚡ เทสออกรางวัลทันที</button>
       รีเซ็ตยอด
     </button>
   </div>
@@ -1382,15 +1383,16 @@ function startDailyAutoDrawClock() {
       timerEl.textContent = hrs + ':' + mins + ':' + secs;
     }
 
-    // 2. ระบบตรวจเช็กและออกรางวัลอัตโนมัติ (ครอบ try-catch ป้องกันการสะดุด)
-    try {
-        const state = typeof loadState === 'function' ? loadState() : {};
+       const state = typeof loadState === 'function' ? loadState() : {};
         const target18 = new Date(now);
         target18.setHours(18, 0, 0, 0);
+        const todayStr = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + ' 18:00:00';
+        const alreadyDrawnToday = state.lastResult && state.lastResult.time === todayStr;
 
-        if (state.nextAutoDrawTime !== target18.getTime()) {
-          state.nextAutoDrawTime = target18.getTime();
-          saveState(state);
+        if (now.getTime() >= target18.getTime() && !alreadyDrawnToday && !isAutoDrawingLock) {
+          isAutoDrawingLock = true;
+          if (typeof finalizeDraw === 'function') finalizeDraw(todayStr);
+          setTimeout(() => { isAutoDrawingLock = false; }, 5000);
         }
 
         // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)

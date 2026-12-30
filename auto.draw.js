@@ -1,4 +1,4 @@
-const DB_BASE = 'https://firebaseio.com';
+const DB_BASE = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
 const DATA_URL = `${DB_BASE}/game36_data.json`;
 const MODE_URL = `${DB_BASE}/g36_mode.json`;
 const PAYOUT_RATE = 30;

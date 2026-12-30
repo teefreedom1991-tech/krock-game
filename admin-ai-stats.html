@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI วิเคราะห์สถิติรวมทั้งเว็บ (Admin Only)</title>
-
-  <link href="https://googleapis.com" rel="stylesheet" />
   <style>
     :root {
       --bg: #0b1120;
@@ -18,7 +16,7 @@
       --text: #f3f4f6;
       --muted: #9ca3af;
     }
-    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
     .container { max-width: 1000px; margin: 0 auto; width: 100%; }
     .topbar { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
@@ -90,7 +88,7 @@
       <div class="stat-val" id="diceProfit">0 ฿</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">👥 สมาชิกในระบบ (เกมหลัก / ไก่ชน)</div>
+      <div class="stat-label">👥 สมาชิกในระบบ (หลัก / ไก่ชน)</div>
       <div class="stat-val" id="totalUsers">0 คน</div>
     </div>
   </div>
@@ -126,7 +124,6 @@
   const DB_BASE = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
   const SUPER_ADMINS = ['admin', 'adminkr', 'aao'];
 
-  // ตรวจสอบสิทธิ์แอดมินทันทีที่เปิดหน้า
   (function checkAdminAccess() {
     const params = new URLSearchParams(window.location.search);
     const u = (params.get('u') || localStorage.getItem('krock_active_user') || '').toLowerCase();
@@ -145,31 +142,50 @@
   async function loadAllStats() {
     document.getElementById('lastSyncText').textContent = 'กำลังดึงข้อมูลล่าสุด...';
     try {
-      const res = await fetch(`${DB_BASE}/.json`);
-      const db = await res.json();
-      if (!db) return;
+      const [g36Res, hiloLogsRes, hiloBankRes, namtaoRes, lotto5Res, kaichonRes] = await Promise.all([
+        fetch(`${DB_BASE}/game36_data.json`),
+        fetch(`${DB_BASE}/hilo_sys_logs.json`),
+        fetch(`${DB_BASE}/hilo_bank.json`),
+        fetch(`${DB_BASE}/namtao_bank.json`),
+        fetch(`${DB_BASE}/lotto5_data.json`),
+        fetch(`${DB_BASE}/kaichon_users.json`)
+      ]);
 
-      // 1. ข้อมูลเกม 36 ตัว
-      const g36 = db.game36_data || {};
-      const g36Profit = Number(g36.houseProfit || 0);
+      const g36 = (await g36Res.json()) || {};
+      const hiloLogs = (await hiloLogsRes.json()) || {};
+      const hiloBank = (await hiloBankRes.json()) || {};
+      const namtao = (await namtaoRes.json()) || {};
+      const lotto5 = (await lotto5Res.json()) || {};
+      const kaichon = (await kaichonRes.json()) || {};
+
+      // 1. คำนวณกำไรเกม 36 ตัวจากโพยจริง (slips)
       const g36Round = Number(g36.round || 1);
       const g36UsersCount = g36.users ? Object.keys(g36.users).length : 0;
-      const g36Slips = Array.isArray(g36.slips) ? g36.slips : [];
+      const g36Slips = Array.isArray(g36.slips) ? g36.slips : (g36.slips ? Object.values(g36.slips) : []);
+      let g36BetTotal = 0;
+      let g36PayTotal = 0;
+      g36Slips.forEach(s => {
+        if (!s || s.status === 'pending') return;
+        g36BetTotal += Number(s.total || 0);
+        g36PayTotal += Number(s.payout || 0);
+      });
+      const g36Profit = g36.houseProfit !== undefined ? Number(g36.houseProfit) : (g36BetTotal - g36PayTotal);
 
-      // 2. ข้อมูลไฮโล
-      const hilo = db.hilo_bank || {};
-      const hiloProfit = Number(hilo.dealerProfit || hilo.totalProfit || hilo.profit || 0);
+      // 2. คำนวณกำไรไฮโลจาก hilo_sys_logs
+      const hiloLogArr = Object.values(hiloLogs);
+      let hiloProfit = 0;
+      hiloLogArr.forEach(x => {
+        hiloProfit += Number(x.net || 0);
+      });
 
-      // 3. ข้อมูลน้ำเต้าปูปลา
-      const namtao = db.namtao_bank || {};
+      // 3. น้ำเต้าปูปลา
       const namtaoProfit = Number(namtao.dealerProfit || namtao.totalProfit || namtao.profit || 0);
 
-      // 4. ข้อมูลหวย 5 ตัว
-      const lotto5 = db.lotto5_data || {};
+      // 4. หวย 5 ตัว
       const lotto5Profit = Number(lotto5.houseProfit || lotto5.profit || 0);
 
-      // 5. ข้อมูลไก่ชน & สล็อต
-      const kaichonUsersCount = db.kaichon_users ? Object.keys(db.kaichon_users).length : 0;
+      // 5. สล็อต & ไก่ชน
+      const kaichonUsersCount = Object.keys(kaichon).length;
       const slotLogs = Array.isArray(g36.slot_logs) ? g36.slot_logs : (g36.slot_logs ? Object.values(g36.slot_logs) : []);
       let slotNet = 0;
       slotLogs.forEach(l => {
@@ -178,7 +194,6 @@
 
       const grandTotal = g36Profit + hiloProfit + namtaoProfit + lotto5Profit + slotNet;
 
-      // แสดงตัวเลขบนการ์ด
       const totalEl = document.getElementById('totalAllProfit');
       totalEl.textContent = fmt(grandTotal);
       totalEl.className = 'stat-val ' + (grandTotal >= 0 ? 'text-green' : 'text-red');
@@ -187,18 +202,17 @@
       document.getElementById('diceProfit').textContent = fmt(hiloProfit + namtaoProfit);
       document.getElementById('totalUsers').textContent = `${g36UsersCount} / ${kaichonUsersCount} คน`;
 
-      // สร้างตารางแยกรายเกม
       const rows = [
         {
-          name: '🐉 มังกร 36 ตัว (งวดปัจจุบัน #' + g36Round + ')',
-          active: g36Slips.length > 0 || g36Profit !== 0,
-          mode: 'โหมด: ' + (g36.game36Mode || 'random') + ' (จ่าย 30x)',
+          name: '🐉 มังกร 36 ตัว (งวด #' + g36Round + ')',
+          active: g36Slips.length > 0,
+          mode: 'ยอดแทง ' + fmt(g36BetTotal) + ' / จ่าย ' + fmt(g36PayTotal),
           profit: g36Profit
         },
         {
           name: '🎲 ไฮโลพื้นบ้าน (Hilo)',
-          active: hiloProfit !== 0 || Number(hilo.bank || 0) > 0,
-          mode: 'โหมด: ' + (hilo.gameMode || 'ปกติ') + ' (เรทชนะ ' + (hilo.winRate || '-') + '%)',
+          active: hiloLogArr.length > 0 || hiloProfit !== 0,
+          mode: 'ประวัติ ' + hiloLogArr.length + ' รอบ (เรทชนะ ' + (hiloBank.winRate || '-') + '%)',
           profit: hiloProfit
         },
         {
@@ -208,15 +222,15 @@
           profit: namtaoProfit
         },
         {
-          name: '🎱 หวย 5 ตัว / มังกร (Lotto 5)',
+          name: '🎱 หวย 2-3 ตัว ',
           active: lotto5Profit !== 0,
-          mode: 'ระบบหวยยี่กี / 5 ตัว',
+          mode: 'ระบบหวย ',
           profit: lotto5Profit
         },
-        {
+        {
           name: '🎰 สล็อต (Slot Logs)',
           active: slotLogs.length > 0,
-          mode: 'RTP ตั้งค่า: ' + (g36.slot_rtp || 90) + '% (' + slotLogs.length + ' รอบ)',
+          mode: 'RTP: ' + (g36.slot_rtp || 90) + '% (' + slotLogs.length + ' รอบ)',
           profit: slotNet
         }
       ];
@@ -231,13 +245,13 @@
       `).join('');
 
       // วิเคราะห์ AI เชิงลึกสำหรับงวดปัจจุบันของเกม 36 ตัว
-      const currentSlips = g36Slips.filter(s => Number(s.round) === g36Round && s.status === 'pending');
+      const currentSlips = g36Slips.filter(s => s && Number(s.round) === g36Round && s.status === 'pending');
       let roundPool = 0;
       const itemBets = {};
       currentSlips.forEach(s => {
         if (Array.isArray(s.items)) {
           s.items.forEach(it => {
-                const amt = Number(it.amount || 0);
+            const amt = Number(it.amount || 0);
             roundPool += amt;
             itemBets[it.itemId] = (itemBets[it.itemId] || 0) + amt;
           });
@@ -249,7 +263,7 @@
         .sort((a, b) => b.amt - a.amt);
 
       let insightsHtml = '';
-      insightsHtml += `<div class="ai-item"><b>ภาพรวมการเงินทั้งเว็บ:</b> ขณะนี้กำไรสะสมรวมทุกเกมอยู่ที่ <b>${fmt(grandTotal)}</b> โดยรายได้หลักมาจากเกม <b>มังกร 36 ตัว</b> (${fmt(g36Profit)}) และ <b>ไฮโล</b> (${fmt(hiloProfit)})</div>`;
+      insightsHtml += `<div class="ai-item"><b>ภาพรวมการเงินทั้งเว็บ:</b> ขณะนี้กำไรสะสมรวมทุกเกมอยู่ที่ <b>${fmt(grandTotal)}</b> โดยมาจาก <b>มังกร 36 ตัว</b> (${fmt(g36Profit)}) และ <b>ไฮโล</b> (${fmt(hiloProfit)})</div>`;
 
       if (roundPool > 0 && sortedRisks.length > 0) {
         const top1 = sortedRisks[0];
@@ -280,3 +294,4 @@
 </script>
 </body>
 </html>
+       

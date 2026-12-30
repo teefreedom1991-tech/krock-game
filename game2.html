@@ -1660,6 +1660,18 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
       slotBtn.style.cssText = 'background:linear-gradient(135deg,#9333ea,#6b21a8);color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:bold;cursor:pointer;margin-left:6px;margin-top:4px;box-shadow:0 2px 8px rgba(147,51,234,0.4);';
       slotBtn.onclick = openSlotAdminModal;
       refBtn.parentNode.insertBefore(slotBtn, refBtn.nextSibling);
+     if (!document.getElementById('btn-admin-ai-stats')) {
+          const aiStatsBtn = document.createElement('button');
+          aiStatsBtn.id = 'btn-admin-ai-stats';
+          aiStatsBtn.type = 'button';
+          aiStatsBtn.innerHTML = '🤖 AI สถิติทั้งเว็บ';
+          aiStatsBtn.style.cssText = 'background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border:none;padding:8px 10px;border-radius:8px;font-weight:bold;cursor:pointer;margin-left:4px;';
+          aiStatsBtn.onclick = () => {
+            localStorage.setItem('krock_active_user', 'admin');
+            window.location.href = 'admin-ai-stats.html?u=admin';
+          };
+          slotBtn.parentNode.insertBefore(aiStatsBtn, slotBtn.nextSibling);
+        }
     }
   }, 1000);
 

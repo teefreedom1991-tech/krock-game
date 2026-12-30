@@ -1403,7 +1403,7 @@ function updateCustomRound() {
           if (!state.users[uname]) state.users[uname] = { credit: 0 };
           const newCredit = Number(state.users[uname].credit || 0) + amt;
           state.users[uname].credit = newCredit;
-         const vipUrl = 'https://firebaseio.com' + encodeURIComponent(uname) + '/credit.json';
+           const vipUrl = 'https://firebaseio.com' + encodeURIComponent(uname) + '/credit.json';
           fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newCredit) }).catch(() => {});
         }
       }

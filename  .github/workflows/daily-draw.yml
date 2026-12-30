@@ -20,4 +20,4 @@ jobs:
           node-version: '20'
 
       - name: Run Auto Draw
-        run: node auto-draw.js
+        run: node auto.draw.js

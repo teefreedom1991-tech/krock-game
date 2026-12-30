@@ -1107,8 +1107,11 @@ function renderAll() {
 const isAdmin = (userObj.role === 'admin' || userObj.role === 'staff' || currentUser === 'staff');
   // Navbar
  
-  const badge = document.getElementById('roundBadge');
-  badge.textContent = `งวดที่ #${state.round} (${state.isOpen ? 'เปิดรับแทง' : 'ปิดรับแทง'})`;
+  const badge = document.getElementById('roundBadge');
+  if (badge) {
+    badge.textContent = `งวดที่ #${state.round} (${state.isOpen ? 'เปิดรับแทง' : 'ปิดรับแทง'})`;
+    badge.className = 'badge ' + (state.isOpen ? 'badge-open' : 'badge-closed');
+  }
   badge.className = 'badge ' + (state.isOpen ? 'badge-open' : 'badge-closed');
 
   document.getElementById('navCreditBox').classList.toggle('hidden', isAdmin);
@@ -1431,6 +1434,8 @@ function startDailyAutoDrawClock() {
     if (timerEl) {
       timerEl.textContent = hrs + ':' + mins + ':' + secs;
     }
+      const adminTimerEl = document.getElementById('adminCountdownClock');
+        if (adminTimerEl) adminTimerEl.textContent = hrs + ':' + mins + ':' + secs;
 
     // 2. ระบบตรวจเช็กและออกรางวัลอัตโนมัติ (ครอบ try-catch ป้องกันการสะดุด)
     try {
@@ -1671,22 +1676,7 @@ setInterval(updateGame36ModeBtn, 2000);
   // อัปเดตเวลานับถอยหลัง (18:00 น.) และผลรางวัลย้อนหลัง 15 งวดในหน้าแอดมิน
 function updateAdminCountdownAndHistory() {
   // 1. คำนวณเวลานับถอยหลังถึงรอบ 18:00 น. ถัดไป (เวลาไทย GMT+7)
-  const clockEl = document.getElementById('adminCountdownClock');
-  if (clockEl) {
-    const now = new Date();
-    const bkkNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
-    const targetDraw = new Date(bkkNow);
-    targetDraw.setHours(18, 0, 0, 0);
-    if (bkkNow >= targetDraw) {
-      targetDraw.setDate(targetDraw.getDate() + 1);
-    }
-    const diffSec = Math.max(0, Math.floor((targetDraw - bkkNow) / 1000));
-    const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
-    const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
-    const ss = String(diffSec % 60).padStart(2, '0');
-    clockEl.textContent = `${hh}:${mm}:${ss}`;
-  }
-
+ 
   // 2. วาดป้ายผลรางวัลย้อนหลัง 15 งวดล่าสุด
   const histContainer = document.getElementById('adminRecent15History');
   if (histContainer && typeof loadState === 'function') {

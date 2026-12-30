@@ -355,7 +355,7 @@ async function openHiloProfitModal(){
           </div>
 
           <div style="margin-top:10px; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:rgba(15,23,42,0.6); display:flex; justify-content:space-between; align-items:center; font-size:0.9rem;">
-            <span style="color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.เงลาเกาหลี) </span>
+            <span style="color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.เวลาเกาหลี) </span>
             <span style="color:#fbbf24; font-weight:bold; font-size:1rem;">⏳ <span id="adminCountdownClock">--:--:--</span></span>
           </div>
         </div>
@@ -581,30 +581,29 @@ function loadState() {
 }
 
 function saveState(state) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  fetch(FB_GAME36_URL, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(state)
-  }).catch(err => console.error('Firebase Save Error:', err));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  fetch(FB_GAME36_URL, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(state)
+  }).catch(err => console.error('Firebase Save Error:', err));
 }
 
 async function syncGame36FromFirebase() {
-  try {
-    const res = await fetch(FB_GAME36_URL);
-    const data = await res.json();
-    if (data && data.users) {
-      if (!data.slips) data.slips = [];
-      if (!data.depositRequests) data.depositRequests = [];
-      if (!data.creditLogs) data.creditLogs = [];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      if (typeof renderAll === 'function') renderAll();
-    } else {
-      saveState(loadState());
-    }
-  } catch (err) {
-    console.error('Firebase Load Error:', err);
-  }
+  try {
+    const res = await fetch(FB_GAME36_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      if (!data.users) data.users = getDefaultState().users;
+      if (!Array.isArray(data.slips)) data.slips = [];
+      if (!Array.isArray(data.depositRequests)) data.depositRequests = [];
+      if (!Array.isArray(data.creditLogs)) data.creditLogs = [];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (typeof renderAll === 'function') renderAll();
+    }
+  } catch (err) {
+    console.error('Firebase Load Error:', err);
+  }
 }
 
 syncGame36FromFirebase();

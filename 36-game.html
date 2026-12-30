@@ -1193,16 +1193,17 @@ if (creditLogBody) {
       document.getElementById('adminLastResult').textContent = 'ยังไม่ออกผล';
     }
 
-    const roundSlips = state.slips.filter(s => s.round === state.round);
-    const totalRoundBet = roundSlips.reduce((sum, s) => sum + s.total, 0);
-    const playerNames = Object.keys(state.users).filter(u => state.users[u].role === 'player');
+  const validSlips = (Array.isArray(state.slips) ? state.slips : []).filter(s => s && typeof s === 'object');
+  const roundSlips = validSlips.filter(s => Number(s.round) === Number(state.round));
+  const totalRoundBet = roundSlips.reduce((sum, s) => sum + Number(s.total || 0), 0);
+  const playerNames = Object.keys(state.users || {}).filter(u => u !== 'admin' && state.users[u] && state.users[u].role !== 'admin');
 
-    document.getElementById('statSlipCount').textContent = `${roundSlips.length} โพย`;
-    document.getElementById('statTotalBet').textContent = `${totalRoundBet.toLocaleString()} ฿`;
-    document.getElementById('statUserCount').textContent = `${playerNames.length} คน`;
-// คำนวณรายรับ - รายจ่ายสะสมของเจ้ามือทั้งหมด
-  const rawIncome = state.slips.reduce((sum, s) => sum + (s.total || 0), 0);
-const rawPayout = state.slips.reduce((sum, s) => sum + (s.payout || 0), 0);
+  document.getElementById('statSlipCount').textContent = `${roundSlips.length} โพย`;
+  document.getElementById('statTotalBet').textContent = `${totalRoundBet.toLocaleString()} ฿`;
+  document.getElementById('statUserCount').textContent = `${playerNames.length} คน`;
+  // คำนวณรายรับ - รายจ่ายสะสมของเจ้ามือทั้งหมด
+  const rawIncome = validSlips.reduce((sum, s) => sum + Number(s.total || 0), 0);
+  const rawPayout = validSlips.reduce((sum, s) => sum + Number(s.payout || 0), 0);
 const allIncome = Math.max(0, rawIncome - (state.summaryOffset?.income || 0));
 const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
   const allNetProfit = allIncome - allPayout;
@@ -1213,8 +1214,7 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
   const netProfitEl = document.getElementById('statAllNetProfit');
   netProfitEl.textContent = (allNetProfit >= 0 ? '+' : '') + allNetProfit.toLocaleString() + ' ฿';
   netProfitEl.className = allNetProfit >= 0 ? 'text-success' : 'text-danger';
-              const showAll = !!window.adminShowAllSlips;
-      const targetSlips = showAll ? [...state.slips].reverse() : roundSlips;
+      const targetSlips = showAll ? [...validSlips].reverse() : roundSlips;
       const titleEl = document.getElementById('adminSlipsTitle');
       const btnCur = document.getElementById('btnFilterCurRound');
       const btnAll = document.getElementById('btnFilterAllRound');

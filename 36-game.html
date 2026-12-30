@@ -1375,19 +1375,17 @@ function updateCustomRound() {
   renderAll();
   alert('อัปเดตเป็นงวดที่ #' + state.round + ' เรียบร้อยแล้ว');
 }
-async function resetDailyHistory() {
-  const isConfirm = confirm(
-    '⚠️ ยืนยันการล้างประวัติและเริ่มวันใหม่?\n\n' +
-    '- ลบรายการโพย/บิลแทงทั้งหมด (คืนเครดิตอัตโนมัติเฉพาะโพยที่ยังไม่ออกผล)\n' +
-    '- ลบประวัติเติม/หักเครดิตทั้งหมด\n' +
-    '- นับเลขงวดต่อเนื่องตามปกติ'
-  );
-  if (!isConfirm) return;
-
-  const state = loadState();
-  const dbBase = 'https://' + 'https://firebaseio.com';
+  function resetDailyHistory() {
+  const isConfirm = confirm(
+    '⚠️ ยืนยันการล้างประวัติและเริ่มวันใหม่?\n\n' +
+    '- ลบรายการโพย/บิลแทงทั้งหมด\n' +
+    '- ลบประวัติเติม/หักเครดิตทั้งหมด\n' +
+    '- รีเซ็ตกลับเป็น งวดที่ #1\n\n' +
+    '(ข้อมูลสมาชิกและยอดเครดิตคงเหลือของลูกค้าจะยังอยู่ครบ)'
+  );
+  if (!isConfirm) return;
+  const state = loadState();
   let refundedTotal = 0;
-
   if (Array.isArray(state.slips)) {
     for (let i = 0; i < state.slips.length; i++) {
       const s = state.slips[i];
@@ -1403,38 +1401,128 @@ async function resetDailyHistory() {
           refundedTotal += amt;
           if (!state.users) state.users = {};
           if (!state.users[uname]) state.users[uname] = { credit: 0 };
-          state.users[uname].credit = Number(state.users[uname].credit || 0) + amt;
-          try {
-            const res = await fetch(dbBase + '/users_vip2/' + encodeURIComponent(uname) + '.json');
-            const uData = await res.json();
-            if (uData) {
-              const nextBal = Number(uData.bal || 0) + amt;
-              await fetch(dbBase + '/users_vip2/' + encodeURIComponent(uname) + '/bal.json', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(nextBal)
-              });
-            }
-          } catch (e) {}
+          const newCredit = Number(state.users[uname].credit || 0) + amt;
+          state.users[uname].credit = newCredit;
+         const vipUrl = 'https://firebaseio.com' + encodeURIComponent(uname) + '/credit.json';
+          fetch(vipUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newCredit) }).catch(() => {});
         }
       }
     }
   }
-
   state.slips = [];
   state.creditLogs = [];
   saveState(state);
-  try {
-    await fetch(dbBase + '/game36_data.json', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(state)
-    });
-  } catch (e) {}
 
   renderAll();
-  alert('ล้างประวัติเรียบร้อยแล้ว (คืนเครดิตเข้ากระเป๋าหลัก: ' + refundedTotal + ' บาท)');
+  alert('ล้างประวัติเรียบร้อยแล้ว (คืนเครดิต: ' + refundedTotal + ' บาท)');
 }
+// ระบบนับถอยหลังสู่เวลา 18:00 น. ทุกวัน และออกรางวัลอัตโนมัติ (เริ่มรอบแรก 18:00 น. พรุ่งนี้)
+function getTodayDateKey(now) {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + d;
+}
+  
+ function getNext18PMTarget(now, alreadyDrawnToday) {
+  const target = new Date(now);
+  target.setHours(18, 0, 0, 0);
+  if (now.getTime() >= target.getTime() && alreadyDrawnToday) {
+    target.setDate(target.getDate() + 1);
+  }
+  return target;
+}
+
+let isAutoDrawingLock = false;
+let hasSyncedFirebaseOnce = false;
+
+function startDailyAutoDrawClock() {
+  setInterval(function() {
+    // 1. คำนวณเวลานับถอยหลังหา 18:00 น. เกาหลี (16:00 น. ไทย) ทันที ไม่มีทางค้าง 00:00:00
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    const target18 = new Date(now);
+    target18.setHours(18, 0, 0, 0);
+    if (now.getTime() >= target18.getTime()) {
+      target18.setDate(target18.getDate() + 1);
+    }
+
+    const diffMs = Math.max(0, target18.getTime() - now.getTime());
+    const totalSec = Math.floor(diffMs / 1000);
+    const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
+
+    const timerEl = document.getElementById('dailyCountdownTimer');
+    if (timerEl) {
+      timerEl.textContent = hrs + ':' + mins + ':' + secs;
+    }
+      const adminTimerEl = document.getElementById('adminCountdownClock');
+        if (adminTimerEl) adminTimerEl.textContent = hrs + ':' + mins + ':' + secs;
+
+    // 2. ระบบตรวจเช็กและออกรางวัลอัตโนมัติ (ครอบ try-catch ป้องกันการสะดุด)
+    try {
+        const state = typeof loadState === 'function' ? loadState() : {};
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const todayKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(now) : (now.getFullYear() + '-' + mm + '-' + dd);
+
+        const target18 = new Date(now);
+        target18.setHours(18, 0, 0, 0);
+        const isPast18Today = now.getTime() >= target18.getTime();
+
+        // หาวันที่ขาดการออกรางวัลย้อนหลังทั้งหมด (สูงสุด 14 วัน)
+        const missingDates = [];
+        let startCheckDate = new Date(now);
+        if (state.lastAutoDrawDate && /^\d{4}-\d{2}-\d{2}$/.test(state.lastAutoDrawDate)) {
+          const parts = state.lastAutoDrawDate.split('-');
+          startCheckDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          startCheckDate.setDate(startCheckDate.getDate() + 1);
+        }
+
+        const maxEndDate = new Date(now);
+        if (!isPast18Today) {
+          maxEndDate.setDate(maxEndDate.getDate() - 1);
+        }
+        maxEndDate.setHours(23, 59, 59, 999);
+
+        let loopDate = new Date(startCheckDate);
+        loopDate.setHours(18, 0, 0, 0);
+        while (loopDate.getTime() <= maxEndDate.getTime() && missingDates.length < 14) {
+          const ldd = String(loopDate.getDate()).padStart(2, '0');
+          const lmm = String(loopDate.getMonth() + 1).padStart(2, '0');
+          const lKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(loopDate) : (loopDate.getFullYear() + '-' + lmm + '-' + ldd);
+          missingDates.push({ key: lKey, label: ldd + '/' + lmm + ' 18:00:00' });
+          loopDate.setDate(loopDate.getDate() + 1);
+        }
+
+        if (hasSyncedFirebaseOnce && !isAutoDrawingLock && missingDates.length > 0) {
+          isAutoDrawingLock = true;
+          const randomDelay = 500 + Math.floor(Math.random() * 1500);
+
+          setTimeout(function() {
+            const checkUrl = (typeof FB_GAMES36_URL !== 'undefined') ? FB_GAMES36_URL : null;
+            if (!checkUrl) {
+              isAutoDrawingLock = false;
+              return;
+            }
+
+            fetch(checkUrl)
+              .then(function(res) { return res.json(); })
+              .then(function(cloudData) {
+                const lastCloudDate = (cloudData && cloudData.lastAutoDrawDate) ? cloudData.lastAutoDrawDate : '';
+                const toDraw = missingDates.filter(function(item) {
+                  return !lastCloudDate || item.key > lastCloudDate;
+                });
+
+                if (toDraw.length === 0) {
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+                  if (typeof renderAll === 'function') renderAll();
+                } else {
+                  toDraw.forEach(function(item) {
+                    if (typeof finalizeDraw === 'function') {
+                      finalizeDraw(item.label);
+                    }
+                  });
                   const updatedState = loadState();
                   updatedState.lastAutoDrawDate = toDraw[toDraw.length - 1].key;
                   updatedState.nextAutoDrawTime = target18.getTime();

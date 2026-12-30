@@ -1435,63 +1435,82 @@ function startDailyAutoDrawClock() {
 
     // 2. ระบบตรวจเช็กและออกรางวัลอัตโนมัติ (ครอบ try-catch ป้องกันการสะดุด)
     try {
-      const state = typeof loadState === 'function' ? loadState() : {};
-      const dd = String(now.getDate()).padStart(2, '0');
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const todayKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(now) : (now.getFullYear() + '-' + mm + '-' + dd);
+        const state = typeof loadState === 'function' ? loadState() : {};
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const todayKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(now) : (now.getFullYear() + '-' + mm + '-' + dd);
 
-      const today18 = new Date(now);
-      today18.setHours(18, 0, 0, 0);
-      const isPast18Today = now.getTime() >= today18.getTime();
+        const target18 = new Date(now);
+        target18.setHours(18, 0, 0, 0);
+        const isPast18Today = now.getTime() >= target18.getTime();
 
-      const isLatestResultToday = Boolean(state.lastResult && state.lastResult.time && state.lastResult.time.startsWith(dd + '/' + mm));
-      const alreadyDrawnToday = (state.lastAutoDrawDate === todayKey) || isLatestResultToday;
-      const hasPendingSlips = (state.slips || []).some(s => s.round === state.round);
-      const isLastDrawToday = (state.lastAutoDrawDate === todayKey);
+        // หาวันที่ขาดการออกรางวัลย้อนหลังทั้งหมด (สูงสุด 14 วัน)
+        const missingDates = [];
+        let startCheckDate = new Date(now);
+        if (state.lastAutoDrawDate && /^\d{4}-\d{2}-\d{2}$/.test(state.lastAutoDrawDate)) {
+          const parts = state.lastAutoDrawDate.split('-');
+          startCheckDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          startCheckDate.setDate(startCheckDate.getDate() + 1);
+        }
 
-      const shouldDrawNow = hasSyncedFirebaseOnce && !isAutoDrawingLock && isPast18Today && !alreadyDrawnToday && (hasPendingSlips || !isLastDrawToday);
+        const maxEndDate = new Date(now);
+        if (!isPast18Today) {
+          maxEndDate.setDate(maxEndDate.getDate() - 1);
+        }
+        maxEndDate.setHours(23, 59, 59, 999);
 
-      if (shouldDrawNow) {
-        isAutoDrawingLock = true;
-        const randomDelay = 300 + Math.floor(Math.random() * 3200);
+        let loopDate = new Date(startCheckDate);
+        loopDate.setHours(18, 0, 0, 0);
+        while (loopDate.getTime() <= maxEndDate.getTime() && missingDates.length < 14) {
+          const ldd = String(loopDate.getDate()).padStart(2, '0');
+          const lmm = String(loopDate.getMonth() + 1).padStart(2, '0');
+          const lKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(loopDate) : (loopDate.getFullYear() + '-' + lmm + '-' + ldd);
+          missingDates.push({ key: lKey, label: ldd + '/' + lmm + ' 18:00:00' });
+          loopDate.setDate(loopDate.getDate() + 1);
+        }
 
-        setTimeout(function() {
-          const checkUrl = (typeof FB_GAME36_URL !== 'undefined') ? FB_GAME36_URL : null;
-          if (!checkUrl) {
-            isAutoDrawingLock = false;
-            return;
-          }
+        if (hasSyncedFirebaseOnce && !isAutoDrawingLock && missingDates.length > 0) {
+          isAutoDrawingLock = true;
+          const randomDelay = 500 + Math.floor(Math.random() * 1500);
 
-          fetch(checkUrl)
-            .then(function(res) { return res.json(); })
-            .then(function(cloudData) {
-              const cloudDrawn = cloudData && (
-                cloudData.lastAutoDrawDate === todayKey ||
-                (cloudData.lastResult && cloudData.lastResult.time && cloudData.lastResult.time.startsWith(dd + '/' + mm))
-              );
-
-              if (cloudDrawn) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
-                if (typeof renderAll === 'function') renderAll();
-              } else {
-                if (typeof finalizeDraw === 'function') {
-                  finalizeDraw(dd + '/' + mm + ' 18:00:00');
-                }
-              }
-
-              const updatedState = loadState();
-              updatedState.lastAutoDrawDate = todayKey;
-              updatedState.nextAutoDrawTime = target18.getTime();
-              saveState(updatedState);
-
-              setTimeout(function() { isAutoDrawingLock = false; }, 5000);
-            })
-            .catch(function() {
+          setTimeout(function() {
+            const checkUrl = (typeof FB_GAMES36_URL !== 'undefined') ? FB_GAMES36_URL : null;
+            if (!checkUrl) {
               isAutoDrawingLock = false;
-            });
-        }, randomDelay);
-        return;
-      }
+              return;
+            }
+
+            fetch(checkUrl)
+              .then(function(res) { return res.json(); })
+              .then(function(cloudData) {
+                const lastCloudDate = (cloudData && cloudData.lastAutoDrawDate) ? cloudData.lastAutoDrawDate : '';
+                const toDraw = missingDates.filter(function(item) {
+                  return !lastCloudDate || item.key > lastCloudDate;
+                });
+
+                if (toDraw.length === 0) {
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+                  if (typeof renderAll === 'function') renderAll();
+                } else {
+                  toDraw.forEach(function(item) {
+                    if (typeof finalizeDraw === 'function') {
+                      finalizeDraw(item.label);
+                    }
+                  });
+                  const updatedState = loadState();
+                  updatedState.lastAutoDrawDate = toDraw[toDraw.length - 1].key;
+                  updatedState.nextAutoDrawTime = target18.getTime();
+                  saveState(updatedState);
+                }
+
+                setTimeout(function() { isAutoDrawingLock = false; }, 5000);
+              })
+              .catch(function() {
+                isAutoDrawingLock = false;
+              });
+          }, randomDelay);
+          return;
+        }
 
       if (state.nextAutoDrawTime !== target18.getTime()) {
         state.nextAutoDrawTime = target18.getTime();

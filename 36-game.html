@@ -165,7 +165,7 @@
     <!-- Latest Result Banner -->
     <div class="result-banner">
       <div style="font-size:0.85rem; color:var(--muted);">ผลรางวัลงวดล่าสุด (<span id="lastRoundLabel">ยังไม่ออกผล</span>)</div>
-      <div class="result-big" id="lastResultDisplay">⏳ รอแอดมินหมุนออกรางวัล</div>
+      <div class="result-big" id="lastResultDisplay">⏳ออกรางวัลอัตโนมัติ</div>
       <div style="font-size:0.8rem; color:var(--muted);">* เมื่อออกรางวัล ระบบจะตรวจโพยและจ่ายเงินเข้าเครดิตอัตโนมัติ (แทง 1 จ่าย 30)</div>
     </div>
       <!-- สถิติผลรางวัลย้อนหลัง -->
@@ -789,8 +789,8 @@ function submitSlip() {
     return;
   }
 
-  userObj.credit -= total;
-   const vipPutUrl = 'https://' + 'krock-game-default-rtdb' + '.firebaseio' + '.com/users_vip2/' + encodeURIComponent(activeU) + '/bal.json';
+   userObj.credit -= total;
+  const vipPutUrl = 'https://' + 'krock-game-default-rtdb.' + 'firebaseio' + '.com/users_vip2/' + encodeURIComponent(activeU) + '/bal.json';
   fetch(vipPutUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) });
   try { const s = JSON.parse(localStorage.getItem('krock_sso_user') || '{}'); if (s.username === activeU) { s.credit = userObj.credit; localStorage.setItem('krock_sso_user', JSON.stringify(s)); } } catch(e) {}
   addCreditLog(state, activeU, 'bet', -total, userObj.credit, `ส่งโพยงวดที่ #${state.round} (${cart.length} รายการ)`);
@@ -1737,10 +1737,11 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     const cParam = params.get('c');
     const credit = (cParam !== null && cParam !== '') ? Number(cParam) : (sso.credit ? Number(sso.credit) : 0);
 
-    let ssoTries = 0;
+   let ssoTries = 0;
     const ssoTimer = setInterval(function() {
       ssoTries++;
       if (u && typeof loadState === 'function') {
+        clearInterval(ssoTimer);
         initialSynced = true;
         const st = loadState();
         if (st) {
@@ -1751,18 +1752,15 @@ setInterval(updateAdminCountdownAndHistory, 1000);
           if (typeof activeUser !== 'undefined') activeUser = u;
           localStorage.setItem('krock_active_user', u);
           lastPushedCredit = credit;
-          const authEl = document.getElementById('authScreen');
           const appEl = document.getElementById('appScreen');
           const playerEl = document.getElementById('playerView');
-          if (authEl) { authEl.classList.add('hidden'); authEl.style.setProperty('display', 'none', 'important'); }
           if (appEl) { appEl.classList.remove('hidden'); appEl.style.display = ''; }
           if (playerEl) { playerEl.classList.remove('hidden'); playerEl.style.display = ''; }
-          if (typeof saveState === 'function') saveState(st);
           if (typeof renderAll === 'function') renderAll();
         }
       }
-      if (ssoTries >= 10) clearInterval(ssoTimer);
-    }, 200);
+      if (ssoTries >= 15) clearInterval(ssoTimer);
+    }, 150);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
        const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
     let hubBal36 = null;

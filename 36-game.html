@@ -134,46 +134,6 @@
 
 <div id="toast" class="toast"></div>
 
-<!-- AUTH SCREEN -->
-<div id="authScreen" class="auth-wrapper">
-  <div class="auth-box">
-    <div class="auth-title">🎯 มะก่องถี่ 36 ตัว</div>
-    <div class="auth-sub"> (อัตราจ่าย 1 : 30)</div>
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
-      <button class="auth-tab" id="tabRegBtn" onclick="switchAuthTab('register')">สมัครสมาชิก</button>
-    </div>
-
-    <form id="loginForm" onsubmit="handleLogin(event)">
-      <div class="form-group">
-        <label>ชื่อผู้ใช้ (Username)</label>
-        <input type="text" id="loginUser" class="form-control" placeholder="กรอกชื่อผู้ใช้" required>
-      </div>
-      <div class="form-group">
-        <label>รหัสผ่าน (Password)</label>
-        <input type="password" id="loginPass" class="form-control" placeholder="กรอกรหัสผ่าน" required>
-      </div>
-      <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
-      
-    </form>
-
-    <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
-      <div class="form-group">
-        <label>ตั้งชื่อผู้ใช้ใหม่ (Username)</label>
-        <input type="text" id="regUser" class="form-control" placeholder="ภาษาอังกฤษหรือตัวเลข" required>
-      </div>
-      <div class="form-group">
-        <label>ตั้งรหัสผ่าน (Password)</label>
-        <input type="password" id="regPass" class="form-control" placeholder="ตั้งรหัสผ่าน" required>
-      </div>
-      <div class="form-group">
-        <label>ยืนยันรหัสผ่าน</label>
-        <input type="password" id="regPass2" class="form-control" placeholder="กรอกรหัสผ่านอีกครั้ง" required>
-      </div>
-      <button type="submit" class="btn btn-success btn-block">สมัครสมาชิก (เครดิตเริ่มต้น 0 ฿)</button>
-    </form>
-  </div>
-</div>
 
 <!-- MAIN APP -->
 <div id="appScreen" class="hidden">
@@ -1372,24 +1332,66 @@ function updateCustomRound() {
   renderAll();
   alert('อัปเดตเป็นงวดที่ #' + state.round + ' เรียบร้อยแล้ว');
 }
-  function resetDailyHistory() {
-  const isConfirm = confirm(
-    '⚠️ ยืนยันการล้างประวัติและเริ่มวันใหม่?\n\n' +
-    '- ลบรายการโพย/บิลแทงทั้งหมด\n' +
-    '- ลบประวัติเติม/หักเครดิตทั้งหมด\n' +
-    '- รีเซ็ตกลับเป็น งวดที่ #1\n\n' +
-    '(ข้อมูลสมาชิกและยอดเครดิตคงเหลือของลูกค้าจะยังอยู่ครบ)'
-  );
-  if (!isConfirm) return;
+async function resetDailyHistory() {
+  const isConfirm = confirm(
+    '⚠️ ยืนยันการล้างประวัติโพยทั้งหมด?\n\n' +
+    '- โพยที่ยังไม่ออกผลจะคืนเครดิตเข้ากระเป๋าหลักอัตโนมัติ\n' +
+    '- ลบรายการโพยและประวัติเครดิตเก่าทั้งหมด\n' +
+    '- นับเลขงวดต่อเนื่องตามปกติ'
+  );
+  if (!isConfirm) return;
 
-  const state = loadState();
-  state.slips = [];
-  state.creditLogs = [];
-  state.round = 1;
-  saveState(state);
+  const state = loadState();
+  const dbBase = 'https://krock-game-default-rtdb.' + 'firebaseio.com';
+  let refundedTotal = 0;
 
-  renderAll();
-  alert('ล้างประวัติและรีเซ็ตเป็นงวดที่ #1 เรียบร้อยแล้ว');
+  if (Array.isArray(state.slips)) {
+    for (let i = 0; i < state.slips.length; i++) {
+      const s = state.slips[i];
+      if (s && s.status === 'pending') {
+        let amt = Number(s.total || 0);
+        if (amt === 0 && Array.isArray(s.items)) {
+          for (let j = 0; j < s.items.length; j++) {
+            amt += Number(s.items[j].amount || 0);
+          }
+        }
+        const uname = s.username || s.user;
+        if (amt > 0 && uname) {
+          refundedTotal += amt;
+          if (state.users && state.users[uname]) {
+            state.users[uname].credit = Number(state.users[uname].credit || 0) + amt;
+          }
+          try {
+            const res = await fetch(dbBase + '/users_vip2/' + encodeURIComponent(uname) + '.json?t=' + Date.now());
+            const uData = await res.json();
+            if (uData) {
+              const nextBal = Number(uData.bal || 0) + amt;
+              await fetch(dbBase + '/users_vip2/' + encodeURIComponent(uname) + '/bal.json', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(nextBal)
+              });
+            }
+          } catch (e) {}
+        }
+      }
+    }
+  }
+
+  state.slips = [];
+  state.creditLogs = [];
+  saveState(state);
+
+  try {
+    await fetch(dbBase + '/game36_data.json', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slips: [], creditLogs: [] })
+    });
+  } catch (e) {}
+
+  renderAll();
+  alert('ล้างประวัติเรียบร้อยแล้ว (คืนเครดิตเข้ากระเป๋าหลัก: ' + refundedTotal.toLocaleString() + ' บาท)');
 }
 // ระบบนับถอยหลังสู่เวลา 18:00 น. ทุกวัน และออกรางวัลอัตโนมัติ (เริ่มรอบแรก 18:00 น. พรุ่งนี้)
 function getTodayDateKey(now) {
@@ -1432,6 +1434,8 @@ function startDailyAutoDrawClock() {
     if (timerEl) {
       timerEl.textContent = hrs + ':' + mins + ':' + secs;
     }
+    const adminTimerEl = document.getElementById('adminCountdownClock');
+if (adminTimerEl) adminTimerEl.textContent = hrs + ':' + mins + ':' + secs;
 
     // 2. ระบบตรวจเช็กและออกรางวัลอัตโนมัติ (ครอบ try-catch ป้องกันการสะดุด)
     try {
@@ -1652,22 +1656,8 @@ updateGame36ModeBtn();
 setInterval(updateGame36ModeBtn, 2000);
   // อัปเดตเวลานับถอยหลัง (18:00 น.) และผลรางวัลย้อนหลัง 15 งวดในหน้าแอดมิน
 function updateAdminCountdownAndHistory() {
-  // 1. คำนวณเวลานับถอยหลังถึงรอบ 18:00 น. ถัดไป (เวลาไทย GMT+7)
-  const clockEl = document.getElementById('adminCountdownClock');
-  if (clockEl) {
-    const now = new Date();
-    const bkkNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
-    const targetDraw = new Date(bkkNow);
-    targetDraw.setHours(18, 0, 0, 0);
-    if (bkkNow >= targetDraw) {
-      targetDraw.setDate(targetDraw.getDate() + 1);
-    }
-    const diffSec = Math.max(0, Math.floor((targetDraw - bkkNow) / 1000));
-    const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
-    const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
-    const ss = String(diffSec % 60).padStart(2, '0');
-    clockEl.textContent = `${hh}:${mm}:${ss}`;
-  }
+  
+ 
 
   // 2. วาดป้ายผลรางวัลย้อนหลัง 15 งวดล่าสุด
   const histContainer = document.getElementById('adminRecent15History');
@@ -1740,22 +1730,12 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     } catch (e) {}
   }
 
-  setInterval(function() {
-    const depBtn = document.getElementById('navDepositBtn');
-    if (depBtn) depBtn.style.setProperty('display', 'none', 'important');
-    document.querySelectorAll('button, a').forEach(el => {
-      const txt = el.textContent.trim();
-      if (txt === 'ออกจากระบบ' || txt.includes('เช็กกำไรไฮโล') || txt.includes('ติดต่อแอดมิน')) {
-        el.style.setProperty('display', 'none', 'important');
-      }
-    });
-  }, 300);
 
-      const params = new URLSearchParams(window.location.search);
-  const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-  const u = params.get('u') || sso.username || localStorage.getItem('krock_active_user');
-  const cParam = params.get('c');
-  const credit = (cParam !== null && cParam !== '') ? Number(cParam) : (sso.credit ? Number(sso.credit) : 0);
+       const params = new URLSearchParams(window.location.search);
+    const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+    const u = params.get('u') || params.get('user') || sso.username || localStorage.getItem('krock_active_user') || localStorage.getItem('currentUser') || localStorage.getItem('vip_user') || localStorage.getItem('username');
+    const cParam = params.get('c');
+    const credit = (cParam !== null && cParam !== '') ? Number(cParam) : (sso.credit ? Number(sso.credit) : 0);
 
     let ssoTries = 0;
     const ssoTimer = setInterval(function() {
@@ -1765,24 +1745,24 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         const st = loadState();
         if (st) {
           if (!st.users) st.users = {};
-          if (!st.users[u]) st.users[u] = { password: 'sso', role: 'player', credit: credit };
+          if (!st.users[u]) st.users[u] = { password: 'sso', role: u === 'admin' ? 'admin' : 'player', credit: credit };
           if (credit > 0) st.users[u].credit = credit;
-        if (typeof currentUser !== 'undefined') currentUser = u;
-        if (typeof activeUser !== 'undefined') activeUser = u;
-        localStorage.setItem('krock_active_user', u);
-        lastPushedCredit = credit;
-        const authEl = document.getElementById('authScreen');
-        const appEl = document.getElementById('appScreen');
-        const playerEl = document.getElementById('playerView');
-        if (authEl) { authEl.classList.add('hidden'); authEl.style.setProperty('display', 'none', 'important'); }
-        if (appEl) { appEl.classList.remove('hidden'); appEl.style.display = ''; }
-        if (playerEl) { playerEl.classList.remove('hidden'); playerEl.style.display = ''; }
-        if (typeof saveState === 'function') saveState(st);
-        if (typeof renderAll === 'function') renderAll();
+          if (typeof currentUser !== 'undefined') currentUser = u;
+          if (typeof activeUser !== 'undefined') activeUser = u;
+          localStorage.setItem('krock_active_user', u);
+          lastPushedCredit = credit;
+          const authEl = document.getElementById('authScreen');
+          const appEl = document.getElementById('appScreen');
+          const playerEl = document.getElementById('playerView');
+          if (authEl) { authEl.classList.add('hidden'); authEl.style.setProperty('display', 'none', 'important'); }
+          if (appEl) { appEl.classList.remove('hidden'); appEl.style.display = ''; }
+          if (playerEl) { playerEl.classList.remove('hidden'); playerEl.style.display = ''; }
+          if (typeof saveState === 'function') saveState(st);
+          if (typeof renderAll === 'function') renderAll();
+        }
       }
-    }
-    if (ssoTries >= 6) clearInterval(ssoTimer);
-  }, 300);
+      if (ssoTries >= 10) clearInterval(ssoTimer);
+    }, 200);
     const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
        const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
     let hubBal36 = null;

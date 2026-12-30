@@ -134,18 +134,57 @@
 
 <div id="toast" class="toast"></div>
 
+<!-- AUTH SCREEN -->
+<div id="authScreen" class="auth-wrapper">
+  <div class="auth-box">
+    <div class="auth-title">🎯 มะก่องถี่ 36 ตัว</div>
+    <div class="auth-sub"> (อัตราจ่าย 1 : 30)</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+      <button class="auth-tab" id="tabRegBtn" onclick="switchAuthTab('register')">สมัครสมาชิก</button>
+    </div>
 
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>ชื่อผู้ใช้ (Username)</label>
+        <input type="text" id="loginUser" class="form-control" placeholder="กรอกชื่อผู้ใช้" required>
+      </div>
+      <div class="form-group">
+        <label>รหัสผ่าน (Password)</label>
+        <input type="password" id="loginPass" class="form-control" placeholder="กรอกรหัสผ่าน" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
+      
+    </form>
+
+    <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label>ตั้งชื่อผู้ใช้ใหม่ (Username)</label>
+        <input type="text" id="regUser" class="form-control" placeholder="ภาษาอังกฤษหรือตัวเลข" required>
+      </div>
+      <div class="form-group">
+        <label>ตั้งรหัสผ่าน (Password)</label>
+        <input type="password" id="regPass" class="form-control" placeholder="ตั้งรหัสผ่าน" required>
+      </div>
+      <div class="form-group">
+        <label>ยืนยันรหัสผ่าน</label>
+        <input type="password" id="regPass2" class="form-control" placeholder="กรอกรหัสผ่านอีกครั้ง" required>
+      </div>
+      <button type="submit" class="btn btn-success btn-block">สมัครสมาชิก (เครดิตเริ่มต้น 0 ฿)</button>
+    </form>
+  </div>
+</div>
 
 <!-- MAIN APP -->
-<div id="appScreen" >
+<div id="appScreen" class="hidden">
   <nav class="navbar">
-  <div class="brand" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">🎯มังกร 36 ตัว <span id="roundBadge" class="badge badge-open">งวดที่ #1 (เปิดรับแทง)</span><button type="button" onclick="var c=(document.getElementById('navCredit')||{innerText:''}).innerText.replace(/[^\d]/g,'');var u=new URLSearchParams(location.search).get('u')||'';window.top.location.href='game2.html?v='+Date.now()+'&u='+encodeURIComponent(u)+'&c='+c;" style="background:#dc2626;color:#fff;border:none;cursor:pointer;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,0.3);white-space:nowrap;">🏠 ออกจากเกม</button>
+  <div class="brand" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">🎯มังกร 36 ตัว <span id="roundBadge" class="badge badge-open">งวดที่ #1 (เปิดรับแทง)</span><button type="button" onclick="var c=(document.getElementById('navCredit')||{innerText:''}).innerText.replace(/[^\d]/g,'');var u=new URLSearchParams(location.search).get('u')||'';window.top.location.href='game2.html?v='+Date.now()+'&u='+encodeURIComponent(u)+'&c='+c;" style="background:#dc2626;color:#fff;border:none;cursor:pointer;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,0.3);white-space:nowrap;">🏠 หน้าหลัก</button>
      <div id="navCreditBox" class="credit-box">เครดิต: <span id="navCredit">0</span> ฿</div>
     </div>
   </nav>
 
   <!-- PLAYER VIEW -->
- <div id="playerView" class="container" style="padding-top: 0 !important; margin-top: -14px !important;">
+  <div id="playerView" class="container hidden" style="padding-top: 0 !important; margin-top: -14px !important;">
     <table style="width:100%; border-collapse:separate; border-spacing:4px; margin:0 0 6px 0;">
       <tr>
         <td style="width:34%; padding:0;">
@@ -356,7 +395,7 @@ async function openHiloProfitModal(){
           </div>
 
           <div style="margin-top:10px; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:rgba(15,23,42,0.6); display:flex; justify-content:space-between; align-items:center; font-size:0.9rem;">
-            <span style="color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.เวลาเกาหลี) </span>
+            <span style="color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.เงลาเกาหลี) </span>
             <span style="color:#fbbf24; font-weight:bold; font-size:1rem;">⏳ <span id="adminCountdownClock">--:--:--</span></span>
           </div>
         </div>
@@ -823,7 +862,26 @@ function toggleBettingStatus() {
   showToast(state.isOpen ? '🟢 เปิดรับแทงแล้ว' : '🔴 ปิดรับแทงชั่วคราว');
 }
 
+function spinRandomResult() {
+  const state = loadState();
+  const btn = document.getElementById('randomDrawBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังหมุนสุ่มออกรางวัล...';
 
+  let ticks = 0;
+  const interval = setInterval(() => {
+    const tempId = Math.floor(Math.random() * 36) + 1;
+    const tempItem = ITEMS_36.find(x => x.id === tempId);
+    document.getElementById('adminLastResult').textContent = `🎲 #${tempItem.id} ${tempItem.icon} ${tempItem.name}`;
+    ticks++;
+    if (ticks >= 14) {
+      clearInterval(interval);
+      finalizeDraw();
+      btn.disabled = false;
+      btn.textContent = '🎰 หมุนสุ่มออกรางวัลกลาง (Random)';
+    }
+  }, 80);
+}
 
 function finalizeDraw(customTime) {
   const state = loadState();
@@ -1179,17 +1237,10 @@ if (profitEl) {
     document.getElementById('adminRoundNum').textContent = state.round;
     document.getElementById('adminSummaryRound').textContent = state.round;
     document.getElementById('toggleBetBtn').textContent = state.isOpen ? '🔒 ปิดรับแทงชั่วคราว' : '🟢 เปิดรับแทง';
-      const isSuperAdmin = (currentUser === 'admin' || currentUser === 'adminkr' || currentUser === 'aao');
-        const toggleModeBtn = document.getElementById('btnToggleMode');
-        const customRoundInput = document.getElementById('adminCustomRoundInput');
-        if (toggleModeBtn) toggleModeBtn.style.display = isSuperAdmin ? 'inline-block' : 'none';
-        if (customRoundInput && customRoundInput.parentElement) {
-          customRoundInput.parentElement.style.display = isSuperAdmin ? 'flex' : 'none';
-        }
 
     if (state.lastResult) {
       const rItem = ITEMS_36.find(x => x.id === state.lastResult.itemId);
-     document.getElementById('adminLastResult').textContent = `งวด #${state.lastResult.round} -> #${rItem.id} ${rItem.icon} ${rItem.name}` + (state.lastResult.time ? ` (${state.lastResult.time.split(' ')[0]})` : '');
+      document.getElementById('adminLastResult').textContent = `งวด #${state.lastResult.round} → #${rItem.id} ${rItem.icon} ${rItem.name}`;
     } else {
       document.getElementById('adminLastResult').textContent = 'ยังไม่ออกผล';
     }
@@ -1331,28 +1382,14 @@ function updateCustomRound() {
   );
   if (!isConfirm) return;
 
- const state = loadState();
-  let refundedTotal = 0;
-  if (Array.isArray(state.slips) && state.users) {
-    state.slips.forEach(s => {
-      if (s && s.status === 'pending') {
-        const amt = Number(s.total || (Array.isArray(s.items) ? s.items.reduce((sum, it) => sum + Number(it.amount || 0), 0) : 0));
-        if (amt > 0 && state.users[s.user]) {
-          state.users[s.user].credit = Number(state.users[s.user].credit || 0) + amt;
-          refundedTotal += amt;
-        }
-      }
-    });
-  }
-  state.slips = [];
-  state.creditLogs = [];
-  state.round = 1;
-  state.lastResult = null;
-  delete state.nextAutoDrawTime;
-  saveState(state);
+  const state = loadState();
+  state.slips = [];
+  state.creditLogs = [];
+  state.round = 1;
+  saveState(state);
 
-  renderAll();
-  alert('ล้างประวัติและเริ่มงวดที่ #1 เรียบร้อยแล้ว' + (refundedTotal > 0 ? '\n(คืนเครดิตโพยที่ยังไม่ออกรางวัลให้ลูกค้าแล้ว: ' + refundedTotal.toLocaleString() + ' ฿)' : ''));
+  renderAll();
+  alert('ล้างประวัติและรีเซ็ตเป็นงวดที่ #1 เรียบร้อยแล้ว');
 }
 // ระบบนับถอยหลังสู่เวลา 18:00 น. ทุกวัน และออกรางวัลอัตโนมัติ (เริ่มรอบแรก 18:00 น. พรุ่งนี้)
 function getTodayDateKey(now) {
@@ -1396,21 +1433,93 @@ function startDailyAutoDrawClock() {
       timerEl.textContent = hrs + ':' + mins + ':' + secs;
     }
 
-         const state = typeof loadState === 'function' ? loadState() : {};
-      const drawTarget18 = new Date(now);
-      drawTarget18.setHours(18, 0, 0, 0);
-      const todayStr = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + ' 18:00:00';
-      const alreadyDrawnToday = state.lastResult && state.lastResult.time === todayStr;
+    // 2. ระบบตรวจเช็กและออกรางวัลอัตโนมัติ (ครอบ try-catch ป้องกันการสะดุด)
+    try {
+        const state = typeof loadState === 'function' ? loadState() : {};
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const todayKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(now) : (now.getFullYear() + '-' + mm + '-' + dd);
 
-      if (now.getTime() >= drawTarget18.getTime() && !alreadyDrawnToday && !isAutoDrawingLock) {
-        isAutoDrawingLock = true;
-        if (typeof finalizeDraw === 'function') finalizeDraw(todayStr);
-        setTimeout(() => { isAutoDrawingLock = false; }, 5000);
+        const target18 = new Date(now);
+        target18.setHours(18, 0, 0, 0);
+        const isPast18Today = now.getTime() >= target18.getTime();
+
+        // หาวันที่ขาดการออกรางวัลย้อนหลังทั้งหมด (สูงสุด 14 วัน)
+        const missingDates = [];
+        let startCheckDate = new Date(now);
+        if (state.lastAutoDrawDate && /^\d{4}-\d{2}-\d{2}$/.test(state.lastAutoDrawDate)) {
+          const parts = state.lastAutoDrawDate.split('-');
+          startCheckDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          startCheckDate.setDate(startCheckDate.getDate() + 1);
+        }
+
+        const maxEndDate = new Date(now);
+        if (!isPast18Today) {
+          maxEndDate.setDate(maxEndDate.getDate() - 1);
+        }
+        maxEndDate.setHours(23, 59, 59, 999);
+
+        let loopDate = new Date(startCheckDate);
+        loopDate.setHours(18, 0, 0, 0);
+        while (loopDate.getTime() <= maxEndDate.getTime() && missingDates.length < 14) {
+          const ldd = String(loopDate.getDate()).padStart(2, '0');
+          const lmm = String(loopDate.getMonth() + 1).padStart(2, '0');
+          const lKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(loopDate) : (loopDate.getFullYear() + '-' + lmm + '-' + ldd);
+          missingDates.push({ key: lKey, label: ldd + '/' + lmm + ' 18:00:00' });
+          loopDate.setDate(loopDate.getDate() + 1);
+        }
+
+        if (hasSyncedFirebaseOnce && !isAutoDrawingLock && missingDates.length > 0) {
+          isAutoDrawingLock = true;
+          const randomDelay = 500 + Math.floor(Math.random() * 1500);
+
+          setTimeout(function() {
+            const checkUrl = (typeof FB_GAMES36_URL !== 'undefined') ? FB_GAMES36_URL : null;
+            if (!checkUrl) {
+              isAutoDrawingLock = false;
+              return;
+            }
+
+            fetch(checkUrl)
+              .then(function(res) { return res.json(); })
+              .then(function(cloudData) {
+                const lastCloudDate = (cloudData && cloudData.lastAutoDrawDate) ? cloudData.lastAutoDrawDate : '';
+                const toDraw = missingDates.filter(function(item) {
+                  return !lastCloudDate || item.key > lastCloudDate;
+                });
+
+                if (toDraw.length === 0) {
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+                  if (typeof renderAll === 'function') renderAll();
+                } else {
+                  toDraw.forEach(function(item) {
+                    if (typeof finalizeDraw === 'function') {
+                      finalizeDraw(item.label);
+                    }
+                  });
+                  const updatedState = loadState();
+                  updatedState.lastAutoDrawDate = toDraw[toDraw.length - 1].key;
+                  updatedState.nextAutoDrawTime = target18.getTime();
+                  saveState(updatedState);
+                }
+
+                setTimeout(function() { isAutoDrawingLock = false; }, 5000);
+              })
+              .catch(function() {
+                isAutoDrawingLock = false;
+              });
+          }, randomDelay);
+          return;
+        }
+
+      if (state.nextAutoDrawTime !== target18.getTime()) {
+        state.nextAutoDrawTime = target18.getTime();
+        saveState(state);
       }
-
-        // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)
-        const submitBtn = document.getElementById('submitSlipBtn');
-        const isLocked30Min = diffMs > 0 && diffMs <= (30 * 60 * 1000);
+    } catch (e) {}
+    // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)
+    const submitBtn = document.getElementById('submitSlipBtn');
+    const isLocked30Min = diffMs > 0 && diffMs <= (30 * 60 * 1000);
 
     if (submitBtn) {
       if (isLocked30Min) {
@@ -1425,7 +1534,6 @@ function startDailyAutoDrawClock() {
         submitBtn.textContent = '✅ ยืนยันส่งโพย';
       }
     }
-         } catch (e) {}
   }, 1000);
 }
 
@@ -1470,37 +1578,30 @@ function syncFromFirebase() {
       console.error('Firebase Sync Error:', err);
     });
 }
-// จำการล็อกอินอัตโนมัติและซ่อนหน้าล็อกอินเดิมเสมอ
+// จำการล็อกอินอัตโนมัติเมื่อสลับหน้ากลับมาจากไฮโล หรือกดรีเฟรชหน้าเว็บ
 (function autoRestoreLogin() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlUser = urlParams.get('u') || urlParams.get('user');
-  const savedUser = urlUser || localStorage.getItem('krock_active_user');
-
-  if (!savedUser) {
+  const savedUser = localStorage.getItem('krock_active_user');
+  if (!savedUser) {
     window.location.href = 'game2.html';
     return;
   }
-
-  localStorage.setItem('krock_active_user', savedUser);
-  currentUser = savedUser;
-
-  const authScreen = document.getElementById('authScreen');
-  const appScreen = document.getElementById('appScreen');
-  const adminView = document.getElementById('adminView');
-  const playerView = document.getElementById('playerView');
-
-  if (authScreen) authScreen.classList.add('hidden');
-  if (appScreen) appScreen.classList.remove('hidden');
-
-  if (savedUser === 'admin' || savedUser === 'adminkr' || savedUser === 'aao') {
-    if (adminView) adminView.classList.remove('hidden');
-    if (playerView) playerView.classList.add('hidden');
-  } else {
-    if (playerView) playerView.classList.remove('hidden');
-    if (adminView) adminView.classList.add('hidden');
+  if (savedUser && typeof currentUser !== 'undefined' && !currentUser) {
+    currentUser = savedUser;
+    const authScreen = document.getElementById('authScreen');
+    const appScreen = document.getElementById('appScreen');
+    const adminView = document.getElementById('adminView');
+    const playerView = document.getElementById('playerView');
+    if (authScreen) authScreen.classList.add('hidden');
+    if (appScreen) appScreen.classList.remove('hidden');
+    if (savedUser === 'admin') {
+      if (adminView) adminView.classList.remove('hidden');
+      if (playerView) playerView.classList.add('hidden');
+    } else {
+      if (playerView) playerView.classList.remove('hidden');
+      if (adminView) adminView.classList.add('hidden');
+    }
+    if (typeof renderAll === 'function') renderAll();
   }
-
-  if (typeof renderAll === 'function') renderAll();
 })();
 // ดึงข้อมูลทันทีที่เปิดหน้าเว็บ และคอยเช็กข้อมูลใหม่จาก Firebase ทุกๆ 3 วินาที
 syncFromFirebase();

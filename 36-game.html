@@ -1132,7 +1132,7 @@ if (profitEl) {
       }
     }
     // Player Slips
-   const slipsBody = document.getElementById('playerSlipsBody');
+   const slipsBody = document.getElementById('playerSlipBody');
   if (slipsBody && slipsBody.previousElementSibling) {
     slipsBody.previousElementSibling.style.display = 'none';
   }
@@ -1175,7 +1175,7 @@ if (profitEl) {
     
     // Player Credit Logs
     const myLogs = state.creditLogs.filter(l => l.username === currentUser);
-    document.getElementById('playerCreditLogBody').innerHTML = myLogs.length ? myLogs.map(l => {
+   document.getElementById('playerCreditLogBody').innerHTML = ...
       const typeMap = {
         add: '<span class="text-success">เติมเครดิต</span>',
         sub: '<span class="text-danger">หักเครดิต</span>',

@@ -96,20 +96,23 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
   async function loadAllStats() {
     document.getElementById('lastSyncText').textContent = 'กำลังดึงข้อมูลล่าสุด...';
     try {
-      const [g36Res, hiloLogsRes, hiloBankRes, namtaoRes, lottoBetsRes] = await Promise.all([
+         const [g36Res, hiloLogsRes, hiloBankRes, namtaoRes, lottoBetsRes, vipUsersRes] = await Promise.all([
         fetch(`${DB_BASE}/game36_data.json`),
         fetch(`${DB_BASE}/hilo_admin_logs.json`),
         fetch(`${DB_BASE}/hilo_bank.json`),
         fetch(`${DB_BASE}/namtao_bank.json`),
-        fetch(`${DB_BASE}/lotto_bets.json`)
+        fetch(`${DB_BASE}/lotto_bets.json`),
+        fetch(`${DB_BASE}/users_vip2.json`)
       ]);
+
       const g36 = (await g36Res.json()) || {};
       const hiloLogs = (await hiloLogsRes.json()) || {};
       const hiloBank = (await hiloBankRes.json()) || {};
       const namtao = (await namtaoRes.json()) || {};
       const lottoBets = (await lottoBetsRes.json()) || {};
+      const vipUsers = (await vipUsersRes.json()) || {};
       const g36Round = Number(g36.round || 1);
-      const g36UsersCount = g36.users ? Object.keys(g36.users).length : 0;
+      const g36UsersCount = Object.keys(vipUsers).length || (g36.users ? Object.keys(g36.users).length : 0);
       const g36Slips = Array.isArray(g36.slips) ? g36.slips : (g36.slips ? Object.values(g36.slips) : []);
       let g36BetTotal = 0, g36PayTotal = 0;
       g36Slips.forEach(s => { if (!s || s.status === 'pending') return; g36BetTotal += Number(s.total || 0); g36PayTotal += Number(s.payout || 0); });
@@ -136,7 +139,7 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
       totalEl.className = 'stat-val ' + (grandTotal >= 0 ? 'text-green' : 'text-red');
       document.getElementById('totalUsers').textContent = `${g36UsersCount} คน`;
       const rows = [
-            { name: '🐉 มังกร 36 ตัว (งวด #' + g36Round + ')', active: g36Slips.length > 0 || roundPool > 0, mode: 'ยอดแทง ' + fmt(roundPool) + ' / จ่าย ' + fmt(g36PayTotal), profit: g36Profit },
+             { name: '🐉 มังกร 36 ตัว (งวด #' + g36Round + ')', active: g36Slips.length > 0 || roundPool > 0, mode: 'ยอดแทง ' + fmt(g36BetTotal + roundPool) + ' / จ่าย ' + fmt(g36PayTotal), profit: g36Profit },
         { name: '🎫 ระบบหวย (2 ตัว - 3 ตัว)', active: lottoArr.length > 0, mode: 'ยอดแทง ' + fmt(lottoBetTotal) + ' / จ่าย ' + fmt(lottoWinTotal) + ' (' + lottoArr.length + ' โพย)', profit: lotto5Profit },
         { name: '🎲 ไฮโลพื้นบ้าน (Hilo)', active: hiloLogArr.length > 0 || hiloProfit !== 0, mode: 'ประวัติ ' + hiloLogArr.length + ' รอบ (เรทชนะ ' + (hiloBank.winRate || '-') + '%)', profit: hiloProfit },
         { name: '🦀 น้ำเต้าปูปลา (Namtao)', active: namtaoIn > 0 || namtaoProfit !== 0, mode: 'ยอดเข้า ' + fmt(namtaoIn) + ' / จ่าย ' + fmt(namtaoOut) + ' (' + namtaoModeText + ')', profit: namtaoProfit },

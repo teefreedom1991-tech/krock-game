@@ -1434,8 +1434,8 @@ function startDailyAutoDrawClock() {
     }
 
     // 2. ระบบตรวจเช็กและออกรางวัลอัตโนมัติ (ครอบ try-catch ป้องกันการสะดุด)
-    try {
-        const state = typeof loadState === 'function' ? loadState() : {};
+    try {
+        const state = typeof loadState === 'function' ? loadState() : {};
         const dd = String(now.getDate()).padStart(2, '0');
         const mm = String(now.getMonth() + 1).padStart(2, '0');
         const todayKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(now) : (now.getFullYear() + '-' + mm + '-' + dd);
@@ -1444,45 +1444,29 @@ function startDailyAutoDrawClock() {
         target18.setHours(18, 0, 0, 0);
         const isPast18Today = now.getTime() >= target18.getTime();
 
-        // หาวันที่เริ่มต้นที่ขาดการออกรางวัล (เช็กทั้ง lastAutoDrawDate และ lastResult.time)
+        // หาวันที่ขาดการออกรางวัลย้อนหลังทั้งหมด (สูงสุด 14 วัน)
         const missingDates = [];
         let startCheckDate = new Date(now);
-        let hasValidLastDate = false;
-
         if (state.lastAutoDrawDate && /^\d{4}-\d{2}-\d{2}$/.test(state.lastAutoDrawDate)) {
           const parts = state.lastAutoDrawDate.split('-');
           startCheckDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
           startCheckDate.setDate(startCheckDate.getDate() + 1);
-          hasValidLastDate = true;
-        } else if (state.lastResult && state.lastResult.time) {
-          const match = state.lastResult.time.match(/^(\d{2})\/(\d{2})/);
-          if (match) {
-            const lastDay = Number(match[1]);
-            const lastMonth = Number(match[2]) - 1;
-            let lastYear = now.getFullYear();
-            if (lastMonth > now.getMonth()) lastYear -= 1;
-            startCheckDate = new Date(lastYear, lastMonth, lastDay);
-            startCheckDate.setDate(startCheckDate.getDate() + 1);
-            hasValidLastDate = true;
-          }
         }
 
-        if (hasValidLastDate || isPast18Today) {
-          const maxEndDate = new Date(now);
-          if (!isPast18Today) {
-            maxEndDate.setDate(maxEndDate.getDate() - 1);
-          }
-          maxEndDate.setHours(23, 59, 59, 999);
+        const maxEndDate = new Date(now);
+        if (!isPast18Today) {
+          maxEndDate.setDate(maxEndDate.getDate() - 1);
+        }
+        maxEndDate.setHours(23, 59, 59, 999);
 
-          let loopDate = new Date(startCheckDate);
-          loopDate.setHours(18, 0, 0, 0);
-          while (loopDate.getTime() <= maxEndDate.getTime() && missingDates.length < 14) {
-            const ldd = String(loopDate.getDate()).padStart(2, '0');
-            const lmm = String(loopDate.getMonth() + 1).padStart(2, '0');
-            const lKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(loopDate) : (loopDate.getFullYear() + '-' + lmm + '-' + ldd);
-            missingDates.push({ key: lKey, label: ldd + '/' + lmm + ' 18:00:00' });
-            loopDate.setDate(loopDate.getDate() + 1);
-          }
+        let loopDate = new Date(startCheckDate);
+        loopDate.setHours(18, 0, 0, 0);
+        while (loopDate.getTime() <= maxEndDate.getTime() && missingDates.length < 14) {
+          const ldd = String(loopDate.getDate()).padStart(2, '0');
+          const lmm = String(loopDate.getMonth() + 1).padStart(2, '0');
+          const lKey = typeof getTodayDateKey === 'function' ? getTodayDateKey(loopDate) : (loopDate.getFullYear() + '-' + lmm + '-' + ldd);
+          missingDates.push({ key: lKey, label: ldd + '/' + lmm + ' 18:00:00' });
+          loopDate.setDate(loopDate.getDate() + 1);
         }
 
         if (hasSyncedFirebaseOnce && !isAutoDrawingLock && missingDates.length > 0) {
@@ -1525,10 +1509,14 @@ function startDailyAutoDrawClock() {
                 isAutoDrawingLock = false;
               });
           }, randomDelay);
-        } else if (state.nextAutoDrawTime !== target18.getTime()) {
-          state.nextAutoDrawTime = target18.getTime();
-          saveState(state);
+          return;
         }
+
+      if (state.nextAutoDrawTime !== target18.getTime()) {
+        state.nextAutoDrawTime = target18.getTime();
+        saveState(state);
+      }
+    } catch (e) {}
     // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)
     const submitBtn = document.getElementById('submitSlipBtn');
     const isLocked30Min = diffMs > 0 && diffMs <= (30 * 60 * 1000);

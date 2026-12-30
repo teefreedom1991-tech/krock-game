@@ -1136,8 +1136,9 @@ if (profitEl) {
   if (slipsBody && slipsBody.previousElementSibling) {
     slipsBody.previousElementSibling.style.display = 'none';
   }
-  const activePlayer = currentUser || localStorage.getItem('krock_active_user');
-    const mySlips = (state.slips || []).filter(function(s) { return s.username === activePlayer; });
+ const ssoObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+  const activePlayer = (typeof activeUser !== 'undefined' && activeUser) || currentUser || localStorage.getItem('krock_active_user') || ssoObj.username || '';
+  const mySlips = (Array.isArray(state.slips) ? state.slips : []).filter(function(s) { return s && typeof s === 'object' && String(s.username || '').trim() === String(activePlayer).trim(); });
    const nextPlayerSlipsHtml = mySlips.length ? mySlips.map(function(s) {
     const badgesHtml = s.items.map(function(i) {
       const it = ITEMS_36.find(function(x) { return x.id === i.itemId; });

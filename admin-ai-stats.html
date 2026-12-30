@@ -113,25 +113,24 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
     return Number(num || 0).toLocaleString('th-TH') + ' ฿';
   }
 
-  async function loadAllStats() {
+   async function loadAllStats() {
     document.getElementById('lastSyncText').textContent = 'กำลังดึงข้อมูลล่าสุด...';
     try {
-      const [g36Res, hiloLogsRes, hiloBankRes, namtaoRes, lotto5Res, kaichonRes] = await Promise.all([
+      const [g36Res, hiloLogsRes, hiloBankRes, namtaoRes, lottoBetsRes] = await Promise.all([
         fetch(`${DB_BASE}/game36_data.json`),
         fetch(`${DB_BASE}/hilo_sys_logs.json`),
         fetch(`${DB_BASE}/hilo_bank.json`),
         fetch(`${DB_BASE}/namtao_bank.json`),
-        fetch(`${DB_BASE}/lotto5_data.json`),
-        fetch(`${DB_BASE}/kaichon_users.json`)
+        fetch(`${DB_BASE}/lotto_bets.json`)
       ]);
 
       const g36 = (await g36Res.json()) || {};
       const hiloLogs = (await hiloLogsRes.json()) || {};
       const hiloBank = (await hiloBankRes.json()) || {};
       const namtao = (await namtaoRes.json()) || {};
-      const lotto5 = (await lotto5Res.json()) || {};
-      const kaichon = (await kaichonRes.json()) || {};
+      const lottoBets = (await lottoBetsRes.json()) || {};
 
+      // 1. มังกร 36 ตัว
       const g36Round = Number(g36.round || 1);
       const g36UsersCount = g36.users ? Object.keys(g36.users).length : 0;
       const g36Slips = Array.isArray(g36.slips) ? g36.slips : (g36.slips ? Object.values(g36.slips) : []);
@@ -144,14 +143,26 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
       });
       const g36Profit = g36.houseProfit !== undefined ? Number(g36.houseProfit) : (g36BetTotal - g36PayTotal);
 
+      // 2. ไฮโล
       const hiloLogArr = Object.values(hiloLogs);
       let hiloProfit = 0;
       hiloLogArr.forEach(x => { hiloProfit += Number(x.net || 0); });
 
+      // 3. น้ำเต้าปูปลา
       const namtaoProfit = Number(namtao.dealerProfit || namtao.totalProfit || namtao.profit || 0);
-      const lotto5Profit = Number(lotto5.houseProfit || lotto5.profit || 0);
 
-      const kaichonUsersCount = Object.keys(kaichon).length;
+      // 4. ระบบหวย (2 ตัว - 3 ตัว) จาก lotto_bets
+      const lottoArr = Object.values(lottoBets);
+      let lottoBetTotal = 0;
+      let lottoWinTotal = 0;
+      lottoArr.forEach(b => {
+        if (!b) return;
+        lottoBetTotal += Number(b.total || 0);
+        lottoWinTotal += Number(b.winAmt || 0);
+      });
+      const lotto5Profit = lottoBetTotal - lottoWinTotal;
+
+      // 5. สล็อต
       const slotLogs = Array.isArray(g36.slot_logs) ? g36.slot_logs : (g36.slot_logs ? Object.values(g36.slot_logs) : []);
       let slotNet = 0;
       slotLogs.forEach(l => { slotNet += Number(l.bet || 0) - Number(l.win || 0); });
@@ -164,7 +175,7 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
 
       document.getElementById('g36Profit').textContent = fmt(g36Profit);
       document.getElementById('diceProfit').textContent = fmt(hiloProfit + namtaoProfit);
-      document.getElementById('totalUsers').textContent = `${g36UsersCount} / ${kaichonUsersCount} คน`;
+      document.getElementById('totalUsers').textContent = `${g36UsersCount} คน`;
 
       const rows = [
         {
@@ -172,6 +183,12 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
           active: g36Slips.length > 0,
           mode: 'ยอดแทง ' + fmt(g36BetTotal) + ' / จ่าย ' + fmt(g36PayTotal),
           profit: g36Profit
+        },
+        {
+          name: '🎫 ระบบหวย (2 ตัว - 3 ตัว)',
+          active: lottoArr.length > 0,
+          mode: 'ยอดแทง ' + fmt(lottoBetTotal) + ' / จ่าย ' + fmt(lottoWinTotal) + ' (' + lottoArr.length + ' โพย)',
+          profit: lotto5Profit
         },
         {
           name: '🎲 ไฮโลพื้นบ้าน (Hilo)',
@@ -184,12 +201,6 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
           active: namtaoProfit !== 0 || Number(namtao.bank || 0) > 0,
           mode: 'โหมด: ' + (namtao.gameMode || 'ปกติ'),
           profit: namtaoProfit
-        },
-        {
-          name: '🎫 ระบบหวย (2 ตัว - 3 ตัว)',
-          active: lotto5Profit !== 0,
-          mode: 'ระบบหวย 2 ตัว / 3 ตัว',
-          profit: lotto5Profit
         },
         {
           name: '🎰 สล็อต (Slot Logs)',

@@ -20,8 +20,6 @@
   * { box-sizing: border-box; font-family: 'Sarabun', system-ui, -apple-system, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
   .container { max-width: 1100px; margin: 0 auto; padding: 14px; }
-  
-  /* Top Navbar */
   .navbar {
     background: var(--card); padding: 12px 16px; border-bottom: 2px solid var(--primary);
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
@@ -30,8 +28,6 @@
   .brand { font-size: 1.25rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; }
   .user-pill { background: var(--bg); padding: 6px 12px; border-radius: 999px; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; border: 1px solid var(--card-light); }
   .bal-text { color: var(--green); font-weight: 800; }
-
-  /* Buttons */
   button { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; transition: 0.15s; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-gold { background: var(--primary); color: #000; padding: 10px 16px; }
@@ -40,8 +36,6 @@
   .btn-red { background: var(--red); color: #fff; padding: 8px 14px; }
   .btn-blue { background: var(--blue); color: #fff; padding: 8px 14px; }
   .btn-gray { background: var(--card-light); color: #fff; padding: 8px 14px; }
-
-  /* Status & Countdown Banner */
   .status-banner {
     background: linear-gradient(135deg, #1e293b, #0f172a);
     border: 1px solid var(--primary); border-radius: 12px; padding: 14px;
@@ -50,20 +44,14 @@
   .badge-open { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; padding: 4px 12px; border-radius: 999px; font-weight: 700; }
   .badge-closed { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid #ef4444; padding: 4px 12px; border-radius: 999px; font-weight: 700; }
   .clock-box { font-size: 1.35rem; font-weight: 800; color: var(--primary); letter-spacing: 1px; }
-
-  /* Latest Result & History */
   .result-bar {
     background: var(--card); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
   }
   .history-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
   .hist-chip { background: var(--bg); border: 1px solid var(--card-light); border-radius: 8px; padding: 6px 10px; text-align: center; min-width: 72px; font-size: 0.8rem; }
-
-  /* Main Grid Layout */
   .game-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
   @media (max-width: 820px) { .game-grid { grid-template-columns: 1fr; } }
-
-  /* 36 Board */
   .board-card { background: var(--card); border-radius: 12px; padding: 14px; }
   .items-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   @media (max-width: 540px) { .items-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -76,33 +64,19 @@
   .item-num { font-size: 0.75rem; color: var(--primary); font-weight: 800; }
   .item-emoji { font-size: 1.5rem; }
   .item-name { font-size: 0.8rem; font-weight: 600; text-align: center; }
-
-  /* Bet Cart & Slips */
   .cart-card { background: var(--card); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
   .quick-amounts { display: flex; flex-wrap: wrap; gap: 6px; }
   .quick-amounts button { background: var(--card-light); color: #fff; padding: 6px 10px; font-size: 0.85rem; }
   .cart-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
   .cart-row { background: var(--bg); padding: 8px 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .cart-row input { width: 85px; padding: 5px; border-radius: 6px; border: 1px solid var(--card-light); background: var(--card); color: #fff; text-align: right; font-weight: 700; }
-
-  /* Tabs */
   .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .tab-btn { background: var(--card); color: var(--muted); padding: 9px 16px; border: 1px solid var(--card-light); }
   .tab-btn.active { background: var(--primary); color: #000; border-color: var(--primary); }
-
-  /* Slip Cards */
   .slip-box { background: var(--card); border-radius: 10px; padding: 12px; margin-bottom: 10px; border-left: 4px solid var(--primary); }
   .slip-box.won { border-left-color: var(--green); }
   .slip-box.lost { border-left-color: var(--muted); opacity: 0.8; }
-
-  /* Login Overlay */
-  .login-wrap { max-width: 380px; margin: 60px auto; background: var(--card); padding: 24px; border-radius: 16px; border: 1px solid var(--primary); }
-  .form-group { margin-bottom: 12px; }
-  .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
-  .form-group input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--card-light); background: var(--bg); color: #fff; }
   .hidden { display: none !important; }
-  
-  /* Admin Box */
   .admin-panel { background: #172033; border: 2px solid var(--blue); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
   .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 12px 0; }
   .stat-item { background: var(--bg); padding: 10px; border-radius: 8px; text-align: center; }
@@ -110,155 +84,122 @@
 </head>
 <body>
 
-<!-- Login Screen -->
-<div id="loginScreen" class="login-wrap hidden">
-  <h2 style="text-align:center; color:var(--primary); margin-top:0;">🐉 มะก่องกี่ 36 ตัว</h2>
-  <p style="text-align:center; color:var(--muted); font-size:0.9rem;">อัตราจ่าย 1 : 30 | ออกรางวัล 18:00 น. เกาหลี (16:00 น. ไทย)</p>
-  <div style="display:flex; gap:8px; margin-bottom:14px;">
-    <button id="tabLoginBtn" class="btn-gold" style="flex:1;" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
-    <button id="tabRegBtn" class="btn-gray" style="flex:1;" onclick="switchAuthTab('reg')">สมัครสมาชิก</button>
+<div class="navbar">
+  <div class="brand">🐉 มะก่องกี่ 36 ตัว <span style="font-size:0.8rem; color:var(--muted);">(จ่าย 1:30)</span></div>
+  <div class="user-pill">
+    <span>👤 <b id="navUser">-</b></span>
+    <span>💰 <span id="navBal" class="bal-text">0</span> ฿</span>
+    <button id="adminToggleBtn" class="btn-blue hidden" style="padding:4px 10px; font-size:0.8rem;" onclick="toggleAdminPanel()">⚙️ แอดมิน</button>
+    <button class="btn-gray" style="padding:4px 10px; font-size:0.8rem;" onclick="goBackHome()">⬅ กลับหน้าหลัก</button>
   </div>
-  <div class="form-group">
-    <label>ชื่อผู้ใช้ (Username)</label>
-    <input type="text" id="authUser" placeholder="กรอกชื่อผู้ใช้">
-  </div>
-  <div class="form-group">
-    <label>รหัสผ่าน (Password)</label>
-    <input type="password" id="authPass" placeholder="กรอกรหัสผ่าน">
-  </div>
-  <button id="authSubmitBtn" class="btn-gold" style="width:100%;" onclick="handleAuthSubmit()">เข้าสู่ระบบ</button>
 </div>
 
-<!-- Main App -->
-<div id="mainApp" class="hidden">
-  <div class="navbar">
-    <div class="brand">🐉 มะก่องกี่ 36 ตัว <span style="font-size:0.8rem; color:var(--muted);">(จ่าย 1:30)</span></div>
-    <div class="user-pill">
-      <span>👤 <b id="navUser">-</b></span>
-      <span>💰 <span id="navBal" class="bal-text">0</span> ฿</span>
-      <button id="adminToggleBtn" class="btn-blue hidden" style="padding:4px 10px; font-size:0.8rem;" onclick="toggleAdminPanel()">⚙️ แอดมิน</button>
-      <button class="btn-gray" style="padding:4px 10px; font-size:0.8rem;" onclick="logoutUser()">ออก</button>
+<div class="container">
+  <div id="adminPanel" class="admin-panel hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0; color:#60a5fa;">⚙️ แผงควบคุมแอดมิน (เวลาเกาหลี: <span id="adminSeoulClock">--:--:--</span>)</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-blue" onclick="toggleManualOpen()">🔓 เปิด/ปิดรับแทง</button>
+        <button class="btn-red" onclick="resetDailyHistory()">🗑️ ล้างประวัติ (คืนเงินโพยค้าง)</button>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-item"><div style="font-size:0.8rem; color:var(--muted);">งวดปัจจุบัน</div><b id="admRound" style="font-size:1.2rem;">#1</b></div>
+      <div class="stat-item"><div style="font-size:0.8rem; color:var(--muted);">ยอดแทงงวดนี้ (รอผล)</div><b id="admPendingSum" style="font-size:1.2rem; color:var(--primary);">0 ฿</b></div>
+      <div class="stat-item"><div style="font-size:0.8rem; color:var(--muted);">กำไรสะสมเจ้ามือ</div><b id="admProfit" style="font-size:1.2rem; color:var(--green);">0 ฿</b></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-top:12px;">
+      <div style="background:var(--bg); padding:12px; border-radius:8px;">
+        <div style="font-weight:700; margin-bottom:8px;">🎲 ออกรางวัลงวดนี้ด้วยตนเอง</div>
+        <div style="display:flex; gap:6px;">
+          <select id="manualWinNum" style="flex:1; padding:8px; border-radius:6px; background:var(--card); color:#fff; border:1px solid var(--card-light);"></select>
+          <button class="btn-green" onclick="manualDrawNow()">ออกรางวัลทันที</button>
+        </div>
+      </div>
+      <div style="background:var(--bg); padding:12px; border-radius:8px;">
+        <div style="font-weight:700; margin-bottom:8px;">💳 เติม / หักเครดิตสมาชิก (users_vip2)</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="topupUser" placeholder="ชื่อผู้ใช้" style="flex:1; min-width:90px; padding:8px; border-radius:6px; background:var(--card); color:#fff; border:1px solid var(--card-light);">
+          <input type="number" id="topupAmt" placeholder="จำนวน (+/-)" style="width:110px; padding:8px; border-radius:6px; background:var(--card); color:#fff; border:1px solid var(--card-light);">
+          <button class="btn-gold" onclick="adminAdjustCredit()">ยืนยัน</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <div style="font-weight:700; margin-bottom:8px;">📋 รายการโพยทั้งหมดในระบบ (กดลบใบที่รอผลเพื่อคืนเงินอัตโนมัติ)</div>
+      <div id="adminSlipsList" style="max-height:300px; overflow-y:auto;"></div>
     </div>
   </div>
 
-  <div class="container">
-    <!-- Admin Panel -->
-    <div id="adminPanel" class="admin-panel hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h3 style="margin:0; color:#60a5fa;">⚙️ แผงควบคุมแอดมิน (เวลาเกาหลี: <span id="adminSeoulClock">--:--:--</span>)</h3>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-blue" onclick="toggleManualOpen()">🔓 เปิด/ปิดรับแทง</button>
-          <button class="btn-red" onclick="resetDailyHistory()">🗑️ ล้างประวัติ (คืนเงินโพยค้าง)</button>
-        </div>
-      </div>
+  <div class="status-banner">
+    <div>
+      <span id="roundStatusBadge" class="badge-open">งวดที่ #1 เปิดรับแทง</span>
+      <div style="font-size:0.85rem; color:var(--muted); margin-top:6px;">ปิดรับแทง 17:30 น. เกาหลี (15:30 น. ไทย) | ออกผล 18:00 น. เกาหลี (16:00 น. ไทย)</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:0.8rem; color:var(--muted);">นับถอยหลังออกรางวัล (เวลาเกาหลี)</div>
+      <div id="unifiedCountdown" class="clock-box">--:--:--</div>
+    </div>
+  </div>
 
-      <div class="stat-grid">
-        <div class="stat-item"><div style="font-size:0.8rem; color:var(--muted);">งวดปัจจุบัน</div><b id="admRound" style="font-size:1.2rem;">#1</b></div>
-        <div class="stat-item"><div style="font-size:0.8rem; color:var(--muted);">ยอดแทงงวดนี้ (รอผล)</div><b id="admPendingSum" style="font-size:1.2rem; color:var(--primary);">0 ฿</b></div>
-        <div class="stat-item"><div style="font-size:0.8rem; color:var(--muted);">กำไรสะสมเจ้ามือ</div><b id="admProfit" style="font-size:1.2rem; color:var(--green);">0 ฿</b></div>
-      </div>
+  <div class="result-bar">
+    <div>
+      <span style="color:var(--muted); font-size:0.85rem;">🏆 ผลรางวัลล่าสุด:</span>
+      <b id="latestResultText" style="color:var(--primary); font-size:1.05rem; margin-left:6px;">ยังไม่มีผลรางวัล</b>
+    </div>
+    <div id="historyStrip" class="history-strip"></div>
+  </div>
+    <div class="tabs">
+    <button id="tabPlayBtn" class="tab-btn active" onclick="switchMainTab('play')">🎯 แทงเลข 36 ตัว</button>
+    <button id="tabMySlipsBtn" class="tab-btn" onclick="switchMainTab('slips')">🧾 โพยของฉัน (<span id="mySlipCount">0</span>)</button>
+  </div>
 
-      <!-- Manual Draw & Credit Topup -->
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-top:12px;">
-        <div style="background:var(--bg); padding:12px; border-radius:8px;">
-          <div style="font-weight:700; margin-bottom:8px;">🎲 ออกรางวัลงวดนี้ด้วยตนเอง</div>
-          <div style="display:flex; gap:6px;">
-            <select id="manualWinNum" style="flex:1; padding:8px; border-radius:6px; background:var(--card); color:#fff; border:1px solid var(--card-light);"></select>
-            <button class="btn-green" onclick="manualDrawNow()">ออกรางวัลทันที</button>
-          </div>
-                  </div>
-
-        <div style="background:var(--bg); padding:12px; border-radius:8px;">
-          <div style="font-weight:700; margin-bottom:8px;">💳 เติม / หักเครดิตสมาชิก (users_vip2)</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <input type="text" id="topupUser" placeholder="ชื่อผู้ใช้" style="flex:1; min-width:90px; padding:8px; border-radius:6px; background:var(--card); color:#fff; border:1px solid var(--card-light);">
-            <input type="number" id="topupAmt" placeholder="จำนวนเงิน (+/-)" style="width:120px; padding:8px; border-radius:6px; background:var(--card); color:#fff; border:1px solid var(--card-light);">
-            <button class="btn-gold" onclick="adminAdjustCredit()">ยืนยัน</button>
-          </div>
-        </div>
+  <div id="playSection" class="game-grid">
+    <div class="board-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <b>เลือกตัวเลขที่ต้องการแทง (คลิกเลือกได้หลายตัว)</b>
+        <button class="btn-gray" style="padding:4px 10px; font-size:0.8rem;" onclick="clearCart()">ล้างที่เลือก</button>
       </div>
-
-      <div style="margin-top:14px;">
-        <div style="font-weight:700; margin-bottom:8px;">📋 รายการโพยทั้งหมดในระบบ (กดลบใบที่รอผลเพื่อคืนเงินอัตโนมัติ)</div>
-        <div id="adminSlipsList" style="max-height:300px; overflow-y:auto;"></div>
-      </div>
+      <div id="itemsGrid" class="items-grid"></div>
     </div>
 
-    <!-- Status Banner -->
-    <div class="status-banner">
-      <div>
-        <span id="roundStatusBadge" class="badge-open">งวดที่ #1 เปิดรับแทง</span>
-        <div style="font-size:0.85rem; color:var(--muted); margin-top:6px;">ปิดรับแทง 17:30 น. เกาหลี (15:30 น. ไทย) | ออกผล 18:00 น. เกาหลี (16:00 น. ไทย)</div>
+    <div class="cart-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b>🛒 ตะกร้าโพย (<span id="cartCount">0</span> รายการ)</b>
+        <span style="font-size:0.8rem; color:var(--muted);">ใส่ราคาทีละตัวหรือกดใส่เท่ากัน</span>
       </div>
-      <div style="text-align:right;">
-        <div style="font-size:0.8rem; color:var(--muted);">นับถอยหลังออกรางวัล (เวลาเกาหลี)</div>
-        <div id="unifiedCountdown" class="clock-box">--:--:--</div>
+      <div class="quick-amounts">
+        <button onclick="applyQuickAmount(10)">10</button>
+        <button onclick="applyQuickAmount(20)">20</button>
+        <button onclick="applyQuickAmount(50)">50</button>
+        <button onclick="applyQuickAmount(100)">100</button>
+        <button onclick="applyQuickAmount(500)">500</button>
+        <button onclick="applyQuickAmount(1000)">1,000</button>
       </div>
-    </div>
-
-    <!-- Latest Result & History -->
-    <div class="result-bar">
-      <div>
-        <span style="color:var(--muted); font-size:0.85rem;">🏆 ผลรางวัลล่าสุด:</span>
-        <b id="latestResultText" style="color:var(--primary); font-size:1.05rem; margin-left:6px;">ยังไม่มีผลรางวัล</b>
+      <div id="cartList" class="cart-list">
+        <div style="text-align:center; color:var(--muted); padding:20px;">ยังไม่ได้เลือกรายการ</div>
       </div>
-      <div id="historyStrip" class="history-strip"></div>
-    </div>
-
-    <!-- Tabs -->
-    <div class="tabs">
-      <button id="tabPlayBtn" class="tab-btn active" onclick="switchMainTab('play')">🎯 แทงเลข 36 ตัว</button>
-      <button id="tabMySlipsBtn" class="tab-btn" onclick="switchMainTab('slips')">🧾 โพยของฉัน (<span id="mySlipCount">0</span>)</button>
-    </div>
-
-    <!-- Play Section -->
-    <div id="playSection" class="game-grid">
-      <div class="board-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <b>เลือกตัวเลขที่ต้องการแทง (คลิกเลือกได้หลายตัว)</b>
-          <button class="btn-gray" style="padding:4px 10px; font-size:0.8rem;" onclick="clearCart()">ล้างที่เลือก</button>
-        </div>
-        <div id="itemsGrid" class="items-grid"></div>
+      <div style="border-top:1px solid var(--card-light); padding-top:10px; display:flex; justify-content:space-between; align-items:center;">
+        <span>ยอดแทงรวม:</span>
+        <b id="cartTotalText" style="font-size:1.2rem; color:var(--primary);">0 ฿</b>
       </div>
-
-      <div class="cart-card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <b>🛒 ตะกร้าโพย (<span id="cartCount">0</span> รายการ)</b>
-          <span style="font-size:0.8rem; color:var(--muted);">ใส่ราคาทีละตัวหรือกดใส่เท่ากัน</span>
-        </div>
-        <div class="quick-amounts">
-          <button onclick="applyQuickAmount(10)">10</button>
-          <button onclick="applyQuickAmount(20)">20</button>
-          <button onclick="applyQuickAmount(50)">50</button>
-          <button onclick="applyQuickAmount(100)">100</button>
-          <button onclick="applyQuickAmount(500)">500</button>
-          <button onclick="applyQuickAmount(1000)">1,000</button>
-        </div>
-        <div id="cartList" class="cart-list">
-          <div style="text-align:center; color:var(--muted); padding:20px;">ยังไม่ได้เลือกรายการ</div>
-        </div>
-        <div style="border-top:1px solid var(--card-light); padding-top:10px; display:flex; justify-content:space-between; align-items:center;">
-          <span>ยอดแทงรวม:</span>
-          <b id="cartTotalText" style="font-size:1.2rem; color:var(--primary);">0 ฿</b>
-        </div>
-        <button id="submitSlipBtn" class="btn-green" style="width:100%; font-size:1.05rem;" onclick="submitBetSlip()">✅ ยืนยันส่งโพย</button>
-      </div>
+      <button id="submitSlipBtn" class="btn-green" style="width:100%; font-size:1.05rem;" onclick="submitBetSlip()">✅ ยืนยันส่งโพย</button>
     </div>
+  </div>
 
-    <!-- My Slips Section -->
-    <div id="slipsSection" class="hidden">
-      <div id="mySlipsList"></div>
-    </div>
+  <div id="slipsSection" class="hidden">
+    <div id="mySlipsList"></div>
   </div>
 </div>
 
 <script>
-// ================= CONFIG & ITEMS =================
 const DB_BASE = 'https://krock-game-default-rtdb.' + 'firebaseio.com';
-const ADMIN_PASS = '88999';
 const PAYOUT_RATE = 30;
 
-const ITEMS_36 = [
+const ITEMS_36 = new Array(
   { num: 1, name: 'ปลาเล็ก', emoji: '🐟' }, { num: 2, name: 'หอยทาก', emoji: '🐌' },
   { num: 3, name: 'ห่านป่า', emoji: '🪿' }, { num: 4, name: 'นกยูง', emoji: '🦚' },
   { num: 5, name: 'ไส้เดือน', emoji: '🪱' }, { num: 6, name: 'เสือดาว', emoji: '🐆' },
@@ -277,26 +218,23 @@ const ITEMS_36 = [
   { num: 31, name: 'กุ้ง', emoji: '🦐' }, { num: 32, name: 'งู', emoji: '🐍' },
   { num: 33, name: 'แมงมุม', emoji: '🕷️' }, { num: 34, name: 'กวาง', emoji: '🦌' },
   { num: 35, name: 'แพะ', emoji: '🐐' }, { num: 36, name: 'อีเห็น', emoji: '🦡' }
-];
+);
 
-// ================= STATE =================
-let currentUser = null;
+let currentUser = '';
 let currentBal = 0;
 let isAdmin = false;
-let authMode = 'login';
-let cart = [];
+let cart = new Array();
 let gameState = {
   round: 1,
   isOpen: true,
-  slips: [],
+  slips: new Array(),
   lastResult: null,
-  drawHistory: [],
+  drawHistory: new Array(),
   houseProfit: 0,
   lastAutoDrawDate: ''
 };
 let isDrawingLock = false;
 
-// ================= FIREBASE HELPERS =================
 async function fbGet(path) {
   const res = await fetch(`${DB_BASE}/${path}.json?t=${Date.now()}`);
   return await res.json();
@@ -318,7 +256,6 @@ async function fbPatch(path, data) {
   return await res.json();
 }
 
-// ================= TIMEZONE (ASIA/SEOUL UNIFIED) =================
 function getSeoulNow() {
   return new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
 }
@@ -329,86 +266,26 @@ function getSeoulDateKey(d) {
   return `${y}-${m}-${day}`;
 }
 
-// ================= AUTH & INIT =================
 async function initApp() {
   buildBoardAndSelect();
   const params = new URLSearchParams(window.location.search);
-  const urlUser = params.get('u');
+  const urlUser = params.get('u') || params.get('user');
+  const storedUser = urlUser || localStorage.getItem('currentUser') || localStorage.getItem('vip_user') || localStorage.getItem('g36_user') || localStorage.getItem('username');
 
-  if (urlUser === 'admin') {
-    currentUser = 'admin';
-    isAdmin = true;
-    showMainApp();
+  if (!storedUser) {
+    alert('กรุณาเข้าสู่ระบบจากหน้าหลัก (เกม 2) ก่อนเข้าเล่น');
+    goBackHome();
     return;
   }
 
-  const savedUser = urlUser || localStorage.getItem('g36_user');
-  if (savedUser) {
-    const uData = await fbGet(`users_vip2/${encodeURIComponent(savedUser)}`);
-    if (uData) {
-      currentUser = savedUser;
-      currentBal = Number(uData.bal || 0);
-      localStorage.setItem('g36_user', savedUser);
-      showMainApp();
-      return;
-    }
-  }
-  document.getElementById('loginScreen').classList.remove('hidden');
-}
-
-function switchAuthTab(mode) {
-  authMode = mode;
-  document.getElementById('tabLoginBtn').className = mode === 'login' ? 'btn-gold' : 'btn-gray';
-  document.getElementById('tabRegBtn').className = mode === 'reg' ? 'btn-gold' : 'btn-gray';
-  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
-}
-
-async function handleAuthSubmit() {
-  const u = document.getElementById('authUser').value.trim();
-  const p = document.getElementById('authPass').value.trim();
-  if (!u || !p) return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
-
-  if (u === 'admin') {
-    if (p !== ADMIN_PASS) return alert('รหัสผ่านแอดมินไม่ถูกต้อง');
-    currentUser = 'admin';
+  currentUser = storedUser.trim();
+  if (currentUser === 'admin') {
     isAdmin = true;
-    showMainApp();
-    return;
-  }
-
-  const existing = await fbGet(`users_vip2/${encodeURIComponent(u)}`);
-  if (authMode === 'login') {
-    if (!existing || String(existing.pass) !== p) return alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
-    currentUser = u;
-    currentBal = Number(existing.bal || 0);
-    localStorage.setItem('g36_user', u);
-    showMainApp();
-  } else {
-    if (existing) return alert('ชื่อผู้ใช้นี้มีในระบบแล้ว');
-    await fbPut(`users_vip2/${encodeURIComponent(u)}`, { pass: p, bal: 0 });
-    currentUser = u;
-    currentBal = 0;
-    localStorage.setItem('g36_user', u);
-    alert('สมัครสมาชิกสำเร็จ!');
-    showMainApp();
-  }
-}
-
-function logoutUser() {
-  localStorage.removeItem('g36_user');
-  window.location.href = window.location.pathname;
-}
-
-async function showMainApp() {
-  document.getElementById('loginScreen').classList.add('hidden');
-  document.getElementById('mainApp').classList.remove('hidden');
-  document.getElementById('navUser').textContent = currentUser;
-
-  if (isAdmin) {
     document.getElementById('adminToggleBtn').classList.remove('hidden');
     document.getElementById('adminPanel').classList.remove('hidden');
   } else {
-        document.addEventListener('contextmenu', e => e.preventDefault());
+    localStorage.setItem('currentUser', currentUser);
+    document.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('keydown', e => {
       if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) || (e.ctrlKey && e.key === 'U')) {
         e.preventDefault();
@@ -416,21 +293,25 @@ async function showMainApp() {
     });
   }
 
+  document.getElementById('navUser').textContent = currentUser;
   await syncFromCloud();
   startUnifiedClock();
   setInterval(syncFromCloud, 8000);
 }
 
-// ================= SYNC & RENDER =================
+function goBackHome() {
+  window.location.href = 'game2.html' + (currentUser ? `?u=${encodeURIComponent(currentUser)}` : '');
+}
+
 async function syncFromCloud() {
   try {
     const cloud = await fbGet('game36_data');
     if (cloud && typeof cloud === 'object') {
       gameState.round = Number(cloud.round || 1);
       gameState.isOpen = cloud.isOpen !== false;
-      gameState.slips = Array.isArray(cloud.slips) ? cloud.slips : [];
+      gameState.slips = Array.isArray(cloud.slips) ? cloud.slips : new Array();
       gameState.lastResult = cloud.lastResult || null;
-      gameState.drawHistory = Array.isArray(cloud.drawHistory) ? cloud.drawHistory : [];
+      gameState.drawHistory = Array.isArray(cloud.drawHistory) ? cloud.drawHistory : new Array();
       gameState.houseProfit = Number(cloud.houseProfit || 0);
       gameState.lastAutoDrawDate = cloud.lastAutoDrawDate || '';
     }
@@ -498,7 +379,7 @@ function renderAll() {
     document.getElementById('admRound').textContent = `#${gameState.round}`;
     const pendingSlips = gameState.slips.filter(s => s && s.status === 'pending');
     const pendingSum = pendingSlips.reduce((sum, s) => sum + Number(s.total || 0), 0);
-    document.getElementById('admPendingSum').textContent = `${pendingSum.toLocaleString()} ฿`;
+   document.getElementById('admPendingSum').textContent = `${pendingSum.toLocaleString()} ฿`;
     document.getElementById('admProfit').textContent = `${gameState.houseProfit.toLocaleString()} ฿`;
     document.getElementById('adminSlipsList').innerHTML = gameState.slips.length === 0
       ? '<div style="text-align:center; color:var(--muted); padding:14px;">ไม่มีรายการโพย</div>'
@@ -512,7 +393,8 @@ function renderSlipHTML(s, showAdminDel) {
     won: `<span style="color:#34d399;">🎉 ถูกรางวัล (+${Number(s.winAmount || 0).toLocaleString()} ฿)</span>`,
     lost: '<span style="color:#94a3b8;">❌ ไม่ถูกรางวัล</span>'
   };
-  const itemsText = (s.items || []).map(it => `#${it.num} (${it.name}) = ${Number(it.amount).toLocaleString()}฿`).join(', ');
+  const itemsArr = Array.isArray(s.items) ? s.items : new Array();
+  const itemsText = itemsArr.map(it => `#${it.num} (${it.name}) = ${Number(it.amount).toLocaleString()}฿`).join(', ');
   const delBtn = showAdminDel
     ? `<button class="btn-red" style="padding:4px 10px; font-size:0.8rem;" onclick="deleteSingleSlip('${s.id}')">${s.status === 'pending' ? 'ลบ & คืนเงิน' : 'ลบทิ้ง'}</button>`
     : '';
@@ -529,7 +411,6 @@ function renderSlipHTML(s, showAdminDel) {
   </div>`;
 }
 
-// ================= CART & BETTING =================
 function toggleSelectNumber(num) {
   const idx = cart.findIndex(c => c.num === num);
   if (idx >= 0) {
@@ -554,7 +435,7 @@ function updateCartItemAmount(num, val) {
 }
 
 function clearCart() {
-  cart = [];
+  cart = new Array();
   renderCart();
 }
 
@@ -618,7 +499,7 @@ async function submitBetSlip() {
     };
 
     const freshCloud = (await fbGet('game36_data')) || gameState;
-    const slips = Array.isArray(freshCloud.slips) ? freshCloud.slips : [];
+    const slips = Array.isArray(freshCloud.slips) ? freshCloud.slips : new Array();
     slips.unshift(newSlip);
     await fbPatch('game36_data', { slips: slips });
 
@@ -633,13 +514,13 @@ async function submitBetSlip() {
   }
 }
 
-// ================= UNIFIED SEOUL CLOCK & AUTO DRAW =================
 function startUnifiedClock() {
   setInterval(async () => {
     const now = getSeoulNow();
     const todayKey = getSeoulDateKey(now);
     const timeClockStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
-        const admClock = document.getElementById('adminSeoulClock');
+
+    const admClock = document.getElementById('adminSeoulClock');
     if (admClock) admClock.textContent = timeClockStr;
 
     const target = new Date(now);
@@ -671,7 +552,7 @@ async function executeDraw(winNum, autoDateKey = null) {
     if (autoDateKey && fresh.lastAutoDrawDate === autoDateKey) return;
 
     const currentRound = Number(fresh.round || 1);
-    const slips = Array.isArray(fresh.slips) ? fresh.slips : [];
+    const slips = Array.isArray(fresh.slips) ? fresh.slips : new Array();
     let roundBetTotal = 0;
     let roundWinTotal = 0;
 
@@ -680,7 +561,8 @@ async function executeDraw(winNum, autoDateKey = null) {
       if (s && s.status === 'pending') {
         roundBetTotal += Number(s.total || 0);
         let slipWin = 0;
-        (s.items || []).forEach(it => {
+        const itemsArr = Array.isArray(s.items) ? s.items : new Array();
+        itemsArr.forEach(it => {
           if (Number(it.num) === Number(winNum)) {
             slipWin += Number(it.amount || 0) * PAYOUT_RATE;
           }
@@ -705,7 +587,7 @@ async function executeDraw(winNum, autoDateKey = null) {
     const timeStr = `${String(seoul.getDate()).padStart(2,'0')}/${String(seoul.getMonth()+1).padStart(2,'0')} ${String(seoul.getHours()).padStart(2,'0')}:${String(seoul.getMinutes()).padStart(2,'0')}:00`;
     const resObj = { round: currentRound, num: Number(winNum), time: timeStr };
 
-    const history = Array.isArray(fresh.drawHistory) ? fresh.drawHistory : [];
+    const history = Array.isArray(fresh.drawHistory) ? fresh.drawHistory : new Array();
     history.unshift(resObj);
     if (history.length > 30) history.length = 30;
 
@@ -727,7 +609,6 @@ async function executeDraw(winNum, autoDateKey = null) {
   }
 }
 
-// ================= ADMIN ACTIONS =================
 function toggleAdminPanel() {
   document.getElementById('adminPanel').classList.toggle('hidden');
 }
@@ -749,7 +630,7 @@ async function adminAdjustCredit() {
   const u = document.getElementById('topupUser').value.trim();
   const amt = Number(document.getElementById('topupAmt').value);
   if (!u || !amt) return alert('กรุณากรอกชื่อผู้ใช้และจำนวนเงิน');
-  const uData = await fbGet(`users_vip2/${encodeURIComponent(u)}`);
+   const uData = await fbGet(`users_vip2/${encodeURIComponent(u)}`);
   if (!uData) return alert('ไม่พบชื่อผู้ใช้นี้ในระบบ users_vip2');
   const nextBal = Math.max(0, Number(uData.bal || 0) + amt);
   await fbPut(`users_vip2/${encodeURIComponent(u)}/bal`, nextBal);
@@ -759,7 +640,7 @@ async function adminAdjustCredit() {
 
 async function deleteSingleSlip(slipId) {
   const fresh = (await fbGet('game36_data')) || gameState;
-  const slips = Array.isArray(fresh.slips) ? fresh.slips : [];
+  const slips = Array.isArray(fresh.slips) ? fresh.slips : new Array();
   const idx = slips.findIndex(s => s && s.id === slipId);
   if (idx < 0) return alert('ไม่พบโพยนี้');
 
@@ -786,7 +667,7 @@ async function resetDailyHistory() {
   if (!confirm('⚠️ ยืนยันล้างประวัติโพยทั้งหมด?\n- โพยที่ยังไม่ออกผลจะคืนเครดิตเข้ากระเป๋าลูกค้าอัตโนมัติ\n- เลขงวดจะนับต่อเนื่องตามปกติ')) return;
 
   const fresh = (await fbGet('game36_data')) || gameState;
-  const slips = Array.isArray(fresh.slips) ? fresh.slips : [];
+  const slips = Array.isArray(fresh.slips) ? fresh.slips : new Array();
   let refundedTotal = 0;
 
   for (let i = 0; i < slips.length; i++) {
@@ -802,7 +683,7 @@ async function resetDailyHistory() {
     }
   }
 
-  await fbPatch('game36_data', { slips: [] });
+  await fbPatch('game36_data', { slips: new Array() });
   await syncFromCloud();
   alert(`ล้างประวัติเรียบร้อยแล้ว (คืนเครดิตเข้ากระเป๋าหลักรวม: ${refundedTotal.toLocaleString()} ฿)`);
 }

@@ -1396,17 +1396,17 @@ function startDailyAutoDrawClock() {
       timerEl.textContent = hrs + ':' + mins + ':' + secs;
     }
 
-       const state = typeof loadState === 'function' ? loadState() : {};
-        const target18 = new Date(now);
-        target18.setHours(18, 0, 0, 0);
-        const todayStr = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + ' 18:00:00';
-        const alreadyDrawnToday = state.lastResult && state.lastResult.time === todayStr;
+         const state = typeof loadState === 'function' ? loadState() : {};
+      const drawTarget18 = new Date(now);
+      drawTarget18.setHours(18, 0, 0, 0);
+      const todayStr = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + ' 18:00:00';
+      const alreadyDrawnToday = state.lastResult && state.lastResult.time === todayStr;
 
-        if (now.getTime() >= target18.getTime() && !alreadyDrawnToday && !isAutoDrawingLock) {
-          isAutoDrawingLock = true;
-          if (typeof finalizeDraw === 'function') finalizeDraw(todayStr);
-          setTimeout(() => { isAutoDrawingLock = false; }, 5000);
-        }
+      if (now.getTime() >= drawTarget18.getTime() && !alreadyDrawnToday && !isAutoDrawingLock) {
+        isAutoDrawingLock = true;
+        if (typeof finalizeDraw === 'function') finalizeDraw(todayStr);
+        setTimeout(() => { isAutoDrawingLock = false; }, 5000);
+      }
 
         // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)
         const submitBtn = document.getElementById('submitSlipBtn');

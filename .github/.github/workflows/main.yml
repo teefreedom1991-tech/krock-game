@@ -1,1 +1,0 @@
-{"name": "Auto Draw 18:00 KST", "on": {"schedule": [{"cron": "0 9 * * *"}], "workflow_dispatch": {}}, "jobs": {"draw": {"runs-on": "ubuntu-latest", "steps": [{"uses": "actions/checkout@v4"}, {"uses": "actions/setup-node@v4", "with": {"node-version": "20"}}, {"run": "node auto.draw.js"}]}}}

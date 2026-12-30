@@ -1,0 +1,23 @@
+name: Auto Draw 18:00 KST
+
+on:
+  schedule:
+    # 09:00 UTC = 18:00 น. เวลาเกาหลีใต้ (KST / GMT+9) ทำงานอัตโนมัติทุกวัน
+    - cron: '0 9 * * *'
+  # เพิ่มปุ่มให้คุณกดทดสอบสั่งออกรางวัลได้ทันทีในหน้า Actions
+  workflow_dispatch:
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Auto Draw
+        run: node auto-draw.js

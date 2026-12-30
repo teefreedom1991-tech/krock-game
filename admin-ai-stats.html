@@ -179,11 +179,24 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
       totalEl.className = 'stat-val ' + (grandTotal >= 0 ? 'text-green' : 'text-red');
       document.getElementById('totalUsers').textContent = `${g36UsersCount} คน`;
 
+         const currentSlips = g36Slips.filter(s => s && Number(s.round) === g36Round && s.status === 'pending');
+      let roundPool = 0;
+      const itemBets = {};
+      currentSlips.forEach(s => {
+        if (Array.isArray(s.items)) {
+          s.items.forEach(it => {
+            const amt = Number(it.amount || 0);
+            roundPool += amt;
+            itemBets[it.itemId] = (itemBets[it.itemId] || 0) + amt;
+          });
+        }
+      });
+
       const rows = [
         {
           name: '🐉 มังกร 36 ตัว (งวด #' + g36Round + ')',
-          active: g36Slips.length > 0,
-          mode: 'ยอดแทง ' + fmt(g36BetTotal + g36PendingTotal) + ' / จ่าย ' + fmt(g36PayTotal) + (g36PendingTotal > 0 ? ' (งวดนี้รอออก ' + fmt(g36PendingTotal) + ')' : ''),
+          active: g36Slips.length > 0 || roundPool > 0,
+          mode: 'ยอดแทง ' + fmt(g36BetTotal + roundPool) + ' / จ่าย ' + fmt(g36PayTotal) + (roundPool > 0 ? ' (งวดนี้รอออก ' + fmt(roundPool) + ')' : ''),
           profit: g36Profit
         },
         {
@@ -217,27 +230,13 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
           <td style="font-weight:600; color:#f8fafc;">${r.name}</td>
           <td>${r.active ? '<span class="badge badge-on">มีข้อมูลเคลื่อนไหว</span>' : '<span class="badge badge-wait">รอเปิดเล่น</span>'}</td>
           <td style="color:#94a3b8;">${r.mode}</td>
-                    <td style="text-align:right; font-weight:700;" class="${r.profit >= 0 ? 'text-green' : 'text-red'}">${fmt(r.profit)}</td>
+          <td style="text-align:right; font-weight:700;" class="${r.profit >= 0 ? 'text-green' : 'text-red'}">${fmt(r.profit)}</td>
         </tr>
       `).join('');
-
-      const currentSlips = g36Slips.filter(s => s && Number(s.round) === g36Round && s.status === 'pending');
-      let roundPool = 0;
-      const itemBets = {};
-      currentSlips.forEach(s => {
-        if (Array.isArray(s.items)) {
-          s.items.forEach(it => {
-            const amt = Number(it.amount || 0);
-            roundPool += amt;
-            itemBets[it.itemId] = (itemBets[it.itemId] || 0) + amt;
-          });
-        }
-      });
 
       const sortedRisks = Object.entries(itemBets)
         .map(([id, amt]) => ({ id: Number(id), amt, payout: amt * 30 }))
         .sort((a, b) => b.amt - a.amt);
-
       let insightsHtml = '';
       insightsHtml += `<div class="ai-item"><b>ภาพรวมการเงินทั้งเว็บ:</b> ขณะนี้กำไรสะสมรวมทุกเกมอยู่ที่ <b class="text-green">${fmt(grandTotal)}</b> (หวย 2-3 ตัว ${fmt(lotto5Profit)} / มังกร 36 ตัว ${fmt(g36Profit)} / ไฮโล ${fmt(hiloProfit)} / น้ำเต้า ${fmt(namtaoProfit)} / สล็อต ${fmt(slotNet)})</div>`;
 

@@ -3,78 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI วิเคราะห์สถิติรวมทั้งเว็บ (Admin Only)</title>
+  <title>AI วิเคราะห์สถิติรวมทั้งเว็บ</title>
   <style>
-    :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --border: #1f2937;
-      --gold: #f59e0b;
-      --green: #10b981;
-      --red: #ef4444;
-      --blue: #3b82f6;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .container { max-width: 1000px; margin: 0 auto; width: 100%; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-    .topbar h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
-    .btn { background: #1f2937; color: #fff; border: 1px solid #374151; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-    .btn:hover { background: #374151; }
-    .btn-gold { background: var(--gold); color: #000; font-weight: 700; border: none; }
-    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    body { margin: 0; background: #090d16; color: #f8fafc; padding: 14px; }
+    .container { max-width: 960px; margin: 0 auto; width: 100%; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; background: #111827; padding: 16px; border-radius: 16px; border: 1px solid #1f2937; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+    .topbar h1 { margin: 0; font-size: 1.15rem; color: #fbbf24; }
+    .sub-time { font-size: 0.78rem; color: #94a3b8; margin-top: 4px; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 9px 14px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 500; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 700; border: none; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
     @media (min-width: 768px) {
-      .grid-4 { grid-template-columns: repeat(4, 1fr); gap: 12px; }
-      body { padding: 20px; }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      body { padding: 24px; }
     }
     @media (max-width: 480px) {
       .grid-4 { grid-template-columns: 1fr; }
       .topbar { flex-direction: column; align-items: stretch; text-align: center; }
-      .topbar > div:last-child { justify-content: center; }
+      .btn-group { justify-content: center; }
     }
-    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-    .stat-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
-    .stat-val { font-size: 1.45rem; font-weight: 700; word-break: break-word; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-    .panel-title { font-size: 1rem; font-weight: 600; color: var(--gold); margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; }
-    .ai-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 12px; padding: 14px; line-height: 1.65; font-size: 0.9rem; }
-    .ai-item { margin-bottom: 10px; padding-left: 12px; border-left: 3px solid var(--gold); }
+    .stat-card { background: linear-gradient(145deg, #111827, #0f172a); border: 1px solid #1e293b; border-radius: 16px; padding: 16px; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+    .stat-label { font-size: 0.82rem; color: #94a3b8; margin-bottom: 6px; }
+    .stat-val { font-size: 1.45rem; font-weight: 800; letter-spacing: 0.3px; }
+    .panel { background: #111827; border: 1px solid #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+    .panel-title { font-size: 1rem; font-weight: 700; color: #fbbf24; margin: 0 0 14px 0; display: flex; align-items: center; gap: 8px; }
+    .ai-box { background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.25); border-radius: 12px; padding: 14px; line-height: 1.65; font-size: 0.9rem; }
+    .ai-item { margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #fbbf24; }
     .ai-item:last-child { margin-bottom: 0; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 420px; }
-    th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 500; }
-    .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
-    .badge-on { background: rgba(16, 185, 129, 0.15); color: var(--green); }
-    .badge-wait { background: rgba(245, 158, 11, 0.15); color: var(--gold); }
-    .text-green { color: var(--green); }
-    .text-red { color: var(--red); }
-    .text-gold { color: var(--gold); }
-    #deniedScreen { text-align: center; padding: 80px 20px; display: none; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 460px; }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #1e293b; }
+    th { color: #94a3b8; font-weight: 600; background: #0f172a; }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+    .badge-on { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-wait { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .text-green { color: #34d399; }
+    .text-red { color: #f87171; }
+    .text-gold { color: #fbbf24; }
   </style>
 </head>
 <body>
-
-<div id="deniedScreen">
-  <h2 style="color:#ef4444;">⛔ ไม่มีสิทธิ์เข้าถึงหน้านี้</h2>
-  <p style="color:#9ca3af;">ระบบวิเคราะห์สถิติ AI สงวนสิทธิ์เฉพาะผู้ดูแลระบบ (Super Admin) เท่านั้น</p>
-  <a href="game2.html" class="btn btn-gold">กลับหน้าหลัก</a>
-</div>
 
 <div id="mainDashboard" class="container" style="display:none;">
   <div class="topbar">
     <div>
       <h1>🤖 AI วิเคราะห์ภาพรวมและสถิติทั้งเว็บ</h1>
-      <div style="font-size:0.78rem; color:var(--muted);" id="lastSyncText">กำลังเชื่อมต่อฐานข้อมูล...</div>
+      <div class="sub-time" id="lastSyncText">กำลังเชื่อมต่อฐานข้อมูล...</div>
     </div>
-    <div style="display:flex; gap:8px;">
+    <div class="btn-group">
       <button class="btn btn-gold" onclick="loadAllStats()">🔄 รีเฟรชข้อมูล AI</button>
-      <a href="game2.html" class="btn">⬅ กลับหน้าเกม</a>
+      <a href="game2.html" class="btn">⬅ กลับหน้าแอดมิน</a>
     </div>
   </div>
 
-  <!-- สรุปยอดรวมทั้งเว็บ -->
   <div class="grid-4">
     <div class="stat-card">
       <div class="stat-label">💰 กำไรสุทธิรวมทุกเกมทั้งเว็บ</div>
@@ -94,27 +77,25 @@
     </div>
   </div>
 
-  <!-- บทวิเคราะห์จาก AI -->
   <div class="panel">
     <h2 class="panel-title">🧠 บทวิเคราะห์ความเสี่ยงและคำแนะนำจาก AI (อัปเดตสด)</h2>
     <div class="ai-box" id="aiInsightsBox">กำลังประมวลผลข้อมูลจากฐานข้อมูล...</div>
   </div>
 
-  <!-- ตารางแยกตามรายเกม -->
   <div class="panel">
     <h2 class="panel-title">📊 สรุปผลประกอบการแยกตามรายเกม</h2>
-    <div style="overflow-x:auto;">
+    <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>ชื่อเกม / ระบบ</th>
             <th>สถานะข้อมูล</th>
-            <th>โหมด / ตั้งค่าปัจจุบัน</th>
+            <th>รายละเอียด / โหมด</th>
             <th style="text-align:right;">กำไรเจ้ามือสะสม</th>
           </tr>
         </thead>
         <tbody id="gameBreakdownBody">
-          <tr><td colspan="4" style="text-align:center; color:var(--muted);">กำลังโหลดข้อมูล...</td></tr>
+          <tr><td colspan="4" style="text-align:center; color:#94a3b8;">กำลังโหลดข้อมูล...</td></tr>
         </tbody>
       </table>
     </div>
@@ -129,7 +110,7 @@
     const params = new URLSearchParams(window.location.search);
     const u = (params.get('u') || localStorage.getItem('krock_active_user') || '').toLowerCase();
     if (!SUPER_ADMINS.includes(u)) {
-      document.getElementById('deniedScreen').style.display = 'block';
+      window.location.href = 'game2.html';
       return;
     }
     document.getElementById('mainDashboard').style.display = 'block';
@@ -159,7 +140,6 @@
       const lotto5 = (await lotto5Res.json()) || {};
       const kaichon = (await kaichonRes.json()) || {};
 
-      // 1. คำนวณกำไรเกม 36 ตัวจากโพยจริง (slips)
       const g36Round = Number(g36.round || 1);
       const g36UsersCount = g36.users ? Object.keys(g36.users).length : 0;
       const g36Slips = Array.isArray(g36.slips) ? g36.slips : (g36.slips ? Object.values(g36.slips) : []);
@@ -172,26 +152,17 @@
       });
       const g36Profit = g36.houseProfit !== undefined ? Number(g36.houseProfit) : (g36BetTotal - g36PayTotal);
 
-      // 2. คำนวณกำไรไฮโลจาก hilo_sys_logs
       const hiloLogArr = Object.values(hiloLogs);
       let hiloProfit = 0;
-      hiloLogArr.forEach(x => {
-        hiloProfit += Number(x.net || 0);
-      });
+      hiloLogArr.forEach(x => { hiloProfit += Number(x.net || 0); });
 
-      // 3. น้ำเต้าปูปลา
       const namtaoProfit = Number(namtao.dealerProfit || namtao.totalProfit || namtao.profit || 0);
-
-      // 4. หวย 5 ตัว
       const lotto5Profit = Number(lotto5.houseProfit || lotto5.profit || 0);
 
-      // 5. สล็อต & ไก่ชน
       const kaichonUsersCount = Object.keys(kaichon).length;
       const slotLogs = Array.isArray(g36.slot_logs) ? g36.slot_logs : (g36.slot_logs ? Object.values(g36.slot_logs) : []);
       let slotNet = 0;
-      slotLogs.forEach(l => {
-        slotNet += Number(l.bet || 0) - Number(l.win || 0);
-      });
+      slotLogs.forEach(l => { slotNet += Number(l.bet || 0) - Number(l.win || 0); });
 
       const grandTotal = g36Profit + hiloProfit + namtaoProfit + lotto5Profit + slotNet;
 
@@ -223,12 +194,12 @@
           profit: namtaoProfit
         },
         {
-          name: '🎱 หวย 2-3 ตัว ',
+          name: '🎫 ระบบหวย (2 ตัว - 3 ตัว)',
           active: lotto5Profit !== 0,
-          mode: 'ระบบหวย ',
+          mode: 'ระบบหวย 2 ตัว / 3 ตัว',
           profit: lotto5Profit
         },
-        {
+        {
           name: '🎰 สล็อต (Slot Logs)',
           active: slotLogs.length > 0,
           mode: 'RTP: ' + (g36.slot_rtp || 90) + '% (' + slotLogs.length + ' รอบ)',
@@ -238,14 +209,13 @@
 
       document.getElementById('gameBreakdownBody').innerHTML = rows.map(r => `
         <tr>
-          <td style="font-weight:500;">${r.name}</td>
+          <td style="font-weight:600; color:#f8fafc;">${r.name}</td>
           <td>${r.active ? '<span class="badge badge-on">มีข้อมูลเคลื่อนไหว</span>' : '<span class="badge badge-wait">รอเปิดเล่น</span>'}</td>
-          <td style="color:var(--muted);">${r.mode}</td>
-          <td style="text-align:right; font-weight:600;" class="${r.profit >= 0 ? 'text-green' : 'text-red'}">${fmt(r.profit)}</td>
+               <td style="color:#94a3b8;">${r.mode}</td>
+          <td style="text-align:right; font-weight:700;" class="${r.profit >= 0 ? 'text-green' : 'text-red'}">${fmt(r.profit)}</td>
         </tr>
       `).join('');
 
-      // วิเคราะห์ AI เชิงลึกสำหรับงวดปัจจุบันของเกม 36 ตัว
       const currentSlips = g36Slips.filter(s => s && Number(s.round) === g36Round && s.status === 'pending');
       let roundPool = 0;
       const itemBets = {};
@@ -264,16 +234,16 @@
         .sort((a, b) => b.amt - a.amt);
 
       let insightsHtml = '';
-      insightsHtml += `<div class="ai-item"><b>ภาพรวมการเงินทั้งเว็บ:</b> ขณะนี้กำไรสะสมรวมทุกเกมอยู่ที่ <b>${fmt(grandTotal)}</b> โดยมาจาก <b>มังกร 36 ตัว</b> (${fmt(g36Profit)}) และ <b>ไฮโล</b> (${fmt(hiloProfit)})</div>`;
+      insightsHtml += `<div class="ai-item"><b>ภาพรวมการเงินทั้งเว็บ:</b> ขณะนี้กำไรสะสมรวมทุกเกมอยู่ที่ <b class="text-green">${fmt(grandTotal)}</b> โดยมาจาก <b>มังกร 36 ตัว</b> (${fmt(g36Profit)}) และ <b>สล็อต</b> (${fmt(slotNet)})</div>`;
 
       if (roundPool > 0 && sortedRisks.length > 0) {
         const top1 = sortedRisks[0];
         const netIfTop1 = roundPool - top1.payout;
-        insightsHtml += `<div class="ai-item"><b>วิเคราะห์ความเสี่ยงงวดที่ #${g36Round} (ยอดแทงรวม ${fmt(roundPool)}):</b> หมายเลขที่คนแทงหนักที่สุดคือ <b>#${top1.id}</b> (ยอดแทง ${fmt(top1.amt)} -> หากออกตัวนี้ต้องจ่าย <b>${fmt(top1.payout)}</b>)</div>`;
+        insightsHtml += `<div class="ai-item"><b>วิเคราะห์ความเสี่ยงงวดที่ #${g36Round} (ยอดแทงรวม ${fmt(roundPool)}):</b> หมายเลขที่คนแทงหนักที่สุดคือ <b class="text-gold">#${top1.id}</b> (ยอดแทง ${fmt(top1.amt)} -> หากออกตัวนี้ต้องจ่าย <b>${fmt(top1.payout)}</b>)</div>`;
         if (netIfTop1 < 0) {
-          insightsHtml += `<div class="ai-item" style="border-color:#ef4444;"><b>⚠️ แจ้งเตือนความเสี่ยง:</b> หากงวดนี้ผลออกหมายเลข <b>#${top1.id}</b> เจ้ามือจะขาดทุนสุทธิในงวดนี้ <b>${fmt(Math.abs(netIfTop1))}</b> (ระบบ Auto-Shield 50% จะช่วยคัดกรองตัวที่ปลอดภัยให้โดยอัตโนมัติตอน 18:00 น. เกาหลี)</div>`;
+          insightsHtml += `<div class="ai-item" style="border-color:#f87171;"><b>⚠️ แจ้งเตือนความเสี่ยง:</b> หากงวดนี้ผลออกหมายเลข <b>#${top1.id}</b> เจ้ามือจะขาดทุนสุทธิในงวดนี้ <b class="text-red">${fmt(Math.abs(netIfTop1))}</b> (ระบบ Auto-Shield 50% จะช่วยคัดกรองตัวที่ปลอดภัยให้โดยอัตโนมัติตอน 18:00 น. เกาหลี)</div>`;
         } else {
-          insightsHtml += `<div class="ai-item" style="border-color:#10b981;"><b>✅ สถานะปลอดภัย 100%:</b> ยอดแทงงวดนี้กระจายตัวดี ไม่ว่าผลจะออกหมายเลขใด เจ้ามือยังคงมีกำไรสุทธิในงวดนี้อย่างแน่นอน</div>`;
+          insightsHtml += `<div class="ai-item" style="border-color:#34d399;"><b>✅ สถานะปลอดภัย 100%:</b> ยอดแทงงวดนี้กระจายตัวดี ไม่ว่าผลจะออกหมายเลขใด เจ้ามือยังคงมีกำไรสุทธิในงวดนี้อย่างแน่นอน</div>`;
         }
       } else {
         insightsHtml += `<div class="ai-item"><b>สถานะงวดปัจจุบัน (#${g36Round}):</b> ยังไม่มียอดส่งโพยเข้ามาในงวดนี้ ระบบพร้อมออกรางวัลอัตโนมัติเวลา 18:00 น. เวลาเกาหลี</div>`;
@@ -289,10 +259,9 @@
       document.getElementById('lastSyncText').textContent = 'อัปเดตข้อมูลล่าสุดเมื่อ: ' + now.toLocaleTimeString('th-TH');
 
     } catch (err) {
-      document.getElementById('aiInsightsBox').innerHTML = '<span style="color:#ef4444;">เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล: ' + err.message + '</span>';
+      document.getElementById('aiInsightsBox').innerHTML = '<span style="color:#f87171;">เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล: ' + err.message + '</span>';
     }
   }
 </script>
 </body>
 </html>
-       

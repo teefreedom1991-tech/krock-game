@@ -823,26 +823,7 @@ function toggleBettingStatus() {
   showToast(state.isOpen ? '🟢 เปิดรับแทงแล้ว' : '🔴 ปิดรับแทงชั่วคราว');
 }
 
-function spinRandomResult() {
-  const state = loadState();
-  const btn = document.getElementById('randomDrawBtn');
-  btn.disabled = true;
-  btn.textContent = '⏳ กำลังหมุนสุ่มออกรางวัล...';
 
-  let ticks = 0;
-  const interval = setInterval(() => {
-    const tempId = Math.floor(Math.random() * 36) + 1;
-    const tempItem = ITEMS_36.find(x => x.id === tempId);
-    document.getElementById('adminLastResult').textContent = `🎲 #${tempItem.id} ${tempItem.icon} ${tempItem.name}`;
-    ticks++;
-    if (ticks >= 14) {
-      clearInterval(interval);
-      finalizeDraw();
-      btn.disabled = false;
-      btn.textContent = '🎰 หมุนสุ่มออกรางวัลกลาง (Random)';
-    }
-  }, 80);
-}
 
 function finalizeDraw(customTime) {
   const state = loadState();
@@ -1198,10 +1179,17 @@ if (profitEl) {
     document.getElementById('adminRoundNum').textContent = state.round;
     document.getElementById('adminSummaryRound').textContent = state.round;
     document.getElementById('toggleBetBtn').textContent = state.isOpen ? '🔒 ปิดรับแทงชั่วคราว' : '🟢 เปิดรับแทง';
+      const isSuperAdmin = (currentUser === 'admin' || currentUser === 'adminkr' || currentUser === 'aao');
+        const toggleModeBtn = document.getElementById('btnToggleMode');
+        const customRoundInput = document.getElementById('adminCustomRoundInput');
+        if (toggleModeBtn) toggleModeBtn.style.display = isSuperAdmin ? 'inline-block' : 'none';
+        if (customRoundInput && customRoundInput.parentElement) {
+          customRoundInput.parentElement.style.display = isSuperAdmin ? 'flex' : 'none';
+        }
 
     if (state.lastResult) {
       const rItem = ITEMS_36.find(x => x.id === state.lastResult.itemId);
-      document.getElementById('adminLastResult').textContent = `งวด #${state.lastResult.round} → #${rItem.id} ${rItem.icon} ${rItem.name}`;
+     document.getElementById('adminLastResult').textContent = `งวด #${state.lastResult.round} -> #${rItem.id} ${rItem.icon} ${rItem.name}` + (state.lastResult.time ? ` (${state.lastResult.time.split(' ')[0]})` : '');
     } else {
       document.getElementById('adminLastResult').textContent = 'ยังไม่ออกผล';
     }

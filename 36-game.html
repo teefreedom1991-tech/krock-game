@@ -599,6 +599,7 @@ async function syncGame36FromFirebase() {
     const data = await res.json();
     if (data && typeof data === 'object') {
       if (!data.users) data.users = getDefaultState().users;
+       if (data.slips && typeof data.slips === 'object' && !Array.isArray(data.slips)) data.slips = Object.values(data.slips);
       if (!Array.isArray(data.slips)) data.slips = [];
       if (!Array.isArray(data.depositRequests)) data.depositRequests = [];
       if (!Array.isArray(data.creditLogs)) data.creditLogs = [];

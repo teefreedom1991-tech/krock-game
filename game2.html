@@ -1673,7 +1673,7 @@ const refBtn = btns.find(b => b.textContent && b.textContent.includes('36 ตั
           aiStatsBtn.style.cssText = 'background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border:none;padding:8px 10px;border-radius:8px;font-weight:bold;cursor:pointer;margin-left:4px;';
           aiStatsBtn.onclick = () => {
             localStorage.setItem('krock_active_user', 'admin');
-            window.location.href = 'admin-ai-stats.html?u=admin';
+                openExtGame('admin-ai-stats.html?v=' + Date.now(), '🤖 AI วิเคราะห์สถิติทั้งเว็บ');
           };
           slotBtn.parentNode.insertBefore(aiStatsBtn, slotBtn.nextSibling);
         }

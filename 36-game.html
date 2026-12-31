@@ -1215,6 +1215,7 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
   netProfitEl.textContent = (allNetProfit >= 0 ? '+' : '') + allNetProfit.toLocaleString() + ' ฿';
   netProfitEl.className = allNetProfit >= 0 ? 'text-success' : 'text-danger';
       const targetSlips = showAll ? [...validSlips].reverse() : roundSlips;
+      const showAll = (typeof adminSlipFilter !== 'undefined' && adminSlipFilter === 'all');
       const titleEl = document.getElementById('adminSlipsTitle');
       const btnCur = document.getElementById('btnFilterCurRound');
       const btnAll = document.getElementById('btnFilterAllRound');
@@ -1491,6 +1492,7 @@ if (adminTimerEl) adminTimerEl.textContent = hrs + ':' + mins + ':' + secs;
       }
     } catch (e) {}
     // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)
+      const state = loadState();
     const submitBtn = document.getElementById('submitSlipBtn');
     const isLocked30Min = diffMs > 0 && diffMs <= (30 * 60 * 1000);
 

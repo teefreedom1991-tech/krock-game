@@ -2070,10 +2070,11 @@ setInterval(group36AdminBets, 1000);
 
   setInterval(injectClearButton, 1000);
 })();
-    setInterval(function() {
-  const uParam = new URLSearchParams(window.location.search).get('u') || '';
-  const isStaff = (uParam.toLowerCase().includes('staff') || (typeof currentUser === 'string' && currentUser.toLowerCase().includes('staff')));
-  if (!isStaff) return;
+   setInterval(function() {
+  const uParam = (new URLSearchParams(window.location.search).get('u') || '').trim().toLowerCase();
+  const curU = (typeof currentUser === 'string' ? currentUser : '').trim().toLowerCase();
+  const isMainAdmin = (uParam === 'admin' || curU === 'admin');
+  if (isMainAdmin) return;
   Array.from(document.querySelectorAll('#adminView button')).forEach(btn => {
     const oc = btn.getAttribute('onclick') || '';
     const txt = btn.textContent || '';

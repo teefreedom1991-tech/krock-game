@@ -804,7 +804,6 @@ function submitSlip() {
     const vipPutUrl = 'https://' + 'krock-game-default-rtdb' + '.firebaseio' + '.com/users_vip2/' + encodeURIComponent(activeU) + '/bal.json';
     fetch(vipPutUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) });
     try { const s = JSON.parse(localStorage.getItem('krock_sso_user') || '{}'); if (s.username === activeU) { s.credit = userObj.credit; localStorage.setItem('krock_sso_user', JSON.stringify(s)); } } catch (e) {}
-    try { if (window.parent && window.parent !== window) { const pb = window.parent.document.getElementById('l-bal'); if (pb) pb.textContent = userObj.credit.toLocaleString(); if (window.parent.me) window.parent.me.bal = userObj.credit; if (window.parent.state && window.parent.state.users && window.parent.state.users[activeU]) window.parent.state.users[activeU].bal = userObj.credit; } } catch (e) {}
     addCreditLog(state, activeU, 'bet', total, userObj.credit, `ส่งโพยงวดที่ #${state.round} (${cart.length} รายการ)`);
 
   state.slips.unshift({

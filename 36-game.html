@@ -1186,112 +1186,148 @@ if (slipsBody && slipsBody.innerHTML !== nextPlayerSlipsHtml) slipsBody.innerHTM
     const myLogs = (Array.isArray(state.creditLogs) ? state.creditLogs : []).filter(l => l && l.username === currentUser);
     creditLogBody.innerHTML = myLogs.length ? myLogs.map(l => `<tr><td>${l.time || '-'}</td><td>${l.note || '-'}</td><td>${Number(l.amount || 0).toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;">ไม่มีประวัติ</td></tr>';
   }
-    // ADMIN VIEW
-    document.getElementById('adminRoundNum').textContent = state.round;
-    document.getElementById('adminSummaryRound').textContent = state.round;
-    document.getElementById('toggleBetBtn').textContent = state.isOpen ? '🔒 ปิดรับแทงชั่วคราว' : '🟢 เปิดรับแทง';
+    // ADMIN VIEW (REBUILT CLEAN)
+  const elRoundNum = document.getElementById('adminRoundNum');
+  const elSumRound = document.getElementById('adminSummaryRound');
+  const elToggleBtn = document.getElementById('toggleBetBtn');
+  if (elRoundNum) elRoundNum.textContent = state.round || 1;
+  if (elSumRound) elSumRound.textContent = state.round || 1;
+  if (elToggleBtn) elToggleBtn.textContent = state.isOpen ? '🔒 ปิดรับแทงชั่วคราว' : '🔓 เปิดรับแทง';
 
-    if (state.lastResult) {
-      const rItem = ITEMS_36.find(x => x.id === state.lastResult.itemId);
-      document.getElementById('adminLastResult').textContent = `งวด #${state.lastResult.round} → #${rItem.id} ${rItem.icon} ${rItem.name}`;
-    } else {
-      document.getElementById('adminLastResult').textContent = 'ยังไม่ออกผล';
-    }
+  const elLastRes = document.getElementById('adminLastResult');
+  if (elLastRes) {
+    if (state.lastResult) {
+      const rItem = ITEMS_36.find(x => Number(x.id) === Number(state.lastResult.itemId));
+      elLastRes.textContent = 'งวด #' + state.lastResult.round + ' -> #' + (rItem ? rItem.id + ' ' + rItem.icon + ' ' + rItem.name : state.lastResult.itemId);
+    } else {
+      elLastRes.textContent = 'ยังไม่เคยออกผล';
+    }
+  }
 
-  const validSlips = (Array.isArray(state.slips) ? state.slips : []).filter(s => s && typeof s === 'object');
+  const rawSlips = Array.isArray(state.slips) ? state.slips : (state.slips && typeof state.slips === 'object' ? Object.values(state.slips) : new Array());
+  const validSlips = rawSlips.filter(s => s && typeof s === 'object');
   const roundSlips = validSlips.filter(s => Number(s.round) === Number(state.round));
   const totalRoundBet = roundSlips.reduce((sum, s) => sum + Number(s.total || 0), 0);
-  const playerNames = Object.keys(state.users || {}).filter(u => u !== 'admin' && state.users[u] && state.users[u].role !== 'admin');
 
-  document.getElementById('statSlipCount').textContent = `${roundSlips.length} โพย`;
-  document.getElementById('statTotalBet').textContent = `${totalRoundBet.toLocaleString()} ฿`;
-  document.getElementById('statUserCount').textContent = `${playerNames.length} คน`;
-  // คำนวณรายรับ - รายจ่ายสะสมของเจ้ามือทั้งหมด
+  const usersObj = (state.users && typeof state.users === 'object') ? state.users : {};
+  const playerNames = Object.keys(usersObj).filter(u => u !== 'admin' && usersObj[u] && usersObj[u].role !== 'admin');
+
+  const elSlipCount = document.getElementById('statSlipCount');
+  const elTotalBet = document.getElementById('statTotalBet');
+  const elUserCount = document.getElementById('statUserCount');
+  if (elSlipCount) elSlipCount.textContent = roundSlips.length + ' โพย';
+  if (elTotalBet) elTotalBet.textContent = totalRoundBet.toLocaleString() + ' ฿';
+  if (elUserCount) elUserCount.textContent = playerNames.length + ' คน';
+
   const rawIncome = validSlips.reduce((sum, s) => sum + Number(s.total || 0), 0);
   const rawPayout = validSlips.reduce((sum, s) => sum + Number(s.payout || 0), 0);
-const allIncome = Math.max(0, rawIncome - (state.summaryOffset?.income || 0));
-const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
-  const allNetProfit = allIncome - allPayout;
+  const offsetObj = state.summaryOffset || { income: 0, payout: 0 };
+  const allIncome = Math.max(0, rawIncome - Number(offsetObj.income || 0));
+  const allPayout = Math.max(0, rawPayout - Number(offsetObj.payout || 0));
+  const allNetProfit = allIncome - allPayout;
 
- document.getElementById('statAllIncome').textContent = allIncome.toLocaleString() + ' ฿';
-  document.getElementById('statAllPayout').textContent = allPayout.toLocaleString() + ' ฿';
+  const elAllIn = document.getElementById('statAllIncome');
+  const elAllOut = document.getElementById('statAllPayout');
+  const elAllNet = document.getElementById('statAllNetProfit');
+  if (elAllIn) elAllIn.textContent = allIncome.toLocaleString() + ' ฿';
+  if (elAllOut) elAllOut.textContent = allPayout.toLocaleString() + ' ฿';
+  if (elAllNet) {
+    elAllNet.textContent = (allNetProfit >= 0 ? '+' : '') + allNetProfit.toLocaleString() + ' ฿';
+    elAllNet.className = allNetProfit >= 0 ? 'text-success' : 'text-danger';
+  }
 
-  const netProfitEl = document.getElementById('statAllNetProfit');
-  netProfitEl.textContent = (allNetProfit >= 0 ? '+' : '') + allNetProfit.toLocaleString() + ' ฿';
-  netProfitEl.className = allNetProfit >= 0 ? 'text-success' : 'text-danger';
-        const showAll = Boolean(window.adminShowAllSlips);
+  const showAll = Boolean(window.adminShowAllSlips);
   window.renderAdmin = function() { if (typeof renderAll === 'function') renderAll(); };
-    
-      const titleEl = document.getElementById('adminSlipsTitle');
-      const btnCur = document.getElementById('btnFilterCurRound');
-      const btnAll = document.getElementById('btnFilterAllRound');
-      if (titleEl) titleEl.textContent = showAll ? `📜 ประวัติโพยทั้งหมดทุกงวด (${targetSlips.length} โพย)` : `📋 รายการโพยทั้งหมดในงวดปัจจุบัน (${targetSlips.length} โพย)`;
-      if (btnCur) { btnCur.style.background = !showAll ? '#facc15' : '#1e293b'; btnCur.style.color = !showAll ? '#000' : '#fff'; }
-      if (btnAll) { btnAll.style.background = showAll ? '#facc15' : '#1e293b'; btnAll.style.color = showAll ? '#000' : '#fff'; }
 
-     document.getElementById('adminCurrentSlipsBody').innerHTML = targetSlips.length ? targetSlips.map(s => {
-    const itemsArr = Array.isArray(s.items) ? s.items : (s.items && typeof s.items === 'object' ? Object.values(s.items) : []);
-    const badgesHtml = itemsArr.map(i => {
-      if (!i) return '';
-const it = ITEMS_36.find(x => Number(x.id) === Number(i.itemId));
-        if (!it) return '';
-        return '<span style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); padding:5px 8px; border-radius:6px; font-size:0.82rem; white-space:nowrap;">' +
-          '<span><b>#' + it.id + '</b> ' + it.icon + ' ' + it.name + '</span>' +
-          '<span class="text-primary" style="font-weight:bold; margin-left:6px;">' + Number(i.amount || 0).toLocaleString() + '฿</span>' +
-        '</span>';
-      }).join('');
-      return '<tr><td colspan="5" style="padding:6px 0; border:none;">' +
-        '<div style="background:rgba(15,23,42,0.75); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:left;">' +
-             '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px;">' +
-              '<span><b style="color:#fbbf24;">👤 ' + s.username + '</b> <span class="text-muted" style="font-size:0.78rem; margin-left:4px;">(' + s.time + ')</span></span>' +
-              ((() => {
-               const hMatch = (Array.isArray(state.drawHistory) ? state.drawHistory : (Array.isArray(state.history) ? state.history : [])).find(h => h && Number(h.round) === Number(s.round));
-                const settled = (s.status === 'win' || s.status === 'lose' || Number(s.round) < Number(state.round));
-                let wAmt = Number(s.payout || 0);
-                if (hMatch && s.status !== 'win' && s.status !== 'lose') {
-                    const hit = (Array.isArray(s.items) ? s.items : new Array()).find(i => Number(i.itemId) === Number(hMatch.itemId));
-                  if (hit) wAmt = Number(hit.amount || 0) * 30;
-                }
-                if (!settled) return '<span class="text-primary" style="font-weight:bold;">⏳ รอออกรางวัล</span>';
-                return wAmt > 0
-                  ? '<span style="color:#4ade80;font-weight:bold;">🏆 ถูกรางวัล (+' + wAmt.toLocaleString() + ' ฿)</span>'
-                  : '<span style="color:#f87171;font-weight:bold;">❌ ไม่ถูกรางวัล</span>';
-              })()) +
-          '</div>' +
-          '<div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:8px;">' + badgesHtml + '</div>' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:6px; font-size:0.88rem;">' +
-            '<span class="text-muted">ยอดแทงรวมทั้งโพย:</span>' +
-            '<span class="text-primary" style="font-weight:bold; font-size:0.95rem;">' + Number(s.total || 0).toLocaleString() + ' ฿</span>' +
-          '</div>' +
-        '</div>' +
-      '</td></tr>';
-    }).join('') : '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีโพยในงวดปัจจุบัน</td></tr>';
+  const titleEl = document.getElementById('adminSlipTitle');
+  const btnCur = document.getElementById('btnFilterCurRound');
+  const btnAll = document.getElementById('btnFilterAllRound');
+  const targetSlips = showAll ? validSlips.slice().reverse() : roundSlips;
 
-    // Admin Users Select & Table
-    const sel = document.getElementById('adminTargetUser');
-    const prevSel = sel.value;
-    sel.innerHTML = playerNames.map(u => `<option value="${u}">${u} (คงเหลือ ${Number(state.users[u].credit || 0).toLocaleString()} ฿)</option>`).join('');
-    if (prevSel && playerNames.includes(prevSel)) sel.value = prevSel;
+  if (titleEl) {
+    titleEl.textContent = showAll
+      ? '📜 ประวัติโพยทั้งหมดทุกงวด (' + targetSlips.length + ' โพย)'
+      : '📋 รายการโพยทั้งหมดในงวดปัจจุบัน (' + targetSlips.length + ' โพย)';
+  }
+  if (btnCur) {
+    btnCur.style.background = !showAll ? '#facc15' : '#1e293b';
+    btnCur.style.color = !showAll ? '#000' : '#fff';
+  }
+  if (btnAll) {
+    btnAll.style.background = showAll ? '#facc15' : '#1e293b';
+    btnAll.style.color = showAll ? '#000' : '#fff';
+  }
 
-    const badge = document.getElementById('totalUsersBadge');
-if (badge) badge.textContent = '(' + playerNames.length + ' คน)';
+  const adminBody = document.getElementById('adminCurrentSlipsBody');
+  if (adminBody) {
+    const rawHist = Array.isArray(state.drawHistory) ? state.drawHistory : (Array.isArray(state.history) ? state.history : new Array());
+    adminBody.innerHTML = targetSlips.length ? targetSlips.map(s => {
+      const itemsArr = Array.isArray(s.items) ? s.items : (s.items && typeof s.items === 'object' ? Object.values(s.items) : new Array());
+      const badgesHtml = itemsArr.map(i => {
+        if (!i) return '';
+        const it = ITEMS_36.find(x => Number(x.id) === Number(i.itemId));
+        if (!it) return '';
+        return '<span style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); padding:4px 8px; border-radius:6px; font-size:0.84rem;">' +
+          '<span><b>#' + it.id + '</b> ' + it.icon + ' ' + it.name + '</span>' +
+          '<span class="text-primary" style="font-weight:bold; margin-left:6px;">' + Number(i.amount || 0).toLocaleString() + ' ฿</span>' +
+        '</span>';
+      }).join('');
 
-document.getElementById('adminUsersListBody').innerHTML = playerNames.map(u => 
-  '<tr>' +
-    '<td><b>' + u + '</b></td>' +
-    '<td class="text-primary">' + Number(state.users[u].credit || 0).toLocaleString() + '</td>' +
-      ''+
-  '</tr>'
-).join('');
-window.deletePlayerUser = function(u) {
-  if (confirm('ยืนยันการลบสมาชิก "' + u + '" ใช่หรือไม่?')) {
-    delete state.users[u];
-    if (typeof saveState === 'function') saveState();
-    if (typeof renderAdmin === 'function') renderAdmin();
-    else if (typeof renderAll === 'function') renderAll();
-    else location.reload();
-  }
-};
+      const hMatch = rawHist.find(h => h && Number(h.round) === Number(s.round));
+      const settled = (s.status === 'win' || s.status === 'lose' || Number(s.round) < Number(state.round));
+      let won = Number(s.payout || 0);
+      if (hMatch && s.status !== 'win' && s.status !== 'lose') {
+        const hit = itemsArr.find(i => i && Number(i.itemId) === Number(hMatch.itemId));
+        if (hit) won = Number(hit.amount || 0) * 30;
+      }
+
+      let statusHtml = '<span class="text-primary" style="font-weight:bold;">⏳ รอออกรางวัล</span>';
+      if (settled) {
+        statusHtml = won > 0
+          ? '<span style="color:#4ade80; font-weight:bold;">🏆 ถูกรางวัล (+' + won.toLocaleString() + ' ฿)</span>'
+          : '<span style="color:#f87171; font-weight:bold;">❌ ไม่ถูกรางวัล</span>';
+      }
+
+      return '<tr><td colspan="5" style="padding:5px 0; border:none;">' +
+        '<div style="background:rgba(15,23,42,0.75); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:left;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px;">' +
+            '<span><b style="color:#fbbf24;">👤 ' + (s.username || '-') + '</b> <span class="text-muted" style="font-size:0.78rem; margin-left:6px;">(' + (s.time || '-') + ' | งวด #' + (s.round || 1) + ')</span></span>' +
+            '<span>' + statusHtml + '</span>' +
+          '</div>' +
+          '<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; margin-bottom:8px;">' + badgesHtml + '</div>' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:6px;">' +
+            '<span class="text-muted" style="font-size:0.82rem;">ยอดแทงรวมทั้งโพย:</span>' +
+            '<span class="text-primary" style="font-weight:bold; font-size:0.95rem;">' + Number(s.total || 0).toLocaleString() + ' ฿</span>' +
+          '</div>' +
+        '</div>' +
+      '</td></tr>';
+    }).join('') : '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีโพยในรายการนี้</td></tr>';
+  }
+
+  const sel = document.getElementById('adminTargetUser');
+  if (sel) {
+    const prevSel = sel.value;
+    sel.innerHTML = playerNames.map(u => '<option value="' + u + '">' + u + ' (คงเหลือ ' + Number(usersObj[u].credit || 0).toLocaleString() + ' ฿)</option>').join('');
+    if (prevSel && playerNames.includes(prevSel)) sel.value = prevSel;
+  }
+
+  const badge = document.getElementById('totalUsersBadge');
+  if (badge) badge.textContent = '(' + playerNames.length + ' คน)';
+
+  const usersBody = document.getElementById('adminUsersListBody');
+  if (usersBody) {
+    usersBody.innerHTML = playerNames.map(u =>
+      '<tr><td><b>' + u + '</b></td><td class="text-primary">' + Number(usersObj[u].credit || 0).toLocaleString() + ' ฿</td></tr>'
+    ).join('');
+  }
+
+  window.deletePlayerUser = function(u) {
+    if (confirm('ยืนยันการลบสมาชิก "' + u + '" ใช่หรือไม่?')) {
+      delete state.users[u];
+      if (typeof saveState === 'function') saveState(state);
+      renderAll();
+    }
+  };
     // Admin All Credit Logs
     document.getElementById('adminAllCreditLogsBody').innerHTML = state.creditLogs.length ? state.creditLogs.map(l => {
       const typeMap = {

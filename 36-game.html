@@ -789,9 +789,9 @@ function submitSlip() {
      const activeU = currentUser || JSON.parse(localStorage.getItem('krock_sso_user') || '{}').username || localStorage.getItem('krock_active_user') || 'ooo';
   if (!state.users) state.users = {};
   if (!state.users[activeU]) state.users[activeU] = { password: 'sso', role: 'player', credit: 0 };
-   const userObj = state.users[activeU];
-    const elCredit = document.getElementById('navCredit') || document.getElementById('playerCredit') || document.getElementById('userCredit');
-    const shownBal = elCredit ? Number(elCredit.textContent.replace(/[^\d.-]/g, '')) : NaN;
+    const userObj = state.users[activeU];
+    let yellowEl = null; document.querySelectorAll('*').forEach(el => { if (el.children.length === 0 && el.textContent.includes('เครดิต:')) yellowEl = el; });
+    const shownBal = yellowEl ? Number(yellowEl.textContent.replace(/[^\d.-]/g, '')) : (typeof hubBal36 === 'number' ? hubBal36 : NaN);
     if (!isNaN(shownBal) && shownBal >= 0) userObj.credit = shownBal;
     const total = cart.reduce((sum, x) => sum + x.amount, 0);
     if (userObj.credit < total) {

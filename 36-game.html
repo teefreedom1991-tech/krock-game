@@ -1722,7 +1722,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
 
        const params = new URLSearchParams(window.location.search);
     const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-    const u = params.get('u') || params.get('user') || sso.username || localStorage.getItem('krock_active_user') || localStorage.getItem('currentUser') || localStorage.getItem('vip_user') || localStorage.getItem('username');
+      const u = params.get('u') || params.get('user') || sso.username || localStorage.getItem('krock_active_user') || localStorage.getItem('currentUser') || localStorage.getItem('vip_user') || localStorage.getItem('username') || '000';
     const cParam = params.get('c');
     const credit = (cParam !== null && cParam !== '') ? Number(cParam) : (sso.credit ? Number(sso.credit) : 0);
 

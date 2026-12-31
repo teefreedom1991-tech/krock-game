@@ -1755,6 +1755,10 @@ setInterval(updateAdminCountdownAndHistory, 1000);
           if (playerEl) { playerEl.classList.remove('hidden'); playerEl.style.display = ''; }
           if (adminEl) { adminEl.classList.add('hidden'); }
         }
+            if (typeof syncGame36FromFirebase === 'function') {
+          syncGame36FromFirebase();
+          if (!window._adminAutoSync) { window._adminAutoSync = setInterval(syncGame36FromFirebase, 5000); }
+        }
         if (typeof renderAll === 'function') renderAll();
       }
       if (ssoTries >= 15) clearInterval(ssoTimer);

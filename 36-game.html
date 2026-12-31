@@ -3,11 +3,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>มังกร 36 ตัว (ระบบแจ้งโอน & ประวัติเครดิต)</title>
- <script>
-  if ((new URLSearchParams(window.location.search).get('u') || '').trim().toLowerCase() !== 'admin') {
-    document.write('<style>#adminView button[onclick*="reset"], #adminView button[style*="ef4444"], #adminView button[style*="dc2626"], #adminView button[style*="danger"], #adminView .btn-danger { display:none !important; }</style>');
-  }
-</script>
 <style>
   :root {
     --bg: #0f172a;
@@ -2075,19 +2070,23 @@ setInterval(group36AdminBets, 1000);
 
   setInterval(injectClearButton, 1000);
 })();
-   setInterval(function() {
-  const uParam = (new URLSearchParams(window.location.search).get('u') || '').trim().toLowerCase();
-  const curU = (typeof currentUser === 'string' ? currentUser : '').trim().toLowerCase();
-  const isMainAdmin = (uParam === 'admin' || curU === 'admin');
-  if (isMainAdmin) return;
-  Array.from(document.querySelectorAll('#adminView button')).forEach(btn => {
-    const oc = btn.getAttribute('onclick') || '';
-    const txt = btn.textContent || '';
-    if (oc.includes('resetSummaryStats') || oc.includes('resetHouseProfit') || oc.includes('resetCreditLogs') || txt.includes('รีเซ็ตยอด') || txt.includes('ล้างประวัติทั้งหมด')) {
-      btn.style.setProperty('display', 'none', 'important');
-    }
-  });
-}, 500);
+  (function() {
+  function hideResetForStaff() {
+    const uParam = (new URLSearchParams(window.location.search).get('u') || '').trim().toLowerCase();
+    const curU = (typeof currentUser === 'string' ? currentUser : '').trim().toLowerCase();
+    const savedU = (localStorage.getItem('krock_user') || localStorage.getItem('username') || '').trim().toLowerCase();
+    const isMainAdmin = (uParam === 'admin' || curU === 'admin' || savedU === 'admin');
+    if (isMainAdmin) return;
+    document.querySelectorAll('#adminView button').forEach(btn => {
+      const txt = (btn.textContent || '').replace(/\s+/g, '');
+      if (txt.includes('รีเซ็ต') || txt.includes('ล้างประวัติ')) {
+        btn.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+  hideResetForStaff();
+  setInterval(hideResetForStaff, 50);
+})();
 </script>
 </body>
 </html>

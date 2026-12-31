@@ -1175,13 +1175,12 @@ if (profitEl) {
 if (slipsBody && slipsBody.innerHTML !== nextPlayerSlipsHtml) slipsBody.innerHTML = nextPlayerSlipsHtml;
     
    
-   // Player Credit Logs
-const creditLogBody = document.getElementById('playerCreditLogBody');
-if (creditLogBody) {
-  const myLogs = (state.creditLogs || []).filter(l => l.username === currentUser);
-  creditLogBody.innerHTML = myLogs.length ? myLogs.map(l => {
-
-  } else {
+   // Player Credit Logs
+  const creditLogBody = document.getElementById('playerCreditLogBody');
+  if (creditLogBody) {
+    const myLogs = (Array.isArray(state.creditLogs) ? state.creditLogs : []).filter(l => l && l.username === currentUser);
+    creditLogBody.innerHTML = myLogs.length ? myLogs.map(l => `<tr><td>${l.time || '-'}</td><td>${l.note || '-'}</td><td>${Number(l.amount || 0).toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;">ไม่มีประวัติ</td></tr>';
+  }
     // ADMIN VIEW
     document.getElementById('adminRoundNum').textContent = state.round;
     document.getElementById('adminSummaryRound').textContent = state.round;

@@ -822,6 +822,7 @@ function submitSlip() {
   cart = [];
   renderAll();
   showToast('✅ ส่งโพยสำเร็จ!');
+   alert('✅ ซื้อโพยเรียบร้อยแล้ว! (งวดที่ #' + state.round + ' ยอดรวม ' + total.toLocaleString() + ' ฿)');
 }
 
 // ================= ADMIN ACTIONS =================

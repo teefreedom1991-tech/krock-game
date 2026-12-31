@@ -205,7 +205,7 @@
     <!-- Latest Result Banner -->
     <div class="result-banner">
       <div style="font-size:0.85rem; color:var(--muted);">ผลรางวัลงวดล่าสุด (<span id="lastRoundLabel">ยังไม่ออกผล</span>)</div>
-      <div class="result-big" id="lastResultDisplay">⏳ รอแอดมินหมุนออกรางวัล</div>
+      <div class="result-big" id="lastResultDisplay">⏳ ออกรางวัลอัตโนมัติ</div>
       <div style="font-size:0.8rem; color:var(--muted);">* เมื่อออกรางวัล ระบบจะตรวจโพยและจ่ายเงินเข้าเครดิตอัตโนมัติ (แทง 1 จ่าย 30)</div>
     </div>
       <!-- สถิติผลรางวัลย้อนหลัง -->
@@ -1499,6 +1499,7 @@ function startDailyAutoDrawClock() {
       }
     } catch (e) {}
     // 3. ล็อกปุ่มส่งโพยเมื่อเหลือเวลาน้อยกว่า 30 นาที (17:30 - 18:00 น.)
+      const state = loadState();
     const submitBtn = document.getElementById('submitSlipBtn');
     const isLocked30Min = diffMs > 0 && diffMs <= (30 * 60 * 1000);
 

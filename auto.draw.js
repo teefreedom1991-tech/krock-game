@@ -124,9 +124,9 @@ async function runAutoDraw() {
   const winId = candidateIds[Math.floor(Math.random() * candidateIds.length)];
 
   // 5. ตรวจโพยและจ่ายเงินรางวัลเข้ากระเป๋าผู้เล่น
-  let roundTotalPayout = 0;
-  state.slips.forEach((slip) => {
-    if (slip.round <= currentRound && slip.status === 'pending') {
+  let roundTotalPayout = 0;
+  for (const slip of state.slips) {
+    if (slip.round === currentRound && slip.status === 'pending') {
       slip.winItemId = winId;
       let winPayout = 0;
       if (Array.isArray(slip.items)) {
@@ -134,18 +134,40 @@ async function runAutoDraw() {
           if (it.itemId === winId) winPayout += Number(it.amount || 0) * PAYOUT_RATE;
         });
       }
+
       if (winPayout > 0) {
         slip.status = 'won';
         roundTotalPayout += winPayout;
         slip.payout = winPayout;
-        if (state.users[slip.username]) {
-          state.users[slip.username].credit = Number(state.users[slip.username].credit || 0) + winPayout;
+        const uname = slip.username;
+        if (uname) {
+          let realBal = Number(state.users?.[uname]?.credit || 0);
+          try {
+            const uRes = await fetch(`${DB_BASE}/users_vip2/${encodeURIComponent(uname)}/bal.json`);
+            const uBal = await uRes.json();
+            if (uBal !== null && !isNaN(Number(uBal))) {
+              realBal = Number(uBal);
+            }
+          } catch (e) {}
+
+          const newBal = realBal + winPayout;
+          if (!state.users[uname]) state.users[uname] = {};
+          state.users[uname].credit = newBal;
+
+          try {
+            await fetch(`${DB_BASE}/users_vip2/${encodeURIComponent(uname)}/bal.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(newBal)
+            });
+          } catch (e) {}
+
           if (Array.isArray(state.creditLogs)) {
             state.creditLogs.unshift({
-              username: slip.username,
+              username: uname,
               type: 'win',
               amount: winPayout,
-              balanceAfter: state.users[slip.username].credit,
+              balanceAfter: newBal,
               note: `ถูกรางวัล งวดที่ #${currentRound}`,
               time: drawTime
             });
@@ -156,7 +178,7 @@ async function runAutoDraw() {
         slip.payout = 0;
       }
     }
-  });
+  }
 
   // 6. อัปเดตยอดกำไร ประวัติการออกรางวัล และขึ้นงวดใหม่
   const roundProfit = totalPool - roundTotalPayout;

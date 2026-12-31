@@ -290,199 +290,51 @@
     </div>
   </div>
 
-  <!-- ADMIN VIEW -->
-  <div id="adminView" class="container hidden">
-    <div class="sub-tabs">
-      <button class="sub-tab active" id="aTabDraw" onclick="switchAdminTab('draw')">🎰 ออกรางวัลกลาง & โพยประจำงวด</button>
-      <button class="sub-tab" id="aTabDeposit" onclick="switchAdminTab('deposit')">💸 กำไรสะสม (<span id="pendingReqBadge">0</span>) & เติม/หักเครดิต</button>
-      <button class="sub-tab" id="aTabLogs" onclick="switchAdminTab('logs')">📋 ประวัติเติม/หักเครดิตทั้งหมด</button>
-      <button type="button" class="sub-tab" onclick="openHiloProfitModal()" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:bold;border:none;cursor:pointer;">🎲 เช็กกำไรไฮโล</button>
-<div id="hiloProfitModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:12px;">
-  <div style="background:#0f172a;border:1px solid #334155;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#fff;max-height:85vh;display:flex;flex-direction:column;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;color:#fbbf24;font-size:16px;">🎲 ประวัติ & กำไรไฮโล (จากลูกค้าทุกคน)</h3>
-      <button type="button" onclick="document.getElementById('hiloProfitModal').style.display='none'" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-weight:bold;cursor:pointer;">ปิด</button>
+  <!-- ADMIN VIEW (CLEAN REBUILD) -->
+  <div id="adminView" class="container hidden">
+    <div class="panel" style="border:1px solid #facc15; background:rgba(15,23,42,0.9);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-size:1.1rem; font-weight:bold; color:#facc15;">👑 ระบบจัดการหลังบ้าน (งวดที่ #<span id="adminRoundNum">1</span>)</div>
+          <div class="text-muted" style="font-size:0.82rem; margin-top:2px;">ผลล่าสุด: <span id="adminLastResult" style="color:#4ade80;">-</span></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="toggleBetBtn" onclick="toggleBettingStatus()" class="btn btn-outline" style="padding:6px 12px; font-size:0.85rem;">🔒 ปิดรับแทงชั่วคราว</button>
+          <button type="button" onclick="resetDailyHistory()" class="btn" style="background:#ef4444; color:#fff; padding:6px 12px; font-size:0.85rem;">🗑️ ล้างประวัติ / เริ่มวันใหม่</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:14px; text-align:center;">
+        <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px;">
+          <div class="text-muted" style="font-size:0.78rem;">สมาชิกในระบบ</div>
+          <div id="statUserCount" style="font-size:1.15rem; font-weight:bold; color:#38bdf8; margin-top:2px;">0 คน</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px;">
+          <div class="text-muted" style="font-size:0.78rem;">จำนวนโพยงวดนี้</div>
+          <div id="statSlipCount" style="font-size:1.15rem; font-weight:bold; color:#facc15; margin-top:2px;">0 โพย</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px;">
+          <div class="text-muted" style="font-size:0.78rem;">ยอดแทงรวมงวดนี้</div>
+          <div id="statTotalBet" style="font-size:1.15rem; font-weight:bold; color:#4ade80; margin-top:2px;">0 ฿</div>
+        </div>
+      </div>
     </div>
-    <div id="hiloProfitSummary" style="background:#1e293b;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;display:flex;justify-content:space-between;align-items:center;">กำลังโหลดข้อมูล...</div>
-    <div id="hiloProfitList" style="overflow-y:auto;flex:1;font-size:12px;background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;"></div>
-    <div style="display:flex;justify-content:space-between;margin-top:10px;gap:8px;">
-      <a href="hilo.html" target="_blank" style="background:#2563eb;color:#fff;text-decoration:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;">เปิดหน้าเล่นไฮโล ↗</a>
-     <button type="button" onclick="if(confirm('ล้างประวัติไฮโลทั้งหมด?'))fetch(['https:/','krock-game-default-rtdb.firebaseio.com','hilo_sys_logs.json'].join('/'),{method:'DELETE'}).then(()=>openHiloProfitModal())" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;">ล้างประวัติ</button>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <span id="adminSlipTitle" style="font-weight:bold; font-size:1rem;">📋 รายการโพยทั้งหมดในงวดปัจจุบัน (0 โพย)</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btnFilterCurRound" onclick="window.adminShowAllSlips=false;renderAll();" style="padding:5px 12px; border-radius:6px; border:none; background:#facc15; color:#000; font-weight:bold; cursor:pointer;">งวดปัจจุบัน</button>
+          <button type="button" id="btnFilterAllRound" onclick="window.adminShowAllSlips=true;renderAll();" style="padding:5px 12px; border-radius:6px; border:none; background:#1e293b; color:#fff; font-weight:bold; cursor:pointer;">โพยทั้งหมดทุกงวด</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table style="width:100%;">
+          <tbody id="adminCurrentSlipsBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
-</div>
-<script>
-async function openHiloProfitModal(){
-  document.getElementById('hiloProfitModal').style.display='flex';
-  let sumEl=document.getElementById('hiloProfitSummary'),listEl=document.getElementById('hiloProfitList');
-  sumEl.innerHTML='กำลังโหลดข้อมูล...';listEl.innerHTML='';
-  try{
-     let hUrl = ['https:/', 'krock-game-default-rtdb.firebaseio.com', 'hilo_sys_logs.json'].join('/'); let res = await fetch(hUrl); let data = await res.json();
-    if(!data){sumEl.innerHTML='<span>กำไรเจ้ามือรวม: <b>0 ฿</b></span><span>0 รอบ</span>';listEl.innerHTML='<div style="text-align:center;color:#94a3b8;padding:16px;">ยังไม่มีประวัติการเล่นไฮโล</div>';return;}
-    let arr=Object.values(data).reverse();
-    let houseProfit=arr.reduce((acc,x)=>acc-(Number(x.net)||0),0);
-    sumEl.innerHTML=`<span>กำไรเจ้ามือรวม: <b style="color:${houseProfit>=0?'#4ade80':'#f87171'};font-size:15px;">${houseProfit>=0?'+':''}${houseProfit.toLocaleString()} ฿</b></span><span>ทั้งหมด <b>${arr.length}</b> ตา</span>`;
-    listEl.innerHTML=arr.map(x=>`<div style="border-bottom:1px solid #1e293b;padding:6px 4px;display:flex;justify-content:space-between;align-items:center;"><div><b style="color:#38bdf8;">${x.user}</b> <span style="color:#64748b;font-size:10px;">(${x.time})</span><br><span style="color:#cbd5e1;">ออก: <b>${x.dice}</b> (${x.label}) | แทง: ${Number(x.bet||0).toLocaleString()}</span></div><b style="color:${Number(x.net)>=0?'#4ade80':'#f87171'};">${Number(x.net)>=0?'+':''}${Number(x.net||0).toLocaleString()}</b></div>`).join('');
-  }catch(e){sumEl.innerHTML='โหลดข้อมูลไม่สำเร็จ';}
-}
-</script>
-  
-    </div>
-
-    <!-- Admin Subtab 1: Draw & Slips -->
-    <div id="adminDrawSection">
-       <div style="display:grid !important; grid-template-columns: 1.5fr 1fr !important; gap:16px !important; align-items:start !important;">
-        <div class="panel">
-          <div class="panel-title"><span>🎛️ แผงควบคุมการออกรางวัลกลาง (งวดที่ #<span id="adminRoundNum">1</span>)</span></div>
-          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
-            <button id="toggleBetBtn" class="btn btn-outline" onclick="toggleBettingStatus()">🔒 ปิดรับแทงชั่วคราว</button>
-            <button id="btnToggle36Mode" type="button" onclick="toggleGame36Mode()" style="display:none; padding:6px 12px; border-radius:8px; border:1px solid #10b981; background:#065f46; color:#fde68a; font-size:12px; font-weight:bold; cursor:pointer;">🔴 โหมด: คุมกำไรตามสูตร</button>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
-            <input type="text" id="adminCustomRoundInput" class="form-control" placeholder="เลขงวดใหม่ เช่น 1 หรือ 10/12" style="width:160px; padding:6px 10px; font-size:0.85rem;">
-            <button class="btn btn-outline" onclick="updateCustomRound()" style="padding:6px 12px; font-size:0.85rem;">✏️ ตั้งเลขงวด</button>
-         <button class="btn" onclick="resetDailyHistory()" style="background:#dc2626; color:#fff; padding:6px 12px; font-size:0.85rem; margin-left:4px;">🗑️ ล้างประวัติ / เริ่มวันใหม่</button>
-          </div>
-         
-          <div style="margin-top:16px;">
-              <div style="font-weight:bold; margin-bottom:8px;">ผลรางวัลล่าสุด:</div>
-          <div class="result-big" id="adminLastResult" style="font-size:1.7rem;">-</div>
-          <div style="margin-top:14px; padding:14px; border:1px solid rgba(245,158,11,0.55); border-radius:12px; background:rgba(15,23,42,0.45);">
-            <div style="text-align:center; font-weight:bold; color:#e2e8f0; margin-bottom:10px; font-size:0.95rem;">
-              📜 สถิติผลรางวัลย้อนหลัง (15 งวดล่าสุด)
-            </div>
-            <div id="adminRecent15History" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;"></div>
-          </div>
-
-          <div style="margin-top:10px; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:rgba(15,23,42,0.6); display:flex; justify-content:space-between; align-items:center; font-size:0.9rem;">
-            <span style="color:var(--muted);">⏰ ออกรางวัลอัตโนมัติ (ทุกวัน 18:00 น.เวลาเกาหลี) </span>
-            <span style="color:#fbbf24; font-weight:bold; font-size:1rem;">⏳ <span id="adminCountdownClock">--:--:--</span></span>
-          </div>
-        </div>
-      <div>
-        <div class="panel">
-          <div class="panel-title"><span>📊 สรุปยอดงวดปัจจุบัน (#<span id="adminSummaryRound">1</span>)</span></div>
-            <div style="display:flex; flex-direction:column; gap:10px; font-size:0.95rem;">
-            <div style="display:flex; justify-content:space-between;"><span>สมาชิกทั้งหมดในระบบ:</span><span id="statUserCount" style="font-weight:bold;">0 คน</span></div>
-            <div style="display:flex; justify-content:space-between;"><span>จำนวนโพยที่ส่งเข้ามา:</span><span id="statSlipCount">0 โพย</span></div>
-            <div style="display:flex; justify-content:space-between;"><span>ยอดแทงรวมทั้งงวด:</span><span class="text-primary" id="statTotalBet">0 ฿</span></div>
-          </div>
-            </div>
-<div class="panel" style="margin-top:14px;">
-        <div class="panel-title" style="display: flex; justify-content: space-between; align-items: center;">
-  <span>💰 สรุปรายรับ - รายจ่ายเจ้ามือ (สะสมทั้งหมด)</span>
-  <button type="button" onclick="resetSummaryStats()" style="background: #ef4444; color: white; border: none; padding: 4px 10px; border-radius: 5px; font-size: 12px; cursor: pointer;">
-    รีเซ็ตยอด
-  </button>
-</div>
-        <div style="display:flex; flex-direction:column; gap:10px; font-size:0.95rem;">
-          <div style="display:flex; justify-content:space-between;">
-            <span>ยอดรับแทงรวม (รายรับ):</span>
-            <b class="text-success" id="statAllIncome">0 ฿</b>
-          </div>
-          <div style="display:flex; justify-content:space-between;">
-            <span>ยอดจ่ายรางวัลรวม (รายจ่าย):</span>
-            <b class="text-danger" id="statAllPayout">0 ฿</b>
-          </div>
-          <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:8px; font-size:1.05rem;">
-            <span><b>กำไรสุทธิเจ้ามือ:</b></span>
-            <b id="statAllNetProfit">0 ฿</b>
-          </div>
-        </div>
-      </div>
-      <div class="panel">
-               <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <span id="adminSlipsTitle">📋 รายการโพยทั้งหมดในงวดปัจจุบัน</span>
-          <div style="display:flex; gap:5px;">
-            <button type="button" id="btnFilterCurRound" onclick="window.adminShowAllSlips=false;renderAdmin();" style="padding:4px 10px; border-radius:6px; border:none; font-size:0.8rem; font-weight:bold; cursor:pointer; background:#facc15; color:#000;">งวดปัจจุบัน</button>
-            <button type="button" id="btnFilterAllRound" onclick="window.adminShowAllSlips=true;renderAdmin();" style="padding:4px 10px; border-radius:6px; border:1px solid #475569; font-size:0.8rem; font-weight:bold; cursor:pointer; background:#1e293b; color:#fff;">📜 โพยเก่าทั้งหมด</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>เวลา</th>
-                <th>ลูกค้า</th>
-                <th>รายการที่แทง</th>
-                <th>ยอดแทงรวม</th>
-                <th>สถานะ</th>
-              </tr>
-            </thead>
-           <tbody id="adminCurrentSlipsBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
- </div>
-  </div>        
-       </div>  
-    <!-- Admin Subtab 2: Deposit Requests & Manual Credit -->
-    <div id="adminDepositSection" class="hidden">
-     
-<div class="panel" style="border: 1px solid #10b981; background: rgba(16, 185, 129, 0.08);">
-  <div style="display: flex; justify-content: space-between; align-items: center;">
-    <div>
-      <div style="font-size: 13px; color: #a7f3d0;">💰 กำไรสะสมเจ้ามือ (ทุนสำรองปล่อยรางวัล)</div>
-      <div id="adminHouseProfitDisplay" style="font-size: 22px; font-weight: bold; color: #34d399; margin-top: 4px;">0 ฿</div>
-    </div>
-    <button type="button" onclick="resetHouseProfit()" style="background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;">
-      รีเซ็ตยอด
-    </button>
-  </div>
-</div>
-      <div class="panel">
-      <div class="panel-title"><span>👤 ตรวจสอบบัญชีลูกค้า</span></div>
-        <div style="display:grid; grid-template-columns: 1fr; gap:12px;">
-          <div class="form-group" style="margin:0;">
-            <label>เลือกบัญชีลูกค้า</label>
-            <select id="adminTargetUser" class="form-control"></select>
-          </div>
-          <div style="display:none !important;">
-            <input type="number" id="adminCreditAmount" class="form-control" min="1">
-            <input type="text" id="adminCreditNote" class="form-control">
-            <button type="button" onclick="adminAdjustCredit('add')">+ เพิ่มเครดิต</button>
-            <button type="button" onclick="adminAdjustCredit('sub')">- หักเครดิต</button>
-          </div>
-        </div>
-
-        <div class="table-wrap" style="margin-top:18px;">
-          <table>
-            <thead>
-              <tr>
-               <th>ชื่อผู้ใช้ <span id="totalUsersBadge" style="color:#fbbf24;">(0 คน)</span></th>
-<th>เครดิตคงเหลือ</th>
- <th style="display:none;">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody id="adminUsersListBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Admin Subtab 3: All Credit Logs -->
-    <div id="adminLogsSection" class="panel hidden">
-      <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;"><span>📋 ประวัติการเติม / หักเครดิตทั้งหมดในระบบ</span><button type="button" onclick="if(confirm('ยืนยันล้างประวัติการเติม / หักเครดิตทั้งหมดใช่หรือไม่?')){this.disabled=true;this.innerText='กำลังล้าง...';fetch(FB_GAME36_URL).then(r=>r.json()).then(d=>{d=d||{};d.creditLogs=[];return fetch(FB_GAME36_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});}).then(()=>{alert('ล้างประวัติเรียบร้อยแล้ว!');location.reload();});}" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer;">🗑️ ล้างประวัติทั้งหมด</button></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>วัน-เวลา</th>
-              <th>ลูกค้า</th>
-              <th>ประเภท</th>
-              <th>จำนวนเงิน</th>
-              <th>คงเหลือหลังทำรายการ</th>
-              <th>หมายเหตุ / ผู้ทำรายการ</th>
-            </tr>
-          </thead>
-          <tbody id="adminAllCreditLogsBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- DEPOSIT REQUEST MODAL (PLAYER) -->
 <div id="depositModal" class="modal-backdrop">
   <div class="modal-box">

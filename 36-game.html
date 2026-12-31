@@ -580,8 +580,12 @@ function loadState() {
   }
 }
 
-function saveState(state) {
+  function saveState(state, forceClear) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const hasData = (Array.isArray(state.slips) && state.slips.length > 0) ||
+                  (Array.isArray(state.drawHistory) && state.drawHistory.length > 0) ||
+                  (state.users && Object.keys(state.users).length > 1);
+  if (!hasData && !forceClear) return;
   fetch(FB_GAME36_URL, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -1371,7 +1375,7 @@ async function resetDailyHistory() {
 
   state.slips = [];
   state.creditLogs = [];
-  saveState(state);
+ saveState(state, true);
 
   try {
     await fetch(dbBase + '/game36_data.json', {

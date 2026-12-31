@@ -1216,7 +1216,7 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
   netProfitEl.className = allNetProfit >= 0 ? 'text-success' : 'text-danger';
         const showAll = Boolean(window.adminShowAllSlips);
   window.renderAdmin = function() { if (typeof renderAll === 'function') renderAll(); };
-      const showAll = (typeof adminSlipFilter !== 'undefined' && adminSlipFilter === 'all');
+    
       const titleEl = document.getElementById('adminSlipsTitle');
       const btnCur = document.getElementById('btnFilterCurRound');
       const btnAll = document.getElementById('btnFilterAllRound');

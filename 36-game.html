@@ -1249,7 +1249,7 @@ const it = ITEMS_36.find(x => Number(x.id) === Number(i.itemId));
                 const settled = (s.status === 'win' || s.status === 'lose' || Number(s.round) < Number(state.round));
                 let wAmt = Number(s.payout || 0);
                 if (hMatch && s.status !== 'win' && s.status !== 'lose') {
-                  const hit = (s.items || []).find(i => Number(i.itemId) === Number(hMatch.itemId));
+                    const hit = (Array.isArray(s.items) ? s.items : new Array()).find(i => Number(i.itemId) === Number(hMatch.itemId));
                   if (hit) wAmt = Number(hit.amount || 0) * 30;
                 }
                 if (!settled) return '<span class="text-primary" style="font-weight:bold;">⏳ รอออกรางวัล</span>';

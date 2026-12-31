@@ -801,8 +801,6 @@ function submitSlip() {
     }
 
     userObj.credit -= total;
-    if (typeof hubBal36 !== 'undefined') hubBal36 = userObj.credit;
-    window._lastBet36Time = Date.now();
     const vipPutUrl = 'https://' + 'krock-game-default-rtdb' + '.firebaseio' + '.com/users_vip2/' + encodeURIComponent(activeU) + '/bal.json';
     fetch(vipPutUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) });
     try { const s = JSON.parse(localStorage.getItem('krock_sso_user') || '{}'); if (s.username === activeU) { s.credit = userObj.credit; localStorage.setItem('krock_sso_user', JSON.stringify(s)); } } catch (e) {}
@@ -1779,7 +1777,6 @@ setInterval(updateAdminCountdownAndHistory, 1000);
 
     async function syncHubBal36() {
       const mU = window.location.href.match(/[?&]u=([^&]+)/);
-       if (window._lastBet36Time && Date.now() - window._lastBet36Time < 3000) return;
       const ssoObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
       const u36 = decodeURIComponent((mU && mU[1]) || '') || ssoObj.username || localStorage.getItem('krock_active_user') || 'ooo';
       if (!u36) return;

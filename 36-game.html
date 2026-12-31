@@ -1225,8 +1225,9 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
       if (btnAll) { btnAll.style.background = showAll ? '#facc15' : '#1e293b'; btnAll.style.color = showAll ? '#000' : '#fff'; }
 
       document.getElementById('adminCurrentSlipsBody').innerHTML = targetSlips.length ? targetSlips.map(s => {
-      const badgesHtml = (s.items || []).map(i => {
-        const it = ITEMS_36.find(x => x.id === i.itemId);
+     const badgesHtml = (Array.isArray(s.items) ? s.items : []).map(i => {
+      if (!i) return '';
+const it = ITEMS_36.find(x => Number(x.id) === Number(i.itemId));
         if (!it) return '';
         return '<span style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); padding:5px 8px; border-radius:6px; font-size:0.82rem; white-space:nowrap;">' +
           '<span><b>#' + it.id + '</b> ' + it.icon + ' ' + it.name + '</span>' +

@@ -800,6 +800,7 @@ function submitSlip() {
       return;
     }
    userObj.credit -= total;
+    window._pauseSyncUntil = Date.now() + 3500;
     if (typeof hubBal36 !== 'undefined') hubBal36 = userObj.credit;
     if (window.parent && typeof window.parent.db === 'function') { window.parent.db('users_vip2/' + activeU + '/bal', 'PUT', userObj.credit); } else { fetch('https://' + 'krock-game-default-rtdb' + '.firebaseio' + '.com/users_vip2/' + encodeURIComponent(activeU) + '/bal.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) }); }
     try { const s = JSON.parse(localStorage.getItem('krock_sso_user') || '{}'); if (s.username === activeU) { s.credit = userObj.credit; localStorage.setItem('krock_sso_user', JSON.stringify(s)); } } catch (e) {}
@@ -1774,6 +1775,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (navTarget36) navObs36.observe(navTarget36, { childList: true, characterData: true, subtree: true });
 
     async function syncHubBal36() {
+         if (window._pauseSyncUntil && Date.now() < window._pauseSyncUntil) return;
       const mU = window.location.href.match(/[?&]u=([^&]+)/);
       const ssoObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
       const u36 = decodeURIComponent((mU && mU[1]) || '') || ssoObj.username || localStorage.getItem('krock_active_user') || 'ooo';
@@ -1807,7 +1809,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       } catch (e) {}
     }
     syncHubBal36();
-    setInterval(syncHubBal36, 500);
+    setInterval(syncHubBal36, 3000);
 })();
 // ระบบยุบรวมโพย 36 ตัวตามชื่อยูสเซอร์ (จัดคอลัมน์ตรงหัวตารางเป๊ะ 100%)
 window._open36Users = window._open36Users || {};

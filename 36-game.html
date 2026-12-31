@@ -1729,24 +1729,30 @@ setInterval(updateAdminCountdownAndHistory, 1000);
    let ssoTries = 0;
     const ssoTimer = setInterval(function() {
       ssoTries++;
-      if (u && typeof loadState === 'function') {
+      if (u && typeof loadState === 'function') {
         clearInterval(ssoTimer);
         initialSynced = true;
-        const st = loadState();
-        if (st) {
-          if (!st.users) st.users = {};
-          if (!st.users[u]) st.users[u] = { password: 'sso', role: u === 'admin' ? 'admin' : 'player', credit: credit };
-          if (credit > 0) st.users[u].credit = credit;
-          if (typeof currentUser !== 'undefined') currentUser = u;
-          if (typeof activeUser !== 'undefined') activeUser = u;
-          localStorage.setItem('krock_active_user', u);
-          lastPushedCredit = credit;
-          const appEl = document.getElementById('appScreen');
-          const playerEl = document.getElementById('playerView');
-          if (appEl) { appEl.classList.remove('hidden'); appEl.style.display = ''; }
+        let st = loadState();
+        if (!st) st = (typeof getDefaultState === 'function') ? getDefaultState() : { users: {}, slips: [], round: 1, isOpen: true };
+        if (!st.users) st.users = {};
+        if (!st.users[u]) st.users[u] = { password: 'sso', role: u === 'admin' ? 'admin' : 'player', credit: credit };
+        if (credit > 0) st.users[u].credit = credit;
+        if (typeof currentUser !== 'undefined') currentUser = u;
+        if (typeof activeUser !== 'undefined') activeUser = u;
+        localStorage.setItem('krock_active_user', u);
+        lastPushedCredit = credit;
+        const appEl = document.getElementById('appScreen');
+        const playerEl = document.getElementById('playerView');
+        const adminEl = document.getElementById('adminView');
+        if (appEl) { appEl.classList.remove('hidden'); appEl.style.display = ''; }
+        if (u === 'admin') {
+          if (adminEl) { adminEl.classList.remove('hidden'); adminEl.style.display = ''; }
+          if (playerEl) { playerEl.classList.add('hidden'); }
+        } else {
           if (playerEl) { playerEl.classList.remove('hidden'); playerEl.style.display = ''; }
-          if (typeof renderAll === 'function') renderAll();
+          if (adminEl) { adminEl.classList.add('hidden'); }
         }
+        if (typeof renderAll === 'function') renderAll();
       }
       if (ssoTries >= 15) clearInterval(ssoTimer);
     }, 150);

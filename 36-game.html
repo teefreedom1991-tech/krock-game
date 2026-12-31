@@ -450,7 +450,7 @@ async function syncGame36FromFirebase() {
   try {
     const [res, resUsers] = await Promise.all([
       fetch(FB_GAME36_URL + '?ts=' + Date.now(), { cache: 'no-store' }),
-      fetch('https://firebaseio.com' + Date.now(), { cache: 'no-store' })
+        fetch(FB_GAME36_URL.replace('game36_data.json', 'users_vip2.json') + '?ts=' + Date.now(), { cache: 'no-store' })
     ]);
     const data = await res.json();
     const vipUsers = await resUsers.json();

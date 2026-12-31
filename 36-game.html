@@ -1962,7 +1962,7 @@ window.group36AdminBets = function() {
     window._isGrouping36 = false;
   }
 };
-
+function renderAdmin() { if (typeof renderAll === 'function') renderAll(); }
 setTimeout(group36AdminBets, 100);
 setInterval(group36AdminBets, 1000);
    // ล็อก F12, คลิกขวา และต้องห้ามไม่ให้ลูกค้าแอบเปิด DevTools (ทำงานเฉพาะคอมพิวเตอร์จอใหญ่)

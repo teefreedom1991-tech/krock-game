@@ -1238,7 +1238,7 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
              '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px;">' +
               '<span><b style="color:#fbbf24;">👤 ' + s.username + '</b> <span class="text-muted" style="font-size:0.78rem; margin-left:4px;">(' + s.time + ')</span></span>' +
               ((() => {
-                const hMatch = (state.history || []).find(h => Number(h.round) === Number(s.round));
+               const hMatch = (Array.isArray(state.drawHistory) ? state.drawHistory : (Array.isArray(state.history) ? state.history : [])).find(h => h && Number(h.round) === Number(s.round));
                 const settled = (s.status === 'win' || s.status === 'lose' || Number(s.round) < Number(state.round));
                 let wAmt = Number(s.payout || 0);
                 if (hMatch && s.status !== 'win' && s.status !== 'lose') {
@@ -1263,7 +1263,7 @@ const allPayout = Math.max(0, rawPayout - (state.summaryOffset?.payout || 0));
     // Admin Users Select & Table
     const sel = document.getElementById('adminTargetUser');
     const prevSel = sel.value;
-    sel.innerHTML = playerNames.map(u => `<option value="${u}">${u} (คงเหลือ ${state.users[u].credit.toLocaleString()} ฿)</option>`).join('');
+    sel.innerHTML = playerNames.map(u => `<option value="${u}">${u} (คงเหลือ ${Number(state.users[u].credit || 0).toLocaleString()} ฿)</option>`).join('');
     if (prevSel && playerNames.includes(prevSel)) sel.value = prevSel;
 
     const badge = document.getElementById('totalUsersBadge');
@@ -1272,7 +1272,7 @@ if (badge) badge.textContent = '(' + playerNames.length + ' คน)';
 document.getElementById('adminUsersListBody').innerHTML = playerNames.map(u => 
   '<tr>' +
     '<td><b>' + u + '</b></td>' +
-    '<td class="text-primary">' + state.users[u].credit.toLocaleString() + '</td>' +
+    '<td class="text-primary">' + Number(state.users[u].credit || 0).toLocaleString() + '</td>' +
       ''+
   '</tr>'
 ).join('');

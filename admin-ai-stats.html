@@ -122,7 +122,7 @@ th { color: #94a3b8; font-weight: 600; background: #0f172a; }
       const itemBets = {};
       currentSlips.forEach(s => { if (Array.isArray(s.items)) { s.items.forEach(it => { const amt = Number(it.amount || 0); roundPool += amt; itemBets[it.itemId] = (itemBets[it.itemId] || 0) + amt; }); } });
       const hiloLogArr = Object.values(hiloLogs);
-      const hiloProfit = Number(hiloBank.dealerProfit || hiloBank.totalProfit || hiloBank.profit || 0);
+     const hiloProfit = Object.values(hiloLogs).reduce((sum, x) => sum + (Number(x.bet || 0) - Number(x.win || 0)), 0) || Number(hiloBank.dealerProfit || hiloBank.totalProfit || hiloBank.profit || 0);
       const namtaoIn = Number(namtao.totalIn || 0), namtaoOut = Number(namtao.totalOut || 0);
       const namtaoProfit = (namtaoIn || namtaoOut) ? (namtaoIn - namtaoOut) : Number(namtao.dealerProfit || namtao.profit || 0);
       const namtaoModeText = namtao.mode === 'profit' ? 'คุมกำไรตามสูตร' : (namtao.mode === 'random' ? 'สุ่มอิสระ' : (namtao.mode || 'ปกติ'));

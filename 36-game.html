@@ -1758,8 +1758,25 @@ setInterval(updateAdminCountdownAndHistory, 1000);
   } catch (e) {}
   const rawU = parentU || params.get('u') || sso.username || localStorage.getItem('krock_active_user') || '';
   const u = String(rawU).split('?')[0].trim();
-  const cParam = params.get('c');
-  let credit = !isNaN(parentBal) ? parentBal : ((sso.credit !== undefined && sso.credit !== null && Number(sso.credit) > 0) ? Number(sso.credit) : ((cParam !== null && cParam !== '') ? Number(cParam) : 0));
+ const cParam = params.get('c');
+  let credit = !isNaN(parentBal) && parentBal > 0 ? parentBal : ((sso.credit !== undefined && sso.credit !== null && Number(sso.credit) > 0) ? Number(sso.credit) : ((cParam !== null && cParam !== '' && Number(cParam) > 0) ? Number(cParam) : NaN));
+
+  if (u) {
+    fetch('https://' + 'krock-game-default-rtdb' + '.firebaseio' + '.com/users_vip2/' + encodeURIComponent(u) + '/bal.json')
+      .then(r => r.json())
+      .then(fbBal => {
+        if (fbBal !== null && !isNaN(Number(fbBal))) {
+          credit = Number(fbBal);
+          if (typeof loadState === 'function') {
+            const st = loadState();
+            if (st && st.users && st.users[u]) {
+              st.users[u].credit = credit;
+              if (typeof renderAll === 'function') renderAll();
+            }
+          }
+        }
+      }).catch(() => {});
+  }
 
   let ssoTries = 0;
   const ssoTimer = setInterval(function() {
@@ -1769,7 +1786,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
         const elBal = window.parent.document.getElementById('l-bal');
         if (elBal) {
           const b = Number(elBal.textContent.replace(/[^\d.-]/g, ''));
-          if (!isNaN(b)) credit = b;
+          if (!isNaN(b) && b > 0) credit = b;
         }
       }
     } catch (e) {}
@@ -1778,12 +1795,12 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       const st = loadState();
       if (st) {
         if (!st.users) st.users = {};
-        if (!st.users[u]) st.users[u] = { password: 'sso', role: 'player', credit: credit };
-        if (credit >= 0) st.users[u].credit = credit;
+        if (!st.users[u]) st.users[u] = { password: 'sso', role: 'player', credit: !isNaN(credit) ? credit : 0 };
+        if (!isNaN(credit) && credit >= 0) st.users[u].credit = credit;
         if (typeof currentUser !== 'undefined') currentUser = u;
         if (typeof activeUser !== 'undefined') activeUser = u;
         localStorage.setItem('krock_active_user', u);
-        lastPushedCredit = credit;
+        if (!isNaN(credit)) lastPushedCredit = credit;
         const authEl = document.getElementById('authScreen');
         const appEl = document.getElementById('appScreen');
         const playerEl = document.getElementById('playerView');

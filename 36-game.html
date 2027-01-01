@@ -1775,61 +1775,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     }
     if (ssoTries >= 6) clearInterval(ssoTimer);
   }, 300);
-    const activeU36 = (typeof u !== 'undefined' && u) ? u : (localStorage.getItem('krock_active_user') || '');
-       const basefb36 = 'https://' + 'krock-game-default-rtdb' + '.firebaseio.com';
-    let hubBal36 = null;
-
-    function lockNavCredit36(bal) {
-      if (bal === null || isNaN(Number(bal))) return;
-      const formatted = Number(bal).toLocaleString();
-      const el = document.getElementById('navCredit');
-      if (el && el.textContent.trim() !== formatted) {
-        el.textContent = formatted;
-      }
-    }
-
-    const navObs36 = new MutationObserver(() => {
-      if (hubBal36 !== null) lockNavCredit36(hubBal36);
-    });
-    const navTarget36 = document.getElementById('navCredit');
-    if (navTarget36) navObs36.observe(navTarget36, { childList: true, characterData: true, subtree: true });
-
-    async function syncHubBal36() {
-         if (window._pauseSyncUntil && Date.now() < window._pauseSyncUntil) return;
-      const mU = window.location.href.match(/[?&]u=([^&]+)/);
-      const ssoObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-      const u36 = decodeURIComponent((mU && mU[1]) || '') || ssoObj.username || localStorage.getItem('krock_active_user') || 'ooo';
-      if (!u36) return;
-
-      try {
-        const vipUrl = basefb36 + '/users_vip2/' + encodeURIComponent(u36) + '/bal.json';
-        const res = await fetch(vipUrl + '?t=' + Date.now());
-        const val = await res.json();
-          if (val !== null && !isNaN(Number(val))) {
-          hubBal36 = Number(val);
-          lockNavCredit36(hubBal36);
-          try {
-            const curSso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-            if (curSso.username === u36 && Number(curSso.credit) !== hubBal36) {
-              curSso.credit = hubBal36;
-              localStorage.setItem('krock_sso_user', JSON.stringify(curSso));
-            }
-          } catch (e) {}
-        }
-      } catch (e) {}
-    }
-
-    if (hubBal36 === null) {
-      try {
-        const fastSso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-        if (fastSso && typeof fastSso.credit === 'number' && fastSso.credit > 0) {
-          hubBal36 = fastSso.credit;
-          lockNavCredit36(hubBal36);
-        }
-      } catch (e) {}
-    }
-    syncHubBal36();
-    setInterval(syncHubBal36, 3000);
+   
 })();
 // ระบบยุบรวมโพย 36 ตัวตามชื่อยูสเซอร์ (จัดคอลัมน์ตรงหัวตารางเป๊ะ 100%)
 window._open36Users = window._open36Users || {};

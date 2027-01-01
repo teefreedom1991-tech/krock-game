@@ -1439,8 +1439,7 @@ function startDailyAutoDrawClock() {
       const hasPendingSlips = (state.slips || []).some(s => s.round === state.round);
       const isLastDrawToday = (state.lastAutoDrawDate === todayKey);
 
-      const shouldDrawNow = hasSyncedFirebaseOnce && !isAutoDrawingLock && isPast18Today && !alreadyDrawnToday && (hasPendingSlips || !isLastDrawToday);
-
+        const shouldDrawNow = false;
       if (shouldDrawNow) {
         isAutoDrawingLock = true;
         const randomDelay = 300 + Math.floor(Math.random() * 3200);

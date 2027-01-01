@@ -824,12 +824,12 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
         <button onclick="loadAdmin()" style="background:#fff;color:#059669;border:1px solid #10b981;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:bold;cursor:pointer;">🔄 อัปเดตยอด</button>
         <button onclick="resetAdminStat()" style="background:#fff;color:#0284c7;border:1px solid #38bdf8;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:bold;cursor:pointer;">🔄 รีเซ็ตยอดจำทั้งหมด (ไม่ลบเครดิต)</button>
       </div>
-      <div style="background:#ffffff;padding:8px 10px;border-radius:8px;font-size:11.5px;line-height:1.6;margin-bottom:10px;border:1px solid #a7f3d0;color:#334155;">
-    <span style="white-space:nowrap;">เติมรวม: <b style="color:#0284c7;">₩${totalDep.toLocaleString()}</b></span> |
-          <span style="white-space:nowrap;">ถอนรวม: <b style="color:#dc2626;">₩${totalWit.toLocaleString()}</b></span><br>
-          <span style="white-space:nowrap;">ค้างในระบบ: <b style="color:#0f172a;">₩${totalBal.toLocaleString()}</b></span> |
-          <span style="white-space:nowrap;">ผลเจ้ามือสุทธิ: <b style="color:${totNetColor};">${totNetSign}₩${totalHouseNet.toLocaleString()}</b></span>
-      </div>
+       <div style="background:#ffffff;padding:10px 12px;border-radius:8px;font-size:11.5px;line-height:1.7;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;text-align:left;">
+          <div style="white-space:nowrap;">เติมรวม: <b style="color:#0284c7;">₩${totalDep.toLocaleString()}</b></div>
+          <div style="white-space:nowrap;">ถอนรวม: <b style="color:#dc2626;">₩${totalWit.toLocaleString()}</b></div>
+          <div style="white-space:nowrap;">ค้างในระบบ: <b style="color:#0f172a;">₩${totalBal.toLocaleString()}</b></div>
+          <div style="white-space:nowrap;">ผลเจ้ามือสุทธิ: <b style="color:${totNetColor};">${totNetSign}₩${totalHouseNet.toLocaleString()}</b></div>
+        </div>
       <div style="overflow-x:auto;background:#ffffff;border-radius:8px;border:1px solid #a7f3d0;padding:4px;">
         <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:center;">
           <thead>

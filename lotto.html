@@ -825,10 +825,10 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
         <button onclick="resetAdminStat()" style="background:#fff;color:#0284c7;border:1px solid #38bdf8;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:bold;cursor:pointer;">🔄 รีเซ็ตยอดจำทั้งหมด (ไม่ลบเครดิต)</button>
       </div>
       <div style="background:#ffffff;padding:8px 10px;border-radius:8px;font-size:11.5px;line-height:1.6;margin-bottom:10px;border:1px solid #a7f3d0;color:#334155;">
-        <span>เติมรวม: <b style="color:#0284c7;">₩${totalDep.toLocaleString()}</b></span> | 
-        <span>ถอนรวม: <b style="color:#dc2626;">₩${totalWit.toLocaleString()}</b></span> | 
-        <span>ค้างในระบบ: <b style="color:#0f172a;">₩${totalBal.toLocaleString()}</b></span> | 
-        <span>ผลเจ้ามือสุทธิ: <b style="color:${totNetColor};">${totNetSign}₩${totalHouseNet.toLocaleString()}</b></span>
+    <span style="white-space:nowrap;">เติมรวม: <b style="color:#0284c7;">₩${totalDep.toLocaleString()}</b></span> |
+          <span style="white-space:nowrap;">ถอนรวม: <b style="color:#dc2626;">₩${totalWit.toLocaleString()}</b></span><br>
+          <span style="white-space:nowrap;">ค้างในระบบ: <b style="color:#0f172a;">₩${totalBal.toLocaleString()}</b></span> |
+          <span style="white-space:nowrap;">ผลเจ้ามือสุทธิ: <b style="color:${totNetColor};">${totNetSign}₩${totalHouseNet.toLocaleString()}</b></span>
       </div>
       <div style="overflow-x:auto;background:#ffffff;border-radius:8px;border:1px solid #a7f3d0;padding:4px;">
         <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:center;">

@@ -835,20 +835,7 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
           </tr>
         </table>
       <div style="overflow-x:auto;background:#ffffff;border-radius:8px;border:1px solid #a7f3d0;padding:4px;">
-          <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:center;"><thead><tr style="color:#047857;background:#d1fae5;border-bottom:1px solid #6ee7b7;font-size:11px;"><th style="padding:6px 4px;text-align:left;">ยูสเซอร์</th><th style="padding:6px 4px;">เติมสะสม</th><th style="padding:6px 4px;">ถอนสะสม</th><th style="padding:6px 4px;">เครดิตคงเหลือ</th><th style="padding:6px 4px;">เจ้ามือได้/เสีย</th></tr></thead><tbody>${rowsHtml}</tbody></table>
-          <thead>
-            <tr style="color:#047857;background:#d1fae5;border-bottom:1px solid #6ee7b7;font-size:11px;">
-              <th style="padding:6px 4px;text-align:left;">ยูสเซอร์</th>
-              <th style="padding:6px 4px;">เติมสะสม</th>
-              <th style="padding:6px 4px;">ถอนสะสม</th>
-              <th style="padding:6px 4px;">เครดิตคงเหลือ</th>
-              <th style="padding:6px 4px;">เจ้ามือได้/เสีย</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsHtml}
-          </tbody>
-        </table>
+           <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:center;"><thead><tr style="color:#047857;background:#d1fae5;border-bottom:1px solid #6ee7b7;font-size:11px;"><th style="padding:6px 4px;text-align:left;">ยูสเซอร์</th><th style="padding:6px 4px;">เติมสะสม</th><th style="padding:6px 4px;">ถอนสะสม</th><th style="padding:6px 4px;">เครดิตคงเหลือ</th><th style="padding:6px 4px;">เจ้ามือได้/เสีย</th></tr></thead><tbody>${rowsHtml.replace(/\n/g, '')}</tbody></table>
       </div>
     `;
   }

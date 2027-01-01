@@ -888,6 +888,17 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
       loadAdmin();
     }
   }
+  async function setP(k) {
+        let u = await db('users/' + k);
+        if (!u) return alert('❌ ไม่พบข้อมูลผู้ใช้งาน');
+        let curP = u.pass || u.password || '';
+        let p = prompt('🔑 รหัสผ่านปัจจุบันของ "' + k + '" คือ: ' + curP + '\n\n(หากต้องการเปลี่ยนใหม่ ให้พิมพ์รหัสใหม่แล้วกด ตกลง / หากแค่ดูให้กด ยกเลิก)', curP);
+        if (p !== null && p.trim() !== '') {
+            await db('users/' + k + '/pass', 'PUT', p.trim());
+            alert('✅ บันทึกรหัสผ่านใหม่ของ "' + k + '" เรียบร้อยแล้ว!');
+            loadAdmin();
+        }
+    }
 </script>
 </body>
 </html>

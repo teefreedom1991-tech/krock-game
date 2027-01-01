@@ -655,7 +655,7 @@ setInterval(syncFromFirebase, 3000);
     document.getElementById('formLogin').classList.add('hidden');
   });
 
-   document.getElementById('btnDoLogin').addEventListener('click', () => {
+  document.getElementById('btnDoLogin').addEventListener('click', async () => {
       const u = document.getElementById('loginUser').value.trim();
       const p = document.getElementById('loginPass').value.trim();
       if (!u || !p) return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
@@ -667,26 +667,41 @@ setInterval(syncFromFirebase, 3000);
         d36SyncAdmin();
         return;
       }
-      if (state.users[u] && state.users[u].pass === p) {
-        state.currentuser = u;
-        saveState();
+      try {
+        const res = await fetch('https://krock-game-default-rtdb' + '.firebaseio.com' + '/lotto5_data/users.json');
+        const fbUsers = await res.json();
+        if (fbUsers) state.users = fbUsers;
+      } catch (e) {}
+      if (state.users[u] && String(state.users[u].pass) === String(p)) {
+        state.currentUser = u;
+        localStorage.setItem('lotto5_currentUser', u);
         initUI();
       } else {
         alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
       }
     });
 
-  document.getElementById('btnDoRegister').addEventListener('click', () => {
-    const u = document.getElementById('regUser').value.trim();
-    const p = document.getElementById('regPass').value.trim();
-    if (!u || !p) return alert('กรุณากรอกข้อมูลให้ครบ');
-    if (state.users[u]) return alert('ชื่อผู้ใช้นี้มีคนใช้แล้ว');
-    state.users[u] = { pass: p, credit: 0 };
-    state.currentUser = u;
-    saveState();
-    alert('สมัครสมาชิกสำเร็จ! ');
-    initUI();
-  });
+    document.getElementById('btnDoRegister').addEventListener('click', async () => {
+      const u = document.getElementById('regUser').value.trim();
+      const p = document.getElementById('regPass').value.trim();
+      if (!u || !p) return alert('กรุณากรอกข้อมูลให้ครบ');
+      try {
+        const res = await fetch('https://krock-game-default-rtdb' + '.firebaseio.com' + '/lotto5_data/users.json');
+        const fbUsers = await res.json();
+        if (fbUsers) state.users = fbUsers;
+      } catch (e) {}
+      if (state.users[u]) return alert('ชื่อผู้ใช้นี้มีคนใช้แล้ว');
+      state.users[u] = { pass: p, credit: 0 };
+      await fetch('https://krock-game-default-rtdb' + '.firebaseio.com' + '/lotto5_data/users/' + encodeURIComponent(u) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state.users[u])
+      });
+      state.currentUser = u;
+      localStorage.setItem('lotto5_currentUser', u);
+      alert('สมัครสมาชิกสำเร็จ!');
+      initUI();
+    });
 
   document.getElementById('btnLogout').addEventListener('click', () => {
     state.currentUser = null;

@@ -899,11 +899,11 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
             loadAdmin();
         }
     }
-     async function tog(k) {
+    async function tog(k) {
         let u = await db('users/' + k);
         if (!u) return alert('❌ ไม่พบข้อมูลผู้ใช้งาน');
-        let nextSt = (u.active === false) ? true : false;
-        await db('users/' + k + '/active', 'PUT', nextSt);
+        let nextSt = (u.on === false) ? true : false;
+        await db('users/' + k + '/on', 'PUT', nextSt);
         loadAdmin();
     }
 

@@ -1744,16 +1744,35 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     });
   }, 300);
 
-      const params = new URLSearchParams(window.location.search);
-  const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
-  const u = params.get('u') || sso.username || localStorage.getItem('krock_active_user');
-  const cParam = params.get('c');
-    let credit = (sso.credit !== undefined && sso.credit !== null) ? Number(sso.credit) : ((cParam !== null && cParam !== '') ? Number(cParam) : 0);
+      const params = new URLSearchParams(window.location.search);
+  const sso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
+  let parentU = '';
+  let parentBal = NaN;
+  try {
+    if (window.parent && window.parent !== window) {
+      const elName = window.parent.document.getElementById('l-name') || window.parent.document.getElementById('u-name');
+      if (elName) parentU = elName.textContent.trim().split('?')[0].trim();
+      const elBal = window.parent.document.getElementById('l-bal');
+      if (elBal) parentBal = Number(elBal.textContent.replace(/[^\d.-]/g, ''));
+    }
+  } catch (e) {}
+  const rawU = parentU || params.get('u') || sso.username || localStorage.getItem('krock_active_user') || '';
+  const u = String(rawU).split('?')[0].trim();
+  const cParam = params.get('c');
+  let credit = !isNaN(parentBal) ? parentBal : ((sso.credit !== undefined && sso.credit !== null && Number(sso.credit) > 0) ? Number(sso.credit) : ((cParam !== null && cParam !== '') ? Number(cParam) : 0));
 
   let ssoTries = 0;
   const ssoTimer = setInterval(function() {
     ssoTries++;
-    try { const latestSso = JSON.parse(localStorage.getItem('krock_sso_user') || '{}'); if (latestSso.username === u && latestSso.credit !== undefined) credit = Number(latestSso.credit); } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        const elBal = window.parent.document.getElementById('l-bal');
+        if (elBal) {
+          const b = Number(elBal.textContent.replace(/[^\d.-]/g, ''));
+          if (!isNaN(b)) credit = b;
+        }
+      }
+    } catch (e) {}
     if (u && typeof loadState === 'function') {
       initialSynced = true;
       const st = loadState();

@@ -343,7 +343,7 @@
     <div id="adminDrawSection">
        <div style="display:grid !important; grid-template-columns: 1.5fr 1fr !important; gap:16px !important; align-items:start !important;">
         <div class="panel">
-          <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span>📋 ข้อมูล (งวดที่ #<span id="adminRoundNum">1</span>)</span><button type="button" class="btn" style="background:#ef4444; color:#fff; border:none; padding:4px 10px; font-size:0.8rem;" onclick="const u = localStorage.getItem('krock_active_user') || 'admin'; window.location.href = 'game2.html?u=' + encodeURIComponent(u);">⬅️ กลับหน้าหลัก</button></div>
+          <div class="panel-title"><span>🎛️ ข้อมูล (งวดที่ #<span id="adminRoundNum">1</span>)</span></div>
           <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
             <button id="toggleBetBtn" class="btn btn-outline" onclick="toggleBettingStatus()">🔒 ปิดรับแทงชั่วคราว</button>
             <button id="btnToggle36Mode" type="button" onclick="toggleGame36Mode()" style="display:none; padding:6px 12px; border-radius:8px; border:1px solid #10b981; background:#065f46; color:#fde68a; font-size:12px; font-weight:bold; cursor:pointer;">🔴 โหมด: คุมกำไรตามสูตร</button>
@@ -789,22 +789,22 @@ function submitSlip() {
      const activeU = currentUser || JSON.parse(localStorage.getItem('krock_sso_user') || '{}').username || localStorage.getItem('krock_active_user') || 'ooo';
   if (!state.users) state.users = {};
   if (!state.users[activeU]) state.users[activeU] = { password: 'sso', role: 'player', credit: 0 };
-    const userObj = state.users[activeU];
-    let yellowEl = null; document.querySelectorAll('*').forEach(el => { if (el.children.length === 0 && el.textContent.includes('เครดิต:')) yellowEl = el; });
-    const shownBal = yellowEl ? Number(yellowEl.textContent.replace(/[^\d.-]/g, '')) : (typeof hubBal36 === 'number' ? hubBal36 : NaN);
-    if (!isNaN(shownBal) && shownBal >= 0) userObj.credit = shownBal;
-    const total = cart.reduce((sum, x) => sum + x.amount, 0);
-    if (userObj.credit < total) {
-      showToast('❌ เครดิตไม่เพียงพอ กรุณาลดวงเงิน / ขอเติมเครดิต');
-      alert('❌ เครดิตไม่เพียงพอ กรุณาลดวงเงิน / ขอเติมเครดิต');
-      return;
-    }
-   userObj.credit -= total;
-    window._pauseSyncUntil = Date.now() + 3500;
-    if (typeof hubBal36 !== 'undefined') hubBal36 = userObj.credit;
-    if (window.parent && typeof window.parent.db === 'function') { window.parent.db('users_vip2/' + activeU + '/bal', 'PUT', userObj.credit); } else { fetch('https://' + 'krock-game-default-rtdb' + '.firebaseio' + '.com/users_vip2/' + encodeURIComponent(activeU) + '/bal.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) }); }
-    try { const s = JSON.parse(localStorage.getItem('krock_sso_user') || '{}'); if (s.username === activeU) { s.credit = userObj.credit; localStorage.setItem('krock_sso_user', JSON.stringify(s)); } } catch (e) {}
-    addCreditLog(state, activeU, 'bet', total, userObj.credit, `ส่งโพยงวดที่ #${state.round} (${cart.length} รายการ)`);
+  const userObj = state.users[activeU];
+  const shownBal = Number(((document.getElementById('navCredit') || {}).textContent || '0').replace(/,/g, ''));
+  if (!isNaN(shownBal) && shownBal > 0) userObj.credit = shownBal;
+  const total = cart.reduce((sum, x) => sum + x.amount, 0);
+  if (userObj.credit < total) {
+    showToast('❌ เครดิตไม่เพียงพอ กรุณากด "แจ้งโอน / ขอเติมเครดิต"');
+    alert('❌ เครดิตไม่เพียงพอ กรุณากด "แจ้งโอน / ขอเติมเครดิต"');
+    return;
+  }
+
+  userObj.credit -= total;
+   const vipPutUrl = 'https://' + 'krock-game-default-rtdb' + '.firebaseio' + '.com/users_vip2/' + encodeURIComponent(activeU) + '/bal.json';
+  fetch(vipPutUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userObj.credit) });
+  try { const s = JSON.parse(localStorage.getItem('krock_sso_user') || '{}'); if (s.username === activeU) { s.credit = userObj.credit; localStorage.setItem('krock_sso_user', JSON.stringify(s)); } } catch(e) {}
+  addCreditLog(state, activeU, 'bet', -total, userObj.credit, `ส่งโพยงวดที่ #${state.round} (${cart.length} รายการ)`);
+
   state.slips.unshift({
     id: 'SLP' + Date.now(),
     round: state.round,
@@ -821,7 +821,6 @@ function submitSlip() {
   cart = [];
   renderAll();
   showToast('✅ ส่งโพยสำเร็จ!');
-   alert('✅ ซื้อโพยเรียบร้อยแล้ว! (งวดที่ #' + state.round + ' ยอดรวม ' + total.toLocaleString() + ' ฿)');
 }
 
 // ================= ADMIN ACTIONS =================
@@ -1775,7 +1774,6 @@ setInterval(updateAdminCountdownAndHistory, 1000);
     if (navTarget36) navObs36.observe(navTarget36, { childList: true, characterData: true, subtree: true });
 
     async function syncHubBal36() {
-         if (window._pauseSyncUntil && Date.now() < window._pauseSyncUntil) return;
       const mU = window.location.href.match(/[?&]u=([^&]+)/);
       const ssoObj = JSON.parse(localStorage.getItem('krock_sso_user') || '{}');
       const u36 = decodeURIComponent((mU && mU[1]) || '') || ssoObj.username || localStorage.getItem('krock_active_user') || 'ooo';
@@ -1809,7 +1807,7 @@ setInterval(updateAdminCountdownAndHistory, 1000);
       } catch (e) {}
     }
     syncHubBal36();
-    setInterval(syncHubBal36, 3000);
+    setInterval(syncHubBal36, 500);
 })();
 // ระบบยุบรวมโพย 36 ตัวตามชื่อยูสเซอร์ (จัดคอลัมน์ตรงหัวตารางเป๊ะ 100%)
 window._open36Users = window._open36Users || {};

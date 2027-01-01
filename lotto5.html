@@ -353,6 +353,7 @@
             <div style="font-size:11px; color:#94a3b8; margin-bottom:5px;">🏆 ผลรางวัลย้อนหลัง 5 รอบล่าสุด:</div>
             <div id="admD36History" style="display:flex; gap:6px; flex-wrap:wrap; font-size:12px;">ยังไม่มีประวัติการออกรางวัล</div>
           </div>
+         <button class="btn-sm btn-red" style="width:100%;margin-bottom:8px;padding:7px;font-weight:bold;" onclick="admD36ClearSettled()">🗑️ ล้างโพยที่ออกรางวัลแล้ว</button>
           <div id="admD36Slips" style="font-size:12px; max-height:180px; overflow-y:auto;"></div>
         </div>
 <div class="admin-card" style="margin-bottom:12px;">
@@ -1496,7 +1497,18 @@ window.admD36ResetStats = async function() {
   await d36Api('stats', 'PUT', { totalIn: 0, totalOut: 0 });
   d36SyncAdmin();
 };
-
+ window.admD36ClearSettled = async function() {
+      const slips = await d36Api('slips');
+      if (!slips) return alert('ไม่มีรายการโพยในระบบ');
+      const keys = Object.keys(slips).filter(k => slips[k] && slips[k].status !== 'pending');
+      if (keys.length === 0) return alert('ไม่มีโพยที่ออกรางวัลแล้วให้ล้างครับ');
+      if (!confirm('ยืนยันการล้างโพยที่ออกรางวัลแล้วจำนวน ' + keys.length + ' รายการ ใช่หรือไม่?')) return;
+      for (const k of keys) {
+        await d36Api('slips/' + k, 'DELETE');
+      }
+      alert('✅ ล้างโพยที่ออกรางวัลแล้วเรียบร้อย (' + keys.length + ' รายการ)');
+      d36SyncAdmin();
+    };
 window.d36SyncAdmin = async function() {
  const [settings, stats, slips, history] = await Promise.all([d36Api('settings'), d36Api('stats'), d36Api('slips'), d36Api('drawHistory')]);
   const hEl = document.getElementById('admD36History');

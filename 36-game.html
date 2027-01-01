@@ -786,7 +786,9 @@ function clearCart() {
       return;
     }
     if (!state.isOpen) { showToast('🔒 ขณะนี้ปิดรับแทงชั่วคราว กรุณารอแอดมินเปิดรับแทง'); return; }
-    const activeU = currentUser || JSON.parse(localStorage.getItem('krock_sso_user') || '{}').username || localStorage.getItem('krock_active_user') || '';
+       const urlU = new URLSearchParams(window.location.search).get('u');
+    const parentU = (window.parent && window.parent !== window && window.parent.me && window.parent.me.name) ? window.parent.me.name : '';
+    const activeU = parentU || urlU || currentUser || JSON.parse(localStorage.getItem('krock_sso_user') || '{}').username || localStorage.getItem('krock_active_user') || '';
     if (!activeU) { alert('⚠️ ไม่พบข้อมูลผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่'); return; }
     if (!state.users) state.users = {};
     if (!state.users[activeU]) state.users[activeU] = { password: 'sso', role: 'player', credit: 0 };

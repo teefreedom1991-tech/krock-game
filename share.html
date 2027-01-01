@@ -40,42 +40,28 @@
 </style>
 </head>
 <body>
-
 <div class="app">
   <div class="header">
     <h1>💰 ระบบบริหารวงแชร์ & ตารางเปียแชร์</h1>
     <p id="circleSubtitle">วงแชร์: ยังไม่ได้ตั้งชื่อวง</p>
   </div>
-
   <div class="tabs">
     <div class="tab active" id="t1" onclick="showTab(1)">1. ตั้งวง & ลูกแชร์</div>
     <div class="tab" id="t2" onclick="showTab(2)">2. บันทึกเปียแชร์</div>
     <div class="tab" id="t3" onclick="showTab(3)">3. ตารางยอดส่ง</div>
   </div>
-
-  <!-- แท็บ 1: ตั้งค่าวงและรายชื่อ -->
   <div class="panel" id="p1">
     <div class="card">
       <div style="font-weight:bold;color:#0f766e;margin-bottom:4px;">⚙️ ข้อมูลวงแชร์</div>
       <label>ชื่อวงแชร์</label>
       <input id="cName" placeholder="เช่น วงแชร์เพื่อนสนิท รายปักษ์">
       <div class="row">
-        <div style="flex:1;">
-          <label>เงินต้นต่อมือ (บาท)</label>
-          <input id="cPrincipal" type="number" value="1000">
-        </div>
-        <div style="flex:1;">
-          <label>รูปแบบการเปีย</label>
-          <select id="cType">
-            <option value="follow">แชร์ดอกตาม (นิยมสุด)</option>
-            <option value="deduct">แชร์ดอกหักหน้า</option>
-          </select>
-        </div>
+        <div style="flex:1;"><label>เงินต้นต่อมือ (บาท)</label><input id="cPrincipal" type="number" value="1000"></div>
+        <div style="flex:1;"><label>รูปแบบการเปีย</label><select id="cType"><option value="follow">แชร์ดอกตาม (นิยมสุด)</option><option value="deduct">แชร์ดอกหักหน้า</option></select></div>
       </div>
       <button class="btn btn-teal" style="width:100%;margin-top:10px;" onclick="saveCircleInfo()">💾 บันทึกข้อมูลวงแชร์</button>
       <div class="warn-box" id="lawWarn">⚠️ แจ้งเตือนตาม พ.ร.บ. การเล่นแชร์: ทุนกองกลางเกิน 300,000 บาท หรือสมาชิกเกิน 30 คน</div>
     </div>
-
     <div class="card">
       <div style="font-weight:bold;color:#0f766e;margin-bottom:6px;">👥 เพิ่มสมาชิกในวง (มือแรก = ท้าวแชร์)</div>
       <div class="row">
@@ -88,15 +74,12 @@
       </table>
     </div>
   </div>
-
-  <!-- แท็บ 2: บันทึกผลเปียแชร์ -->
   <div class="panel" id="p2" style="display:none;">
     <div class="summary-grid">
       <div class="sum-box"><small>จำนวนมือทั้งหมด</small><b id="sumHands">0 มือ</b></div>
       <div class="sum-box"><small>งวดปัจจุบัน</small><b id="sumRound">งวดที่ 1</b></div>
       <div class="sum-box"><small>มือเป็นคงเหลือ</small><b id="sumAlive">0 มือ</b></div>
     </div>
-
     <div class="card">
       <div style="font-weight:bold;color:#d97706;margin-bottom:4px;">🏆 บันทึกผู้ชนะเปียแชร์งวดนี้</div>
       <label>เลือกผู้รับเงิน / ผู้ชนะการประมูล</label>
@@ -105,7 +88,6 @@
       <input id="bidInterest" type="number" value="0">
       <button class="btn btn-amber" style="width:100%;margin-top:10px;" onclick="recordBid()">✅ ยืนยันผลเปียแชร์งวดนี้</button>
     </div>
-
     <div class="card">
       <div class="row" style="margin-bottom:6px;">
         <b style="color:#334155;">📜 ประวัติการเปียแชร์แต่ละงวด</b>
@@ -117,8 +99,6 @@
       </table>
     </div>
   </div>
-
-  <!-- แท็บ 3: ตารางยอดที่ต้องส่งในงวดถัดไป -->
   <div class="panel" id="p3" style="display:none;">
     <div class="card">
       <div style="font-weight:bold;color:#0f766e;margin-bottom:4px;">💵 สรุปยอดที่แต่ละคนต้องส่งในงวดถัดไป</div>
@@ -130,12 +110,9 @@
     </div>
   </div>
 </div>
-
 <script>
   let state = JSON.parse(localStorage.getItem('thai_share_v1')) || {
-    name: 'วงแชร์ตัวอย่าง (10 มือ)',
-    principal: 1000,
-    type: 'follow',
+    name: 'วงแชร์ตัวอย่าง (10 มือ)', principal: 1000, type: 'follow',
     members: [
       { id: 1, name: 'ท้าวแชร์ (มือ 1)', isBoss: true, deadRound: null, bidInterest: 0 },
       { id: 2, name: 'พี่เอ', isBoss: false, deadRound: null, bidInterest: 0 },
@@ -143,12 +120,7 @@
     ],
     rounds: []
   };
-
-  function save() {
-    localStorage.setItem('thai_share_v1', JSON.stringify(state));
-    render();
-  }
-
+  function save() { localStorage.setItem('thai_share_v1', JSON.stringify(state)); render(); }
   function showTab(n) {
     [1, 2, 3].forEach(i => {
       document.getElementById('p' + i).style.display = (i === n) ? 'block' : 'none';
@@ -156,7 +128,6 @@
     });
     render();
   }
-
   function saveCircleInfo() {
     state.name = document.getElementById('cName').value.trim() || 'วงแชร์มาตรฐาน';
     state.principal = Number(document.getElementById('cPrincipal').value) || 1000;
@@ -164,7 +135,6 @@
     alert('✅ บันทึกข้อมูลวงแชร์เรียบร้อย');
     save();
   }
-
   function addMember() {
     const inp = document.getElementById('mName');
     const name = inp.value.trim();
@@ -174,23 +144,19 @@
     inp.value = '';
     save();
   }
-
   function removeMember(id) {
     if (state.rounds.length > 0) return alert('ไม่สามารถลบสมาชิกขณะเริ่มเดินงวดแล้ว (กรุณาล้างประวัติงวดก่อน)');
     state.members = state.members.filter(m => m.id !== id);
     if (state.members.length > 0) state.members[0].isBoss = true;
     save();
   }
-
   function recordBid() {
     const winId = Number(document.getElementById('bidWinner').value);
     const interest = Number(document.getElementById('bidInterest').value) || 0;
     const winner = state.members.find(m => m.id === winId);
     if (!winner) return alert('ไม่มีมือเป็นเหลือให้เปียแล้วครับ');
-
     const roundNum = state.rounds.length + 1;
     let totalReceive = 0;
-
     state.members.forEach(m => {
       if (m.id === winner.id) return;
       if (m.deadRound !== null) {
@@ -199,7 +165,6 @@
         totalReceive += state.principal - (state.type === 'deduct' ? interest : 0);
       }
     });
-
     winner.deadRound = roundNum;
     winner.bidInterest = interest;
     state.rounds.push({ round: roundNum, winnerName: winner.name, interest, totalReceive });
@@ -207,64 +172,40 @@
     alert(`🎉 บันทึกงวดที่ ${roundNum} สำเร็จ!\n"${winner.name}" ได้รับเงินรวม ฿${totalReceive.toLocaleString()}`);
     save();
   }
-
   function resetRounds() {
     if (!confirm('ยืนยันล้างประวัติการเปียแชร์ทั้งหมดเพื่อเริ่มวงใหม่?')) return;
     state.rounds = [];
     state.members.forEach(m => { m.deadRound = null; m.bidInterest = 0; });
     save();
   }
-
   function render() {
     document.getElementById('cName').value = state.name;
-     document.getElementById('cPrincipal').value = state.principal;
+    document.getElementById('cPrincipal').value = state.principal;
     document.getElementById('cType').value = state.type;
     const typeLabel = state.type === 'follow' ? 'ดอกตาม' : 'ดอกหักหน้า';
     document.getElementById('circleSubtitle').textContent = `${state.name} • มือละ ฿${state.principal.toLocaleString()} (${typeLabel})`;
-
     const totalPool = state.members.length * state.principal;
-    document.getElementById('lawWarn').style.display = (state.members.length > 30 || totalPool > 300000) ? 'block' : 'none';
-
+    document.getElementById('lawWarn').style.display = (state.members.length > 30 || totalPool > 300000) ? 'block' : 'none';
     document.getElementById('memberTable').innerHTML = state.members.map((m, idx) => {
       let st = m.isBoss ? `<span class="badge badge-boss">ท้าวแชร์</span>` :
                (m.deadRound ? `<span class="badge badge-dead">มือตาย (งวด ${m.deadRound})</span>` :
                               `<span class="badge badge-alive">มือเป็น</span>`);
-      return `<tr>
-        <td>${idx + 1}</td>
-        <td><b>${m.name}</b></td>
-        <td>${st}</td>
-        <td>${m.deadRound ? '฿' + m.bidInterest.toLocaleString() : '-'}</td>
-        <td><button class="btn btn-red btn-sm" onclick="removeMember(${m.id})">ลบ</button></td>
-      </tr>`;
+      return `<tr><td>${idx + 1}</td><td><b>${m.name}</b></td><td>${st}</td><td>${m.deadRound ? '฿' + m.bidInterest.toLocaleString() : '-'}</td><td><button class="btn btn-red btn-sm" onclick="removeMember(${m.id})">ลบ</button></td></tr>`;
     }).join('');
-
     const aliveMembers = state.members.filter(m => m.deadRound === null);
     document.getElementById('sumHands').textContent = `${state.members.length} มือ`;
     document.getElementById('sumRound').textContent = `งวดที่ ${state.rounds.length + 1}`;
     document.getElementById('sumAlive').textContent = `${aliveMembers.length} มือ`;
-
     document.getElementById('bidWinner').innerHTML = aliveMembers.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-
     document.getElementById('roundTable').innerHTML = state.rounds.length
-      ? state.rounds.map(r => `<tr>
-          <td>งวด ${r.round}</td>
-          <td><b>${r.winnerName}</b></td>
-          <td>฿${r.interest.toLocaleString()}</td>
-          <td style="color:#0f766e;font-weight:bold;">฿${r.totalReceive.toLocaleString()}</td>
-        </tr>`).join('')
+      ? state.rounds.map(r => `<tr><td>งวด ${r.round}</td><td><b>${r.winnerName}</b></td><td>฿${r.interest.toLocaleString()}</td><td style="color:#0f766e;font-weight:bold;">฿${r.totalReceive.toLocaleString()}</td></tr>`).join('')
       : '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:12px;">ยังไม่มีประวัติการเปียแชร์</td></tr>';
-
     document.getElementById('payTable').innerHTML = state.members.map(m => {
       const isDead = m.deadRound !== null;
       const payAmt = isDead ? (state.principal + (state.type === 'follow' ? m.bidInterest : 0)) : state.principal;
-      return `<tr>
-        <td><b>${m.name}</b></td>
-        <td>${isDead ? '<span style="color:#dc2626;font-weight:bold;">มือตาย</span>' : '<span style="color:#16a34a;font-weight:bold;">มือเป็น</span>'}</td>
-        <td style="font-weight:bold;">฿${payAmt.toLocaleString()}</td>
-      </tr>`;
+      return `<tr><td><b>${m.name}</b></td><td>${isDead ? '<span style="color:#dc2626;font-weight:bold;">มือตาย</span>' : '<span style="color:#16a34a;font-weight:bold;">มือเป็น</span>'}</td><td style="font-weight:bold;">฿${payAmt.toLocaleString()}</td></tr>`;
     }).join('');
   }
-
   render();
 </script>
 </body>

@@ -899,6 +899,25 @@ async function addU(){let n=document.getElementById('a-u').value.trim(),p=docume
             loadAdmin();
         }
     }
+     async function tog(k) {
+        let u = await db('users/' + k);
+        if (!u) return alert('❌ ไม่พบข้อมูลผู้ใช้งาน');
+        let nextSt = (u.active === false) ? true : false;
+        await db('users/' + k + '/active', 'PUT', nextSt);
+        loadAdmin();
+    }
+
+    async function del(k) {
+        if (!confirm('⚠️ ยืนยันการลบผู้ใช้งาน "' + k + '" ออกจากระบบถาวรใช่หรือไม่?')) return;
+        await db('users/' + k, 'DELETE');
+        let stat = await db('settings/admin_stat');
+        if (stat && stat.users && stat.users[k]) {
+            delete stat.users[k];
+            await db('settings/admin_stat', 'PUT', stat);
+        }
+        alert('✅ ลบผู้ใช้งาน "' + k + '" เรียบร้อยแล้ว');
+        loadAdmin();
+    }
 </script>
 </body>
 </html>

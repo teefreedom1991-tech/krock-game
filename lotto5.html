@@ -1462,15 +1462,16 @@ window.d36SyncPlayer = async function() {
           : '<span style="background:#475569; color:#cbd5e1; padding:2px 8px; border-radius:6px; font-size:11px;">ไม่ถูกรางวัล</span>');
       const itemsGrid = isOpen
         ? `<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; margin-top:8px; padding-top:8px; border-top:1px solid #334155;">
+               ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed #334155;">
             ${(s.items || []).map(i => {
               const isWin = s.status === 'paid' && s.winId === i.id;
-              return `<div style="background:${isWin ? '#14532d' : '#0f172a'}; border:1px solid ${isWin ? '#4ade80' : '#334155'}; border-radius:6px; padding:4px 6px; font-size:11px; display:flex; justify-content:space-between; align-items:center;">
-                <span style="color:${isWin ? '#4ade80' : '#e2e8f0'}; font-weight:${isWin ? 'bold' : 'normal'};">#${i.id} ${i.name}</span>
-                <b style="color:#fbbf24;">฿${i.amount}</b>
+              return `<div style="background:${isWin ? '#14532d' : '#0f172a'};border:1px solid ${isWin ? '#22c55e' : '#334155'};border-radius:6px;padding:4px 8px;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;white-space:nowrap;">
+                <span style="color:#fbbf24;font-weight:bold;">#${i.id}</span>
+                <span style="color:${isWin ? '#4ade80' : '#f8fafc'};font-weight:${isWin ? 'bold' : 'normal'};">${i.name}</span>
+                <b style="color:#fbbf24;">฿${Number(i.amount).toLocaleString()}</b>
               </div>`;
             }).join('')}
           </div>`
-        : '';
       return `<div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <span style="font-size:11px; color:#94a3b8;">🕒 ${s.time}</span>

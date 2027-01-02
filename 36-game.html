@@ -599,7 +599,7 @@ function saveState(state) {
   }).catch(err => console.error('Firebase Save Error:', err));
   if (typeof currentUser === 'string' && currentUser && state.users && state.users[currentUser]) {
     const newCredit = Number(state.users[currentUser].credit) || 0;
-    const uUrl = 'https://krock-game-default-rtdb' + 'about:sanitized' + encodeURIComponent(currentUser) + '/credit.json';
+    const uUrl = FB_GAME36_URL.replace('game36_data.json', 'users/' + encodeURIComponent(currentUser) + '/credit.json');
     fetch(uUrl, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -610,7 +610,7 @@ function saveState(state) {
 
 async function syncGame36FromFirebase() {
   try {
-    const mainUsersUrl = 'https://krock-game-default-rtdb' + 'about:sanitized';
+    const mainUsersUrl = FB_GAME36_URL.replace('game36_data.json', 'users.json');
     const [res, mainUsersRes] = await Promise.all([
       fetch(FB_GAME36_URL),
       fetch(mainUsersUrl)

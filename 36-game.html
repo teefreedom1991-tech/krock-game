@@ -1194,9 +1194,9 @@ if (profitEl) {
   const activePlayer = currentUser || localStorage.getItem('krock_active_user');
     const mySlips = (state.slips || []).filter(function(s) { return s.username === activePlayer; });
    const nextPlayerSlipsHtml = mySlips.length ? mySlips.map(function(s) {
-    const badgesHtml = s.items.map(function(i) {
-      const it = ITEMS_36.find(function(x) { return x.id === i.itemId; });
-      return '<span style="display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:6px; padding:4px 8px; font-size:0.85rem;">' +
+       const badgesHtml = (s.items || []).map(function(i) {
+        const it = ITEMS_36.find(function(x) { return x.id === i.itemId; }) || { id: i.itemId || '-', icon: '🎲', name: '' };
+        return '<span style="display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:2px 7px; font-size:0.78rem;">' +
         '<b>#' + it.id + '</b> ' + it.icon + ' ' + it.name +
         ' <span class="text-primary">(' + i.amount.toLocaleString() + '฿)</span>' +
       '</span>';

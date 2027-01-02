@@ -597,9 +597,10 @@ function saveState(state) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(state)
   }).catch(err => console.error('Firebase Save Error:', err));
-  if (typeof currentUser === 'string' && currentUser && state.users && state.users[currentUser]) {
-    const newCredit = Number(state.users[currentUser].credit) || 0;
-    const uUrl = FB_GAME36_URL.replace('game36_data.json', 'users/' + encodeURIComponent(currentUser) + '/credit.json');
+  const activeU = (typeof currentUser === 'string' && currentUser) ? currentUser : localStorage.getItem('krock_active_user');
+  if (activeU && state.users && state.users[activeU]) {
+    const newCredit = Number(state.users[activeU].credit) || 0;
+    const uUrl = FB_GAME36_URL.replace('game36_data.json', 'users_vip2/' + encodeURIComponent(activeU) + '/credit.json');
     fetch(uUrl, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -610,7 +611,7 @@ function saveState(state) {
 
 async function syncGame36FromFirebase() {
   try {
-    const mainUsersUrl = FB_GAME36_URL.replace('game36_data.json', 'users.json');
+    const mainUsersUrl = FB_GAME36_URL.replace('game36_data.json', 'users_vip2.json');
     const [res, mainUsersRes] = await Promise.all([
       fetch(FB_GAME36_URL),
       fetch(mainUsersUrl)
@@ -624,7 +625,7 @@ async function syncGame36FromFirebase() {
       if (mainUsers && typeof mainUsers === 'object') {
         Object.keys(mainUsers).forEach(u => {
           if (mainUsers[u] && typeof mainUsers[u].credit !== 'undefined') {
-            if (!data.users[u]) data.users[u] = { password: mainUsers[u].password || '1234', role: 'user', credit: 0 };
+            if (!data.users[u]) data.users[u] = { password: mainUsers[u].password || mainUsers[u].pass || '1234', role: 'user', credit: 0 };
             data.users[u].credit = Number(mainUsers[u].credit) || 0;
           }
         });

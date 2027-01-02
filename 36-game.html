@@ -1582,8 +1582,21 @@ function syncFromFirebase() {
     window.location.href = 'game2.html';
     return;
   }
-  if (savedUser && typeof currentUser !== 'undefined' && !currentUser) {
+if (savedUser && typeof currentUser !== 'undefined' && !currentUser) {
     currentUser = savedUser;
+    try {
+      const pCredEl = window.parent && window.parent.document && window.parent.document.getElementById('1-cred');
+      if (pCredEl) {
+        const pVal = Number(pCredEl.textContent.replace(/,/g, ''));
+        if (!isNaN(pVal)) {
+          const st = loadState();
+          if (st.users && st.users[savedUser]) {
+            st.users[savedUser].credit = pVal;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+          }
+        }
+      }
+    } catch (e) {}
     const authScreen = document.getElementById('authScreen');
     const appScreen = document.getElementById('appScreen');
     const adminView = document.getElementById('adminView');

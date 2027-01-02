@@ -591,24 +591,44 @@ function loadState() {
 }
 
 function saveState(state) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  fetch(FB_GAME36_URL, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(state)
-  }).catch(err => console.error('Firebase Save Error:', err));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  fetch(FB_GAME36_URL, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(state)
+  }).catch(err => console.error('Firebase Save Error:', err));
+  if (typeof currentUser === 'string' && currentUser && state.users && state.users[currentUser]) {
+    const newCredit = Number(state.users[currentUser].credit) || 0;
+    fetch('https://firebaseio.com' + encodeURIComponent(currentUser) + '/credit.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newCredit)
+    }).catch(() => {});
+  }
 }
 
 async function syncGame36FromFirebase() {
-  try {
-    const res = await fetch(FB_GAME36_URL);
-    const data = await res.json();
-    if (data && data.users) {
-      if (!data.slips) data.slips = [];
-      if (!data.depositRequests) data.depositRequests = [];
-      if (!data.creditLogs) data.creditLogs = [];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      if (typeof renderAll === 'function') renderAll();
+  try {
+    const [res, mainUsersRes] = await Promise.all([
+      fetch(FB_GAME36_URL),
+      fetch('https://firebaseio.com')
+    ]);
+    const data = await res.json();
+    const mainUsers = await mainUsersRes.json();
+    if (data && data.users) {
+      if (!data.slips) data.slips = [];
+      if (!data.depositRequests) data.depositRequests = [];
+      if (!data.creditLogs) data.creditLogs = [];
+      if (mainUsers && typeof mainUsers === 'object') {
+        Object.keys(mainUsers).forEach(u => {
+          if (mainUsers[u] && typeof mainUsers[u].credit !== 'undefined') {
+            if (!data.users[u]) data.users[u] = { password: mainUsers[u].password || '1234', role: 'user', credit: 0 };
+            data.users[u].credit = Number(mainUsers[u].credit) || 0;
+          }
+        });
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (typeof renderAll === 'function') renderAll();
     } else {
       saveState(loadState());
     }

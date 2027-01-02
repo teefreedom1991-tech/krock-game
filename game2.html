@@ -973,16 +973,17 @@ async function del(k){if(confirm('ลบ '+k+'?')){await db("users_vip2/"+k,'DEL
 function openExtGame(url, title) {
 const u = (typeof me !== 'undefined' && me && me.name) || document.getElementById('l-name')?.textContent.trim() || 'player';
 const uObj = (typeof state !== 'undefined' && state.users && state.users[u]) ? state.users[u] : null;
-const credit = uObj ? (Number(uObj.bal) || 0) : (Number((document.getElementById('l-bal')?.innerText || '0').replace(/[^0-9.-]/g, '')) || 0);
+  const credEl = document.getElementById('1-cred') || document.getElementById('1-bal');
+  const credit = uObj ? (Number(uObj.bal) || Number(uObj.credit) || 0) : (Number((credEl ? credEl.innerText : '0').replace(/,/g, '')) || 0);
 
-  // บันทึกชื่อผู้ใช้และยอดเครดิตให้ทั้ง 36-game.html และ hilo.html อ่านได้ทันที
+  // บันทึกชื่อผู้ใช้และยอดเครดิตล่าสุดให้ 36-game.html และ hilo.html อ่านได้ทันที
   localStorage.setItem('krock_active_user', u);
   localStorage.setItem('krock_sso_user', JSON.stringify({ username: u, password: '123', credit: credit }));
   try {
-    const db36 = JSON.parse(localStorage.getItem('mangkorn36_db') || '{}');
+    const db36 = JSON.parse(localStorage.getItem('game36_v6_data') || '{}');
     if (db36.users && db36.users[u]) {
       db36.users[u].credit = credit;
-      localStorage.setItem('mangkorn36_db', JSON.stringify(db36));
+      localStorage.setItem('game36_v6_data', JSON.stringify(db36));
     }
   } catch (e) {}
 
